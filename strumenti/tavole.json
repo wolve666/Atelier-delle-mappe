@@ -1,0 +1,2100 @@
+{
+ "tavole": [
+  {
+   "codice": "T1",
+   "tipo": "texture",
+   "gruppo": "Terreni: erba e terra",
+   "griglia": [
+    3,
+    2
+   ],
+   "formato": "1536x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "prato",
+     "en": "lush wild meadow grass of mixed heights and greens, a few tiny clovers and wildflowers"
+    },
+    {
+     "nome": "prato-secco",
+     "en": "dry late-summer grass, straw yellow and olive, patchy"
+    },
+    {
+     "nome": "sottobosco",
+     "en": "forest floor with moss, fallen leaves, twigs and pine needles"
+    },
+    {
+     "nome": "terra",
+     "en": "packed brown dirt with faint cart ruts, pebbles and sparse grass tufts"
+    },
+    {
+     "nome": "fango",
+     "en": "wet dark mud with puddles and footprints"
+    },
+    {
+     "nome": "campo-arato",
+     "en": "plowed farmland with straight parallel furrows"
+    }
+   ]
+  },
+  {
+   "codice": "T2",
+   "tipo": "texture",
+   "gruppo": "Terreni: acqua e riva",
+   "griglia": [
+    3,
+    2
+   ],
+   "formato": "1536x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "acqua",
+     "en": "shallow clear river water, teal-green, light ripples, pebbles faintly visible on the bottom"
+    },
+    {
+     "nome": "acqua-profonda",
+     "en": "deep dark blue-green water, gentle ripples, no bottom visible"
+    },
+    {
+     "nome": "palude",
+     "en": "murky swamp water with algae, duckweed and floating debris"
+    },
+    {
+     "nome": "sabbia",
+     "en": "fine beach sand and small gravel, gentle ripples, beige and ochre"
+    },
+    {
+     "nome": "ghiaia",
+     "en": "loose grey gravel and small stones"
+    },
+    {
+     "nome": "lava",
+     "en": "cooling lava, black crust cracked over glowing orange magma"
+    }
+   ]
+  },
+  {
+   "codice": "T3",
+   "tipo": "texture",
+   "gruppo": "Terreni: roccia, neve, grotta",
+   "griglia": [
+    3,
+    2
+   ],
+   "formato": "1536x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "roccia",
+     "en": "bare cliff-top rock, dark grey stone with fractures, lichen and small boulders"
+    },
+    {
+     "nome": "grotta",
+     "en": "cave floor of uneven dark stone, damp patches and small rocks"
+    },
+    {
+     "nome": "neve",
+     "en": "fresh snow with soft drifts and faint footprints"
+    },
+    {
+     "nome": "ghiaccio",
+     "en": "frozen lake ice, blue-white with cracks and trapped bubbles"
+    },
+    {
+     "nome": "cenere",
+     "en": "burnt ground covered in grey ash and charred bits"
+    },
+    {
+     "nome": "deserto",
+     "en": "cracked dry desert clay with fine sand"
+    }
+   ]
+  },
+  {
+   "codice": "T4",
+   "tipo": "texture",
+   "gruppo": "Pavimenti",
+   "griglia": [
+    3,
+    2
+   ],
+   "formato": "1536x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "pavimento",
+     "en": "grey-warm flagstone floor, running bond, thin joints with a little moss, cracks and wear, about 8 slabs per side"
+    },
+    {
+     "nome": "legno",
+     "en": "wooden floorboards, horizontal planks, about 16 planks per side, grain, knots, staggered joints, honey and walnut tones"
+    },
+    {
+     "nome": "ciottolato",
+     "en": "rounded cobblestone street, dark joints, worn smooth"
+    },
+    {
+     "nome": "marmo",
+     "en": "polished pale marble tiles with soft veining, some chipped"
+    },
+    {
+     "nome": "cotto",
+     "en": "terracotta floor tiles, warm red-orange, uneven glaze"
+    },
+    {
+     "nome": "segrete",
+     "en": "dungeon floor of large dark irregular stone blocks, grime and stains"
+    }
+   ]
+  },
+  {
+   "codice": "T5",
+   "tipo": "texture",
+   "gruppo": "Cima dei muri (materiali)",
+   "griglia": [
+    3,
+    2
+   ],
+   "formato": "1536x1024",
+   "nota": "Usate per riempire i muri tracciati: chiedi ripetibili, il colore lo regolo nell'Atelier.",
+   "voci": [
+    {
+     "nome": "muro-pietra",
+     "en": "top of a thick rough fieldstone wall, mortared irregular stones"
+    },
+    {
+     "nome": "muro-conci",
+     "en": "top of a wall of cut ashlar blocks, neat joints"
+    },
+    {
+     "nome": "muro-mattoni",
+     "en": "top of a red brick wall, running bond"
+    },
+    {
+     "nome": "muro-legno",
+     "en": "top of a timber wall, heavy planks side by side"
+    },
+    {
+     "nome": "muro-intonaco",
+     "en": "top of a plastered wall, cream lime plaster with cracks"
+    },
+    {
+     "nome": "muro-roccia",
+     "en": "natural cave rock wall seen from above, jagged dark stone"
+    }
+   ]
+  },
+  {
+   "codice": "T6",
+   "tipo": "texture",
+   "gruppo": "Cima dei muri (altri)",
+   "griglia": [
+    3,
+    2
+   ],
+   "formato": "1536x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "muro-secco",
+     "en": "dry-stone wall top, stacked flat stones without mortar"
+    },
+    {
+     "nome": "muro-palizzata",
+     "en": "palisade of sharpened logs seen from above, round log tops"
+    },
+    {
+     "nome": "muro-marmo",
+     "en": "top of a white marble wall, polished blocks"
+    },
+    {
+     "nome": "muro-rovina",
+     "en": "ruined mossy stone wall top, broken and overgrown"
+    },
+    {
+     "nome": "muro-fango",
+     "en": "adobe mud-brick wall top, sun-dried and cracked"
+    },
+    {
+     "nome": "muro-ghiaccio",
+     "en": "wall of solid blue ice blocks"
+    }
+   ]
+  },
+  {
+   "codice": "T7",
+   "tipo": "texture",
+   "gruppo": "Strisce di sentiero",
+   "griglia": [
+    3,
+    2
+   ],
+   "formato": "1536x1024",
+   "nota": "Texture ripetibili che l'Atelier stende lungo il tracciato.",
+   "voci": [
+    {
+     "nome": "sentiero-terra",
+     "en": "dirt footpath texture, packed earth with worn center"
+    },
+    {
+     "nome": "sentiero-ciottoli",
+     "en": "cobblestone path texture, small rounded stones"
+    },
+    {
+     "nome": "sentiero-ghiaia",
+     "en": "gravel path texture, fine pale gravel"
+    },
+    {
+     "nome": "sentiero-lastre",
+     "en": "irregular flagstone path with grass in the joints"
+    },
+    {
+     "nome": "passerella",
+     "en": "wooden boardwalk of short planks laid crosswise"
+    },
+    {
+     "nome": "sentiero-sabbia",
+     "en": "sandy trail with footprints"
+    }
+   ]
+  },
+  {
+   "codice": "A1",
+   "tipo": "oggetti",
+   "gruppo": "Porte e passaggi",
+   "griglia": [
+    4,
+    3
+   ],
+   "formato": "1536x1024",
+   "nota": "Viste dall'alto: strisce strette larghe 1,5 m, lo spessore del muro.",
+   "voci": [
+    {
+     "nome": "porta",
+     "en": "closed single wooden plank door with iron hinges, as a narrow strip in a wall gap"
+    },
+    {
+     "nome": "porta",
+     "en": "closed reinforced oak door with iron bands"
+    },
+    {
+     "nome": "porta-ferro",
+     "en": "closed heavy iron door with rivets"
+    },
+    {
+     "nome": "porta-doppia",
+     "en": "closed double wooden door, two leaves"
+    },
+    {
+     "nome": "porta-rotta",
+     "en": "broken wooden door, splintered, hanging"
+    },
+    {
+     "nome": "saracinesca",
+     "en": "iron portcullis grid, closed"
+    },
+    {
+     "nome": "cancello",
+     "en": "wooden farm gate with diagonal brace"
+    },
+    {
+     "nome": "cancello-ferro",
+     "en": "wrought iron gate with spikes"
+    },
+    {
+     "nome": "arco",
+     "en": "stone archway threshold, worn step"
+    },
+    {
+     "nome": "tenda-porta",
+     "en": "heavy cloth curtain hanging in a doorway"
+    },
+    {
+     "nome": "porta-segreta",
+     "en": "secret door disguised as stone wall, faint seam"
+    },
+    {
+     "nome": "porta-cella",
+     "en": "prison cell door of iron bars"
+    }
+   ]
+  },
+  {
+   "codice": "A2",
+   "tipo": "oggetti",
+   "gruppo": "Finestre e botole",
+   "griglia": [
+    4,
+    3
+   ],
+   "formato": "1536x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "finestra",
+     "en": "window with stone sill and small glass panes"
+    },
+    {
+     "nome": "finestra",
+     "en": "window with open wooden shutters"
+    },
+    {
+     "nome": "finestra-sbarre",
+     "en": "barred window, iron bars"
+    },
+    {
+     "nome": "feritoia",
+     "en": "narrow arrow slit in thick stone"
+    },
+    {
+     "nome": "vetrata",
+     "en": "stained glass window, colored panes"
+    },
+    {
+     "nome": "finestra-rotta",
+     "en": "broken window, shattered glass on the sill"
+    },
+    {
+     "nome": "botola",
+     "en": "closed wooden trapdoor with iron ring"
+    },
+    {
+     "nome": "botola",
+     "en": "open wooden trapdoor showing a dark hole and ladder"
+    },
+    {
+     "nome": "botola-ferro",
+     "en": "iron hatch with rivets"
+    },
+    {
+     "nome": "scappatoia",
+     "en": "escape hole: small crawl tunnel opening in the floor"
+    },
+    {
+     "nome": "tombino",
+     "en": "round iron manhole cover"
+    },
+    {
+     "nome": "grata",
+     "en": "square iron sewer grate over darkness"
+    }
+   ]
+  },
+  {
+   "codice": "A3",
+   "tipo": "oggetti",
+   "gruppo": "Elementi dei tracciati",
+   "griglia": [
+    4,
+    3
+   ],
+   "formato": "1536x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "pietra-muretto",
+     "en": "single flat dry-stone wall stone"
+    },
+    {
+     "nome": "pietra-muretto",
+     "en": "single rounded fieldstone"
+    },
+    {
+     "nome": "pietra-muretto",
+     "en": "single angular grey stone"
+    },
+    {
+     "nome": "pietra-muretto",
+     "en": "single mossy stone"
+    },
+    {
+     "nome": "paletto",
+     "en": "wooden fence post, round top"
+    },
+    {
+     "nome": "asse-staccionata",
+     "en": "weathered fence rail plank"
+    },
+    {
+     "nome": "steccato",
+     "en": "short segment of white picket fence"
+    },
+    {
+     "nome": "cespuglio-siepe",
+     "en": "trimmed hedge chunk, dense boxwood"
+    },
+    {
+     "nome": "cespuglio-siepe",
+     "en": "wild hedge chunk with small leaves"
+    },
+    {
+     "nome": "pietra-guado",
+     "en": "flat stepping stone"
+    },
+    {
+     "nome": "pietra-guado",
+     "en": "round stepping stone, wet"
+    },
+    {
+     "nome": "tronco-palizzata",
+     "en": "single sharpened palisade log top"
+    }
+   ]
+  },
+  {
+   "codice": "A4",
+   "tipo": "oggetti",
+   "gruppo": "Rovine e massi",
+   "griglia": [
+    4,
+    3
+   ],
+   "formato": "1536x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "macerie",
+     "en": "pile of stone rubble and broken beams"
+    },
+    {
+     "nome": "macerie",
+     "en": "scattered broken bricks"
+    },
+    {
+     "nome": "macerie",
+     "en": "collapsed wall chunk with mortar"
+    },
+    {
+     "nome": "rovina-muro",
+     "en": "short ruined wall fragment, mossy"
+    },
+    {
+     "nome": "rovina-muro",
+     "en": "L-shaped ruined wall corner"
+    },
+    {
+     "nome": "colonna",
+     "en": "stone column with round capital, chipped"
+    },
+    {
+     "nome": "colonna-rotta",
+     "en": "broken column stump with fallen drum"
+    },
+    {
+     "nome": "obelisco",
+     "en": "carved stone obelisk"
+    },
+    {
+     "nome": "masso",
+     "en": "granite boulder with moss on one side"
+    },
+    {
+     "nome": "masso",
+     "en": "flat grey boulder, cracked"
+    },
+    {
+     "nome": "masso",
+     "en": "tall jagged rock"
+    },
+    {
+     "nome": "rocce",
+     "en": "cluster of three rocks"
+    }
+   ]
+  },
+  {
+   "codice": "S1",
+   "tipo": "oggetti",
+   "gruppo": "Scale e dislivelli",
+   "griglia": [
+    3,
+    2
+   ],
+   "formato": "1536x1024",
+   "nota": "Oggetti grandi (2×2 o più caselle).",
+   "voci": [
+    {
+     "nome": "scala-pietra",
+     "en": "straight stone staircase going down, steps narrowing toward the bottom"
+    },
+    {
+     "nome": "scala-legno",
+     "en": "straight wooden staircase with handrail"
+    },
+    {
+     "nome": "scala-chiocciola",
+     "en": "spiral stone staircase"
+    },
+    {
+     "nome": "scala-pioli",
+     "en": "wooden ladder against a ledge"
+    },
+    {
+     "nome": "voragine",
+     "en": "collapsed floor hole into darkness, broken edges"
+    },
+    {
+     "nome": "fossa",
+     "en": "deep square pit with spikes at the bottom"
+    }
+   ]
+  },
+  {
+   "codice": "S2",
+   "tipo": "oggetti",
+   "gruppo": "Acqua e ponti",
+   "griglia": [
+    3,
+    2
+   ],
+   "formato": "1536x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "pozzo",
+     "en": "round stone well with wooden roof beam and bucket"
+    },
+    {
+     "nome": "fontana",
+     "en": "town fountain, stone basin with water"
+    },
+    {
+     "nome": "ponte-legno",
+     "en": "wooden plank bridge section with rope rails"
+    },
+    {
+     "nome": "ponte-pietra",
+     "en": "arched stone bridge section with parapets"
+    },
+    {
+     "nome": "molo",
+     "en": "wooden pier section on posts"
+    },
+    {
+     "nome": "barca",
+     "en": "small wooden rowboat with oars"
+    }
+   ]
+  },
+  {
+   "codice": "S3",
+   "tipo": "oggetti",
+   "gruppo": "Luoghi e monumenti",
+   "griglia": [
+    3,
+    2
+   ],
+   "formato": "1536x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "altare",
+     "en": "stone altar with candles and cloth"
+    },
+    {
+     "nome": "statua",
+     "en": "stone statue of a robed figure seen from above"
+    },
+    {
+     "nome": "cerchio-pietre",
+     "en": "small standing stone circle"
+    },
+    {
+     "nome": "bancarella",
+     "en": "market stall with striped awning"
+    },
+    {
+     "nome": "tenda",
+     "en": "canvas camping tent"
+    },
+    {
+     "nome": "padiglione",
+     "en": "large round festival pavilion tent"
+    }
+   ]
+  },
+  {
+   "codice": "S4",
+   "tipo": "oggetti",
+   "gruppo": "Cripta e cimitero (grandi)",
+   "griglia": [
+    3,
+    2
+   ],
+   "formato": "1536x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "sarcofago",
+     "en": "closed stone sarcophagus with carved lid"
+    },
+    {
+     "nome": "sarcofago",
+     "en": "open sarcophagus, lid pushed aside, bones inside"
+    },
+    {
+     "nome": "loculi",
+     "en": "wall of burial niches seen from above, as a thick wall strip with openings"
+    },
+    {
+     "nome": "tomba",
+     "en": "stone tomb slab with engraved cross pattern"
+    },
+    {
+     "nome": "fossa-aperta",
+     "en": "open grave with dirt mound"
+    },
+    {
+     "nome": "mausoleo",
+     "en": "small mausoleum roof seen from above"
+    }
+   ]
+  },
+  {
+   "codice": "S5",
+   "tipo": "oggetti",
+   "gruppo": "Cripta e cimitero (piccoli)",
+   "griglia": [
+    4,
+    3
+   ],
+   "formato": "1536x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "lapide",
+     "en": "rounded headstone"
+    },
+    {
+     "nome": "lapide",
+     "en": "cracked headstone with moss"
+    },
+    {
+     "nome": "lapide",
+     "en": "stone cross grave marker"
+    },
+    {
+     "nome": "bara",
+     "en": "closed wooden coffin"
+    },
+    {
+     "nome": "bara",
+     "en": "open coffin with skeleton"
+    },
+    {
+     "nome": "ossa",
+     "en": "scattered bones"
+    },
+    {
+     "nome": "teschio",
+     "en": "single human skull"
+    },
+    {
+     "nome": "ossario",
+     "en": "pile of skulls and bones"
+    },
+    {
+     "nome": "urna",
+     "en": "funeral urn"
+    },
+    {
+     "nome": "gabbia",
+     "en": "hanging iron cage, empty"
+    },
+    {
+     "nome": "candele",
+     "en": "cluster of melted candles"
+    },
+    {
+     "nome": "corona-funebre",
+     "en": "wreath of dried flowers"
+    }
+   ]
+  },
+  {
+   "codice": "S6",
+   "tipo": "oggetti",
+   "gruppo": "Esterni e viaggio (grandi)",
+   "griglia": [
+    3,
+    2
+   ],
+   "formato": "1536x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "carro",
+     "en": "covered wagon with canvas top, 2×3 m"
+    },
+    {
+     "nome": "carretto",
+     "en": "two-wheeled handcart with goods"
+    },
+    {
+     "nome": "carro-fieno",
+     "en": "open hay cart"
+    },
+    {
+     "nome": "pagliaio",
+     "en": "large haystack"
+    },
+    {
+     "nome": "falo",
+     "en": "large campfire ring with logs, burning"
+    },
+    {
+     "nome": "accampamento",
+     "en": "bedrolls around a small fire pit"
+    }
+   ]
+  },
+  {
+   "codice": "S7",
+   "tipo": "oggetti",
+   "gruppo": "Esterni e viaggio (medi)",
+   "griglia": [
+    4,
+    3
+   ],
+   "formato": "1536x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "catasta-legna",
+     "en": "stacked firewood"
+    },
+    {
+     "nome": "fieno",
+     "en": "square hay bale"
+    },
+    {
+     "nome": "fieno",
+     "en": "round hay bale"
+    },
+    {
+     "nome": "abbeveratoio",
+     "en": "wooden water trough"
+    },
+    {
+     "nome": "spaventapasseri",
+     "en": "scarecrow seen from above"
+    },
+    {
+     "nome": "cartello",
+     "en": "wooden signpost with arrows"
+    },
+    {
+     "nome": "treppiede",
+     "en": "cooking pot on a tripod over embers"
+    },
+    {
+     "nome": "giaciglio",
+     "en": "rolled bedroll"
+    },
+    {
+     "nome": "incudine",
+     "en": "iron anvil on a stump"
+    },
+    {
+     "nome": "carriola",
+     "en": "wooden wheelbarrow"
+    },
+    {
+     "nome": "pozzo-secchio",
+     "en": "bucket with rope"
+    },
+    {
+     "nome": "stendardo",
+     "en": "banner pole with flag"
+    }
+   ]
+  },
+  {
+   "codice": "N1",
+   "tipo": "oggetti",
+   "gruppo": "Alberi (chiome)",
+   "griglia": [
+    3,
+    2
+   ],
+   "formato": "1536x1024",
+   "nota": "Le chiome si sovrappongono per fare i boschi fitti.",
+   "voci": [
+    {
+     "nome": "albero",
+     "en": "broad oak canopy, round and irregular, detailed leaves"
+    },
+    {
+     "nome": "albero",
+     "en": "beech canopy, lighter green"
+    },
+    {
+     "nome": "albero",
+     "en": "dark dense canopy"
+    },
+    {
+     "nome": "albero-grande",
+     "en": "huge ancient tree canopy, overlapping branches"
+    },
+    {
+     "nome": "albero-autunno",
+     "en": "autumn canopy, orange and red"
+    },
+    {
+     "nome": "salice",
+     "en": "weeping willow canopy"
+    }
+   ]
+  },
+  {
+   "codice": "N2",
+   "tipo": "oggetti",
+   "gruppo": "Alberi e tronchi",
+   "griglia": [
+    3,
+    2
+   ],
+   "formato": "1536x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "pino",
+     "en": "pine tree seen from above, star-shaped needles"
+    },
+    {
+     "nome": "pino",
+     "en": "tall fir, dark green"
+    },
+    {
+     "nome": "albero-morto",
+     "en": "dead bare tree, twisted branches"
+    },
+    {
+     "nome": "palma",
+     "en": "palm tree crown"
+    },
+    {
+     "nome": "tronco-caduto",
+     "en": "fallen mossy log"
+    },
+    {
+     "nome": "ceppo",
+     "en": "tree stump with roots"
+    }
+   ]
+  },
+  {
+   "codice": "N3",
+   "tipo": "oggetti",
+   "gruppo": "Cespugli e piante",
+   "griglia": [
+    4,
+    3
+   ],
+   "formato": "1536x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "cespuglio",
+     "en": "low dense bush with a few red berries"
+    },
+    {
+     "nome": "cespuglio",
+     "en": "round leafy bush"
+    },
+    {
+     "nome": "cespuglio",
+     "en": "flowering bush, pink blossoms"
+    },
+    {
+     "nome": "rovi",
+     "en": "thorny bramble patch"
+    },
+    {
+     "nome": "felci",
+     "en": "cluster of ferns"
+    },
+    {
+     "nome": "canneto",
+     "en": "reed bed clump"
+    },
+    {
+     "nome": "ninfee",
+     "en": "lily pads with a white flower"
+    },
+    {
+     "nome": "ninfee",
+     "en": "lily pads cluster"
+    },
+    {
+     "nome": "fungo-gigante",
+     "en": "giant mushroom cap"
+    },
+    {
+     "nome": "cristalli",
+     "en": "cluster of glowing cave crystals"
+    },
+    {
+     "nome": "stalagmite",
+     "en": "stalagmite cluster"
+    },
+    {
+     "nome": "radici",
+     "en": "gnarled exposed roots"
+    }
+   ]
+  },
+  {
+   "codice": "O1",
+   "tipo": "oggetti",
+   "gruppo": "Fiori (da spargere)",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "fiore",
+     "en": "small red poppy"
+    },
+    {
+     "nome": "fiore",
+     "en": "yellow buttercup cluster"
+    },
+    {
+     "nome": "fiore",
+     "en": "white daisy cluster"
+    },
+    {
+     "nome": "fiore",
+     "en": "blue cornflower"
+    },
+    {
+     "nome": "fiore",
+     "en": "purple lavender sprig"
+    },
+    {
+     "nome": "fiore",
+     "en": "pink wild rose"
+    },
+    {
+     "nome": "fiore",
+     "en": "orange marigold"
+    },
+    {
+     "nome": "fiore",
+     "en": "white clover patch"
+    },
+    {
+     "nome": "fiore",
+     "en": "bluebells"
+    },
+    {
+     "nome": "fiore",
+     "en": "violet pansy"
+    },
+    {
+     "nome": "fiore",
+     "en": "yellow dandelion"
+    },
+    {
+     "nome": "fiore",
+     "en": "red tulip"
+    },
+    {
+     "nome": "fiore",
+     "en": "foxglove spike, purple"
+    },
+    {
+     "nome": "fiore",
+     "en": "forget-me-nots"
+    },
+    {
+     "nome": "fiore",
+     "en": "white lily"
+    },
+    {
+     "nome": "fiore",
+     "en": "tiny mixed wildflower patch"
+    }
+   ]
+  },
+  {
+   "codice": "O2",
+   "tipo": "oggetti",
+   "gruppo": "Erba, sassi, foglie, funghi",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "ciuffo",
+     "en": "tuft of tall grass"
+    },
+    {
+     "nome": "ciuffo",
+     "en": "short grass tuft"
+    },
+    {
+     "nome": "ciuffo",
+     "en": "dry grass tuft"
+    },
+    {
+     "nome": "ciuffo",
+     "en": "clover tuft"
+    },
+    {
+     "nome": "sasso",
+     "en": "small pebble"
+    },
+    {
+     "nome": "sasso",
+     "en": "flat pebble pair"
+    },
+    {
+     "nome": "sasso",
+     "en": "mossy stone"
+    },
+    {
+     "nome": "sasso",
+     "en": "pebble cluster"
+    },
+    {
+     "nome": "foglie",
+     "en": "scattered autumn leaves"
+    },
+    {
+     "nome": "foglie",
+     "en": "green fallen leaves"
+    },
+    {
+     "nome": "rametti",
+     "en": "dry twigs"
+    },
+    {
+     "nome": "pigne",
+     "en": "pine cones"
+    },
+    {
+     "nome": "fungo",
+     "en": "red toadstool with white spots"
+    },
+    {
+     "nome": "fungo",
+     "en": "cluster of brown mushrooms"
+    },
+    {
+     "nome": "fungo",
+     "en": "pale glowing mushrooms"
+    },
+    {
+     "nome": "muschio",
+     "en": "moss patch"
+    }
+   ]
+  },
+  {
+   "codice": "O3",
+   "tipo": "oggetti",
+   "gruppo": "Arredi: sedute e tavoli",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "sedia",
+     "en": "wooden chair"
+    },
+    {
+     "nome": "sedia",
+     "en": "padded armchair"
+    },
+    {
+     "nome": "sgabello",
+     "en": "round stool"
+    },
+    {
+     "nome": "panca",
+     "en": "long narrow wooden bench"
+    },
+    {
+     "nome": "tavolo",
+     "en": "rectangular tavern table with tankards and a candle"
+    },
+    {
+     "nome": "tavolo",
+     "en": "round wooden table"
+    },
+    {
+     "nome": "tavolo",
+     "en": "long feast table with food"
+    },
+    {
+     "nome": "tavolino",
+     "en": "small side table"
+    },
+    {
+     "nome": "trono",
+     "en": "carved wooden throne"
+    },
+    {
+     "nome": "scrivania",
+     "en": "writing desk with papers and quill"
+    },
+    {
+     "nome": "banco",
+     "en": "workbench with tools"
+    },
+    {
+     "nome": "leggio",
+     "en": "reading lectern with open book"
+    },
+    {
+     "nome": "sedia",
+     "en": "broken chair on its side"
+    },
+    {
+     "nome": "panca",
+     "en": "church pew"
+    },
+    {
+     "nome": "tavolo",
+     "en": "overturned table"
+    },
+    {
+     "nome": "sgabello",
+     "en": "three-legged milking stool"
+    }
+   ]
+  },
+  {
+   "codice": "O4",
+   "tipo": "oggetti",
+   "gruppo": "Arredi: letti e mobili",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "letto",
+     "en": "single wooden bed, pillow and red wool blanket"
+    },
+    {
+     "nome": "letto",
+     "en": "single bed, blue blanket"
+    },
+    {
+     "nome": "letto",
+     "en": "double bed with canopy posts"
+    },
+    {
+     "nome": "letto",
+     "en": "straw pallet on the floor"
+    },
+    {
+     "nome": "armadio",
+     "en": "tall wooden wardrobe"
+    },
+    {
+     "nome": "cassettiera",
+     "en": "chest of drawers"
+    },
+    {
+     "nome": "scaffale",
+     "en": "shelf with jars and bottles"
+    },
+    {
+     "nome": "libreria",
+     "en": "bookcase full of books"
+    },
+    {
+     "nome": "forziere",
+     "en": "closed iron-bound chest"
+    },
+    {
+     "nome": "baule",
+     "en": "travel trunk"
+    },
+    {
+     "nome": "culla",
+     "en": "wooden cradle"
+    },
+    {
+     "nome": "specchio",
+     "en": "standing mirror"
+    },
+    {
+     "nome": "paravento",
+     "en": "folding screen"
+    },
+    {
+     "nome": "rastrelliera",
+     "en": "weapon rack with spears and swords"
+    },
+    {
+     "nome": "manichino",
+     "en": "armor stand with plate armor"
+    },
+    {
+     "nome": "vasca",
+     "en": "wooden bathtub with water"
+    }
+   ]
+  },
+  {
+   "codice": "O5",
+   "tipo": "oggetti",
+   "gruppo": "Tappeti e tessuti",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "tappeto",
+     "en": "red oriental rug with fringes"
+    },
+    {
+     "nome": "tappeto",
+     "en": "blue oriental rug"
+    },
+    {
+     "nome": "tappeto",
+     "en": "green rug"
+    },
+    {
+     "nome": "tappeto",
+     "en": "round woven rug"
+    },
+    {
+     "nome": "tappeto",
+     "en": "bear skin rug"
+    },
+    {
+     "nome": "tappeto",
+     "en": "long runner carpet"
+    },
+    {
+     "nome": "tappeto",
+     "en": "worn patchwork rug"
+    },
+    {
+     "nome": "tappeto",
+     "en": "purple royal carpet with gold trim"
+    },
+    {
+     "nome": "cuscini",
+     "en": "floor cushions"
+    },
+    {
+     "nome": "coperta",
+     "en": "folded blanket"
+    },
+    {
+     "nome": "telo",
+     "en": "canvas tarp"
+    },
+    {
+     "nome": "arazzo",
+     "en": "fallen tapestry"
+    },
+    {
+     "nome": "stuoia",
+     "en": "straw mat"
+    },
+    {
+     "nome": "pelliccia",
+     "en": "wolf pelt"
+    },
+    {
+     "nome": "bandiera",
+     "en": "folded flag"
+    },
+    {
+     "nome": "amaca",
+     "en": "hammock"
+    }
+   ]
+  },
+  {
+   "codice": "O6",
+   "tipo": "oggetti",
+   "gruppo": "Cucina e cibo",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "pentola",
+     "en": "cooking pot"
+    },
+    {
+     "nome": "calderone",
+     "en": "iron cauldron with stew"
+    },
+    {
+     "nome": "padella",
+     "en": "frying pan with eggs"
+    },
+    {
+     "nome": "piatti",
+     "en": "stack of plates"
+    },
+    {
+     "nome": "boccali",
+     "en": "tankards of ale"
+    },
+    {
+     "nome": "brocca",
+     "en": "clay jug"
+    },
+    {
+     "nome": "pane",
+     "en": "loaves of bread on a board"
+    },
+    {
+     "nome": "formaggio",
+     "en": "wheel of cheese"
+    },
+    {
+     "nome": "cesto-mele",
+     "en": "basket of apples"
+    },
+    {
+     "nome": "cesto-pesce",
+     "en": "basket of fish"
+    },
+    {
+     "nome": "prosciutto",
+     "en": "hanging ham"
+    },
+    {
+     "nome": "tagliere",
+     "en": "cutting board with knife and vegetables"
+    },
+    {
+     "nome": "zangola",
+     "en": "butter churn"
+    },
+    {
+     "nome": "vasetti",
+     "en": "spice jars"
+    },
+    {
+     "nome": "forno",
+     "en": "clay bread oven"
+    },
+    {
+     "nome": "vino",
+     "en": "bottles of wine"
+    }
+   ]
+  },
+  {
+   "codice": "O7",
+   "tipo": "oggetti",
+   "gruppo": "Luci",
+   "griglia": [
+    4,
+    3
+   ],
+   "formato": "1536x1024",
+   "nota": "Nessun alone di luce: lo aggiunge l'Atelier.",
+   "voci": [
+    {
+     "nome": "lanterna",
+     "en": "small iron lantern, lit, flame visible"
+    },
+    {
+     "nome": "candela",
+     "en": "single candle on a holder"
+    },
+    {
+     "nome": "candeliere",
+     "en": "three-armed candelabra"
+    },
+    {
+     "nome": "lampadario",
+     "en": "iron chandelier with candles"
+    },
+    {
+     "nome": "torcia",
+     "en": "wall torch in a sconce"
+    },
+    {
+     "nome": "braciere",
+     "en": "round iron brazier with glowing coals"
+    },
+    {
+     "nome": "lampada",
+     "en": "oil lamp"
+    },
+    {
+     "nome": "fuoco",
+     "en": "small campfire"
+    },
+    {
+     "nome": "lampione",
+     "en": "street lamp post"
+    },
+    {
+     "nome": "braciere",
+     "en": "tall tripod fire bowl"
+    },
+    {
+     "nome": "cristallo",
+     "en": "glowing magic crystal"
+    },
+    {
+     "nome": "candele",
+     "en": "cluster of candles on the floor"
+    }
+   ]
+  },
+  {
+   "codice": "O8",
+   "tipo": "oggetti",
+   "gruppo": "Bottega e fucina",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "incudine",
+     "en": "anvil"
+    },
+    {
+     "nome": "forgia",
+     "en": "forge with glowing coals"
+    },
+    {
+     "nome": "mola",
+     "en": "grindstone"
+    },
+    {
+     "nome": "banco",
+     "en": "carpenter bench"
+    },
+    {
+     "nome": "attrezzi",
+     "en": "tool rack with hammers and tongs"
+    },
+    {
+     "nome": "secchio",
+     "en": "water bucket"
+    },
+    {
+     "nome": "cavalletto",
+     "en": "sawhorse"
+    },
+    {
+     "nome": "telaio",
+     "en": "weaving loom"
+    },
+    {
+     "nome": "arcolaio",
+     "en": "spinning wheel"
+    },
+    {
+     "nome": "tornio",
+     "en": "pottery wheel"
+    },
+    {
+     "nome": "vasi",
+     "en": "clay pots"
+    },
+    {
+     "nome": "sacco-carbone",
+     "en": "coal sack"
+    },
+    {
+     "nome": "lingotti",
+     "en": "stack of iron ingots"
+    },
+    {
+     "nome": "armi",
+     "en": "pile of swords and axes"
+    },
+    {
+     "nome": "scudi",
+     "en": "stack of shields"
+    },
+    {
+     "nome": "botte-acqua",
+     "en": "quenching barrel"
+    }
+   ]
+  },
+  {
+   "codice": "O9",
+   "tipo": "oggetti",
+   "gruppo": "Magia e biblioteca",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "libri",
+     "en": "stack of books"
+    },
+    {
+     "nome": "libri",
+     "en": "open spellbook"
+    },
+    {
+     "nome": "pergamene",
+     "en": "scrolls and quill"
+    },
+    {
+     "nome": "alambicco",
+     "en": "alchemy table with glassware"
+    },
+    {
+     "nome": "pozione",
+     "en": "red potion bottle"
+    },
+    {
+     "nome": "pozione",
+     "en": "blue potion bottle"
+    },
+    {
+     "nome": "pozione",
+     "en": "green potion bottle"
+    },
+    {
+     "nome": "pozioni",
+     "en": "rack of potions"
+    },
+    {
+     "nome": "sfera",
+     "en": "crystal ball on a stand"
+    },
+    {
+     "nome": "globo",
+     "en": "globe on a stand"
+    },
+    {
+     "nome": "telescopio",
+     "en": "brass telescope"
+    },
+    {
+     "nome": "mappa",
+     "en": "table with a map and compass"
+    },
+    {
+     "nome": "calderone",
+     "en": "bubbling magic cauldron"
+    },
+    {
+     "nome": "teschio-candela",
+     "en": "skull with candle"
+    },
+    {
+     "nome": "cerchio-runico",
+     "en": "glowing rune circle on the floor"
+    },
+    {
+     "nome": "specchio-magico",
+     "en": "ornate magic mirror"
+    }
+   ]
+  },
+  {
+   "codice": "O10",
+   "tipo": "oggetti",
+   "gruppo": "Tesori e bottino",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "monete",
+     "en": "small pile of gold coins"
+    },
+    {
+     "nome": "monete",
+     "en": "large heap of gold coins"
+    },
+    {
+     "nome": "monete",
+     "en": "scattered silver coins"
+    },
+    {
+     "nome": "forziere",
+     "en": "open treasure chest full of gold"
+    },
+    {
+     "nome": "gemme",
+     "en": "pile of gems"
+    },
+    {
+     "nome": "calici",
+     "en": "golden goblets"
+    },
+    {
+     "nome": "corona",
+     "en": "jeweled crown"
+    },
+    {
+     "nome": "borsa",
+     "en": "coin pouch"
+    },
+    {
+     "nome": "spada",
+     "en": "longsword"
+    },
+    {
+     "nome": "scudo",
+     "en": "round wooden shield"
+    },
+    {
+     "nome": "arco-arma",
+     "en": "longbow and quiver"
+    },
+    {
+     "nome": "chiave",
+     "en": "large iron key"
+    },
+    {
+     "nome": "idolo",
+     "en": "golden idol"
+    },
+    {
+     "nome": "portagioie",
+     "en": "jewelry box"
+    },
+    {
+     "nome": "ascia",
+     "en": "battle axe"
+    },
+    {
+     "nome": "elmo",
+     "en": "steel helmet"
+    }
+   ]
+  },
+  {
+   "codice": "O11",
+   "tipo": "oggetti",
+   "gruppo": "Magazzino e mercato",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "cassa",
+     "en": "wooden crate with iron corners"
+    },
+    {
+     "nome": "cassa",
+     "en": "open crate with straw"
+    },
+    {
+     "nome": "casse",
+     "en": "stack of crates"
+    },
+    {
+     "nome": "barile",
+     "en": "wooden barrel, round lid with iron hoops"
+    },
+    {
+     "nome": "barile",
+     "en": "barrel on its side"
+    },
+    {
+     "nome": "barili",
+     "en": "group of barrels"
+    },
+    {
+     "nome": "sacco",
+     "en": "grain sack"
+    },
+    {
+     "nome": "sacchi",
+     "en": "pile of sacks"
+    },
+    {
+     "nome": "cesto",
+     "en": "wicker basket"
+    },
+    {
+     "nome": "cesto",
+     "en": "basket of vegetables"
+    },
+    {
+     "nome": "anfora",
+     "en": "clay amphora"
+    },
+    {
+     "nome": "anfore",
+     "en": "group of amphorae"
+    },
+    {
+     "nome": "corda",
+     "en": "coiled rope"
+    },
+    {
+     "nome": "bancale",
+     "en": "wooden pallet"
+    },
+    {
+     "nome": "rete",
+     "en": "fishing net pile"
+    },
+    {
+     "nome": "bilancia",
+     "en": "merchant scale"
+    }
+   ]
+  },
+  {
+   "codice": "O12",
+   "tipo": "oggetti",
+   "gruppo": "Segrete e trappole",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "",
+   "voci": [
+    {
+     "nome": "catene",
+     "en": "wall chains with shackles"
+    },
+    {
+     "nome": "gabbia",
+     "en": "floor cage"
+    },
+    {
+     "nome": "trappola",
+     "en": "spike trap"
+    },
+    {
+     "nome": "trappola",
+     "en": "pressure plate"
+    },
+    {
+     "nome": "trappola",
+     "en": "bear trap"
+    },
+    {
+     "nome": "ceppi",
+     "en": "stocks"
+    },
+    {
+     "nome": "secchio",
+     "en": "slop bucket"
+    },
+    {
+     "nome": "paglia",
+     "en": "straw bedding"
+    },
+    {
+     "nome": "ragnatela",
+     "en": "large cobweb"
+    },
+    {
+     "nome": "ragnatela",
+     "en": "corner cobweb"
+    },
+    {
+     "nome": "ossa",
+     "en": "pile of bones"
+    },
+    {
+     "nome": "leva",
+     "en": "wall lever"
+    },
+    {
+     "nome": "macerie",
+     "en": "debris and broken planks"
+    },
+    {
+     "nome": "pozza",
+     "en": "puddle of water"
+    },
+    {
+     "nome": "fango-pozza",
+     "en": "mud puddle"
+    },
+    {
+     "nome": "melma",
+     "en": "green slime puddle"
+    }
+   ]
+  },
+  {
+   "codice": "O13",
+   "tipo": "oggetti",
+   "gruppo": "Decori (macchie)",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Semitrasparenti, da posare sul terreno.",
+   "voci": [
+    {
+     "nome": "sangue",
+     "en": "blood splatter"
+    },
+    {
+     "nome": "sangue",
+     "en": "blood pool"
+    },
+    {
+     "nome": "sangue",
+     "en": "blood drag trail"
+    },
+    {
+     "nome": "bruciatura",
+     "en": "scorch mark"
+    },
+    {
+     "nome": "bruciatura",
+     "en": "large burn mark"
+    },
+    {
+     "nome": "crepe",
+     "en": "floor cracks"
+    },
+    {
+     "nome": "crepe",
+     "en": "cracked crater"
+    },
+    {
+     "nome": "muschio-macchia",
+     "en": "moss stain"
+    },
+    {
+     "nome": "impronte",
+     "en": "muddy footprints"
+    },
+    {
+     "nome": "impronte",
+     "en": "animal tracks"
+    },
+    {
+     "nome": "foglie-macchia",
+     "en": "leaf litter patch"
+    },
+    {
+     "nome": "sabbia-macchia",
+     "en": "sand drift"
+    },
+    {
+     "nome": "neve-macchia",
+     "en": "snow patch"
+    },
+    {
+     "nome": "acqua-macchia",
+     "en": "water stain"
+    },
+    {
+     "nome": "olio",
+     "en": "oil spill"
+    },
+    {
+     "nome": "vino-macchia",
+     "en": "spilled wine"
+    }
+   ]
+  }
+ ],
+ "singoli": {
+  "creature": [
+   {
+    "nome": "goblin",
+    "en": "a goblin with a crude scimitar"
+   },
+   {
+    "nome": "orco",
+    "en": "an orc warrior with a greataxe"
+   },
+   {
+    "nome": "scheletro",
+    "en": "a skeleton with rusty sword and shield"
+   },
+   {
+    "nome": "zombi",
+    "en": "a shambling zombie"
+   },
+   {
+    "nome": "lupo",
+    "en": "a grey wolf"
+   },
+   {
+    "nome": "lupo-crudele",
+    "en": "a huge dire wolf"
+   },
+   {
+    "nome": "ragno-gigante",
+    "en": "a giant spider"
+   },
+   {
+    "nome": "troll",
+    "en": "a troll"
+   },
+   {
+    "nome": "ogre",
+    "en": "an ogre with a club"
+   },
+   {
+    "nome": "coboldo",
+    "en": "a kobold with a spear"
+   },
+   {
+    "nome": "bugbear",
+    "en": "a bugbear with a morningstar"
+   },
+   {
+    "nome": "gnoll",
+    "en": "a gnoll with a flail"
+   },
+   {
+    "nome": "bandito",
+    "en": "a human bandit with a dagger"
+   },
+   {
+    "nome": "cultista",
+    "en": "a hooded cultist"
+   },
+   {
+    "nome": "mago-oscuro",
+    "en": "a dark mage casting a spell"
+   },
+   {
+    "nome": "ghoul",
+    "en": "a ghoul"
+   },
+   {
+    "nome": "spettro",
+    "en": "a translucent wraith"
+   },
+   {
+    "nome": "orso",
+    "en": "a brown bear"
+   },
+   {
+    "nome": "cinghiale",
+    "en": "a wild boar"
+   },
+   {
+    "nome": "ratto-gigante",
+    "en": "a giant rat"
+   },
+   {
+    "nome": "mimic",
+    "en": "a mimic chest with teeth"
+   },
+   {
+    "nome": "cubo-gelatinoso",
+    "en": "a gelatinous cube"
+   },
+   {
+    "nome": "owlbear",
+    "en": "an owlbear"
+   },
+   {
+    "nome": "mantide",
+    "en": "a giant insect"
+   },
+   {
+    "nome": "elementale-fuoco",
+    "en": "a fire elemental"
+   },
+   {
+    "nome": "golem",
+    "en": "a stone golem"
+   },
+   {
+    "nome": "minotauro",
+    "en": "a minotaur with a greataxe"
+   },
+   {
+    "nome": "basilisco",
+    "en": "a basilisk"
+   },
+   {
+    "nome": "drago-giovane",
+    "en": "a young red dragon, wings spread"
+   },
+   {
+    "nome": "drago",
+    "en": "an adult dragon, wings spread, fills 4×4 squares"
+   }
+  ],
+  "personaggi": [
+   {
+    "nome": "guerriero",
+    "en": "a human fighter in plate armor with sword and shield"
+   },
+   {
+    "nome": "mago",
+    "en": "an elf wizard with staff and robes"
+   },
+   {
+    "nome": "ladro",
+    "en": "a halfling rogue with daggers and hood"
+   },
+   {
+    "nome": "chierico",
+    "en": "a dwarf cleric with warhammer and holy symbol"
+   },
+   {
+    "nome": "ranger",
+    "en": "a ranger with longbow and cloak"
+   },
+   {
+    "nome": "bardo",
+    "en": "a bard with a lute"
+   },
+   {
+    "nome": "paladino",
+    "en": "a paladin in shining armor"
+   },
+   {
+    "nome": "barbaro",
+    "en": "a barbarian with a greataxe"
+   },
+   {
+    "nome": "druido",
+    "en": "a druid with a wooden staff"
+   },
+   {
+    "nome": "stregone",
+    "en": "a sorcerer with glowing hands"
+   }
+  ]
+ }
+}
