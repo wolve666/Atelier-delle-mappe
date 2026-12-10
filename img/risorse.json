@@ -1,4 +1,24 @@
 {
   "terreni": {},
-  "oggetti": {}
+  "oggetti": {
+    "fiore": [
+      "oggetti/fiore-1.webp",
+      "oggetti/fiore-2.webp",
+      "oggetti/fiore-3.webp",
+      "oggetti/fiore-4.webp",
+      "oggetti/fiore-5.webp",
+      "oggetti/fiore-6.webp",
+      "oggetti/fiore-7.webp",
+      "oggetti/fiore-8.webp",
+      "oggetti/fiore-9.webp",
+      "oggetti/fiore-10.webp",
+      "oggetti/fiore-11.webp",
+      "oggetti/fiore-12.webp",
+      "oggetti/fiore-13.webp",
+      "oggetti/fiore-14.webp",
+      "oggetti/fiore-15.webp",
+      "oggetti/fiore-16.webp"
+    ]
+  },
+  "materiali": {}
 }
