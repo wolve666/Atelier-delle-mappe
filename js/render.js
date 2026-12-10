@@ -30,7 +30,26 @@ function creaTexture(ctx, id) {
   if (id === 5) { g.strokeStyle = 'rgba(20,18,16,.6)'; g.lineWidth = 1.5; for (let i = 0; i < 14; i++) { let x = R() * N, y = R() * N; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 4; k++) { x += -10 + R() * 20; y += -10 + R() * 20; g.lineTo(x, y); } g.stroke(); } }
   return ctx.createPattern(c, 'repeat');
 }
-const pattern = (ctx, id) => texture[id] || (texture[id] = creaTexture(ctx, id));
+// Immagini disegnate (img/risorse.json): se ci sono, sostituiscono i disegni procedurali.
+export const immagini = { terreni: {}, oggetti: {} };
+const caricaImg = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
+export async function caricaRisorse(base = 'img/') {
+  let elenco; try { elenco = await (await fetch(base + 'risorse.json', { cache: 'no-cache' })).json(); } catch (e) { return false; }
+  const T = TERRENI.map(t => t.chiave);
+  await Promise.all(Object.entries(elenco.terreni || {}).map(async ([k, f]) => { const i = await caricaImg(base + f); const id = T.indexOf(k); if (i && id > 0) immagini.terreni[id] = i; }));
+  await Promise.all(Object.entries(elenco.oggetti || {}).map(async ([k, fs]) => { const l = (await Promise.all([].concat(fs).map(f => caricaImg(base + f)))).filter(Boolean); if (l.length) immagini.oggetti[k] = l; }));
+  for (const k in texture) delete texture[k];
+  return true;
+}
+const CELLE_TEXTURE = 4; // un'immagine di terreno copre 4×4 caselle
+function pattern(ctx, id) {
+  if (texture[id]) return texture[id];
+  const img = immagini.terreni[id];
+  if (!img) return texture[id] = creaTexture(ctx, id);
+  const p = ctx.createPattern(img, 'repeat'), k = CELLA * CELLE_TEXTURE / img.width;
+  p.setTransform(new DOMMatrix().scale(k, k));
+  return texture[id] = p;
+}
 
 // ---------- Terreno: maschere sfumate ----------
 // Ogni strato k copre le caselle con terreno >= k: gli strati bassi stanno sotto quelli alti.
@@ -99,6 +118,15 @@ export const raggioOggetto = o => (DIM[o.tipo]?.dim || 1) * (o.scala || 1) * CEL
 
 function disegnaOggetto(g, o) {
   const R = rng(o.var || 1), r = raggioOggetto(o);
+  const disegni = immagini.oggetti[o.tipo];
+  if (disegni) {
+    const img = disegni[(o.var || 0) % disegni.length];
+    // L'ombra non ruota con l'oggetto: la luce arriva sempre dall'alto a sinistra.
+    g.save(); g.translate(o.x * CELLA, o.y * CELLA);
+    g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = r * .25; g.shadowOffsetX = r * .12; g.shadowOffsetY = r * .16;
+    g.rotate((o.rot || 0) * Math.PI / 180); g.drawImage(img, -r, -r, 2 * r, 2 * r); g.restore();
+    return;
+  }
   g.save(); g.translate(o.x * CELLA, o.y * CELLA); g.rotate((o.rot || 0) * Math.PI / 180);
   g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 8; g.shadowOffsetX = 3; g.shadowOffsetY = 4;
   switch (o.tipo) {

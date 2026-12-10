@@ -1,7 +1,7 @@
 // Atelier delle Mappe · editor della Scena.
 import { TERRENI, OGGETTI, creaScena, valida, daGrimorio, ridimensiona, uid } from '../ponte/scena.js';
 import { apriCanale } from '../ponte/canale.js';
-import { CELLA, COLORI, disegna, disegnaTerreno, raggioOggetto, rng } from './render.js';
+import { CELLA, COLORI, disegna, disegnaTerreno, raggioOggetto, rng, caricaRisorse } from './render.js';
 
 const $ = id => document.getElementById(id);
 const CHIAVE = 'atelier.v1', CHIAVE_GRIMORIO = 'grimorio-master-v1';
@@ -420,6 +420,7 @@ function scenaEsempio() {
 $('titolo').textContent = sc.nome;
 document.querySelector('#strumenti [data-s="mano"]').classList.add('on');
 aggiornaStoria(); opzioni(); ridimensionaTela(); centra(); salva();
+caricaRisorse().then(ok => { if (ok) { terrenoSporco = true; ridisegna(); } });
 tela.addEventListener('contextmenu', e => e.preventDefault());
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 window.__atelier = { get scena() { return sc; }, vista, opz, scegliStrumento: s => document.querySelector(`#strumenti [data-s="${s}"]`).click() };
