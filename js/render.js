@@ -1,5 +1,5 @@
 // Atelier · disegno della Scena su canvas.
-import { TERRENI, OGGETTI } from '../ponte/scena.js';
+import { TERRENI, OGGETTI, terreno } from '../ponte/scena.js';
 
 export const CELLA = 64; // pixel per casella nel mondo
 
@@ -15,6 +15,8 @@ export const COLORI = {
   3: { base: '#cdb27c', alt: '#dcc48f', bordo: '#a68a55' },
   4: { base: '#8c8478', alt: '#9a9285', bordo: '#5e574e' },
   5: { base: '#4d4742', alt: '#5e5750', bordo: '#1e1b19' },
+  6: { base: '#5e4a35', alt: '#6e573e', bordo: '#3f2f20' },
+  7: { base: '#7a5230', alt: '#8a5f38', bordo: '#3a2414' },
 };
 const texture = {};
 function creaTexture(ctx, id) {
@@ -27,6 +29,16 @@ function creaTexture(ctx, id) {
   if (id === 2) { g.strokeStyle = 'rgba(40,70,25,.55)'; g.lineWidth = 1.5; for (let i = 0; i < 70; i++) { const x = R() * N, y = R() * N; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 2 + R() * 4, y - 4 - R() * 5); g.stroke(); } }
   if (id === 3) { g.fillStyle = 'rgba(120,95,50,.35)'; for (let i = 0; i < 160; i++) g.fillRect(R() * N, R() * N, 1.5, 1.5); }
   if (id === 4) { g.strokeStyle = 'rgba(40,36,32,.55)'; g.lineWidth = 2; const s = CELLA / 2; for (let y = 0; y <= N; y += s) { g.beginPath(); g.moveTo(0, y); g.lineTo(N, y); g.stroke(); const off = (y / s) % 2 ? s / 2 : 0; for (let x = off; x <= N; x += s) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + s); g.stroke(); } } }
+  if (id === 6) { g.fillStyle = 'rgba(40,28,18,.35)'; for (let i = 0; i < 40; i++) { g.beginPath(); g.ellipse(R() * N, R() * N, 2 + R() * 4, 1.5 + R() * 3, R() * 3, 0, 7); g.fill(); } }
+  if (id === 7) {
+    const s = CELLA / 4; // assi larghe un quarto di casella, giunti sfalsati
+    for (let y = 0; y < N; y += s) {
+      const tono = R(); g.fillStyle = `rgba(${tono < .5 ? '60,35,15' : '150,100,55'},${.12 + R() * .15})`; g.fillRect(0, y, N, s);
+      g.strokeStyle = 'rgba(35,20,8,.75)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, y); g.lineTo(N, y); g.stroke();
+      const off = R() * CELLA; for (let x = off % CELLA; x < N; x += CELLA * (1 + Math.floor(R() * 2))) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + s); g.stroke(); }
+      g.strokeStyle = 'rgba(40,22,10,.18)'; g.lineWidth = 1; for (let k = 0; k < 3; k++) { const yy = y + 3 + R() * (s - 6); g.beginPath(); g.moveTo(0, yy); g.bezierCurveTo(N / 3, yy + R() * 3 - 1.5, 2 * N / 3, yy - R() * 3 + 1.5, N, yy); g.stroke(); }
+    }
+  }
   if (id === 5) { g.strokeStyle = 'rgba(20,18,16,.6)'; g.lineWidth = 1.5; for (let i = 0; i < 14; i++) { let x = R() * N, y = R() * N; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 4; k++) { x += -10 + R() * 20; y += -10 + R() * 20; g.lineTo(x, y); } g.stroke(); } }
   return ctx.createPattern(c, 'repeat');
 }
@@ -35,8 +47,7 @@ export const immagini = { terreni: {}, oggetti: {} };
 const caricaImg = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 export async function caricaRisorse(base = 'img/') {
   let elenco; try { elenco = await (await fetch(base + 'risorse.json', { cache: 'no-cache' })).json(); } catch (e) { return false; }
-  const T = TERRENI.map(t => t.chiave);
-  await Promise.all(Object.entries(elenco.terreni || {}).map(async ([k, f]) => { const i = await caricaImg(base + f); const id = T.indexOf(k); if (i && id > 0) immagini.terreni[id] = i; }));
+    await Promise.all(Object.entries(elenco.terreni || {}).map(async ([k, f]) => { const i = await caricaImg(base + f); const t = TERRENI.find(x => x.chiave === k); if (i && t && t.id) immagini.terreni[t.id] = i; }));
   await Promise.all(Object.entries(elenco.oggetti || {}).map(async ([k, fs]) => { const l = (await Promise.all([].concat(fs).map(f => caricaImg(base + f)))).filter(Boolean); if (l.length) immagini.oggetti[k] = l; }));
   for (const k in texture) delete texture[k];
   return true;
@@ -56,7 +67,8 @@ function pattern(ctx, id) {
 // I terreni naturali hanno bordi morbidi e irregolari (sfocatura + rumore + soglia),
 // il pavimento resta a caselle nette.
 const P = 16, PAD = 2; // pixel per casella nella maschera, caselle di margine
-const NETTI = new Set([4]);
+const NETTI = new Set(TERRENI.filter(t => t.netto).map(t => t.id));
+const rango = id => terreno(id)?.ordine ?? 0;
 function rumore(x, y, seme) {
   const h = (i, j) => { let n = Math.imul(i * 374761393 + j * 668265263 + seme * 1442695041, 1274126177); n ^= n >>> 13; return ((Math.imul(n, 1274126177) >>> 0) / 4294967296); };
   const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, sx = fx * fx * (3 - 2 * fx), sy = fy * fy * (3 - 2 * fy);
@@ -70,7 +82,7 @@ function maschera(sc, k) {
   for (let j = -PAD; j < h + PAD; j++) for (let i = -PAD; i < w + PAD; i++) {
     const x = Math.max(0, Math.min(w - 1, i)), y = Math.max(0, Math.min(h - 1, j));
     const t = sc.terreno[y * w + x];
-    if (NETTI.has(k) ? t === k : t >= k) g.fillRect((i + PAD) * P, (j + PAD) * P, P, P);
+    if (NETTI.has(k) ? t === k : rango(t) >= rango(k)) g.fillRect((i + PAD) * P, (j + PAD) * P, P, P);
   }
   const piena = document.createElement('canvas'); piena.width = w * P; piena.height = h * P;
   const bordo = document.createElement('canvas'); bordo.width = w * P; bordo.height = h * P;
@@ -102,8 +114,8 @@ export function disegnaTerreno(sc) {
   const c = document.createElement('canvas'); c.width = w * CELLA; c.height = h * CELLA;
   const g = c.getContext('2d');
   g.fillStyle = '#15121b'; g.fillRect(0, 0, c.width, c.height);
-  for (let k = 1; k < TERRENI.length; k++) {
-    if (!sc.terreno.some(t => t >= k)) continue;
+  for (const { id: k } of [...TERRENI].sort((a, b) => a.ordine - b.ordine)) {
+    if (!k || !sc.terreno.some(t => NETTI.has(k) ? t === k : rango(t) >= rango(k))) continue;
     const { piena, bordo } = maschera(sc, k), col = COLORI[k];
     if (k === 5) riempi(g, piena, 'rgba(0,0,0,.5)', 5, 7);
     riempi(g, piena, pattern(g, k));
@@ -113,7 +125,8 @@ export function disegnaTerreno(sc) {
 }
 
 // ---------- Oggetti ----------
-const DIM = Object.fromEntries(OGGETTI.map(o => [o.tipo, o]));
+const DIM = Object.fromEntries(OGGETTI.map(o => [o.tipo, o])), INFO = DIM;
+let SO = 1; // scala delle ombre: shadowBlur non segue lo zoom
 export const raggioOggetto = o => (DIM[o.tipo]?.dim || 1) * (o.scala || 1) * CELLA / 2;
 
 function disegnaOggetto(g, o) {
@@ -123,12 +136,12 @@ function disegnaOggetto(g, o) {
     const img = disegni[(o.var || 0) % disegni.length];
     // L'ombra non ruota con l'oggetto: la luce arriva sempre dall'alto a sinistra.
     g.save(); g.translate(o.x * CELLA, o.y * CELLA);
-    g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = r * .25; g.shadowOffsetX = r * .12; g.shadowOffsetY = r * .16;
+    g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = r * .25 * SO; g.shadowOffsetX = r * .12 * SO; g.shadowOffsetY = r * .16 * SO;
     g.rotate((o.rot || 0) * Math.PI / 180); g.drawImage(img, -r, -r, 2 * r, 2 * r); g.restore();
     return;
   }
   g.save(); g.translate(o.x * CELLA, o.y * CELLA); g.rotate((o.rot || 0) * Math.PI / 180);
-  g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 8; g.shadowOffsetX = 3; g.shadowOffsetY = 4;
+  g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 8 * SO; g.shadowOffsetX = 3 * SO; g.shadowOffsetY = 4 * SO;
   switch (o.tipo) {
     case 'albero': {
       const tinte = ['#2f5a24', '#3a6b2b', '#284d20'], base = tinte[Math.floor(R() * 3)];
@@ -160,6 +173,33 @@ function disegnaOggetto(g, o) {
     case 'colonna': {
       g.fillStyle = '#b9b2a6'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.shadowColor = 'transparent';
       g.strokeStyle = '#6e685e'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#d2ccc1'; g.beginPath(); g.arc(-r * .2, -r * .2, r * .45, 0, 7); g.fill(); break; }
+    case 'tappeto': {
+      const W = r, H = r * .68, tinte = ['#7a2f2a', '#2f4f6a', '#5a3d6b'], c = tinte[Math.floor(R() * 3)];
+      g.shadowColor = 'transparent'; g.fillStyle = c; g.fillRect(-W, -H, 2 * W, 2 * H);
+      g.strokeStyle = '#c9a35a'; g.lineWidth = 4; g.strokeRect(-W + 7, -H + 7, 2 * W - 14, 2 * H - 14);
+      g.lineWidth = 1.5; g.strokeRect(-W + 14, -H + 14, 2 * W - 28, 2 * H - 28);
+      g.beginPath(); g.ellipse(0, 0, W * .35, H * .45, 0, 0, 7); g.stroke();
+      g.strokeStyle = '#d9c9a0'; g.lineWidth = 1; for (let x = -W + 3; x < W; x += 4) { g.beginPath(); g.moveTo(x, -H); g.lineTo(x, -H - 5); g.moveTo(x, H); g.lineTo(x, H + 5); g.stroke(); }
+      const sf = g.createRadialGradient(0, 0, 0, 0, 0, W); sf.addColorStop(0, 'rgba(255,255,255,.08)'); sf.addColorStop(1, 'rgba(0,0,0,.25)'); g.fillStyle = sf; g.fillRect(-W, -H, 2 * W, 2 * H);
+      break; }
+    case 'panca': {
+      g.fillStyle = '#8a5a30'; g.fillRect(-r, -r * .2, 2 * r, r * .4); g.shadowColor = 'transparent';
+      g.strokeStyle = '#4a2c12'; g.lineWidth = 2; g.strokeRect(-r, -r * .2, 2 * r, r * .4); g.beginPath(); g.moveTo(-r, 0); g.lineTo(r, 0); g.stroke(); break; }
+    case 'letto': {
+      const W = r * .62, H = r;
+      g.fillStyle = '#6b4424'; g.fillRect(-W, -H, 2 * W, 2 * H); g.shadowColor = 'transparent';
+      g.fillStyle = '#e8dcc0'; g.fillRect(-W + 4, -H + 4, 2 * W - 8, 2 * H - 8);
+      g.fillStyle = '#f4ecd8'; g.fillRect(-W + 8, -H + 8, 2 * W - 16, H * .35);
+      const tinte = ['#8c2f2f', '#2f5a7a', '#4f6b2f'], c = tinte[Math.floor(R() * 3)]; g.fillStyle = c; g.fillRect(-W + 4, -H * .35, 2 * W - 8, H * 1.35 - 4);
+      g.fillStyle = 'rgba(255,255,255,.15)'; g.fillRect(-W + 4, -H * .35, 2 * W - 8, 5); g.strokeStyle = '#3a2410'; g.lineWidth = 2; g.strokeRect(-W, -H, 2 * W, 2 * H); break; }
+    case 'lanterna': {
+      g.fillStyle = '#2a2622'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.shadowColor = 'transparent';
+      const f = g.createRadialGradient(0, 0, 0, 0, 0, r * .8); f.addColorStop(0, '#fff6c8'); f.addColorStop(1, '#f0a040'); g.fillStyle = f; g.beginPath(); g.arc(0, 0, r * .7, 0, 7); g.fill(); break; }
+    case 'braciere': {
+      g.fillStyle = '#3a3532'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.shadowColor = 'transparent';
+      g.strokeStyle = '#1c1917'; g.lineWidth = 3; g.stroke();
+      const f = g.createRadialGradient(0, 0, 0, 0, 0, r * .8); f.addColorStop(0, '#ffe9a0'); f.addColorStop(.45, '#ff8a2a'); f.addColorStop(1, '#7a1e0e'); g.fillStyle = f; g.beginPath(); g.arc(0, 0, r * .78, 0, 7); g.fill();
+      g.fillStyle = 'rgba(30,20,15,.6)'; for (let i = 0; i < 7; i++) { g.beginPath(); g.arc((R() - .5) * r, (R() - .5) * r, r * .12, 0, 7); g.fill(); } break; }
     case 'tavolo': {
       g.fillStyle = '#9a6a3a'; g.fillRect(-r, -r * .6, 2 * r, 1.2 * r); g.shadowColor = 'transparent';
       g.strokeStyle = '#5a3a1a'; g.lineWidth = 3; g.strokeRect(-r, -r * .6, 2 * r, 1.2 * r);
@@ -187,33 +227,58 @@ export function disegna(ctx, sc, vista, cacheTerreno, stato) {
   ctx.strokeStyle = 'rgba(212,96,79,.8)'; ctx.lineWidth = 3;
   for (const k of sc.ostacoli) { const [x, y] = k.split(',').map(Number); ctx.fillStyle = 'rgba(156,51,40,.25)'; ctx.fillRect(x * S, y * S, S, S); ctx.beginPath(); ctx.moveTo(x * S + 10, y * S + 10); ctx.lineTo(x * S + S - 10, y * S + S - 10); ctx.moveTo(x * S + S - 10, y * S + 10); ctx.lineTo(x * S + 10, y * S + S - 10); ctx.stroke(); }
 
-  // Oggetti
-  for (const o of sc.oggetti) disegnaOggetto(ctx, o);
+  // Oggetti: prima quelli che stanno sotto (tappeti)
+  SO = vista.z * dpr;
+  for (const o of sc.oggetti) if (INFO[o.tipo]?.sotto) disegnaOggetto(ctx, o);
+  for (const o of sc.oggetti) if (!INFO[o.tipo]?.sotto) disegnaOggetto(ctx, o);
 
-  // Pareti e porte
-  ctx.lineCap = 'round';
+  // Pareti: un unico tracciato, con ombra morbida sul pavimento
+  const muri = new Path2D();
+  for (const p of sc.pareti) if (p.tipo !== 'porta') { const x0 = p.x * S, y0 = p.y * S; muri.moveTo(x0, y0); muri.lineTo(p.lato === 'n' ? x0 + S : x0, p.lato === 'n' ? y0 : y0 + S); }
+  ctx.save(); ctx.lineCap = 'square'; ctx.lineJoin = 'miter';
+  ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 22 * SO; ctx.strokeStyle = 'rgba(0,0,0,.5)'; ctx.lineWidth = 16; ctx.stroke(muri);
+  ctx.shadowColor = 'transparent';
+  ctx.strokeStyle = '#24180f'; ctx.lineWidth = 15; ctx.stroke(muri);
+  ctx.strokeStyle = '#6e5440'; ctx.lineWidth = 10; ctx.stroke(muri);
+  ctx.strokeStyle = 'rgba(214,180,135,.55)'; ctx.lineWidth = 2.5; ctx.stroke(muri);
+  ctx.restore();
   for (const p of sc.pareti) {
+    if (p.tipo !== 'porta') continue;
     const x0 = p.x * S, y0 = p.y * S, x1 = p.lato === 'n' ? x0 + S : x0, y1 = p.lato === 'n' ? y0 : y0 + S;
-    if (p.tipo === 'porta') {
-      ctx.save(); ctx.translate((x0 + x1) / 2, (y0 + y1) / 2); if (p.lato === 'o') ctx.rotate(Math.PI / 2);
-      ctx.strokeStyle = '#1b1612'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(-S / 2, 0); ctx.lineTo(-S * .32, 0); ctx.moveTo(S * .32, 0); ctx.lineTo(S / 2, 0); ctx.stroke();
-      if (p.aperta) { ctx.rotate(-Math.PI / 2.6); ctx.fillStyle = 'rgba(138,90,43,.55)'; ctx.fillRect(-S * .32, -4, S * .64, 8); }
-      else { ctx.fillStyle = '#8a5a2b'; ctx.fillRect(-S * .32, -6, S * .64, 12); ctx.strokeStyle = '#3a2410'; ctx.lineWidth = 2; ctx.strokeRect(-S * .32, -6, S * .64, 12); }
-      ctx.restore();
-    } else {
-      ctx.strokeStyle = '#1b1612'; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-      ctx.strokeStyle = '#6b625a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-    }
+    ctx.save(); ctx.translate((x0 + x1) / 2, (y0 + y1) / 2); if (p.lato === 'o') ctx.rotate(Math.PI / 2);
+    ctx.fillStyle = '#24180f'; ctx.fillRect(-S / 2 - 1, -7.5, S * .16, 15); ctx.fillRect(S * .34 + 1, -7.5, S * .16, 15); // stipiti
+    ctx.fillStyle = '#6e5440'; ctx.fillRect(-S / 2 + 1, -5, S * .14, 10); ctx.fillRect(S * .36 - 1, -5, S * .14, 10);
+    if (p.aperta) { ctx.translate(-S * .32, 0); ctx.rotate(-Math.PI / 2.3); ctx.fillStyle = '#8a5a2b'; ctx.fillRect(0, -3, S * .64, 6); ctx.strokeStyle = '#3a2410'; ctx.lineWidth = 1.5; ctx.strokeRect(0, -3, S * .64, 6); }
+    else { ctx.fillStyle = '#8a5a2b'; ctx.fillRect(-S * .34, -5, S * .68, 10); ctx.strokeStyle = '#3a2410'; ctx.lineWidth = 2; ctx.strokeRect(-S * .34, -5, S * .68, 10); ctx.beginPath(); ctx.moveTo(-S * .12, -5); ctx.lineTo(-S * .12, 5); ctx.moveTo(S * .12, -5); ctx.lineTo(S * .12, 5); ctx.stroke(); }
+    ctx.restore();
   }
 
-  // Pedine
+  // Luci calde
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w * S, h * S); ctx.clip(); ctx.globalCompositeOperation = 'lighter';
+  for (const o of sc.oggetti) {
+    const l = INFO[o.tipo]?.luce; if (!l) continue;
+    const x = o.x * S, y = o.y * S, rr = l * S, gr = ctx.createRadialGradient(x, y, 0, x, y, rr);
+    gr.addColorStop(0, 'rgba(255,170,70,.42)'); gr.addColorStop(.35, 'rgba(255,140,50,.18)'); gr.addColorStop(1, 'rgba(255,120,40,0)');
+    ctx.fillStyle = gr; ctx.fillRect(x - rr, y - rr, 2 * rr, 2 * rr);
+  }
+  ctx.restore();
+
+  // Pedine: anello colorato (blu giocatori, rosso creature), nome sotto, taglia in caselle
   for (const p of sc.pedine) {
     if (p.x == null) continue;
-    const cx = (p.x + .5) * S, cy = (p.y + .5) * S, gioc = p.tipo === 'giocatore';
-    ctx.fillStyle = gioc ? '#2b86b8' : '#9c3328'; ctx.strokeStyle = '#f1e8d4'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(cx, cy, S * .38, 0, 7); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.font = `700 ${S * .3}px "Alegreya Sans", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const t = p.taglia || 1, cx = (p.x + t / 2) * S, cy = (p.y + t / 2) * S, R0 = S * t * .42, gioc = p.tipo === 'giocatore';
+    const anello = gioc ? '#3b7fd6' : '#c8372d';
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 8 * SO; ctx.shadowOffsetY = 3 * SO;
+    ctx.fillStyle = anello; ctx.beginPath(); ctx.arc(cx, cy, R0, 0, 7); ctx.fill(); ctx.restore();
+    const f = ctx.createRadialGradient(cx - R0 * .3, cy - R0 * .3, 0, cx, cy, R0); f.addColorStop(0, gioc ? '#3d4f66' : '#5a3434'); f.addColorStop(1, '#1b1714');
+    ctx.fillStyle = f; ctx.beginPath(); ctx.arc(cx, cy, R0 - 5, 0, 7); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, R0, 0, 7); ctx.stroke();
+    ctx.fillStyle = '#f1e8d4'; ctx.font = `700 ${R0 * .7}px Almendra, Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText((p.nome || '?').split(/\s+/).map(s => s[0]).join('').slice(0, 2).toUpperCase(), cx, cy + 1);
+    const nome = p.nome || ''; ctx.font = `700 ${S * .2}px "Alegreya Sans", sans-serif`;
+    const lw = ctx.measureText(nome).width + 12, ly = cy + R0 + S * .06;
+    ctx.fillStyle = 'rgba(20,16,14,.78)'; ctx.beginPath(); ctx.roundRect(cx - lw / 2, ly - S * .02, lw, S * .26, S * .13); ctx.fill();
+    ctx.fillStyle = '#f1e8d4'; ctx.fillText(nome, cx, ly + S * .115);
   }
 
   // Selezione e anteprime
@@ -221,7 +286,7 @@ export function disegna(ctx, sc, vista, cacheTerreno, stato) {
     ctx.strokeStyle = '#e0b45a'; ctx.lineWidth = 3 / vista.z; ctx.setLineDash([8 / vista.z, 6 / vista.z]);
     const s = stato.sel;
     if (s.tipo === 'oggetto') { const r = raggioOggetto(s.o) + 6; ctx.beginPath(); ctx.arc(s.o.x * S, s.o.y * S, r, 0, 7); ctx.stroke(); }
-    if (s.tipo === 'pedina') { ctx.beginPath(); ctx.arc((s.o.x + .5) * S, (s.o.y + .5) * S, S * .48, 0, 7); ctx.stroke(); }
+    if (s.tipo === 'pedina') { const t = s.o.taglia || 1; ctx.beginPath(); ctx.arc((s.o.x + t / 2) * S, (s.o.y + t / 2) * S, S * t * .5, 0, 7); ctx.stroke(); }
     ctx.setLineDash([]);
   }
   if (stato.cursore) {

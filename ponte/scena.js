@@ -4,26 +4,36 @@
 export const FORMATO = 'scena';
 export const VERSIONE = 1;
 
-// Terreni: il numero è il codice salvato nella griglia, l'ordine è la priorità di disegno.
+// Terreni: id = codice salvato nella griglia (non cambia mai), ordine = chi sta sopra nel disegno.
+// netto = bordi dritti a caselle (costruito); gli altri hanno bordi naturali.
 export const TERRENI = [
-  { id: 0, chiave: 'vuoto',     nome: 'Vuoto' },
-  { id: 1, chiave: 'acqua',     nome: 'Acqua',     difficile: true },
-  { id: 2, chiave: 'prato',     nome: 'Prato' },
-  { id: 3, chiave: 'sabbia',    nome: 'Sabbia' },
-  { id: 4, chiave: 'pavimento', nome: 'Pavimento' },
-  { id: 5, chiave: 'roccia',    nome: 'Roccia',    blocca: true },
+  { id: 0, chiave: 'vuoto',     nome: 'Vuoto',     ordine: 0 },
+  { id: 1, chiave: 'acqua',     nome: 'Acqua',     ordine: 1, difficile: true },
+  { id: 6, chiave: 'terra',     nome: 'Terra',     ordine: 2 },
+  { id: 3, chiave: 'sabbia',    nome: 'Sabbia',    ordine: 3 },
+  { id: 2, chiave: 'prato',     nome: 'Prato',     ordine: 4 },
+  { id: 4, chiave: 'pavimento', nome: 'Pavimento', ordine: 5, netto: true },
+  { id: 7, chiave: 'legno',     nome: 'Legno',     ordine: 6, netto: true },
+  { id: 5, chiave: 'roccia',    nome: 'Roccia',    ordine: 7, blocca: true },
 ];
+export const terreno = id => TERRENI.find(t => t.id === id);
 
-// Oggetti: il tipo decide il disegno; dimensione in caselle, blocca = ostacolo al movimento.
+// Oggetti: il tipo decide il disegno; dimensione in caselle, blocca = ostacolo al movimento,
+// sotto = disegnato prima degli altri (tappeti), luce = raggio in caselle della luce calda.
 export const OGGETTI = [
   { tipo: 'albero',    nome: 'Albero',    dim: 1.6, blocca: true },
   { tipo: 'cespuglio', nome: 'Cespuglio', dim: 0.8 },
   { tipo: 'masso',     nome: 'Masso',     dim: 0.9, blocca: true },
+  { tipo: 'macerie',   nome: 'Macerie',   dim: 0.9 },
+  { tipo: 'tappeto',   nome: 'Tappeto',   dim: 2.0, sotto: true },
+  { tipo: 'tavolo',    nome: 'Tavolo',    dim: 1.2 },
+  { tipo: 'panca',     nome: 'Panca',     dim: 1.2 },
+  { tipo: 'letto',     nome: 'Letto',     dim: 1.4 },
   { tipo: 'cassa',     nome: 'Cassa',     dim: 0.7 },
   { tipo: 'barile',    nome: 'Barile',    dim: 0.6 },
   { tipo: 'colonna',   nome: 'Colonna',   dim: 0.8, blocca: true },
-  { tipo: 'tavolo',    nome: 'Tavolo',    dim: 1.2 },
-  { tipo: 'macerie',   nome: 'Macerie',   dim: 0.9 },
+  { tipo: 'lanterna',  nome: 'Lanterna',  dim: 0.4, luce: 3 },
+  { tipo: 'braciere',  nome: 'Braciere',  dim: 0.8, luce: 4.5 },
 ];
 
 export const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
@@ -87,6 +97,6 @@ export function daGrimorio(S) {
 // Scena → campi della mappa del Grimorio (per il ritorno delle posizioni, passo 2).
 export function versoGrimorio(sc) {
   const ob = new Set(sc.ostacoli);
-  sc.terreno.forEach((t, i) => { if (TERRENI[t]?.blocca) ob.add(`${i % sc.griglia.w},${Math.floor(i / sc.griglia.w)}`); });
+  sc.terreno.forEach((t, i) => { if (terreno(t)?.blocca) ob.add(`${i % sc.griglia.w},${Math.floor(i / sc.griglia.w)}`); });
   return { w: sc.griglia.w, h: sc.griglia.h, ob: [...ob] };
 }

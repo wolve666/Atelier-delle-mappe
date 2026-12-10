@@ -133,7 +133,7 @@ function oggettoSotto(p) {
   for (let i = sc.oggetti.length - 1; i >= 0; i--) { const o = sc.oggetti[i]; if (Math.hypot(o.x - p.x, o.y - p.y) * CELLA <= Math.max(raggioOggetto(o), CELLA * .3)) return o; }
   return null;
 }
-const pedinaSotto = p => sc.pedine.find(d => d.x === Math.floor(p.x) && d.y === Math.floor(p.y));
+const pedinaSotto = p => [...sc.pedine].reverse().find(d => d.x != null && p.x >= d.x && p.y >= d.y && p.x < d.x + (d.taglia || 1) && p.y < d.y + (d.taglia || 1));
 
 // ---------- Gesti ----------
 const dita = new Map();
@@ -250,7 +250,7 @@ function muoviStrumento(p, e) {
     case 'seleziona':
       if (!g.presa) { trascinaVista(e); break; }
       if (stato.sel.tipo === 'oggetto') { stato.sel.o.x = +(p.x + g.presa.dx).toFixed(3); stato.sel.o.y = +(p.y + g.presa.dy).toFixed(3); }
-      else { const x = Math.floor(p.x), y = Math.floor(p.y); if (dentro(x, y)) { stato.sel.o.x = x; stato.sel.o.y = y; } }
+      else { const t = stato.sel.o.taglia || 1, x = Math.round(p.x + g.presa.dx), y = Math.round(p.y + g.presa.dy); if (dentro(x, y) && dentro(x + t - 1, y + t - 1)) { stato.sel.o.x = x; stato.sel.o.y = y; } }
       break;
     case 'ostacoli': lungo(g.ultimo, p, q => blocco(q, g.aggiungi)); break;
   }
@@ -314,7 +314,7 @@ function opzioni() {
         fuori.forEach(d => add(bottone(d.nome, false, () => { stato.piazza = d; opzioni(); })));
         break;
       }
-      if (s.tipo === 'pedina') { add(etichetta(s.o.nome), bottone('Togli dalla mappa', false, () => modifica(() => { s.o.x = null; s.o.y = null; stato.sel = null; }))); break; }
+      if (s.tipo === 'pedina') { add(etichetta(s.o.nome)); [[1, 'Media'], [2, 'Grande'], [3, 'Enorme'], [4, 'Mastodontica']].forEach(([t, n]) => add(bottone(n, (s.o.taglia || 1) === t, () => modifica(() => { s.o.taglia = t; })))); add(bottone('Alleato/nemico', false, () => modifica(() => { s.o.tipo = s.o.tipo === 'giocatore' ? 'creatura' : 'giocatore'; })), bottone('Togli dalla mappa', false, () => modifica(() => { s.o.x = null; s.o.y = null; stato.sel = null; }))); break; }
       const ob = s.o;
       add(etichetta(infoOgg(ob.tipo)?.nome || ob.tipo),
         bottone('Ruota', false, () => modifica(() => { ob.rot = ((ob.rot || 0) + 45) % 360; })),
@@ -400,7 +400,11 @@ function scenaEsempio() {
   for (let x = 14; x <= 21; x++) { s.pareti.push({ x, y: 1, lato: 'n', tipo: 'parete' }); s.pareti.push(x === 17 ? { x, y: 6, lato: 'n', tipo: 'porta', aperta: false } : { x, y: 6, lato: 'n', tipo: 'parete' }); }
   for (let y = 1; y <= 5; y++) { s.pareti.push({ x: 14, y, lato: 'o', tipo: 'parete' }); s.pareti.push({ x: 22, y, lato: 'o', tipo: 'parete' }); }
   const og = (tipo, x, y, rot = 0, scala = 1) => s.oggetti.push({ id: uid(), tipo, x, y, rot, scala, var: Math.floor(R() * 1e6) });
-  og('tavolo', 17.5, 3, 0); og('barile', 14.6, 1.6); og('barile', 15.3, 1.5); og('cassa', 21.4, 1.6, 15); og('cassa', 21.3, 4.5, 40, .9);
+  for (let y = 1; y <= 5; y++) for (let x = 18; x <= 21; x++) set(x, y, 7);
+  s.pareti.push({ x: 18, y: 1, lato: 'o', tipo: 'parete' }, { x: 18, y: 2, lato: 'o', tipo: 'parete' }, { x: 18, y: 3, lato: 'o', tipo: 'porta', aperta: true }, { x: 18, y: 4, lato: 'o', tipo: 'parete' }, { x: 18, y: 5, lato: 'o', tipo: 'parete' });
+  og('tappeto', 20, 3.5, 90, 1); og('letto', 21.2, 2, 0, 1); og('lanterna', 18.5, 1.5); og('lanterna', 14.6, 4.6); og('braciere', 11, 4, 0, 1);
+  og('panca', 16, 2.2, 0); og('panca', 16, 3.8, 0);
+  og('tavolo', 16, 3, 0); og('barile', 14.6, 1.6); og('barile', 15.3, 1.5); og('cassa', 21.3, 4.6, 40, .9);
   let piantati = 0;
   for (let t = 0; t < 600 && piantati < 26; t++) {
     const x = 1 + R() * (w - 2), y = 1 + R() * (h - 2), ter = s.terreno[Math.floor(y) * w + Math.floor(x)];
@@ -411,7 +415,7 @@ function scenaEsempio() {
   og('masso', 10.4, 13.2, 20, 1.1); og('macerie', 12.5, 6.6, 0);
   s.pedine = [
     { id: uid(), nome: 'Aria Vento', tipo: 'giocatore', x: 4, y: 13 }, { id: uid(), nome: 'Brom', tipo: 'giocatore', x: 5, y: 14 },
-    { id: uid(), nome: 'Goblin', tipo: 'creatura', x: 17, y: 4 }, { id: uid(), nome: 'Goblin Capo', tipo: 'creatura', x: 19, y: 3 },
+    { id: uid(), nome: 'Goblin', tipo: 'creatura', x: 15, y: 5 }, { id: uid(), nome: 'Ogre', tipo: 'creatura', x: 9, y: 2, taglia: 2 },
   ];
   return s;
 }
