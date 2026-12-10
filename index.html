@@ -14,6 +14,7 @@
 <header>
   <button id="b-menu" class="icona" aria-label="Menu">☰</button>
   <h1 id="titolo">Atelier delle Mappe</h1>
+  <button id="b-livelli" class="icona" aria-label="Livelli" title="Livelli">◫</button>
   <button id="b-annulla" class="icona" aria-label="Annulla" title="Annulla">↶</button>
   <button id="b-ripeti" class="icona" aria-label="Ripeti" title="Ripeti">↷</button>
 </header>
@@ -27,12 +28,22 @@
 
 <nav id="strumenti" aria-label="Strumenti">
   <button data-s="mano"><span>✋</span>Muovi</button>
-  <button data-s="terreno"><span>🖌️</span>Terreno</button>
-  <button data-s="pareti"><span>🧱</span>Pareti</button>
+  <button data-s="suolo"><span>🟩</span>Suolo</button>
+  <button data-s="pittura"><span>🎨</span>Pittura</button>
+  <button data-s="tracciati"><span>〰️</span>Tracciati</button>
+  <button data-s="strutture"><span>🧱</span>Strutture</button>
   <button data-s="oggetti"><span>🌲</span>Oggetti</button>
   <button data-s="seleziona"><span>👆</span>Seleziona</button>
-  <button data-s="ostacoli"><span>⛔</span>Blocchi</button>
 </nav>
+
+<dialog id="livelli">
+  <form method="dialog">
+    <h2>Livelli</h2>
+    <p class="nota">Dall’alto verso il basso. “Ai giocatori” decide cosa vedranno nella vista di gioco.</p>
+    <div id="elenco-livelli"></div>
+    <div class="riga fine"><button value="chiudi" class="primario">Chiudi</button></div>
+  </form>
+</dialog>
 
 <dialog id="menu">
   <form method="dialog">

@@ -41,3 +41,11 @@ dialog label { display: block; color: var(--mute); font-size: 14px; flex: 1; }
 .scena b { flex: 1; }
 .scena.corrente b { color: var(--gold); }
 .nota { color: var(--mute); font-size: 14px; min-height: 1em; }
+.livello { display: flex; gap: 6px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.livello b { flex: 1; min-width: 90px; }
+.livello button { padding: 6px 9px; font-size: 14px; }
+.colori { display: inline-flex; gap: 4px; align-items: center; flex: none; }
+.colori .colore { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid #0006; flex: none; }
+.colori .colore.on { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+.colori input[type=color] { width: 36px; height: 32px; padding: 0 2px; border-radius: 8px; flex: none; }
+nav button { font-size: 11px; }

@@ -1,8 +1,19 @@
-// Ponte · formato Scena condiviso da Grimorio, Atelier e Tomo.
+// Ponte · formato Scena condiviso da Grimorio, Atelier e Pergamena del giocatore.
 // Una Scena è un oggetto JSON semplice: si salva, si copia e si invia così com'è.
+// Tutte le coordinate sono in caselle (anche decimali); 1 casella = griglia.metri.
 
 export const FORMATO = 'scena';
-export const VERSIONE = 1;
+export const VERSIONE = 2;
+
+// Livelli, dal basso verso l'alto. Ognuno si può nascondere, bloccare e mostrare o no ai giocatori.
+export const LIVELLI = [
+  { id: 'suolo',     nome: 'Suolo' },
+  { id: 'pittura',   nome: 'Pittura' },
+  { id: 'tracciati', nome: 'Tracciati' },
+  { id: 'strutture', nome: 'Strutture' },
+  { id: 'oggetti',   nome: 'Oggetti' },
+  { id: 'pedine',    nome: 'Pedine' },
+];
 
 // Terreni: id = codice salvato nella griglia (non cambia mai), ordine = chi sta sopra nel disegno.
 // netto = bordi dritti a caselle (costruito); gli altri hanno bordi naturali.
@@ -18,57 +29,133 @@ export const TERRENI = [
 ];
 export const terreno = id => TERRENI.find(t => t.id === id);
 
-// Oggetti: il tipo decide il disegno; dimensione in caselle, blocca = ostacolo al movimento,
+// Materiali dei muri: il colore è quello di partenza, ogni tratto può averne un altro.
+export const MATERIALI = [
+  { id: 'pietra',   nome: 'Pietra',   colore: '#8d857b' },
+  { id: 'mattoni',  nome: 'Mattoni',  colore: '#9a5a3c' },
+  { id: 'legno',    nome: 'Legno',    colore: '#7a5230' },
+  { id: 'intonaco', nome: 'Intonaco', colore: '#cdbf9f' },
+  { id: 'roccia',   nome: 'Roccia',   colore: '#5a534c' },
+];
+
+// Aperture: stanno su un tratto di muro. vista = lascia passare lo sguardo, passa = lascia passare chi cammina (se aperta).
+export const APERTURE = [
+  { tipo: 'porta',    nome: 'Porta',        larghezza: 1, apribile: true },
+  { tipo: 'doppia',   nome: 'Porta doppia', larghezza: 2, apribile: true },
+  { tipo: 'cancello', nome: 'Cancello',     larghezza: 1, apribile: true, vista: true },
+  { tipo: 'finestra', nome: 'Finestra',     larghezza: 1, vista: true },
+  { tipo: 'arco',     nome: 'Arco',         larghezza: 1, vista: true, passa: true },
+  { tipo: 'segreta',  nome: 'Passaggio segreto', larghezza: 1, apribile: true, segreta: true },
+];
+
+// Tracciati: un disegno che si ripete lungo una linea.
+export const TRACCIATI = [
+  { tipo: 'muretto',     nome: 'Muretto di pietre', larghezza: 0.5, blocca: true },
+  { tipo: 'staccionata', nome: 'Staccionata',       larghezza: 0.25, blocca: true },
+  { tipo: 'siepe',       nome: 'Siepe',             larghezza: 0.9, blocca: true },
+  { tipo: 'sentiero',    nome: 'Sentiero',          larghezza: 1.2 },
+  { tipo: 'ciottolato',  nome: 'Ciottolato',        larghezza: 1.5 },
+];
+
+// Oggetti: dimensione in caselle, blocca = ostacolo al movimento,
 // sotto = disegnato prima degli altri (tappeti), luce = raggio in caselle della luce calda.
 export const OGGETTI = [
-  { tipo: 'albero',    nome: 'Albero',    dim: 1.6, blocca: true },
-  { tipo: 'cespuglio', nome: 'Cespuglio', dim: 0.8 },
-  { tipo: 'masso',     nome: 'Masso',     dim: 0.9, blocca: true },
-  { tipo: 'macerie',   nome: 'Macerie',   dim: 0.9 },
-  { tipo: 'tappeto',   nome: 'Tappeto',   dim: 2.0, sotto: true },
-  { tipo: 'tavolo',    nome: 'Tavolo',    dim: 1.2 },
-  { tipo: 'panca',     nome: 'Panca',     dim: 1.2 },
-  { tipo: 'letto',     nome: 'Letto',     dim: 1.4 },
-  { tipo: 'cassa',     nome: 'Cassa',     dim: 0.7 },
-  { tipo: 'barile',    nome: 'Barile',    dim: 0.6 },
-  { tipo: 'colonna',   nome: 'Colonna',   dim: 0.8, blocca: true },
-  { tipo: 'lanterna',  nome: 'Lanterna',  dim: 0.4, luce: 3 },
-  { tipo: 'braciere',  nome: 'Braciere',  dim: 0.8, luce: 4.5 },
+  { tipo: 'albero',    nome: 'Albero',    dim: 1.6, blocca: true, gruppo: 'natura' },
+  { tipo: 'cespuglio', nome: 'Cespuglio', dim: 0.8, gruppo: 'natura' },
+  { tipo: 'fiore',     nome: 'Fiori',     dim: 0.3, gruppo: 'natura' },
+  { tipo: 'ciuffo',    nome: 'Erba alta', dim: 0.35, gruppo: 'natura' },
+  { tipo: 'sasso',     nome: 'Sasso',     dim: 0.3, gruppo: 'natura' },
+  { tipo: 'masso',     nome: 'Masso',     dim: 0.9, blocca: true, gruppo: 'natura' },
+  { tipo: 'macerie',   nome: 'Macerie',   dim: 0.9, gruppo: 'natura' },
+  { tipo: 'tappeto',   nome: 'Tappeto',   dim: 2.0, sotto: true, gruppo: 'interni' },
+  { tipo: 'tavolo',    nome: 'Tavolo',    dim: 1.2, gruppo: 'interni' },
+  { tipo: 'panca',     nome: 'Panca',     dim: 1.2, gruppo: 'interni' },
+  { tipo: 'letto',     nome: 'Letto',     dim: 1.4, gruppo: 'interni' },
+  { tipo: 'cassa',     nome: 'Cassa',     dim: 0.7, gruppo: 'interni' },
+  { tipo: 'barile',    nome: 'Barile',    dim: 0.6, gruppo: 'interni' },
+  { tipo: 'colonna',   nome: 'Colonna',   dim: 0.8, blocca: true, gruppo: 'strutture' },
+  { tipo: 'lanterna',  nome: 'Lanterna',  dim: 0.4, luce: 3, gruppo: 'luci' },
+  { tipo: 'braciere',  nome: 'Braciere',  dim: 0.8, luce: 4.5, gruppo: 'luci' },
 ];
 
 export const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
+const livelliPredefiniti = () => Object.fromEntries(LIVELLI.map(l => [l.id, { visibile: true, bloccato: false, giocatori: true }]));
 
 export function creaScena(w = 20, h = 15, nome = 'Nuova scena') {
   return {
     formato: FORMATO, versione: VERSIONE, id: uid(), nome,
     aggiornata: new Date().toISOString(),
     griglia: { w, h, metri: 1.5 },
+    livelli: livelliPredefiniti(),
     terreno: new Array(w * h).fill(4),
-    // Pareti sui bordi: lato 'n' = bordo superiore della casella x,y; 'o' = bordo sinistro.
-    pareti: [],
-    // Caselle bloccate per intero (compatibili con S.map.ob del Grimorio).
-    ostacoli: [],
-    oggetti: [],
-    // Pedine: rif collega la pedina alla creatura dell'app che la possiede.
-    pedine: [],
+    ostacoli: [],      // caselle bloccate per intero ("x,y"), come S.map.ob del Grimorio
+    pittura: [],       // tratti di aerografo: { colore, opacita, raggio, morbidezza, gomma, punti: [[x,y]…] }
+    tracciati: [],     // { id, tipo, larghezza, seme, punti: [[x,y]…] }
+    muri: [],          // { id, punti: [[x,y]…], chiuso, spessore, materiale, colore, tratti: { indice: { materiale, colore } } }
+    aperture: [],      // { id, muro, seg, t, larghezza, tipo, aperta, verso }
+    oggetti: [],       // { id, tipo, x, y, rot, scala, var }
+    pedine: [],        // { id, rif: { app, id }, nome, tipo, x, y, taglia }
   };
 }
-
-export const chiaveBordo = (x, y, lato) => `${x},${y},${lato}`;
 
 export function ridimensiona(sc, w, h) {
   const t = new Array(w * h).fill(0);
   for (let y = 0; y < Math.min(h, sc.griglia.h); y++)
     for (let x = 0; x < Math.min(w, sc.griglia.w); x++) t[y * w + x] = sc.terreno[y * sc.griglia.w + x];
   sc.griglia.w = w; sc.griglia.h = h; sc.terreno = t;
-  sc.pareti = sc.pareti.filter(p => p.x <= w && p.y <= h);
   sc.ostacoli = sc.ostacoli.filter(k => { const [x, y] = k.split(',').map(Number); return x < w && y < h; });
   sc.oggetti = sc.oggetti.filter(o => o.x < w && o.y < h);
   sc.pedine.forEach(p => { if (p.x != null && (p.x >= w || p.y >= h)) { p.x = null; p.y = null; } });
   return sc;
 }
 
-// Controlla e ripara una Scena letta da file o da un'altra app.
+// ---------- Versione 1 → 2: le pareti sui bordi delle caselle diventano muri a polilinea ----------
+function daPareti(pareti) {
+  const lati = pareti.map(p => ({ a: [p.x, p.y], b: p.lato === 'n' ? [p.x + 1, p.y] : [p.x, p.y + 1], p }));
+  const k = v => v[0] + ',' + v[1], vicini = new Map();
+  lati.forEach((l, i) => [l.a, l.b].forEach(v => { if (!vicini.has(k(v))) vicini.set(k(v), []); vicini.get(k(v)).push(i); }));
+  const usati = new Set(), muri = [];
+  const altro = (i, v) => (k(lati[i].a) === k(v) ? lati[i].b : lati[i].a);
+  for (let i = 0; i < lati.length; i++) {
+    if (usati.has(i)) continue;
+    usati.add(i);
+    let punti = [lati[i].a, lati[i].b];
+    for (const verso of [1, -1]) {
+      while (true) {
+        const fine = verso === 1 ? punti[punti.length - 1] : punti[0], l = vicini.get(k(fine));
+        if (l.length !== 2) break;
+        const j = l.find(x => !usati.has(x)); if (j == null) break;
+        usati.add(j); const n = altro(j, fine);
+        verso === 1 ? punti.push(n) : punti.unshift(n);
+      }
+    }
+    let chiuso = false;
+    if (punti.length > 3 && k(punti[0]) === k(punti[punti.length - 1])) { punti.pop(); chiuso = true; }
+    // toglie i punti in mezzo ai tratti dritti
+    punti = punti.filter((p, n) => {
+      const prima = punti[(n - 1 + punti.length) % punti.length], dopo = punti[(n + 1) % punti.length];
+      if (!chiuso && (n === 0 || n === punti.length - 1)) return true;
+      return (p[0] - prima[0]) * (dopo[1] - p[1]) - (p[1] - prima[1]) * (dopo[0] - p[0]) !== 0;
+    });
+    muri.push({ id: uid(), punti, chiuso, spessore: 0.25, materiale: 'pietra', colore: '#8d857b', tratti: {} });
+  }
+  const aperture = [];
+  for (const p of pareti.filter(p => p.tipo === 'porta')) {
+    const c = p.lato === 'n' ? [p.x + .5, p.y] : [p.x, p.y + .5];
+    for (const m of muri) {
+      const n = m.chiuso ? m.punti.length : m.punti.length - 1;
+      for (let s = 0; s < n; s++) {
+        const a = m.punti[s], b = m.punti[(s + 1) % m.punti.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        const t = ((c[0] - a[0]) * (b[0] - a[0]) + (c[1] - a[1]) * (b[1] - a[1])) / (L * L);
+        const q = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+        if (t >= 0 && t <= 1 && Math.hypot(q[0] - c[0], q[1] - c[1]) < 1e-6) { aperture.push({ id: uid(), muro: m.id, seg: s, t, larghezza: 1, tipo: 'porta', aperta: !!p.aperta, verso: 1 }); s = n; }
+      }
+    }
+  }
+  return { muri, aperture };
+}
+
+// Controlla e ripara una Scena letta da file, dall'archivio o da un'altra app.
 export function valida(o) {
   if (!o || typeof o !== 'object' || o.formato !== FORMATO) throw new Error('Il file non è una Scena.');
   if (o.versione > VERSIONE) throw new Error('Scena creata con una versione più nuova: aggiorna l’app.');
@@ -76,7 +163,11 @@ export function valida(o) {
   if (w < 1 || h < 1 || w > 200 || h > 200) throw new Error('Dimensioni della griglia non valide.');
   const sc = Object.assign(creaScena(w, h), o);
   if (!Array.isArray(sc.terreno) || sc.terreno.length !== w * h) sc.terreno = new Array(w * h).fill(4);
-  for (const k of ['pareti', 'ostacoli', 'oggetti', 'pedine']) if (!Array.isArray(sc[k])) sc[k] = [];
+  for (const k of ['ostacoli', 'pittura', 'tracciati', 'muri', 'aperture', 'oggetti', 'pedine']) if (!Array.isArray(sc[k])) sc[k] = [];
+  sc.livelli = Object.assign(livelliPredefiniti(), sc.livelli || {});
+  if (Array.isArray(o.pareti)) { const v = daPareti(o.pareti); sc.muri.push(...v.muri); sc.aperture.push(...v.aperture); }
+  delete sc.pareti;
+  sc.versione = VERSIONE;
   return sc;
 }
 
@@ -86,7 +177,7 @@ export function daGrimorio(S) {
   if (!m) throw new Error('Nel Grimorio non c’è una mappa di combattimento.');
   const sc = creaScena(m.w, m.h, 'Dal Grimorio');
   sc.ostacoli = (m.ob || []).slice();
-  sc.pedine = (S.cs || []).map((c, i) => ({
+  sc.pedine = (S.cs || []).map(c => ({
     id: uid(), rif: { app: 'grimorio', id: c.id }, nome: c.n,
     tipo: c.k === 'pc' ? 'giocatore' : 'creatura',
     x: c.x ?? null, y: c.y ?? null,
@@ -94,7 +185,7 @@ export function daGrimorio(S) {
   return sc;
 }
 
-// Scena → campi della mappa del Grimorio (per il ritorno delle posizioni, passo 2).
+// Scena → campi della mappa del Grimorio (caselle bloccate da roccia e blocchi).
 export function versoGrimorio(sc) {
   const ob = new Set(sc.ostacoli);
   sc.terreno.forEach((t, i) => { if (terreno(t)?.blocca) ob.add(`${i % sc.griglia.w},${Math.floor(i / sc.griglia.w)}`); });

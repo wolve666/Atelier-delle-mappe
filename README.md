@@ -5,17 +5,24 @@ senza installazione. Le scene si salvano sul dispositivo (localStorage) e si esp
 
 ## Strumenti
 - **Muovi**: trascina per spostarti, due dita o rotella per lo zoom, tocca una porta per aprirla.
-- **Terreno**: acqua, prato, sabbia, pavimento, roccia e gomma, pennello 1×1, 2×2 o 3×3. I bordi naturali si raccordano da soli.
-- **Pareti**: trascina da un incrocio della griglia all'altro; porte da toccare sui bordi; cancella.
-- **Oggetti**: piazza singolo, spargi su un'area con densità e variazioni casuali, cancella.
-- **Seleziona**: sposta, ruota, ridimensiona, duplica, copia sparsa ×5, elimina. Piazza le pedine fuori mappa.
-- **Blocchi**: caselle bloccate per intero, come nel Grimorio.
+- **Suolo**: acqua, prato, terra, sabbia, pavimento, legno, roccia e gomma. I bordi naturali si raccordano da soli.
+- **Pittura**: aerografo per sfumare aree di verde, marrone o altri colori, con dimensione, intensità e bordo.
+- **Tracciati**: muretti, staccionate, siepi, sentieri e ciottolato, col dito o a punti.
+- **Strutture**: muri tipo CAD a punti, stanze a rettangolo, porte e finestre sui muri, modifica di vertici e tratti
+  (materiale e colore per tutto il muro o per un solo tratto), aggancio a griglia, mezza casella e angoli di 15°.
+- **Oggetti**: per gruppi (natura, interni, strutture, luci), singolo, spargi col dito, cancella.
+- **Seleziona**: sposta, scala e ruota con le maniglie, duplica, copia sparsa ×5, elimina. Piazza le pedine fuori mappa.
+- **Livelli** (◫): mostra o nascondi, blocca, decidi cosa vedranno i giocatori.
 - Annulla e ripeti, più scene, import dal Grimorio (file di backup), export e import di file.
 
 ## Struttura
 - `index.html`, `css/stile.css`
-- `js/main.js` — strumenti, gesti, salvataggio, menu
-- `js/render.js` — disegno su canvas (terreni, oggetti, pareti, pedine)
+- `js/main.js` — gesti, salvataggio, menu, livelli
+- `js/app.js` — stato condiviso e piccoli aiuti per l'interfaccia
+- `js/strumenti.js` — gli strumenti
+- `js/geometria.js` — aggancio, segmenti, vertici, campionamento delle linee
+- `js/render.js` e `js/strati.js` — disegno su canvas (terreni, pittura, tracciati, muri, oggetti, luci, pedine)
+- `js/esempio.js` — la scena d'esempio
 - `ponte/` — formato Scena e messaggi, condivisi con Grimorio e Pergamena del giocatore (vedi `ponte/README.md`).
 
 ## Pubblicazione

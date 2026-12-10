@@ -1,0 +1,384 @@
+// Atelier · strumenti dell'officina. Ogni strumento riceve il punto in caselle e il gesto in corso.
+import { TERRENI, OGGETTI, MATERIALI, APERTURE, TRACCIATI, uid } from '../ponte/scena.js';
+import { A, N, segna, dentro, passoAggancio, lungo, arrot, bottone, sep, etichetta, sceltaColore } from './app.js';
+import { CELLA, COLORI, raggioOggetto, maniglie } from './render.js';
+import { tracciaPittura, disegnaTracciato } from './strati.js';
+import { dist, suSegmento, segmenti, muroVicino, verticeVicino, posaApertura, riposiziona, centriAperture, aggancia, semplifica } from './geometria.js';
+
+const sc = () => A.sc, opz = A.opz, stato = A.stato;
+const infoOgg = t => OGGETTI.find(o => o.tipo === t);
+const infoAp = t => APERTURE.find(a => a.tipo === t) || APERTURE[0];
+const camp = id => `<i class="camp" style="background:${id ? COLORI[id].base : '#15121b'}"></i>`;
+const TAVOLOZZA_MURI = ['#8d857b', '#5a534c', '#cdbf9f', '#9a5a3c', '#7a5230', '#4a5a6a', '#6b7a4a', '#2e2a28'];
+const TAVOLOZZA_PITTURA = ['#4f7a2e', '#2f5022', '#8aa84a', '#6b4a2b', '#4a3420', '#b89a6a', '#6e6a64', '#1e1a18', '#7a1a14', '#e8e2d0'];
+
+// ---------- Aperture: trovarle e aprirle ----------
+function aperturaVicina(p) {
+  let best = null;
+  for (const ap of sc().aperture) {
+    const m = sc().muri.find(x => x.id === ap.muro); if (!m) continue;
+    const pos = posaApertura(m, ap); if (!pos) continue;
+    const dx = p.x - pos.x, dy = p.y - pos.y, lungo_ = Math.abs(dx * pos.u.x + dy * pos.u.y), trasv = Math.abs(dx * pos.n.x + dy * pos.n.y);
+    if (lungo_ <= (ap.larghezza || 1) / 2 && trasv < .45 && (!best || trasv < best.d)) best = { ap, m, pos, d: trasv };
+  }
+  return best;
+}
+
+// ---------- Muovi ----------
+const mano = {
+  nome: 'Muovi',
+  inizio(p, g) { g.pan = true; },
+  fine(g) {
+    if (g.mosso) return;
+    const v = aperturaVicina(g.ultimo);
+    if (v && (infoAp(v.ap.tipo).apribile)) { v.ap.aperta = !v.ap.aperta; segna('muri'); }
+  },
+  opzioni(add) { add(etichetta('Trascina per spostarti, due dita o rotella per lo zoom. Tocca una porta per aprirla.'), bottone('Centra', false, () => N.centra())); },
+};
+
+// ---------- Suolo ----------
+function dipingi(p) {
+  const n = opz.pennello, x0 = Math.floor(p.x - (n - 1) / 2), y0 = Math.floor(p.y - (n - 1) / 2), w = sc().griglia.w;
+  for (let y = y0; y < y0 + n; y++) for (let x = x0; x < x0 + n; x++) if (dentro(x, y) && sc().terreno[y * w + x] !== opz.terreno) { sc().terreno[y * w + x] = opz.terreno; segna('terreno'); }
+}
+function blocco(p, aggiungi) {
+  const x = Math.floor(p.x), y = Math.floor(p.y); if (!dentro(x, y)) return;
+  const k = `${x},${y}`, i = sc().ostacoli.indexOf(k);
+  if (aggiungi && i < 0) sc().ostacoli.push(k); if (!aggiungi && i >= 0) sc().ostacoli.splice(i, 1);
+}
+const suolo = {
+  nome: 'Suolo', livello: 'suolo',
+  inizio(p, g) { if (opz.modoSuolo === 'blocca') { g.aggiungi = !sc().ostacoli.includes(`${Math.floor(p.x)},${Math.floor(p.y)}`); blocco(p, g.aggiungi); } else dipingi(p); },
+  muovi(p, g) { opz.modoSuolo === 'blocca' ? lungo(g.ultimo, p, q => blocco(q, g.aggiungi)) : lungo(g.ultimo, p, dipingi); },
+  cursore(p) { const n = opz.modoSuolo === 'blocca' ? 1 : opz.pennello; stato.cursore = { cella: true, x: Math.floor(p.x - (n - 1) / 2), y: Math.floor(p.y - (n - 1) / 2), n }; },
+  opzioni(add, scegli) {
+    add(bottone('Terreno', opz.modoSuolo === 'dipingi', scegli('modoSuolo', 'dipingi')), bottone('Blocca caselle', opz.modoSuolo === 'blocca', scegli('modoSuolo', 'blocca')), sep());
+    if (opz.modoSuolo === 'blocca') { add(etichetta('Tocca o trascina per bloccare caselle intere, come nel Grimorio.')); return; }
+    TERRENI.forEach(t => add(bottone(camp(t.id) + (t.id ? t.nome : 'Gomma'), opz.terreno === t.id, scegli('terreno', t.id))));
+    add(sep(), etichetta('Pennello'));
+    [1, 2, 3].forEach(n => add(bottone(n + '×' + n, opz.pennello === n, scegli('pennello', n))));
+    add(sep(), bottone('Riempi tutto', false, () => N.modifica(() => { sc().terreno.fill(opz.terreno); segna('terreno'); })));
+  },
+};
+
+// ---------- Pittura (aerografo) ----------
+const pittura = {
+  nome: 'Pittura', livello: 'pittura',
+  inizio(p, g) {
+    g.tratto = { colore: opz.colore, opacita: opz.opacita, raggio: opz.raggio, morbidezza: opz.morbidezza, gomma: opz.gomma, punti: [[arrot(p.x), arrot(p.y)]] };
+    sc().pittura.push(g.tratto);
+    const c = N.cache.pittura; if (c) tracciaPittura(c.getContext('2d'), g.tratto);
+  },
+  muovi(p, g) {
+    const t = g.tratto, u = t.punti[t.punti.length - 1];
+    if (Math.hypot(p.x - u[0], p.y - u[1]) < t.raggio * .15) return;
+    t.punti.push([arrot(p.x), arrot(p.y)]);
+    const c = N.cache.pittura; if (c) tracciaPittura(c.getContext('2d'), { ...t, punti: t.punti.slice(-2) });
+  },
+  cursore(p) { stato.cursore = { cerchio: true, x: p.x, y: p.y, r: opz.raggio }; },
+  opzioni(add, scegli) {
+    add(bottone('Colore', !opz.gomma, scegli('gomma', false)), bottone('Gomma', opz.gomma, scegli('gomma', true)), sep());
+    if (!opz.gomma) add(sceltaColore(opz.colore, TAVOLOZZA_PITTURA, c => { opz.colore = c; N.opzioni(); }), sep());
+    add(etichetta('Misura')); [[.5, 'S'], [1, 'M'], [2, 'L'], [3.5, 'XL']].forEach(([v, n]) => add(bottone(n, opz.raggio === v, scegli('raggio', v))));
+    add(sep(), etichetta('Intensità')); [[.15, 'Leggera'], [.35, 'Media'], [.7, 'Forte']].forEach(([v, n]) => add(bottone(n, opz.opacita === v, scegli('opacita', v))));
+    add(sep(), etichetta('Bordo')); [[.95, 'Sfumato'], [.6, 'Medio'], [.15, 'Netto']].forEach(([v, n]) => add(bottone(n, opz.morbidezza === v, scegli('morbidezza', v))));
+  },
+};
+
+// ---------- Tracciati ----------
+const infoTr = t => TRACCIATI.find(x => x.tipo === t);
+function nuovoTracciato(punti) { return { id: uid(), tipo: opz.tracciato, larghezza: infoTr(opz.tracciato).larghezza, seme: Math.floor(Math.random() * 1e6), punti }; }
+function chiudiTracciatoPunti() {
+  const c = stato.cad; stato.cad = null;
+  if (c && c.punti.length > 1) N.modifica(() => { sc().tracciati.push(nuovoTracciato(c.punti.map(v => [arrot(v.x), arrot(v.y)]))); segna('tracciati'); });
+  N.opzioni(); N.ridisegna();
+}
+const tracciati = {
+  nome: 'Tracciati', livello: 'tracciati',
+  inizio(p, g) {
+    if (opz.modoTracciato === 'dito') {
+      g.tr = nuovoTracciato([[arrot(p.x), arrot(p.y)]]);
+      stato.tracciatoInCorso = ctx => { if (g.tr.punti.length > 1) disegnaTracciato(ctx, g.tr); };
+    }
+    if (opz.modoTracciato === 'punti') { if (!stato.cad) stato.cad = { punti: [] }; stato.cad.cursore = aggancia(p, { passo: .5 }); }
+  },
+  muovi(p, g) {
+    if (g.tr) { const u = g.tr.punti[g.tr.punti.length - 1]; if (Math.hypot(p.x - u[0], p.y - u[1]) >= .2) g.tr.punti.push([arrot(p.x), arrot(p.y)]); }
+    if (stato.cad) stato.cad.cursore = aggancia(p, { passo: .5 });
+  },
+  fine(g) {
+    if (g.tr) { stato.tracciatoInCorso = null; const pts = semplifica(g.tr.punti, .2); if (pts.length > 1) { g.tr.punti = pts; sc().tracciati.push(g.tr); segna('tracciati'); } }
+    if (opz.modoTracciato === 'punti' && stato.cad) { stato.cad.punti.push(stato.cad.cursore); N.opzioni(); }
+    if (opz.modoTracciato === 'cancella' && !g.mosso) {
+      const p = g.ultimo; let best = null;
+      for (const t of sc().tracciati) for (let i = 0; i < t.punti.length - 1; i++) { const q = suSegmento(p, { x: t.punti[i][0], y: t.punti[i][1] }, { x: t.punti[i + 1][0], y: t.punti[i + 1][1] }); if (q.d < t.larghezza / 2 + .3 && (!best || q.d < best.d)) best = { t, d: q.d }; }
+      if (best) { sc().tracciati = sc().tracciati.filter(t => t !== best.t); segna('tracciati'); }
+    }
+  },
+  cursore(p) { if (opz.modoTracciato === 'punti') { if (stato.cad) stato.cad.cursore = aggancia(p, { passo: .5 }); stato.cursore = null; } else stato.cursore = null; },
+  esci() { stato.cad = null; stato.tracciatoInCorso = null; },
+  tasti: { Enter: chiudiTracciatoPunti, Escape: () => { stato.cad = null; N.opzioni(); } },
+  opzioni(add, scegli) {
+    TRACCIATI.forEach(t => add(bottone(t.nome, opz.tracciato === t.tipo, scegli('tracciato', t.tipo))));
+    add(sep(), bottone('Col dito', opz.modoTracciato === 'dito', scegli('modoTracciato', 'dito')), bottone('A punti', opz.modoTracciato === 'punti', scegli('modoTracciato', 'punti')), bottone('Cancella', opz.modoTracciato === 'cancella', scegli('modoTracciato', 'cancella')));
+    if (opz.modoTracciato === 'punti') {
+      add(sep());
+      if (stato.cad?.punti.length) add(bottone('Fine', true, chiudiTracciatoPunti), bottone('Togli punto', false, () => { stato.cad.punti.pop(); N.opzioni(); N.ridisegna(); }));
+      else add(etichetta('Tocca i punti del percorso, poi Fine.'));
+    }
+  },
+};
+
+// ---------- Strutture (muri tipo CAD) ----------
+function nuovoMuro(punti, chiuso) {
+  return { id: uid(), punti: punti.map(v => [arrot(v.x), arrot(v.y)]), chiuso, spessore: opz.spessore, materiale: opz.materiale, colore: opz.coloreMuro, tratti: {} };
+}
+function finisciMuro(chiudi = false) {
+  const c = stato.cad; stato.cad = null;
+  if (c && c.punti.length >= (chiudi ? 3 : 2)) N.modifica(() => { sc().muri.push(nuovoMuro(c.punti, chiudi)); segna('muri'); });
+  N.opzioni(); N.ridisegna();
+}
+const agg = (p, prec, escludi) => aggancia(p, { passo: passoAggancio(), muri: sc().muri, prec, angoli: opz.angoli && !!prec, escludi });
+
+// tratti con materiale proprio: si spostano quando si aggiunge o toglie un vertice
+function spostaTratti(m, da, delta) {
+  const t = {}; for (const [k, v] of Object.entries(m.tratti || {})) { const i = +k; if (i < da) t[i] = v; else if (delta > 0) { t[i + delta] = v; if (i === da) t[i] = v; } else if (i > da) t[i + delta] = v; }
+  m.tratti = t;
+}
+function cambiaVertici(m, f) { const c = centriAperture(sc(), m); f(); riposiziona(sc(), m, c); segna('muri'); }
+
+const strutture = {
+  nome: 'Strutture', livello: 'strutture',
+  inizio(p, g) {
+    const modo = opz.modoStrutture;
+    if (modo === 'muro') { const prec = stato.cad?.punti.at(-1); if (!stato.cad) stato.cad = { punti: [] }; stato.cad.cursore = agg(p, prec); }
+    if (modo === 'stanza') { g.a = aggancia(p, { passo: passoAggancio() }); stato.cad = { punti: [], rett: { x: g.a.x, y: g.a.y, w: 0, h: 0 } }; }
+    if (modo === 'modifica') {
+      const v = verticeVicino(sc().muri, p, 18 / A.vista.z / CELLA);
+      if (v) { g.vert = v; g.centri = centriAperture(sc(), v.muro); stato.sel = { tipo: 'muro', muro: v.muro, seg: null, vertice: v.i }; }
+      else {
+        const s = muroVicino(sc().muri, p, .3);
+        if (s) { stato.sel = { tipo: 'muro', muro: s.muro, seg: s.seg, vertice: null }; g.sposta = { da: p, orig: s.muro.punti.map(v => [...v]) }; }
+        else { stato.sel = null; g.pan = true; }
+      }
+      N.opzioni();
+    }
+    if (modo === 'apertura') {
+      const v = aperturaVicina(p);
+      if (v) { stato.sel = { tipo: 'apertura', o: v.ap, pos: v.pos }; g.apertura = v; }
+      else {
+        const s = muroVicino(sc().muri, p, .4);
+        if (s) {
+          const info = infoAp(opz.apertura), L = dist(...segmenti(s.muro)[s.seg]), lw = Math.min(info.larghezza, L);
+          let pos = s.t * L; if (passoAggancio()) pos = Math.round(pos / .5) * .5; pos = Math.max(lw / 2, Math.min(L - lw / 2, pos));
+          const ap = { id: uid(), muro: s.muro.id, seg: s.seg, t: arrot(pos / L), larghezza: lw, tipo: info.tipo, aperta: false, verso: 1 };
+          sc().aperture.push(ap); segna('muri');
+          stato.sel = { tipo: 'apertura', o: ap, pos: posaApertura(s.muro, ap) }; g.apertura = { ap, m: s.muro };
+        } else { stato.sel = null; g.pan = true; }
+      }
+      N.opzioni();
+    }
+  },
+  muovi(p, g) {
+    const modo = opz.modoStrutture;
+    if (modo === 'muro' && stato.cad) stato.cad.cursore = agg(p, stato.cad.punti.at(-1));
+    if (modo === 'stanza' && g.a) { const b = aggancia(p, { passo: passoAggancio() }); stato.cad.rett = { x: Math.min(g.a.x, b.x), y: Math.min(g.a.y, b.y), w: Math.abs(b.x - g.a.x), h: Math.abs(b.y - g.a.y) }; }
+    if (g.vert) { const m = g.vert.muro, q = agg(p, null, m); m.punti[g.vert.i] = [arrot(q.x), arrot(q.y)]; riposiziona(sc(), m, g.centri); segna('muri'); }
+    if (g.sposta) {
+      const st = passoAggancio() || .01, dx = Math.round((p.x - g.sposta.da.x) / st) * st, dy = Math.round((p.y - g.sposta.da.y) / st) * st;
+      stato.sel.muro.punti = g.sposta.orig.map(v => [arrot(v[0] + dx), arrot(v[1] + dy)]); segna('muri');
+    }
+    if (g.apertura) {
+      const { ap, m } = g.apertura, [a, b] = segmenti(m)[ap.seg], L = dist(a, b), q = suSegmento(p, a, b), lw = ap.larghezza;
+      let pos = q.t * L; if (passoAggancio()) pos = Math.round(pos / .5) * .5; pos = Math.max(lw / 2, Math.min(L - lw / 2, pos));
+      ap.t = arrot(pos / L); stato.sel.pos = posaApertura(m, ap); segna('muri');
+    }
+  },
+  fine(g) {
+    const modo = opz.modoStrutture;
+    if (modo === 'muro' && stato.cad) {
+      const c = stato.cad, q = c.cursore, primo = c.punti[0], ultimo = c.punti.at(-1);
+      if (primo && c.punti.length >= 3 && dist(q, primo) < .05) { finisciMuro(true); return; }
+      if (ultimo && dist(q, ultimo) < .05) { finisciMuro(false); return; }
+      c.punti.push(q); N.opzioni();
+    }
+    if (modo === 'stanza' && stato.cad?.rett) {
+      const r = stato.cad.rett; stato.cad = null;
+      if (r.w > 0 && r.h > 0) sc().muri.push(nuovoMuro([{ x: r.x, y: r.y }, { x: r.x + r.w, y: r.y }, { x: r.x + r.w, y: r.y + r.h }, { x: r.x, y: r.y + r.h }], true)), segna('muri');
+    }
+  },
+  cursore(p) {
+    stato.cursore = null;
+    if (opz.modoStrutture === 'muro' && stato.cad) stato.cad.cursore = agg(p, stato.cad.punti.at(-1));
+    else if (opz.modoStrutture === 'muro' || opz.modoStrutture === 'stanza') { const q = agg(p, null); stato.cursore = { vertice: true, ...q }; }
+  },
+  esci() { stato.cad = null; },
+  tasti: {
+    Enter: () => finisciMuro(false), Escape: () => { stato.cad = null; stato.sel = null; N.opzioni(); },
+    Backspace: () => { if (stato.cad?.punti.length) { stato.cad.punti.pop(); N.opzioni(); } },
+    Delete: () => strutture.elimina(),
+  },
+  elimina() {
+    const s = stato.sel; if (!s) return;
+    if (s.tipo === 'muro') N.modifica(() => { sc().muri = sc().muri.filter(m => m !== s.muro); sc().aperture = sc().aperture.filter(a => a.muro !== s.muro.id); stato.sel = null; segna('muri'); });
+    if (s.tipo === 'apertura') N.modifica(() => { sc().aperture = sc().aperture.filter(a => a !== s.o); stato.sel = null; segna('muri'); });
+  },
+  opzioni(add, scegli) {
+    const modi = [['muro', 'Muro'], ['stanza', 'Stanza'], ['apertura', 'Porte e finestre'], ['modifica', 'Modifica']];
+    modi.forEach(([m, n]) => add(bottone(n, opz.modoStrutture === m, () => { opz.modoStrutture = m; stato.cad = null; stato.sel = null; N.opzioni(); N.ridisegna(); })));
+    add(sep());
+    const s = stato.sel;
+    if (opz.modoStrutture === 'apertura') {
+      if (s?.tipo === 'apertura') {
+        const ap = s.o, info = infoAp(ap.tipo);
+        APERTURE.forEach(a => add(bottone(a.nome, ap.tipo === a.tipo, () => N.modifica(() => { ap.tipo = a.tipo; segna('muri'); }))));
+        add(sep(), etichetta('Larghezza'));
+        [1, 1.5, 2, 3].forEach(l => add(bottone(`${(l * sc().griglia.metri).toFixed(1).replace('.0', '')} m`, ap.larghezza === l, () => N.modifica(() => { ap.larghezza = l; segna('muri'); }))));
+        add(sep());
+        if (info.apribile) add(bottone(ap.aperta ? 'Chiudi' : 'Apri', false, () => N.modifica(() => { ap.aperta = !ap.aperta; segna('muri'); })));
+        add(bottone('Gira', false, () => N.modifica(() => { ap.verso = -(ap.verso || 1); segna('muri'); })), bottone('Elimina', false, () => strutture.elimina()));
+      } else {
+        APERTURE.forEach(a => add(bottone(a.nome, opz.apertura === a.tipo, scegli('apertura', a.tipo))));
+        add(etichetta('Tocca un muro per aggiungerla, oppure una già messa per modificarla.'));
+      }
+      return;
+    }
+    if (opz.modoStrutture === 'modifica') {
+      if (s?.tipo !== 'muro') { add(etichetta('Tocca un muro per sceglierlo, trascina un vertice per spostarlo o un tratto per spostare tutto il muro.')); return; }
+      const m = s.muro, tratto = opz.soloTratto && s.seg != null, cur = tratto ? { materiale: m.tratti?.[s.seg]?.materiale || m.materiale, colore: m.tratti?.[s.seg]?.colore || m.colore } : m;
+      const applica = f => N.modifica(() => { if (tratto) { m.tratti = m.tratti || {}; m.tratti[s.seg] = { materiale: cur.materiale, colore: cur.colore, ...f }; } else Object.assign(m, f); segna('muri'); });
+      if (s.seg != null) add(bottone('Tutto il muro', !opz.soloTratto, scegli('soloTratto', false)), bottone('Solo questo tratto', opz.soloTratto, scegli('soloTratto', true)), sep());
+      MATERIALI.forEach(x => add(bottone(x.nome, cur.materiale === x.id, () => applica({ materiale: x.id, colore: x.colore }))));
+      add(sep(), sceltaColore(cur.colore, TAVOLOZZA_MURI, c => applica({ colore: c })));
+      if (!tratto) { add(sep(), etichetta('Spessore')); [[.15, 'Sottile'], [.25, 'Normale'], [.5, 'Spesso'], [1, 'Mura']].forEach(([v, n]) => add(bottone(n, m.spessore === v, () => N.modifica(() => { m.spessore = v; segna('muri'); })))); }
+      add(sep());
+      if (s.seg != null) add(bottone('Aggiungi vertice', false, () => N.modifica(() => cambiaVertici(m, () => {
+        const a = m.punti[s.seg], b = m.punti[(s.seg + 1) % m.punti.length];
+        m.punti.splice(s.seg + 1, 0, [arrot((a[0] + b[0]) / 2), arrot((a[1] + b[1]) / 2)]); spostaTratti(m, s.seg, 1); stato.sel = { tipo: 'muro', muro: m, seg: null, vertice: s.seg + 1 };
+      }))));
+      if (s.vertice != null && m.punti.length > 2) add(bottone('Togli vertice', false, () => N.modifica(() => cambiaVertici(m, () => {
+        m.punti.splice(s.vertice, 1); spostaTratti(m, s.vertice, -1); if (m.punti.length < 3) m.chiuso = false; stato.sel = { tipo: 'muro', muro: m, seg: null, vertice: null };
+      }))));
+      if (m.punti.length >= 3) add(bottone(m.chiuso ? 'Apri contorno' : 'Chiudi contorno', false, () => N.modifica(() => cambiaVertici(m, () => { m.chiuso = !m.chiuso; }))));
+      add(bottone('Elimina muro', false, () => strutture.elimina()));
+      return;
+    }
+    // muro e stanza: proprietà dei muri nuovi
+    if (opz.modoStrutture === 'muro' && stato.cad?.punti.length) {
+      add(bottone('Fine', true, () => finisciMuro(false)));
+      if (stato.cad.punti.length >= 3) add(bottone('Chiudi', false, () => finisciMuro(true)));
+      add(bottone('Togli punto', false, () => { stato.cad.punti.pop(); N.opzioni(); N.ridisegna(); }), bottone('Annulla', false, () => { stato.cad = null; N.opzioni(); N.ridisegna(); }), sep());
+    }
+    MATERIALI.forEach(x => add(bottone(x.nome, opz.materiale === x.id, () => { opz.materiale = x.id; opz.coloreMuro = x.colore; N.opzioni(); })));
+    add(sep(), sceltaColore(opz.coloreMuro, TAVOLOZZA_MURI, c => { opz.coloreMuro = c; N.opzioni(); }));
+    add(sep(), etichetta('Spessore')); [[.15, 'Sottile'], [.25, 'Normale'], [.5, 'Spesso'], [1, 'Mura']].forEach(([v, n]) => add(bottone(n, opz.spessore === v, scegli('spessore', v))));
+    add(sep(), etichetta('Aggancio')); [['griglia', 'Griglia'], ['mezza', 'Mezza casella'], ['libero', 'Libero']].forEach(([v, n]) => add(bottone(n, opz.aggancio === v, scegli('aggancio', v))));
+    add(bottone('Angoli 15°', opz.angoli, () => { opz.angoli = !opz.angoli; N.opzioni(); }));
+    if (opz.modoStrutture === 'muro' && !stato.cad?.punti.length) add(etichetta('Tocca i punti del muro. Tocca di nuovo l’ultimo punto per finire, il primo per chiudere.'));
+    if (opz.modoStrutture === 'stanza') add(etichetta('Trascina da un angolo all’altro.'));
+  },
+};
+
+// ---------- Oggetti ----------
+function nuovoOggetto(tipo, x, y) {
+  const R = Math.random, v = opz.variazioni;
+  return { id: uid(), tipo, x: arrot(x), y: arrot(y), rot: v ? Math.round(R() * 360) : 0, scala: v ? +(.8 + R() * .4).toFixed(2) : 1, var: Math.floor(R() * 1e6) };
+}
+export function spargi(p, raggio, tipo, quanti) {
+  const minimo = infoOgg(tipo).dim * .85 / opz.densita;
+  let messi = 0;
+  for (let t = 0; t < quanti * 6 && messi < quanti; t++) {
+    const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * raggio, x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d;
+    if (!dentro(Math.floor(x), Math.floor(y))) continue;
+    if (sc().oggetti.some(o => Math.hypot(o.x - x, o.y - y) < (minimo + (infoOgg(o.tipo)?.dim || 1) * .85 / opz.densita) / 2)) continue;
+    sc().oggetti.push(nuovoOggetto(tipo, x, y)); messi++;
+  }
+  return messi;
+}
+const cancellaOggetti = p => { const r = opz.pennello * .75; sc().oggetti = sc().oggetti.filter(o => Math.hypot(o.x - p.x, o.y - p.y) > r); };
+const GRUPPI = [['natura', 'Natura'], ['interni', 'Interni'], ['strutture', 'Strutture'], ['luci', 'Luci']];
+const oggetti = {
+  nome: 'Oggetti', livello: 'oggetti',
+  inizio(p, g) {
+    if (opz.modoOgg === 'singolo') { if (dentro(Math.floor(p.x), Math.floor(p.y))) { g.nuovo = nuovoOggetto(opz.oggetto, p.x, p.y); sc().oggetti.push(g.nuovo); } }
+    else if (opz.modoOgg === 'spargi') spargi(p, opz.pennello * .75, opz.oggetto, 2);
+    else cancellaOggetti(p);
+  },
+  muovi(p, g) {
+    if (opz.modoOgg === 'singolo' && g.nuovo) { g.nuovo.x = arrot(p.x); g.nuovo.y = arrot(p.y); }
+    else if (opz.modoOgg === 'spargi') lungo(g.ultimo, p, q => spargi(q, opz.pennello * .75, opz.oggetto, 1), .3);
+    else lungo(g.ultimo, p, cancellaOggetti);
+  },
+  cursore(p) { stato.cursore = opz.modoOgg === 'singolo' ? null : { cerchio: true, x: p.x, y: p.y, r: opz.pennello * .75 }; },
+  opzioni(add, scegli) {
+    GRUPPI.forEach(([g, n]) => add(bottone(n, opz.gruppo === g, () => { opz.gruppo = g; const primo = OGGETTI.find(o => o.gruppo === g); if (primo) opz.oggetto = primo.tipo; N.opzioni(); })));
+    add(sep());
+    OGGETTI.filter(o => o.gruppo === opz.gruppo).forEach(t => add(bottone(t.nome, opz.oggetto === t.tipo, scegli('oggetto', t.tipo))));
+    add(sep(), bottone('Singolo', opz.modoOgg === 'singolo', scegli('modoOgg', 'singolo')), bottone('Spargi', opz.modoOgg === 'spargi', scegli('modoOgg', 'spargi')), bottone('Cancella', opz.modoOgg === 'cancella', scegli('modoOgg', 'cancella')));
+    add(sep(), bottone('Variazioni', opz.variazioni, () => { opz.variazioni = !opz.variazioni; N.opzioni(); }));
+    if (opz.modoOgg !== 'singolo') { add(sep(), etichetta('Area')); [1, 2, 3].forEach(n => add(bottone(['Piccola', 'Media', 'Grande'][n - 1], opz.pennello === n, scegli('pennello', n)))); }
+    if (opz.modoOgg === 'spargi') { add(sep(), etichetta('Densità')); [[.6, 'Rada'], [1, 'Normale'], [1.6, 'Fitta']].forEach(([v, n]) => add(bottone(n, opz.densita === v, scegli('densita', v)))); }
+  },
+};
+
+// ---------- Seleziona ----------
+function oggettoSotto(p) {
+  if (sc().livelli.oggetti?.bloccato) return null;
+  for (let i = sc().oggetti.length - 1; i >= 0; i--) { const o = sc().oggetti[i]; if (Math.hypot(o.x - p.x, o.y - p.y) * CELLA <= Math.max(raggioOggetto(o), CELLA * .3)) return o; }
+  return null;
+}
+const pedinaSotto = p => sc().livelli.pedine?.bloccato ? null : [...sc().pedine].reverse().find(d => d.x != null && p.x >= d.x && p.y >= d.y && p.x < d.x + (d.taglia || 1) && p.y < d.y + (d.taglia || 1));
+const seleziona = {
+  nome: 'Seleziona',
+  inizio(p, g) {
+    if (stato.piazza) { const x = Math.floor(p.x), y = Math.floor(p.y); if (dentro(x, y)) { stato.piazza.x = x; stato.piazza.y = y; stato.sel = { tipo: 'pedina', o: stato.piazza }; } stato.piazza = null; N.opzioni(); return; }
+    const s = stato.sel;
+    if (s?.tipo === 'oggetto') {
+      const m = maniglie(s.o, A.vista), tol = 16 / A.vista.z / CELLA;
+      if (dist(p, m.scala) < tol) { g.maniglia = 'scala'; g.d0 = dist(p, s.o); g.s0 = s.o.scala || 1; return; }
+      if (dist(p, m.ruota) < tol) { g.maniglia = 'ruota'; return; }
+    }
+    const d = pedinaSotto(p), o = d ? null : oggettoSotto(p);
+    stato.sel = d ? { tipo: 'pedina', o: d } : o ? { tipo: 'oggetto', o } : null;
+    g.presa = stato.sel ? { dx: stato.sel.o.x - p.x, dy: stato.sel.o.y - p.y } : null;
+    if (!stato.sel) g.pan = true;
+    N.opzioni();
+  },
+  muovi(p, g) {
+    const o = stato.sel?.o;
+    if (g.maniglia === 'scala') { o.scala = +Math.max(.2, Math.min(6, g.s0 * dist(p, o) / g.d0)).toFixed(2); return; }
+    if (g.maniglia === 'ruota') { o.rot = (Math.round((Math.atan2(p.y - o.y, p.x - o.x) * 180 / Math.PI + 90) / 5) * 5 + 360) % 360; return; }
+    if (!g.presa) return;
+    if (stato.sel.tipo === 'oggetto') { o.x = arrot(p.x + g.presa.dx); o.y = arrot(p.y + g.presa.dy); }
+    else { const t = o.taglia || 1, x = Math.round(p.x + g.presa.dx), y = Math.round(p.y + g.presa.dy); if (dentro(x, y) && dentro(x + t - 1, y + t - 1)) { o.x = x; o.y = y; } }
+  },
+  fine(g) { if (g.maniglia) N.opzioni(); if (!g.mosso && !stato.sel) mano.fine(g); },
+  tasti: { Delete: () => { const s = stato.sel; if (s?.tipo === 'oggetto') N.modifica(() => { sc().oggetti = sc().oggetti.filter(x => x !== s.o); stato.sel = null; }); } },
+  opzioni(add) {
+    const s = stato.sel;
+    if (!s) {
+      const fuori = sc().pedine.filter(d => d.x == null);
+      if (stato.piazza) { add(etichetta(`Tocca la casella dove mettere ${stato.piazza.nome}.`), bottone('Annulla', false, () => { stato.piazza = null; N.opzioni(); })); return; }
+      add(etichetta(fuori.length ? 'Tocca un oggetto o una pedina. Fuori mappa:' : 'Tocca un oggetto o una pedina per selezionarlo, poi trascinalo.'));
+      fuori.forEach(d => add(bottone(d.nome, false, () => { stato.piazza = d; N.opzioni(); })));
+      return;
+    }
+    if (s.tipo === 'pedina') {
+      add(etichetta(s.o.nome)); [[1, 'Media'], [2, 'Grande'], [3, 'Enorme'], [4, 'Mastodontica']].forEach(([t, n]) => add(bottone(n, (s.o.taglia || 1) === t, () => N.modifica(() => { s.o.taglia = t; }))));
+      add(bottone('Alleato/nemico', false, () => N.modifica(() => { s.o.tipo = s.o.tipo === 'giocatore' ? 'creatura' : 'giocatore'; })), bottone('Togli dalla mappa', false, () => N.modifica(() => { s.o.x = null; s.o.y = null; stato.sel = null; })));
+      return;
+    }
+    const ob = s.o;
+    add(etichetta(`${infoOgg(ob.tipo)?.nome || ob.tipo} · ${Math.round((ob.scala || 1) * 100)}% · ${ob.rot || 0}°`),
+      bottone('Ruota 45°', false, () => N.modifica(() => { ob.rot = ((ob.rot || 0) + 45) % 360; })),
+      bottone('−', false, () => N.modifica(() => { ob.scala = +Math.max(.2, (ob.scala || 1) / 1.15).toFixed(2); }), 'Più piccolo'),
+      bottone('+', false, () => N.modifica(() => { ob.scala = +Math.min(6, (ob.scala || 1) * 1.15).toFixed(2); }), 'Più grande'),
+      bottone('100%', false, () => N.modifica(() => { ob.scala = 1; })),
+      bottone('Duplica', false, () => N.modifica(() => { const c = { ...nuovoOggetto(ob.tipo, ob.x + .6, ob.y + .4), ...(opz.variazioni ? {} : { rot: ob.rot, scala: ob.scala }) }; sc().oggetti.push(c); stato.sel = { tipo: 'oggetto', o: c }; })),
+      bottone('Copia sparsa ×5', false, () => N.modifica(() => { const n = spargi(ob, 2.2, ob.tipo, 5); N.avviso(n ? `Aggiunte ${n} copie intorno.` : 'Non c’è spazio libero intorno.'); })),
+      bottone('Elimina', false, () => seleziona.tasti.Delete()));
+    add(etichetta('Trascina il quadratino per scalare, il pallino per ruotare.'));
+  },
+};
+
+export const STRUMENTI = { mano, suolo, pittura, tracciati, strutture, oggetti, seleziona };
