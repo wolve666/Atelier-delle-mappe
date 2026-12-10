@@ -1,0 +1,9 @@
+// Funziona offline: prima la rete, poi la copia salvata.
+const CACHE = 'atelier-v1';
+const FILE = ['./', 'index.html', 'css/stile.css', 'js/main.js', 'js/render.js', 'manifest.json', 'img/icona.svg', 'ponte/scena.js', 'ponte/canale.js'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILE)).catch(() => {})); self.skipWaiting(); });
+self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); return r; }).catch(() => caches.match(e.request)));
+});

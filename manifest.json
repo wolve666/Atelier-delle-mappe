@@ -1,0 +1,12 @@
+{
+  "name": "Atelier delle Mappe",
+  "short_name": "Atelier",
+  "description": "Costruisci le mappe di gioco per il Grimorio del Master.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1d1a26",
+  "theme_color": "#1d1a26",
+  "icons": [{ "src": "img/icona.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

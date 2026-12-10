@@ -1,0 +1,43 @@
+:root {
+  --bg: #1d1a26; --bg2: #4a3a52; --card: #2b2421; --ink: #f1e8d4; --mute: #b8ab92;
+  --gold: #e0b45a; --red: #d4604f; --green: #9bbd62; --line: #5e4a36; --blue: #6cc4f2;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 16px/1.35 "Alegreya Sans", system-ui, sans-serif; overflow: hidden; }
+body { display: flex; flex-direction: column; height: 100dvh; }
+button { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
+button:active { transform: translateY(1px); }
+button.on, button.primario { background: var(--gold); color: #2a2320; border-color: var(--gold); font-weight: 700; }
+button.icona { width: 44px; height: 44px; padding: 0; font-size: 22px; flex: none; }
+button:disabled { opacity: .4; }
+input { font: inherit; color: var(--ink); background: #1a1620; border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; width: 100%; }
+
+header { display: flex; align-items: center; gap: 8px; padding: 8px 10px; padding-top: max(8px, env(safe-area-inset-top)); background: linear-gradient(var(--bg2), var(--bg)); border-bottom: 1px solid var(--line); }
+header h1 { flex: 1; margin: 0; font: 700 20px/1.1 Almendra, Georgia, serif; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+main { position: relative; flex: 1; min-height: 0; }
+#tela { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+#avviso { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: var(--card); border: 1px solid var(--gold); border-radius: 10px; padding: 8px 14px; max-width: 90%; text-align: center; box-shadow: 0 4px 16px #0008; }
+
+#opzioni { display: flex; gap: 6px; padding: 8px 10px; overflow-x: auto; background: var(--card); border-top: 1px solid var(--line); scrollbar-width: none; min-height: 58px; align-items: center; }
+#opzioni:empty { display: none; }
+#opzioni button { white-space: nowrap; flex: none; }
+#opzioni .sep { width: 1px; align-self: stretch; background: var(--line); flex: none; margin: 0 4px; }
+#opzioni .etichetta { color: var(--mute); font-size: 14px; flex: none; }
+.camp { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 4px; border: 1px solid #0006; }
+
+nav { display: flex; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+nav button { flex: 1; border: 0; border-radius: 0; background: none; padding: 6px 2px 8px; font-size: 12px; color: var(--mute); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+nav button span { font-size: 22px; line-height: 1; }
+nav button.on { color: var(--gold); background: #e0b45a1c; font-weight: 700; }
+
+dialog { background: var(--card); color: var(--ink); border: 1px solid var(--gold); border-radius: 14px; padding: 4px 16px 16px; width: min(520px, 94vw); max-height: 88dvh; }
+dialog::backdrop { background: #000a; }
+dialog h2 { font: 700 18px Almendra, Georgia, serif; color: var(--gold); margin: 14px 0 8px; }
+dialog label { display: block; color: var(--mute); font-size: 14px; flex: 1; }
+.riga { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin: 8px 0; }
+.riga.fine { justify-content: flex-end; }
+.scena { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.scena b { flex: 1; }
+.scena.corrente b { color: var(--gold); }
+.nota { color: var(--mute); font-size: 14px; min-height: 1em; }
