@@ -48,7 +48,7 @@ export function disegnaPianoVicino(ctx, sc, vista, CELLA) {
 let box;
 export function aggiornaPiani() {
   const sc = A.sc;
-  if (!box) { box = el('div', null, { id: 'piani' }); document.querySelector('main')?.append(box); }
+  if (!box) { box = el('div', null, { id: 'piani', className: 'carta' }); document.querySelector('main')?.append(box); }
   box.replaceChildren();
   const b = (t, f, titolo, on) => { const x = el('button', t); x.type = 'button'; x.onclick = f; if (titolo) x.title = titolo; if (on) x.classList.add('on'); return x; };
   if (!sc.luogo) { box.append(b('⧉ Piani', () => { aggiungi(1, true); }, 'Aggiungi un piano sopra o un sotterraneo')); return; }
