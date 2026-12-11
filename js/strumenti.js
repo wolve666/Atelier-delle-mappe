@@ -2,7 +2,7 @@
 import { TERRENI, OGGETTI, MATERIALI, APERTURE, TRACCIATI, uid } from '../ponte/scena.js';
 import { A, N, segna, dentro, passoAggancio, lungo, arrot, bottone, sep, etichetta, sceltaColore } from './app.js';
 import { CELLA, immagini, miniaturaTerreno, raggioOggetto, maniglie, manigliaPedina, colorePedina } from './render.js';
-import { tracciaPittura, disegnaTracciato, TIPI_MURETTO, tipiMurettoDisponibili } from './strati.js';
+import { tracciaPittura, disegnaTracciato, TIPI_MURETTO, TIPI_STACCIONATA, tipiDisponibili } from './strati.js';
 import { dist, suSegmento, segmenti, muroVicino, verticeVicino, posaApertura, riposiziona, centriAperture, aggancia, semplifica } from './geometria.js';
 
 const sc = () => A.sc, opz = A.opz, stato = A.stato;
@@ -98,9 +98,15 @@ const infoTr = t => TRACCIATI.find(x => x.tipo === t);
 function nuovoTracciato(punti) {
   const t = { id: uid(), tipo: opz.tracciato, larghezza: +(infoTr(opz.tracciato).larghezza * (opz.largTr || 1)).toFixed(2), seme: Math.floor(Math.random() * 1e6), punti };
   if (t.tipo === 'muretto') t.materiale = opz.tipoMuretto || 'secco';
+  if (t.tipo === 'staccionata') t.materiale = opz.tipoStaccionata || 'rustica';
   return t;
 }
-const campMateriale = id => { const r = TIPI_MURETTO.find(x => x[0] === id); const f = immagini.muretti[id]?.src || `img/materiali/${r?.[2] || 'secco'}.webp`; return `<i class="camp" style="background:#3a342e url(${f}) center/220%"></i>`; };
+const RIPIEGO_IMG = { tronco: 'img/oggetti/asse-staccionata-1.webp' };
+const campTipo = (tipo, id) => {
+  const r = (tipo === 'muretto' ? TIPI_MURETTO : TIPI_STACCIONATA).find(x => x[0] === id), dip = immagini[tipo === 'muretto' ? 'muretti' : 'staccionate'][id];
+  const f = dip?.src || RIPIEGO_IMG[r?.[2]] || `img/materiali/${r?.[2] || 'secco'}.webp`;
+  return `<i class="camp" style="background:#3a342e url(${f}) center/220%"></i>`;
+};
 function chiudiTracciatoPunti() {
   const c = stato.cad; stato.cad = null;
   if (c && c.punti.length > 1) N.modifica(() => { sc().tracciati.push(nuovoTracciato(c.punti.map(v => [arrot(v.x), arrot(v.y)]))); segna('tracciati'); });
@@ -132,8 +138,10 @@ const tracciati = {
   esci() { stato.cad = null; stato.tracciatoInCorso = null; },
   tasti: { Enter: chiudiTracciatoPunti, Escape: () => { stato.cad = null; N.opzioni(); } },
   opzioni(add, scegli) {
-    TRACCIATI.forEach(t => add(bottone((t.disegno ? campTrama(t.disegno) : t.tipo === 'muretto' ? campMateriale(opz.tipoMuretto || 'secco') : '') + t.nome, opz.tracciato === t.tipo, scegli('tracciato', t.tipo))));
-    if (opz.tracciato === 'muretto') { add(sep(), etichetta('Tipo di muretto')); tipiMurettoDisponibili().forEach(([id, n]) => add(bottone(campMateriale(id) + n, (opz.tipoMuretto || 'secco') === id, scegli('tipoMuretto', id)))); }
+    const scelta = { muretto: 'tipoMuretto', staccionata: 'tipoStaccionata' }, pred = { muretto: 'secco', staccionata: 'rustica' };
+    TRACCIATI.forEach(t => add(bottone((t.disegno ? campTrama(t.disegno) : scelta[t.tipo] ? campTipo(t.tipo, opz[scelta[t.tipo]] || pred[t.tipo]) : '') + t.nome, opz.tracciato === t.tipo, scegli('tracciato', t.tipo))));
+    const k = scelta[opz.tracciato];
+    if (k) { add(sep(), etichetta(opz.tracciato === 'muretto' ? 'Tipo di muretto' : 'Tipo di staccionata')); tipiDisponibili(opz.tracciato).forEach(([id, n]) => add(bottone(campTipo(opz.tracciato, id) + n, (opz[k] || pred[opz.tracciato]) === id, scegli(k, id)))); }
     add(sep(), etichetta('Larghezza')); [[.6, 'Stretto'], [1, 'Normale'], [1.6, 'Largo'], [2.5, 'Strada']].forEach(([v, n]) => add(bottone(n, (opz.largTr || 1) === v, scegli('largTr', v))));
     add(sep(), bottone('Col dito', opz.modoTracciato === 'dito', scegli('modoTracciato', 'dito')), bottone('A punti', opz.modoTracciato === 'punti', scegli('modoTracciato', 'punti')), bottone('Cancella', opz.modoTracciato === 'cancella', scegli('modoTracciato', 'cancella')));
     if (opz.modoTracciato === 'punti') {

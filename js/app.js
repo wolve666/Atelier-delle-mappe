@@ -11,7 +11,7 @@ export const A = {
     // pittura
     colore: '#4f7a2e', raggio: 1, opacita: 1, morbidezza: 0.8, gomma: false, modoPittura: 'trama', trama: 'sentiero-terra',
     // tracciati
-    tracciato: 'muretto', tipoMuretto: 'secco', modoTracciato: 'dito', largTr: 1,
+    tracciato: 'muretto', tipoMuretto: 'secco', tipoStaccionata: 'rustica', modoTracciato: 'dito', largTr: 1,
     // strutture
     modoStrutture: 'muro', materiale: 'pietra', coloreMuro: '#8d857b', spessore: 0.25,
     aggancio: 'griglia', angoli: true, apertura: 'porta', disegnoAp: null, magnete: true, soloTratto: false,

@@ -111,83 +111,143 @@ function pezzi(g, t, img, L, tipo) {
   g.restore();
 }
 
-// Muretto continuo: l'illustrazione della cima del muro (pietra a secco, mattoni, rovina…) viene
-// "srotolata" lungo la linea, una fettina sottile dopo l'altra, così i corsi di pietre seguono le curve
-// senza giunte. Il seme sceglie una fascia diversa dell'illustrazione, così due muretti non sono uguali.
-// id, nome, illustrazione di ripiego (cima del muro) finché non c'è la striscia dipinta del muretto.
-// I tipi senza ripiego compaiono solo quando la loro striscia è stata importata.
-// Tavole W (immagini/prompt-tavole.txt), strisce dall'alto in basso → img/muretti/<id>.webp, chiave "muretti" in risorse.json:
-// W1 secco, pietra, rovina, roccia · W2 conci, mattoni, marmo, ghiaccio · W3 edera, arenaria, basalto, neve.
+// Muretti e staccionate continui: un'illustrazione viene "srotolata" lungo la linea, una fettina
+// sottile dopo l'altra, così pietre e assi seguono le curve senza giunte.
+// Tavole W/F (immagini/prompt-muretti-staccionate.txt) → img/muretti/<id>.webp e img/staccionate/<id>.webp
+// (chiavi "muretti", "staccionate", "paletti" in risorse.json), strisce dall'alto in basso:
+// W1 secco, pietra, rovina, roccia · W2 conci, mattoni, marmo, ghiaccio · W3 edera, arenaria, basalto, neve
+// F1 rustica, bianca, vimini, canne · F2 ferro, corda, pali, croce · F3 paletti: rustica, bianca, vimini, canne, ferro, corda, croce, pietra.
+// Ogni tipo: id, nome, illustrazione di ripiego finché non arriva la striscia dipinta (null = compare solo dopo).
 export const TIPI_MURETTO = [
   ['secco', 'Pietra a secco', 'secco'], ['pietra', 'Pietre e malta', 'pietra'], ['rovina', 'Rovina con muschio', 'rovina'],
   ['conci', 'Conci squadrati', 'conci'], ['mattoni', 'Mattoni', 'mattoni'], ['roccia', 'Massi', 'roccia'],
   ['marmo', 'Marmo', 'marmo'], ['ghiaccio', 'Ghiaccio', 'ghiaccio'],
   ['edera', 'Coperto d\'edera', null], ['arenaria', 'Arenaria', null], ['basalto', 'Basalto', null], ['neve', 'Sotto la neve', null],
 ];
-export const tipiMurettoDisponibili = () => TIPI_MURETTO.filter(([id, , rip]) => immagini.muretti[id] || rip);
-const SCALA_MURETTO = .2; // pixel del mondo per pixel dell'illustrazione (512 px ≈ 1,1 caselle)
-function murettoContinuo(g, t, img, L, striscia = false) {
-  const iw = img.width, ih = img.height, k = striscia ? L / ih : SCALA_MURETTO;
-  // punti fitti lungo la linea, con la distanza percorsa e la direzione addolcita
-  const pts = [], ds = 2;
+export const TIPI_STACCIONATA = [
+  ['rustica', 'Tronchi', 'tronco'], ['assi', 'Assi', 'legno'], ['palizzata', 'Palizzata', 'palizzata'],
+  ['bianca', 'Steccato bianco', null], ['vimini', 'Graticcio', null], ['canne', 'Canne', null],
+  ['ferro', 'Ringhiera di ferro', null], ['corda', 'Corda e pali', null], ['pali', 'Pali appuntiti', null], ['croce', 'Steccato a croce', null],
+];
+const DIPINTI = { muretto: 'muretti', staccionata: 'staccionate' };
+const tipiDi = tipo => tipo === 'muretto' ? TIPI_MURETTO : TIPI_STACCIONATA;
+export const tipiDisponibili = tipo => tipiDi(tipo).filter(([id, , rip]) => immagini[DIPINTI[tipo]]?.[id] || rip);
+const PREDEFINITO = { muretto: 'secco', staccionata: 'rustica' };
+const SCALA_TRAMA = .2;  // pixel del mondo per pixel della trama (512 px ≈ 1,6 caselle)
+const PASSO_PALETTI = 2; // caselle tra un paletto e l'altro
+
+function puntiFitti(t, ds) {
+  const pts = [];
   for (let i = 0; i < t.punti.length - 1; i++) {
     const [ax, ay] = t.punti[i], [bx, by] = t.punti[i + 1], d = Math.hypot(bx - ax, by - ay) * S, n = Math.max(1, Math.ceil(d / ds));
-    for (let j = 0; j < n; j++) pts.push({ x: (ax + (bx - ax) * j / n) * S, y: (ay + (by - ay) * j / n) * S });
+    for (let j = 0; j < n; j++) pts.push({ x: (ax + (bx - ax) * j / n) * S, y: (ay + (by - ay) * j / n) * S, v: j === 0 ? i : -1 });
   }
-  const u = t.punti[t.punti.length - 1]; pts.push({ x: u[0] * S, y: u[1] * S });
+  const u = t.punti[t.punti.length - 1]; pts.push({ x: u[0] * S, y: u[1] * S, v: t.punti.length - 1 });
   let s = 0;
   pts.forEach((p, i) => { if (i) s += Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y); p.s = s; });
   const M = 4;
   pts.forEach((p, i) => { const a = pts[Math.max(0, i - M)], b = pts[Math.min(pts.length - 1, i + M)]; p.ang = Math.atan2(b.y - a.y, b.x - a.x); });
-
+  return pts;
+}
+// Nastro: srotola la regione {x, w, y, h} dell'illustrazione (ripetuta in orizzontale) lungo i punti, alta L.
+function nastro(q, pts, img, reg, L, ox0, bx, by) {
+  const ds = 2, k = L / reg.h, sw = Math.max(1, Math.min(reg.w, ds * 1.8 / k));
+  for (const p of pts) {
+    const sx = reg.x + Math.min(reg.w - sw, (ox0 + p.s / k) % reg.w);
+    q.save(); q.translate(p.x - bx, p.y - by); q.rotate(p.ang);
+    q.drawImage(img, sx, reg.y, sw, reg.h, -ds * .9, -L / 2, ds * 1.8, L); q.restore();
+  }
+}
+function tela4(pts, pad) {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const p of pts) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
-  const pad = Math.ceil(L * 1.5), bx = Math.floor(x0 - pad), by = Math.floor(y0 - pad);
-  const c = tela(x1 - x0 + 2 * pad, y1 - y0 + 2 * pad), q = c.getContext('2d');
-  const linea = (ctx = q) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x - bx, p.y - by) : ctx.moveTo(p.x - bx, p.y - by)); };
-  // fascia dell'illustrazione da usare (cambia col seme)
-  const sh = striscia ? ih : Math.min(ih, L / k), sy = striscia ? 0 : (((t.seme || 1) * 131) % Math.max(1, ih - sh)), ox = ((t.seme || 1) * 977) % iw;
-  if (!striscia) { // sotto: la stessa illustrazione stesa, chiude gli spiragli nelle curve strette
-    q.lineCap = 'butt'; q.lineJoin = 'round'; q.lineWidth = L * .96;
-    const sotto = q.createPattern(img, 'repeat'); sotto.setTransform(new DOMMatrix().translate(-bx, -by).scale(k, k));
-    q.strokeStyle = sotto; linea(); q.stroke();
-  }
-  // sopra: le fettine orientate lungo la linea
-  const sw = Math.max(1, ds * 1.8 / k);
-  for (const p of pts) {
-    const sx = Math.min(iw - sw, (ox + p.s / k) % iw);
-    q.save(); q.translate(p.x - bx, p.y - by); q.rotate(p.ang);
-    q.drawImage(img, sx, sy, sw, sh, -ds * .9, -L / 2, ds * 1.8, L); q.restore();
-  }
-  if (!striscia) murettoBordi(q, t, pts, L, bx, by, linea);
-  // l'ombra a terra, poi il muretto
-  g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = L * .35; g.shadowOffsetX = L * .12; g.shadowOffsetY = L * .2;
-  g.drawImage(c, bx, by); g.restore();
+  const bx = Math.floor(x0 - pad), by = Math.floor(y0 - pad), c = tela(x1 - x0 + 2 * pad, y1 - y0 + 2 * pad);
+  return { c, q: c.getContext('2d'), bx, by };
 }
-// Sulla cima del muro (che è una trama piena) servono bordi irregolari e un po' di volume.
-function murettoBordi(q, t, pts, L, bx, by, linea) {
+const conOmbra = (g, c, bx, by, L, forza = 1) => {
+  g.save(); g.shadowColor = `rgba(0,0,0,${.55 * forza})`; g.shadowBlur = L * .35; g.shadowOffsetX = L * .12; g.shadowOffsetY = L * .2;
+  g.drawImage(c, bx, by); g.restore();
+};
+
+function murettoContinuo(g, t, L) {
+  const id = t.materiale || 'secco', dip = immagini.muretti[id];
+  const rip = TIPI_MURETTO.find(x => x[0] === id)?.[2] || 'secco', img = dip || immagini.materiali[rip] || immagini.materiali.secco;
+  if (!img) return;
+  const pts = puntiFitti(t, 2), { c, q, bx, by } = tela4(pts, Math.ceil(L * 1.5)), seme = t.seme || 1;
+  const linea = () => { q.beginPath(); pts.forEach((p, i) => i ? q.lineTo(p.x - bx, p.y - by) : q.moveTo(p.x - bx, p.y - by)); };
+  if (dip) nastro(q, pts, img, { x: 0, w: img.width, y: 0, h: img.height }, L * 1.35, seme * 977 % img.width, bx, by);
+  else {
+    const sh = Math.min(img.height, L / SCALA_TRAMA), sy = seme * 131 % Math.max(1, img.height - sh);
+    // sotto: la stessa trama stesa, chiude gli spiragli nelle curve strette
+    q.lineCap = 'butt'; q.lineJoin = 'round'; q.lineWidth = L * .96;
+    const sotto = q.createPattern(img, 'repeat'); sotto.setTransform(new DOMMatrix().translate(-bx, -by).scale(SCALA_TRAMA, SCALA_TRAMA));
+    q.strokeStyle = sotto; linea(); q.stroke();
+    nastro(q, pts, img, { x: 0, w: img.width, y: sy, h: sh }, L, seme * 977 % img.width, bx, by);
+    bordiIrregolari(q, t, pts, L, bx, by, linea);
+  }
+  conOmbra(g, c, bx, by, L);
+}
+// Sulla cima del muro (una trama piena) servono bordi irregolari e un po' di volume.
+function bordiIrregolari(q, t, pts, L, bx, by, linea) {
   const R = rng(t.seme || 1);
   q.globalCompositeOperation = 'destination-out'; q.fillStyle = '#000';
   for (let i = 0; i < pts.length; i += 3) {
     const p = pts[i], lato = R() < .5 ? -1 : 1, o = lato * L * (.5 + R() * .04), r = L * (.04 + R() * .07);
     q.beginPath(); q.arc(p.x - bx - Math.sin(p.ang) * o, p.y - by + Math.cos(p.ang) * o, r, 0, 7); q.fill();
   }
-  // volume: bordi più scuri, la cima resta chiara
   q.globalCompositeOperation = 'source-atop';
   q.filter = `blur(${L * .12}px)`; q.strokeStyle = 'rgba(20,14,8,.45)'; q.lineWidth = L * 1.05; linea(); q.stroke();
   q.filter = 'none'; q.globalCompositeOperation = 'source-over';
 }
 
+// Staccionata: traverse continue lungo la linea, un paletto ogni due caselle (e a capi e spigoli).
+const girate = new Map();
+function girata(img) {
+  if (girate.has(img)) return girate.get(img);
+  const c = tela(img.height, img.width), q = c.getContext('2d');
+  q.translate(c.width, 0); q.rotate(Math.PI / 2); q.drawImage(img, 0, 0); girate.set(img, c); return c;
+}
+function staccionataContinua(g, t, L) {
+  const id = t.materiale || 'rustica', dip = immagini.staccionate[id], rip = TIPI_STACCIONATA.find(x => x[0] === id)?.[2] || 'tronco';
+  let img = dip, reg, H = L * .9, paletti = id !== 'palizzata' && id !== 'pali';
+  if (dip) { reg = { x: 0, w: dip.width, y: 0, h: dip.height }; H = L * 1.6; }
+  else if (rip === 'tronco') {
+    img = immagini.oggetti['asse-staccionata']?.[0]; if (!img) return;
+    const r = ritaglio(img); reg = { x: r.x + r.w * .12, w: r.w * .76, y: r.y, h: r.h }; // il tronco senza le due teste
+  } else {
+    img = immagini.materiali[rip]; if (!img) return;
+    if (rip === 'legno') img = girata(img); // le assi sono dipinte in verticale: le mettiamo per lungo
+    if (rip === 'palizzata') H = L * 1.4;
+    reg = { x: 0, w: img.width, y: (t.seme || 1) * 131 % (img.height * .7), h: img.height * (rip === 'palizzata' ? .19 : .1) };
+  }
+  const pts = puntiFitti(t, 2), { c, q, bx, by } = tela4(pts, Math.ceil(L * 3));
+  nastro(q, pts, img, reg, H, (t.seme || 1) * 577 % reg.w, bx, by);
+  conOmbra(g, c, bx, by, L, .8);
+  if (!paletti) return;
+  const pal = immagini.paletti?.[id] || immagini.oggetti.paletto?.[0]; if (!pal) return;
+  const d = Math.max(L * 1.5, S * .34), tot = pts[pts.length - 1].s, posti = [];
+  const metti = p => { if (!posti.some(o => Math.abs(o.s - p.s) < S * .6)) posti.push(p); };
+  metti(pts[0]); metti(pts[pts.length - 1]);
+  // spigoli dei tracciati a punti
+  for (let i = 1; i < t.punti.length - 1; i++) {
+    const [a, b, e] = [t.punti[i - 1], t.punti[i], t.punti[i + 1]];
+    let da = Math.atan2(e[1] - b[1], e[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]); da = Math.abs(Math.atan2(Math.sin(da), Math.cos(da)));
+    if (da > .6) { const p = pts.find(x => x.v === i); if (p) metti(p); }
+  }
+  // un paletto ogni due caselle, spaziati in modo uguale fra un capo e l'altro
+  const n = Math.max(1, Math.round(tot / (PASSO_PALETTI * S)));
+  for (let j = 1; j < n; j++) { const s = tot * j / n; let p = pts.find(x => x.s >= s) || pts[pts.length - 1]; metti(p); }
+  g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = d * .25; g.shadowOffsetX = d * .1; g.shadowOffsetY = d * .15;
+  const r = ritaglio(pal);
+  for (const p of posti) g.drawImage(pal, r.x, r.y, r.w, r.h, p.x - d / 2, p.y - d / 2, d, d);
+  g.restore();
+}
+
 export function disegnaTracciato(g, t) {
   const L = (t.larghezza || 1) * S, info = INFO_TR[t.tipo];
   if (info?.disegno) { const img = immagini.trame[info.disegno]; if (img) striscia(g, t, img, L); return; }
-  if (t.tipo === 'muretto') {
-    const id = t.materiale || 'secco', dip = immagini.muretti[id];
-    if (dip) { murettoContinuo(g, t, dip, L, true); return; }
-    const rip = TIPI_MURETTO.find(x => x[0] === id)?.[2] || 'secco', img = immagini.materiali[rip] || immagini.materiali.secco;
-    if (img) murettoContinuo(g, t, img, L);
-    return;
-  }
+  if (t.tipo === 'muretto') return murettoContinuo(g, t, L);
+  if (t.tipo === 'staccionata') return staccionataContinua(g, t, L);
   const img = immagini.oggetti[PEZZI[t.tipo]]?.[0];
   if (img) pezzi(g, t, img, L, t.tipo);
 }
