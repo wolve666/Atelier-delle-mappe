@@ -22,6 +22,8 @@ export const ICONE = {
   cerca: t(`<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/>`),
   chiudi: t(`<path d="M6 6l12 12M18 6 6 18"/>`),
   centra: t(`<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.2"/>`),
+  sinistra: t(`<path d="M14.5 5.5 8 12l6.5 6.5"/>`),
+  destra: t(`<path d="M9.5 5.5 16 12l-6.5 6.5"/>`),
   vista: t(`<path ${f} d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>`),
 };
 

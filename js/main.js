@@ -10,6 +10,7 @@ import { scenaEsempio } from './esempio.js';
 import { applicaIcone } from './icone.js';
 import { preparaCassetto, apriCassetto, aggiornaCassetto } from './cassetto.js';
 import { aggiornaPiani } from './piani.js';
+import { rendiScorrevole } from './scorrevole.js';
 
 const $ = id => document.getElementById(id);
 const CHIAVE = 'atelier.v1', CHIAVE_GRIMORIO = 'grimorio-master-v1';
@@ -175,10 +176,14 @@ window.addEventListener('keydown', e => {
 });
 
 // ---------- Pannello opzioni e barra strumenti ----------
+const barraOpzioni = rendiScorrevole($('opzioni'));
+rendiScorrevole($('strumenti'));
 function opzioni() {
-  const o = $('opzioni'); o.replaceChildren();
-  const add = (...n) => o.append(...n), scegli = (k, v) => () => { opz[k] = v; opzioni(); ridisegna(); };
-  strumento().opzioni?.(add, scegli);
+  const o = $('opzioni');
+  barraOpzioni.ricostruisci(() => {
+    const add = (...n) => o.append(...n), scegli = (k, v) => () => { opz[k] = v; opzioni(); ridisegna(); };
+    strumento().opzioni?.(add, scegli);
+  });
   applicaIcone(o); aggiornaCassetto();
 }
 N.opzioni = opzioni;
@@ -193,10 +198,10 @@ function scegliStrumento(s, modo) {
 // "Muri" e "Porte" sono lo stesso strumento Strutture in due modi.
 function segnaBarra() {
   const porte = A.strumento === 'strutture' && opz.modoStrutture === 'apertura';
-  document.querySelectorAll('#strumenti button').forEach(x => x.classList.toggle('on', x.dataset.s === A.strumento && (!x.dataset.modo || (x.dataset.modo === 'apertura') === porte)));
+  document.querySelectorAll('#strumenti button[data-s]').forEach(x => x.classList.toggle('on', x.dataset.s === A.strumento && (!x.dataset.modo || (x.dataset.modo === 'apertura') === porte)));
 }
 N.segnaBarra = () => { segnaBarra(); if (A.strumento === 'strutture') apriCassetto(opz.modoStrutture === 'apertura' ? 'porte' : null); };
-document.querySelectorAll('#strumenti button').forEach(b => b.onclick = () => scegliStrumento(b.dataset.s, b.dataset.modo));
+document.querySelectorAll('#strumenti button[data-s]').forEach(b => b.onclick = () => scegliStrumento(b.dataset.s, b.dataset.modo));
 
 // ---------- Livelli ----------
 const pannelloLivelli = $('livelli');
