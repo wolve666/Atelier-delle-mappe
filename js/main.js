@@ -42,7 +42,7 @@ function registra(prima) {
   pila.push(prima); if (pila.length > 60) pila.shift(); rifai = [];
   salva(); aggiornaStoria();
 }
-function ripristina(json) { A.sc = JSON.parse(json); archivio.scene[A.sc.id] = A.sc; stato.sel = null; stato.cad = null; segna(); salva(); opzioni(); ridisegna(); }
+function ripristina(json) { A.sc = JSON.parse(json); archivio.scene[A.sc.id] = A.sc; stato.sel = null; stato.cad = null; stato.ruota = null; segna(); salva(); opzioni(); ridisegna(); }
 $('b-annulla').onclick = () => { if (!pila.length) return; rifai.push(istantanea()); ripristina(pila.pop()); aggiornaStoria(); };
 $('b-ripeti').onclick = () => { if (!rifai.length) return; pila.push(istantanea()); ripristina(rifai.pop()); aggiornaStoria(); };
 function aggiornaStoria() { $('b-annulla').disabled = !pila.length; $('b-ripeti').disabled = !rifai.length; }
@@ -105,7 +105,7 @@ tela.addEventListener('pointerdown', e => {
     // Il secondo dito trasforma il gesto in zoom: si annulla quanto fatto dal primo.
     if (gesto) {
       if (gesto.avviato && gesto.prima !== istantanea()) { A.sc = JSON.parse(gesto.prima); archivio.scene[A.sc.id] = A.sc; segna(); }
-      stato.sel = null; stato.tracciatoInCorso = null; gesto = null; opzioni();
+      stato.sel = null; stato.ruota = null; stato.tracciatoInCorso = null; gesto = null; opzioni();
     }
     avviaPinza(); return;
   }
@@ -183,7 +183,7 @@ N.opzioni = opzioni;
 function scegliStrumento(s, modo) {
   strumento().esci?.();
   if (s === 'strutture') opz.modoStrutture = modo || (opz.modoStrutture === 'apertura' ? 'apertura' : opz.modoStrutture);
-  A.strumento = s; stato.sel = null; stato.cursore = null; stato.piazza = null; stato.cad = null;
+  A.strumento = s; stato.sel = null; stato.cursore = null; stato.piazza = null; stato.cad = null; stato.ruota = null;
   segnaBarra();
   apriCassetto(s === 'oggetti' || s === 'pedine' ? s : s === 'strutture' && opz.modoStrutture === 'apertura' ? 'porte' : null); requestAnimationFrame(ridimensionaTela);
   opzioni(); ridisegna();
@@ -231,7 +231,7 @@ function riempiMenu() {
 }
 function cambiaScena(s) {
   archivio.scene[s.id] = s; A.sc = s; archivio.corrente = s.id;
-  pila = []; rifai = []; aggiornaStoria(); stato.sel = null; stato.cad = null; segna();
+  pila = []; rifai = []; aggiornaStoria(); stato.sel = null; stato.cad = null; stato.ruota = null; segna();
   $('titolo').textContent = A.sc.nome; salva(); opzioni(); centra();
 }
 $('b-menu').onclick = () => { nota(''); daConfermare = null; riempiMenu(); menu.showModal(); };

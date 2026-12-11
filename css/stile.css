@@ -128,8 +128,8 @@ button.icona.piccola { width: 34px; height: 34px; padding: 8px; color: var(--mut
 .miniatura:hover { border-color: var(--oro); }
 .miniatura.on { border: 2px solid var(--oro); box-shadow: 0 0 0 3px #d9a94433, 0 4px 10px #0004; }
 .miniatura.on span { color: var(--oro); }
-.miniatura.tonda img { border-radius: 50%; aspect-ratio: 1; object-fit: cover; background: radial-gradient(circle, #6b5a44, #2a211a); border: 2px solid var(--rosso); }
-.miniatura.tonda.giocatore img { border-color: var(--blu); }
+.miniatura.tonda img { border-radius: 9px; aspect-ratio: 1; object-fit: contain; background: radial-gradient(circle, #e0443a22, #e0443a55); border: 2px solid #e0443a; box-shadow: 0 0 8px #e0443a88; }
+.miniatura.tonda.giocatore img { border-color: #3d8bff; background: #3d8bff22; box-shadow: 0 0 8px #3d8bff88; }
 .cassetto-vuoto { grid-column: 1 / -1; text-align: center; color: var(--muto); font-style: italic; padding: 20px 0; }
 
 /* ---------- Tela e opzioni ---------- */

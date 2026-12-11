@@ -285,6 +285,7 @@ export function disegna(ctx, sc, vista, cache, stato) {
   if (visibile(sc, 'pedine')) for (const p of sc.pedine) if (p.x != null) disegnaPedina(ctx, p, S);
 
   // Guide dello strumento (selezioni, maniglie, anteprime CAD)
+  if (stato.ruota && stato.ruota.x != null) { ctx.setLineDash([]); disegnaQuadrante(ctx, stato.ruota, S, 1 / vista.z); }
   const oro = '#e0b45a', px = 1 / vista.z;
   if (stato.sel) {
     ctx.strokeStyle = oro; ctx.lineWidth = 3 * px; ctx.setLineDash([8 * px, 6 * px]);
@@ -298,7 +299,7 @@ export function disegna(ctx, sc, vista, cache, stato) {
       ctx.beginPath(); ctx.arc(m.ruota.x * S, m.ruota.y * S, 9 * px, 0, 7); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(s.o.x * S, s.o.y * S - r); ctx.lineTo(m.ruota.x * S, m.ruota.y * S + 9 * px); ctx.strokeStyle = oro; ctx.stroke();
     }
-    if (s.tipo === 'pedina') { const t = s.o.taglia || 1; ctx.beginPath(); ctx.arc((s.o.x + t / 2) * S, (s.o.y + t / 2) * S, S * t * .5, 0, 7); ctx.stroke(); }
+    if (s.tipo === 'pedina' && s.o.x != null) { const t = s.o.taglia || 1; ctx.beginPath(); ctx.roundRect(s.o.x * S + 2 * px, s.o.y * S + 2 * px, t * S - 4 * px, t * S - 4 * px, S * .16); ctx.stroke(); }
     if (s.tipo === 'muro' && s.muro) {
       ctx.setLineDash([]); ctx.strokeStyle = 'rgba(224,180,90,.55)'; ctx.lineWidth = 2 * px;
       ctx.beginPath(); s.muro.punti.forEach((v, i) => i ? ctx.lineTo(v[0] * S, v[1] * S) : ctx.moveTo(v[0] * S, v[1] * S)); if (s.muro.chiuso) ctx.closePath(); ctx.stroke();
@@ -344,38 +345,66 @@ export function ritratto(p) {
   const n = (p.nome || '').toLowerCase().replace(/\s*\d+$/, '').trim();
   return immagini.creature[ALIAS[n] || n.replace(/\s+/g, '-')];
 }
+// Colore della pedina: scelto, oppure blu per i giocatori e rosso per le creature.
+export const colorePedina = p => p.colore || (p.tipo === 'giocatore' ? '#3d8bff' : '#e0443a');
+const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+// Pedina: riquadro d'ingombro illuminato del suo colore, figura trasparente girata verso p.dir (gradi, 0 = su),
+// tacca della direzione sul bordo, cartiglio col nome sotto.
 function disegnaPedina(ctx, p, S) {
-  const t = p.taglia || 1, cx = (p.x + t / 2) * S, cy = (p.y + t / 2) * S, R0 = S * t * .46, gioc = p.tipo === 'giocatore';
-  const anello = gioc ? ['#5ea2ec', '#1f5ca8'] : ['#e0574a', '#8e1f18'], img = ritratto(p), fascia = Math.max(4, R0 * .13);
-  // base con ombra
-  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.65)'; ctx.shadowBlur = 10 * SO; ctx.shadowOffsetX = 2 * SO; ctx.shadowOffsetY = 4 * SO;
-  ctx.fillStyle = '#1b1612'; ctx.beginPath(); ctx.arc(cx, cy, R0, 0, 7); ctx.fill(); ctx.restore();
-  // interno: ritratto o pergamena con iniziali
-  const Ri = R0 - fascia;
-  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, Ri, 0, 7); ctx.clip();
-  const f = ctx.createRadialGradient(cx - Ri * .3, cy - Ri * .35, 0, cx, cy, Ri);
-  if (img) { f.addColorStop(0, '#b59a6c'); f.addColorStop(.7, '#6e5a3e'); f.addColorStop(1, '#3a2f22'); } else { f.addColorStop(0, '#fbf1d6'); f.addColorStop(1, '#d9c290'); }
-  ctx.fillStyle = f; ctx.fillRect(cx - Ri, cy - Ri, 2 * Ri, 2 * Ri);
-  if (img) { const k = Ri * 2.25; ctx.drawImage(img, cx - k / 2, cy - k / 2 + Ri * .04, k, k); }
-  else {
-    ctx.fillStyle = gioc ? '#1f4f8a' : '#7a2018'; ctx.font = `700 ${Ri * .95}px Almendra, Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText((p.nome || '?').split(/\s+/).map(s => s[0]).join('').slice(0, 2).toUpperCase(), cx, cy + Ri * .06);
+  const t = p.taglia || 1, x = p.x * S, y = p.y * S, L = t * S, cx = x + L / 2, cy = y + L / 2, col = colorePedina(p), img = ritratto(p);
+  const m = S * .06, r = S * .14, dir = (p.dir || 0) * Math.PI / 180;
+  // alone e riquadro
+  ctx.save();
+  ctx.shadowColor = rgba(col, .9); ctx.shadowBlur = 14 * SO;
+  const f = ctx.createRadialGradient(cx, cy, L * .15, cx, cy, L * .75); f.addColorStop(0, rgba(col, .10)); f.addColorStop(1, rgba(col, .34));
+  ctx.fillStyle = f; ctx.beginPath(); ctx.roundRect(x + m, y + m, L - 2 * m, L - 2 * m, r); ctx.fill();
+  ctx.shadowBlur = 8 * SO; ctx.strokeStyle = rgba(col, .95); ctx.lineWidth = Math.max(2, S * .045); ctx.stroke();
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(x + m + 2, y + m + 2, L - 2 * m - 4, L - 2 * m - 4, r * .8); ctx.stroke();
+  // figura, girata dentro il riquadro (non ne esce)
+  ctx.save(); ctx.beginPath(); ctx.roundRect(x + m, y + m, L - 2 * m, L - 2 * m, r); ctx.clip(); ctx.translate(cx, cy); ctx.rotate(dir);
+  if (img) {
+    const k = L * .98;
+    ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 6 * SO; ctx.shadowOffsetX = 2 * SO; ctx.shadowOffsetY = 3 * SO;
+    ctx.drawImage(img, -k / 2, -k / 2, k, k);
+  } else {
+    const R = L * .3;
+    ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 5 * SO; ctx.shadowOffsetY = 2 * SO;
+    const g = ctx.createRadialGradient(-R * .3, -R * .3, 0, 0, 0, R); g.addColorStop(0, '#fbf1d6'); g.addColorStop(1, '#d9c290');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill(); ctx.shadowColor = 'transparent';
+    ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
+    ctx.rotate(-dir); ctx.fillStyle = '#2a2320'; ctx.font = `700 ${R * .95}px Almendra, Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText((p.nome || '?').split(/\s+/).map(s => s[0]).join('').slice(0, 2).toUpperCase(), 0, R * .06);
   }
-  const vel = ctx.createRadialGradient(cx, cy, Ri * .6, cx, cy, Ri); vel.addColorStop(0, 'rgba(0,0,0,0)'); vel.addColorStop(1, 'rgba(0,0,0,.35)');
-  ctx.fillStyle = vel; ctx.fillRect(cx - Ri, cy - Ri, 2 * Ri, 2 * Ri); ctx.restore();
-  // anello colorato con riflesso, filetto d'oro fuori
-  const g = ctx.createLinearGradient(cx, cy - R0, cx, cy + R0); g.addColorStop(0, anello[0]); g.addColorStop(1, anello[1]);
-  ctx.strokeStyle = g; ctx.lineWidth = fascia; ctx.beginPath(); ctx.arc(cx, cy, R0 - fascia / 2, 0, 7); ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = fascia * .25; ctx.beginPath(); ctx.arc(cx, cy, R0 - fascia * .62, Math.PI * 1.1, Math.PI * 1.65); ctx.stroke();
-  ctx.strokeStyle = '#d9b35e'; ctx.lineWidth = Math.max(1.2, fascia * .22); ctx.beginPath(); ctx.arc(cx, cy, R0, 0, 7); ctx.stroke();
-  ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, Ri, 0, 7); ctx.stroke();
+  ctx.restore();
+  // tacca di direzione sul bordo del riquadro
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(dir);
+  const e = L / 2 - m, w = S * .13;
+  ctx.fillStyle = col; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, -e - w * .9); ctx.lineTo(w, -e + w * .15); ctx.lineTo(-w, -e + w * .15); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
   // cartiglio col nome
   const nome = p.nome || ''; if (!nome) return;
-  const fs = Math.max(S * .19, Math.min(S * .26, R0 * .3)); ctx.font = `700 ${fs}px "Cormorant Garamond", Georgia, serif`;
-  const lw = ctx.measureText(nome).width + fs * 1.1, lh = fs * 1.25, ly = cy + R0 - lh * .35;
+  const fs = Math.max(S * .19, Math.min(S * .26, L * .14)); ctx.font = `700 ${fs}px "Cormorant Garamond", Georgia, serif`;
+  const lw = ctx.measureText(nome).width + fs * 1.1, lh = fs * 1.25, ly = y + L - m - lh * .2;
   ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 4 * SO; ctx.shadowOffsetY = 1.5 * SO;
   const c = ctx.createLinearGradient(0, ly, 0, ly + lh); c.addColorStop(0, '#f8ecd0'); c.addColorStop(1, '#dcc597');
   ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(cx - lw / 2, ly, lw, lh, lh * .28); ctx.fill(); ctx.restore();
-  ctx.strokeStyle = gioc ? '#1f5ca8' : '#8e1f18'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.roundRect(cx - lw / 2, ly, lw, lh, lh * .28); ctx.stroke();
+  ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.roundRect(cx - lw / 2, ly, lw, lh, lh * .28); ctx.stroke();
   ctx.fillStyle = '#2a2320'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(nome, cx, ly + lh * .54);
+}
+// Quadrante di rotazione attorno alla pedina che si sta girando.
+function disegnaQuadrante(ctx, p, S, px) {
+  const t = p.taglia || 1, L = t * S, cx = (p.x + t / 2) * S, cy = (p.y + t / 2) * S, R = L * .5 + S * .45, col = colorePedina(p), dir = (p.dir || 0) * Math.PI / 180;
+  ctx.save();
+  ctx.fillStyle = 'rgba(20,16,14,.35)'; ctx.beginPath(); ctx.arc(cx, cy, R + S * .18, 0, 7); ctx.arc(cx, cy, R - S * .18, 0, 7, true); ctx.fill('evenodd');
+  ctx.strokeStyle = '#e8cc84'; ctx.lineWidth = 2 * px; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
+  for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12, l = k % 6 === 0 ? S * .16 : k % 3 === 0 ? S * .1 : S * .05; ctx.beginPath(); ctx.moveTo(cx + Math.sin(a) * (R - l), cy - Math.cos(a) * (R - l)); ctx.lineTo(cx + Math.sin(a) * (R + l * .5), cy - Math.cos(a) * (R + l * .5)); ctx.lineWidth = (k % 6 === 0 ? 2.5 : 1.2) * px; ctx.stroke(); }
+  // cono indicativo di direzione
+  const g = ctx.createRadialGradient(cx, cy, L * .3, cx, cy, R); g.addColorStop(0, rgba(col, .45)); g.addColorStop(1, rgba(col, 0));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, dir - Math.PI / 2 - .5, dir - Math.PI / 2 + .5); ctx.closePath(); ctx.fill();
+  // maniglia
+  const hx = cx + Math.sin(dir) * R, hy = cy - Math.cos(dir) * R;
+  ctx.fillStyle = col; ctx.strokeStyle = '#fff8e6'; ctx.lineWidth = 2.5 * px; ctx.beginPath(); ctx.arc(hx, hy, S * .17, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.restore();
 }

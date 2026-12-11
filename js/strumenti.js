@@ -1,7 +1,7 @@
 // Atelier · strumenti dell'officina. Ogni strumento riceve il punto in caselle e il gesto in corso.
 import { TERRENI, OGGETTI, MATERIALI, APERTURE, TRACCIATI, uid } from '../ponte/scena.js';
 import { A, N, segna, dentro, passoAggancio, lungo, arrot, bottone, sep, etichetta, sceltaColore } from './app.js';
-import { CELLA, COLORI, raggioOggetto, maniglie } from './render.js';
+import { CELLA, COLORI, raggioOggetto, maniglie, colorePedina } from './render.js';
 import { tracciaPittura, disegnaTracciato } from './strati.js';
 import { dist, suSegmento, segmenti, muroVicino, verticeVicino, posaApertura, riposiziona, centriAperture, aggancia, semplifica } from './geometria.js';
 
@@ -395,34 +395,61 @@ const seleziona = {
 };
 
 // ---------- Pedine ----------
-// Si sceglie una creatura nel cassetto e si tocca la casella; toccando una pedina la si sposta.
+// Primo tocco: posa la pedina (o prende e trascina una già messa). Secondo tocco sulla pedina scelta:
+// si apre il quadrante di rotazione. Terzo tocco: fissa la direzione in cui guarda (p.dir, gradi da 0 = su, senso orario).
+const TAVOLOZZA_PEDINE = ['#3d8bff', '#e0443a', '#3fbf6a', '#f0c040', '#a66bff', '#ff8a3d', '#34d0d8', '#f4f0e6'];
+const dirVerso = (d, p) => { const t = d.taglia || 1, a = Math.atan2(p.x - (d.x + t / 2), -(p.y - (d.y + t / 2))) * 180 / Math.PI; return (Math.round(a / 5) * 5 + 360) % 360; };
+const vicinoAlCentro = (d, p) => { const t = d.taglia || 1; return Math.hypot(p.x - (d.x + t / 2), p.y - (d.y + t / 2)) < t * .22; };
 const pedine = {
   nome: 'Pedine', livello: 'pedine',
   inizio(p, g) {
+    if (stato.ruota) { g.ruota = stato.ruota; if (!vicinoAlCentro(g.ruota, p)) g.ruota.dir = dirVerso(g.ruota, p); return; }
     const d = pedinaSotto(p);
-    if (d) { stato.sel = { tipo: 'pedina', o: d }; g.presa = { dx: d.x - p.x, dy: d.y - p.y }; N.opzioni(); return; }
-    if (stato.piazza) return seleziona.inizio(p, g);
+    if (d) { g.giaScelta = stato.sel?.o === d; stato.sel = { tipo: 'pedina', o: d }; g.presa = { dx: d.x - p.x, dy: d.y - p.y }; N.opzioni(); return; }
+    if (stato.piazza) { seleziona.inizio(p, g); g.presa = null; return; }
     const c = stato.creatura;
     if (!c) { g.pan = true; stato.sel = null; N.opzioni(); return; }
     const t = c.taglia || 1, x = Math.floor(p.x - (t - 1) / 2), y = Math.floor(p.y - (t - 1) / 2);
     if (!dentro(x, y) || !dentro(x + t - 1, y + t - 1)) return;
     const stessi = sc().pedine.filter(q => (q.ritratto || '') === c.tipo && q.nome.startsWith(c.nome)).length;
-    const nuova = { id: uid(), nome: stessi ? `${c.nome} ${stessi + 1}` : c.nome, tipo: c.giocatore ? 'giocatore' : 'creatura', x, y, taglia: t };
+    const nuova = { id: uid(), nome: stessi ? `${c.nome} ${stessi + 1}` : c.nome, tipo: c.giocatore ? 'giocatore' : 'creatura', x, y, taglia: t, dir: 0 };
     if (c.tipo) nuova.ritratto = c.tipo;
     sc().pedine.push(nuova); stato.sel = { tipo: 'pedina', o: nuova }; g.presa = { dx: x - p.x, dy: y - p.y }; N.opzioni();
   },
-  muovi(p, g) { if (g.presa && stato.sel?.tipo === 'pedina') seleziona.muovi(p, g); },
-  tasti: { Delete: () => { const s = stato.sel; if (s?.tipo === 'pedina') N.modifica(() => { sc().pedine = sc().pedine.filter(x => x !== s.o); stato.sel = null; }); } },
+  muovi(p, g) {
+    if (g.ruota) { if (!vicinoAlCentro(g.ruota, p)) g.ruota.dir = dirVerso(g.ruota, p); return; }
+    if (g.presa && stato.sel?.tipo === 'pedina') seleziona.muovi(p, g);
+  },
+  fine(g) {
+    if (g.ruota) { stato.ruota = null; N.opzioni(); return; }            // terzo tocco: direzione fissata
+    if (g.giaScelta && !g.mosso && stato.sel?.o.x != null) { stato.ruota = stato.sel.o; N.opzioni(); } // secondo tocco: apre la rotazione
+  },
+  cursore(p) { stato.cursore = null; if (stato.ruota && !vicinoAlCentro(stato.ruota, p)) stato.ruota.dir = dirVerso(stato.ruota, p); },
+  esci() { stato.ruota = null; },
+  tasti: {
+    Delete: () => { const s = stato.sel; if (s?.tipo === 'pedina') N.modifica(() => { sc().pedine = sc().pedine.filter(x => x !== s.o); stato.sel = null; stato.ruota = null; }); },
+    Escape: () => { stato.ruota = null; stato.sel = null; },
+    Enter: () => { stato.ruota = null; },
+  },
   opzioni(add) {
     const s = stato.sel;
+    if (stato.ruota) {
+      add(etichetta(`Gira ${stato.ruota.nome}: tocca la direzione in cui guarda.`), bottone('Fissa', true, () => { stato.ruota = null; N.opzioni(); N.ridisegna(); }));
+      return;
+    }
     if (s?.tipo === 'pedina') {
-      seleziona.opzioni(add);
-      add(bottone('Elimina', false, () => pedine.tasti.Delete()));
+      const d = s.o;
+      add(etichetta(d.nome), sceltaColore(colorePedina(d), TAVOLOZZA_PEDINE, c => N.modifica(() => { d.colore = c; })), sep());
+      [[1, 'Media'], [2, 'Grande'], [3, 'Enorme'], [4, 'Mastodontica']].forEach(([t, n]) => add(bottone(n, (d.taglia || 1) === t, () => N.modifica(() => { d.taglia = t; }))));
+      add(sep(), bottone('Ruota', false, () => { stato.ruota = d; N.opzioni(); N.ridisegna(); }),
+        bottone(d.tipo === 'giocatore' ? 'Rendi nemico' : 'Rendi alleato', false, () => N.modifica(() => { d.tipo = d.tipo === 'giocatore' ? 'creatura' : 'giocatore'; })),
+        bottone('Togli', false, () => N.modifica(() => { d.x = null; d.y = null; stato.sel = null; }), 'Togli dalla mappa (resta tra le pedine fuori mappa)'),
+        bottone('Elimina', false, () => pedine.tasti.Delete()));
       return;
     }
     const fuori = sc().pedine.filter(d => d.x == null);
     if (stato.piazza) { add(etichetta(`Tocca la casella dove mettere ${stato.piazza.nome}.`), bottone('Annulla', false, () => { stato.piazza = null; N.opzioni(); })); return; }
-    add(etichetta(stato.creatura ? `Tocca la mappa per mettere: ${stato.creatura.nome}` : 'Scegli una creatura nel cassetto, poi tocca la mappa.'));
+    add(etichetta(stato.creatura ? `Tocca la mappa per mettere: ${stato.creatura.nome}. Tocca di nuovo la pedina per girarla, poi tocca per fissarla.` : 'Scegli una creatura nel cassetto, poi tocca la mappa.'));
     if (fuori.length) { add(sep(), etichetta('Fuori mappa:')); fuori.forEach(d => add(bottone(d.nome, false, () => { stato.piazza = d; N.opzioni(); }))); }
   },
 };
