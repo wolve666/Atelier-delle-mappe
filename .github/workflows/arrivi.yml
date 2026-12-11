@@ -1,0 +1,41 @@
+name: Importa le tavole arrivate
+
+# Quando su main arrivano immagini nella cartella arrivi/ (R1.png, B7.png, D42.png...):
+# le ritaglia, le mette nel catalogo (img/ e img/risorse.json), le toglie da arrivi/,
+# ricalcola file.json e la versione, e salva tutto. L'app le mostra al prossimo aggiornamento.
+on:
+  push:
+    branches: [main]
+    paths: ['arrivi/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: versione
+  cancel-in-progress: false
+
+jobs:
+  importa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pillow
+        run: pip install pillow
+      - name: Importa
+        run: python3 strumenti/importa_tavole.py --togli arrivi
+      - name: Ricalcola file.json
+        run: python3 strumenti/versione.py
+      - name: Salva
+        run: |
+          git add -A img strumenti arrivi file.json version.json
+          if git diff --cached --quiet; then echo "niente da salvare"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Tavole importate da arrivi/"
+          git pull --rebase origin main
+          git push

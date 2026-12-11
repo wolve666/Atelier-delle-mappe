@@ -1,5 +1,5 @@
 // Atelier · disegno della Scena su canvas.
-import { TERRENI, OGGETTI, terreno } from '../ponte/scena.js';
+import { OGGETTI, terreno, registraTerreno, registraMateriale } from '../ponte/scena.js';
 import { disegnaLuciENebbia, pedinaDaDisegnare, segnoNascosta } from './luce.js';
 import { disegnaPianoVicino } from './piani.js';
 
@@ -15,10 +15,11 @@ export function rng(seme) {
 const texture = {};
 const FONDO = '#3a342e';
 // Immagini disegnate (img/risorse.json): se ci sono, sostituiscono i disegni procedurali.
-// Terreni e materiali (pochi e piccoli) si caricano all'avvio; oggetti e creature (centinaia di file)
-// solo quando servono: la prima volta che il disegno li chiede, poi restano in memoria e nella cache dell'app.
-const pigri = (elenco, alias = {}) => {
-  const pronti = {}, inCorso = new Set();
+// I terreni e i materiali di base si caricano all'avvio; tutto il resto (oggetti, creature e i terreni e materiali
+// delle tavole nuove, centinaia di file) solo quando serve: la prima volta che il disegno lo chiede,
+// poi resta in memoria e nella cache dell'app. strati = livelli da ridisegnare quando arriva.
+const pigri = (elenco, alias = {}, pronti = {}, strati = []) => {
+  const inCorso = new Set();
   return new Proxy(pronti, {
     get(t, k) {
       if (typeof k !== 'string') return undefined;
@@ -30,7 +31,7 @@ const pigri = (elenco, alias = {}) => {
         inCorso.add(k);
         Promise.all([].concat(elenco[k]).map(caricaImg)).then(l => {
           l = l.filter(Boolean); if (!l.length) return;
-          pronti[k] = Array.isArray(elenco[k]) ? l : l[0]; quandoArriva();
+          pronti[k] = Array.isArray(elenco[k]) ? l : l[0]; quandoArriva(strati);
         });
       }
       return undefined;
@@ -41,8 +42,12 @@ const pigri = (elenco, alias = {}) => {
 let timerArrivo = 0;
 // Quando arriva un'immagine ritardata: ridisegna (una volta sola per gruppo di arrivi).
 let ridisegnaDopo = () => {};
+const daRifare = new Set();
 export const quandoArrivano = f => { ridisegnaDopo = f; };
-function quandoArriva() { clearTimeout(timerArrivo); timerArrivo = setTimeout(() => ridisegnaDopo(), 60); }
+function quandoArriva(strati = []) {
+  strati.forEach(x => daRifare.add(x)); clearTimeout(timerArrivo);
+  timerArrivo = setTimeout(() => { const l = [...daRifare]; daRifare.clear(); ridisegnaDopo(l); }, 60);
+}
 export const immagini = { terreni: {}, trame: {}, oggetti: {}, materiali: {}, muretti: {}, staccionate: {}, paletti: {}, creature: {} };
 // Oggetti del catalogo che usano il disegno di un altro
 const ALIAS_OGGETTI = { scala: 'scala-legno' };
@@ -54,18 +59,35 @@ export async function caricaRisorse(base = 'img/') {
   const ogg = conBase(elenco.oggetti); for (const k in ogg) ogg[k] = [].concat(ogg[k]);
   immagini.oggetti = pigri(ogg, ALIAS_OGGETTI);
   immagini.creature = pigri(conBase(elenco.creature));
-  await Promise.all(Object.entries(elenco.terreni || {}).map(async ([k, f]) => { const i = await caricaImg(base + f); if (!i) return; immagini.trame[k] = i; const t = TERRENI.find(x => x.chiave === k); if (t && t.id) immagini.terreni[t.id] = i; }));
-  await Promise.all(Object.entries(elenco.materiali || {}).map(async ([k, f]) => { const i = await caricaImg(base + f); if (i) immagini.materiali[k] = i; }));
+  registraNuovi(elenco);
+  // di base (senza "info") subito; i nuovi quando servono
+  const subito = async (gruppo, nuovi) => {
+    const pronti = {};
+    await Promise.all(Object.entries(elenco[gruppo] || {}).filter(([k]) => !nuovi[k]).map(async ([k, f]) => { const i = await caricaImg(base + f); if (i) pronti[k] = i; }));
+    return pronti;
+  };
+  immagini.trame = pigri(conBase(elenco.terreni), {}, await subito('terreni', infoNuovi.terreni), ['terreno', 'pittura', 'tracciati']);
+  immagini.materiali = pigri(conBase(elenco.materiali), {}, await subito('materiali', infoNuovi.materiali), ['muri', 'tracciati']);
   // strisce dipinte dei muretti (tavole W): se ci sono, prendono il posto della cima del muro
   for (const gruppo of ['muretti', 'staccionate', 'paletti'])
     await Promise.all(Object.entries(elenco[gruppo] || {}).map(async ([k, f]) => { const i = await caricaImg(base + f); if (i) immagini[gruppo][k] = i; }));
   for (const k in texture) delete texture[k];
   return true;
 }
+// Terreni, materiali e oggetti arrivati con le tavole nuove (R, B, D...): risorse.json porta anche le loro
+// informazioni ("info"), scritte da strumenti/importa_tavole.py. Compaiono nei menu da soli, nessun elenco da toccare.
+export const bello = k => k.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
+export let infoNuovi = { terreni: {}, materiali: {}, oggetti: {} };
+function registraNuovi(elenco) {
+  infoNuovi = { terreni: {}, materiali: {}, oggetti: {}, ...(elenco.info || {}) };
+  for (const [k, t] of Object.entries(infoNuovi.terreni)) if (elenco.terreni?.[k] && t.id) registraTerreno({ chiave: k, nome: t.nome || bello(k), ...t });
+  for (const [k, m] of Object.entries(infoNuovi.materiali)) if (elenco.materiali?.[k]) registraMateriale({ id: k, nome: m.nome || bello(k), colore: m.colore || '#8d857b', famiglia: m.famiglia });
+  for (const [k, o] of Object.entries(infoNuovi.oggetti)) if (elenco.oggetti?.[k] && !o.apertura) registraOggetto({ tipo: k, nome: o.nome || bello(k), dim: o.dim || 1, gruppo: o.famiglia || 'decori' });
+}
 const CELLE_TEXTURE = 4; // un'immagine di terreno copre 4×4 caselle
 export function motivoTerreno(ctx, id) {
   if (texture[id]) return texture[id];
-  const img = immagini.terreni[id];
+  const img = immagini.trame[terreno(id)?.chiave];
   if (!img) return FONDO; // non in cache: l'immagine può arrivare dopo
   return texture[id] = motivoTrama(ctx, img);
 }
@@ -83,7 +105,7 @@ export const miniaturaTerreno = chiave => `img/terreni/${chiave}.webp`;
 // I terreni naturali hanno bordi morbidi e irregolari (sfocatura + rumore + soglia),
 // il pavimento resta a caselle nette.
 const P = 16, PAD = 2; // pixel per casella nella maschera, caselle di margine
-const NETTI = new Set(TERRENI.filter(t => t.netto).map(t => t.id));
+const netto = id => !!terreno(id)?.netto;
 const rango = id => terreno(id)?.ordine ?? 0;
 function rumore(x, y, seme) {
   const h = (i, j) => { let n = Math.imul(i * 374761393 + j * 668265263 + seme * 1442695041, 1274126177); n ^= n >>> 13; return ((Math.imul(n, 1274126177) >>> 0) / 4294967296); };
@@ -98,11 +120,11 @@ function maschera(sc, k) {
   for (let j = -PAD; j < h + PAD; j++) for (let i = -PAD; i < w + PAD; i++) {
     const x = Math.max(0, Math.min(w - 1, i)), y = Math.max(0, Math.min(h - 1, j));
     const t = sc.terreno[y * w + x];
-    if (NETTI.has(k) ? t === k : rango(t) >= rango(k)) g.fillRect((i + PAD) * P, (j + PAD) * P, P, P);
+    if (netto(k) ? t === k : rango(t) >= rango(k)) g.fillRect((i + PAD) * P, (j + PAD) * P, P, P);
   }
   const piena = document.createElement('canvas'); piena.width = w * P; piena.height = h * P;
   const bordo = document.createElement('canvas'); bordo.width = w * P; bordo.height = h * P;
-  if (NETTI.has(k)) {
+  if (netto(k)) {
     piena.getContext('2d').drawImage(m, -PAD * P, -PAD * P);
     const gb = bordo.getContext('2d'); gb.drawImage(piena, 0, 0); gb.globalCompositeOperation = 'destination-out'; gb.drawImage(piena, 2, 2); gb.drawImage(piena, -2, -2); gb.drawImage(piena, 2, -2); gb.drawImage(piena, -2, 2);
     return { piena, bordo: sfuma(bordo, piena) };
@@ -137,8 +159,10 @@ export function disegnaTerreno(sc) {
   const c = document.createElement('canvas'); c.width = w * CELLA; c.height = h * CELLA;
   const g = c.getContext('2d');
   g.fillStyle = '#15121b'; g.fillRect(0, 0, c.width, c.height);
-  for (const { id: k } of [...TERRENI].sort((a, b) => a.ordine - b.ordine)) {
-    if (!k || !sc.terreno.some(t => NETTI.has(k) ? t === k : rango(t) >= rango(k))) continue;
+  // solo i terreni presenti: uno strato assente avrebbe la stessa maschera del primo presente sopra di lui,
+  // che lo coprirebbe del tutto (con centinaia di terreni, disegnarli tutti sarebbe lentissimo)
+  const presenti = [...new Set(sc.terreno)].filter(k => k && terreno(k)).sort((a, b) => rango(a) - rango(b));
+  for (const k of presenti) {
     const { piena, bordo } = maschera(sc, k), acqua = terreno(k)?.chiave?.startsWith('acqua');
     if (terreno(k)?.blocca) riempi(g, piena, 'rgba(0,0,0,.5)', 5, 7); // la roccia getta ombra
     riempi(g, piena, motivoTerreno(g, k));

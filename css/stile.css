@@ -248,3 +248,5 @@ button.versione:focus-visible { outline: 2px solid var(--oro-vivo); }
 #aggiornamento strong { font: 700 18px Almendra, Georgia, serif; color: var(--oro); }
 #aggiornamento p { margin: 6px 0; font-size: 14px; }
 #aggiornamento button:disabled { opacity: .55; }
+/* linguette delle famiglie (terreni, materiali): più piccole e a pillola, per distinguerle dalle voci */
+#opzioni button.famiglia { border-radius: 999px; font-size: .82em; padding-left: .8em; padding-right: .8em; font-style: italic; }

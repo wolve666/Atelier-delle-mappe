@@ -1,28 +1,22 @@
 // Atelier · cassetto delle miniature: griglia di oggetti o creature con ricerca, come un album di adesivi.
 import { OGGETTI, APERTURE } from '../ponte/scena.js';
 import { A, N, el } from './app.js';
-import { immagini, registraOggetto } from './render.js';
+import { immagini, registraOggetto, infoNuovi, bello } from './render.js';
 
 const $ = id => document.getElementById(id);
 const opz = A.opz;
 
-// Raggruppamento delle tavole disegnate in poche famiglie, per non avere 30 linguette.
+// Famiglie del cassetto. Ogni oggetto disegnato porta la sua in img/risorse.json (info.oggetti),
+// scritta da strumenti/importa_tavole.py: le linguette compaiono solo se la famiglia ha almeno un oggetto.
 const FAMIGLIE = [
-  ['tutti', 'Tutti'], ['natura', 'Natura'], ['interni', 'Interni'], ['strutture', 'Strutture'],
-  ['luoghi', 'Luoghi'], ['luci', 'Luci'], ['tesori', 'Tesori e segrete'], ['decori', 'Decori'],
+  ['tutti', 'Tutti'], ['natura', 'Natura'], ['bosco', 'Boschi'], ['palude', 'Paludi'], ['deserto', 'Deserti'], ['montagna', 'Montagne e neve'],
+  ['interni', 'Interni'], ['casa', 'Case'], ['taverna', 'Taverne e locande'], ['villa', 'Ville e terme'], ['castello', 'Castelli'],
+  ['tempio', 'Templi e santuari'], ['magia', 'Magia e biblioteche'], ['bottega', 'Botteghe'], ['nanico', 'Nani e macchine'],
+  ['citta', 'Città e mercati'], ['tetti', 'Tetti'], ['campagna', 'Campagna e viaggio'], ['nave', 'Navi e porti'],
+  ['strutture', 'Strutture'], ['luoghi', 'Luoghi'], ['rovine', 'Rovine e battaglie'], ['sotterranei', 'Sotterranei e cripte'],
+  ['grotte', 'Grotte'], ['planari', 'Altri mondi'], ['luci', 'Luci'], ['tesori', 'Tesori e segrete'], ['decori', 'Decori'],
 ];
-const FAMIGLIA_TAVOLA = {
-  N1: 'natura', N2: 'natura', N3: 'natura', O1: 'natura', O2: 'natura', A4: 'natura',
-  O3: 'interni', O4: 'interni', O5: 'interni', O6: 'interni', O8: 'interni', O9: 'interni', O11: 'interni',
-  A1: 'strutture', A2: 'strutture', A3: 'strutture', S1: 'strutture', S2: 'strutture',
-  S3: 'luoghi', S4: 'luoghi', S5: 'luoghi', S6: 'luoghi', S7: 'luoghi',
-  O7: 'luci', O10: 'tesori', O12: 'tesori', O13: 'decori',
-};
-// Misura indicativa in caselle per gli oggetti nuovi, finché il catalogo non ne dà una propria.
-const DIM_TAVOLA = { N1: 2, N2: 1.8, N3: 1, O1: .3, O2: .4, A3: .5, A4: 1.2, S1: 2, S2: 2.2, S3: 2, S4: 2, S5: 1, S6: 2.5, S7: 1, O5: 2, O13: .9 };
 const FAMIGLIA_VECCHIA = { natura: 'natura', interni: 'interni', strutture: 'strutture', luci: 'luci' };
-
-const bello = k => k.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
 const voci = { oggetti: [], creature: [], porte: [] };
 // Porte e finestre disegnate: vanno nei muri (strumento Porte), non tra gli oggetti sparsi.
 const APERTURA_DI = {
@@ -37,19 +31,18 @@ const TAGLIA = { orco: 2, 'lupo-crudele': 2 };
 const NOMI_CREATURE = { orco: 'Orco', 'lupo-crudele': 'Lupo crudele', zombi: 'Zombi' };
 
 export async function preparaCassetto(base = 'img/') {
-  let tavole = [], risorse = {};
-  try { tavole = (await (await fetch('strumenti/tavole.json', { cache: 'no-cache' })).json()).tavole || []; } catch (e) {}
+  let risorse = {};
   try { risorse = await (await fetch(base + 'risorse.json', { cache: 'no-cache' })).json(); } catch (e) {}
   const visti = new Set();
-  const aggiungi = (tipo, nome, famiglia, dim) => {
+  const aggiungi = (tipo, nome, famiglia, dim, apertura) => {
     if (visti.has(tipo)) return; visti.add(tipo);
-    const noto = OGGETTI.find(o => o.tipo === tipo);
-    if (!noto) registraOggetto({ tipo, nome, dim: dim || 1, gruppo: famiglia });
+    const noto = OGGETTI.find(o => o.tipo === tipo), ap = apertura || APERTURA_DI[tipo];
+    if (!noto && !ap) registraOggetto({ tipo, nome, dim: dim || 1, gruppo: famiglia });
     const img = [].concat(risorse.oggetti?.[tipo] || [])[0];
-    if (APERTURA_DI[tipo]) { voci.porte.push({ tipo: APERTURA_DI[tipo], disegno: tipo, nome: noto?.nome || nome, img: img ? base + img : null }); return; }
+    if (ap) { voci.porte.push({ tipo: ap, disegno: tipo, nome: noto?.nome || nome, img: img ? base + img : null }); return; }
     voci.oggetti.push({ tipo, nome: noto?.nome || nome, famiglia, img: img ? base + img : null });
   };
-  for (const t of tavole) if (t.tipo === 'oggetti') for (const v of t.voci) if (risorse.oggetti?.[v.nome]) aggiungi(v.nome, bello(v.nome), FAMIGLIA_TAVOLA[t.codice] || 'decori', DIM_TAVOLA[t.codice] || (t.codice[0] === 'O' ? .8 : 1));
+  for (const [k, o] of Object.entries(infoNuovi.oggetti)) if (risorse.oggetti?.[k]) aggiungi(k, o.nome || bello(k), o.famiglia || 'decori', o.dim, o.apertura);
   for (const o of OGGETTI) aggiungi(o.tipo, o.nome, FAMIGLIA_VECCHIA[o.gruppo] || 'decori');
   // tipi senza disegno: restano quelli tracciati a mano
   for (const a of APERTURE) if (!voci.porte.some(v => v.tipo === a.tipo)) voci.porte.push({ tipo: a.tipo, disegno: null, nome: a.nome, img: null });

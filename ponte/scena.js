@@ -20,35 +20,46 @@ export const LIVELLI = [
 export const TERRENI = [
   { id: 0,  chiave: 'vuoto',          nome: 'Vuoto',          ordine: 0 },
   // acqua e riva
-  { id: 9,  chiave: 'acqua-profonda', nome: 'Acqua profonda', ordine: 0.5, difficile: true },
-  { id: 1,  chiave: 'acqua',          nome: 'Acqua',          ordine: 1, difficile: true },
-  { id: 10, chiave: 'palude',         nome: 'Palude',         ordine: 1.2, difficile: true },
-  { id: 11, chiave: 'fango',          nome: 'Fango',          ordine: 1.4, difficile: true },
-  { id: 24, chiave: 'lava',           nome: 'Lava',           ordine: 1.6, difficile: true },
+  { id: 9,  chiave: 'acqua-profonda', nome: 'Acqua profonda', famiglia: 'acque', ordine: 0.5, difficile: true },
+  { id: 1,  chiave: 'acqua',          nome: 'Acqua',          famiglia: 'acque', ordine: 1, difficile: true },
+  { id: 10, chiave: 'palude',         nome: 'Palude',         famiglia: 'acque', ordine: 1.2, difficile: true },
+  { id: 11, chiave: 'fango',          nome: 'Fango',          famiglia: 'terre', ordine: 1.4, difficile: true },
+  { id: 24, chiave: 'lava',           nome: 'Lava',           famiglia: 'rocce', ordine: 1.6, difficile: true },
   // terre
-  { id: 6,  chiave: 'terra',          nome: 'Terra',          ordine: 2 },
-  { id: 12, chiave: 'campo-arato',    nome: 'Campo arato',    ordine: 2.2 },
-  { id: 13, chiave: 'cenere',         nome: 'Cenere',         ordine: 2.4 },
-  { id: 23, chiave: 'grotta',         nome: 'Grotta',         ordine: 2.6 },
-  { id: 3,  chiave: 'sabbia',         nome: 'Sabbia',         ordine: 3 },
-  { id: 14, chiave: 'deserto',        nome: 'Deserto',        ordine: 3.2 },
-  { id: 15, chiave: 'ghiaia',         nome: 'Ghiaia',         ordine: 3.4 },
-  { id: 16, chiave: 'neve',           nome: 'Neve',           ordine: 3.6, difficile: true },
-  { id: 17, chiave: 'ghiaccio',       nome: 'Ghiaccio',       ordine: 3.7, difficile: true },
+  { id: 6,  chiave: 'terra',          nome: 'Terra',          famiglia: 'terre', ordine: 2 },
+  { id: 12, chiave: 'campo-arato',    nome: 'Campo arato',    famiglia: 'natura', ordine: 2.2 },
+  { id: 13, chiave: 'cenere',         nome: 'Cenere',         famiglia: 'terre', ordine: 2.4 },
+  { id: 23, chiave: 'grotta',         nome: 'Grotta',         famiglia: 'rocce', ordine: 2.6 },
+  { id: 3,  chiave: 'sabbia',         nome: 'Sabbia',         famiglia: 'terre', ordine: 3 },
+  { id: 14, chiave: 'deserto',        nome: 'Deserto',        famiglia: 'terre', ordine: 3.2 },
+  { id: 15, chiave: 'ghiaia',         nome: 'Ghiaia',         famiglia: 'terre', ordine: 3.4 },
+  { id: 16, chiave: 'neve',           nome: 'Neve',           famiglia: 'terre', ordine: 3.6, difficile: true },
+  { id: 17, chiave: 'ghiaccio',       nome: 'Ghiaccio',       famiglia: 'terre', ordine: 3.7, difficile: true },
   // erba
-  { id: 18, chiave: 'prato-secco',    nome: 'Prato secco',    ordine: 3.8 },
-  { id: 2,  chiave: 'prato',          nome: 'Prato',          ordine: 4 },
-  { id: 19, chiave: 'sottobosco',     nome: 'Sottobosco',     ordine: 4.2 },
+  { id: 18, chiave: 'prato-secco',    nome: 'Prato secco',    famiglia: 'natura', ordine: 3.8 },
+  { id: 2,  chiave: 'prato',          nome: 'Prato',          famiglia: 'natura', ordine: 4 },
+  { id: 19, chiave: 'sottobosco',     nome: 'Sottobosco',     famiglia: 'natura', ordine: 4.2 },
   // pavimentazioni
-  { id: 8,  chiave: 'ciottolato',     nome: 'Ciottolato',     ordine: 4.5 },
-  { id: 4,  chiave: 'pavimento',      nome: 'Pavimento',      ordine: 5, netto: true },
-  { id: 20, chiave: 'cotto',          nome: 'Cotto',          ordine: 5.1, netto: true },
-  { id: 21, chiave: 'marmo',          nome: 'Marmo',          ordine: 5.2, netto: true },
-  { id: 22, chiave: 'segrete',        nome: 'Segrete',        ordine: 5.3, netto: true },
-  { id: 7,  chiave: 'legno',          nome: 'Legno',          ordine: 6, netto: true },
-  { id: 5,  chiave: 'roccia',         nome: 'Roccia',         ordine: 7, blocca: true },
+  { id: 8,  chiave: 'ciottolato',     nome: 'Ciottolato',     famiglia: 'strade', ordine: 4.5 },
+  { id: 4,  chiave: 'pavimento',      nome: 'Pavimento',      famiglia: 'pavimenti', ordine: 5, netto: true },
+  { id: 20, chiave: 'cotto',          nome: 'Cotto',          famiglia: 'pavimenti', ordine: 5.1, netto: true },
+  { id: 21, chiave: 'marmo',          nome: 'Marmo',          famiglia: 'pavimenti', ordine: 5.2, netto: true },
+  { id: 22, chiave: 'segrete',        nome: 'Segrete',        famiglia: 'pavimenti', ordine: 5.3, netto: true },
+  { id: 7,  chiave: 'legno',          nome: 'Legno',          famiglia: 'pavimenti', ordine: 6, netto: true },
+  { id: 5,  chiave: 'roccia',         nome: 'Roccia',         famiglia: 'rocce', ordine: 7, blocca: true },
 ];
-export const terreno = id => TERRENI.find(t => t.id === id);
+// Famiglie per raggruppare i terreni nei menu (servono quando sono centinaia).
+export const FAMIGLIE_TERRENI = [
+  ['natura', 'Erba e boschi'], ['acque', 'Acque'], ['terre', 'Terre, sabbia, neve'], ['rocce', 'Rocce e grotte'],
+  ['strade', 'Strade e piazze'], ['pavimenti', 'Pavimenti'], ['planari', 'Altri mondi'],
+];
+const PER_ID = new Map(TERRENI.map(t => [t.id, t]));
+export const terreno = id => PER_ID.get(id);
+// Terreni nuovi arrivati con le tavole dipinte (img/risorse.json → info.terreni): id fisso, scritto nel catalogo.
+export function registraTerreno(t) {
+  if (PER_ID.has(t.id) || TERRENI.some(x => x.chiave === t.chiave)) return;
+  TERRENI.push(t); PER_ID.set(t.id, t);
+}
 
 // Materiali dei muri: il colore è quello di partenza, ogni tratto può averne un altro.
 export const MATERIALI = [
@@ -65,6 +76,15 @@ export const MATERIALI = [
   { id: 'terra',     nome: 'Terra',      colore: '#b28257', disegno: 'fango' },
   { id: 'ghiaccio',  nome: 'Ghiaccio',   colore: '#75abc4' },
 ];
+export const FAMIGLIE_MATERIALI = [
+  ['pietra', 'Pietra'], ['mattoni', 'Mattoni'], ['intonaco', 'Intonaco e graticcio'], ['legno', 'Legno e capanne'],
+  ['castello', 'Castelli'], ['pregio', 'Templi e palazzi'], ['natura', 'Natura e rocce'], ['planari', 'Altri mondi'],
+];
+const FAMIGLIA_MATERIALE = { pietra: 'pietra', conci: 'pietra', secco: 'pietra', rovina: 'pietra', mattoni: 'mattoni', intonaco: 'intonaco',
+  legno: 'legno', palizzata: 'legno', marmo: 'pregio', roccia: 'natura', terra: 'natura', ghiaccio: 'natura' };
+MATERIALI.forEach(m => { m.famiglia = FAMIGLIA_MATERIALE[m.id] || 'pietra'; });
+// Materiali nuovi dalle tavole dipinte (cime dei muri "muro-…").
+export function registraMateriale(m) { if (!MATERIALI.some(x => x.id === m.id)) MATERIALI.push(m); }
 
 // Aperture: stanno su un tratto di muro. vista = lascia passare lo sguardo, passa = lascia passare chi cammina (se aperta).
 export const APERTURE = [

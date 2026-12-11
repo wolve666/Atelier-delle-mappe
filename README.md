@@ -15,6 +15,16 @@ senza installazione, oppure installato come app. Le scene si salvano sul disposi
 - **Livelli** (◫): mostra o nascondi, blocca, decidi cosa vedranno i giocatori.
 - Annulla e ripeti, più scene, import dal Grimorio (file di backup), export e import di file.
 
+## Tavole dipinte nuove
+- Il catalogo di tutte le tavole (codice, griglia, nomi, famiglia, misura) è `strumenti/tavole.json`; i prompt per GPT
+  sono nella cartella delle immagini del progetto (`prompt-tavole.txt`, `prompt-ampliamento.txt`).
+- Codici dell'ampliamento: **R** terreni, **B** cime dei muri (materiali), **D** oggetti, porte, finestre e tetti.
+- Per aggiungerle basta caricare `R1.png`, `D42.png`… nella cartella `arrivi/` su `main`: GitHub lancia
+  `strumenti/importa_tavole.py` (`.github/workflows/arrivi.yml`), che ritaglia, scrive in `img/` e aggiorna `img/risorse.json`.
+- `risorse.json` → `info` porta famiglia, misura e (per i terreni) id fisso, ordine e bordi: l'app li legge e mostra
+  le voci nuove nei menu da sola, divise per famiglie. I terreni e i materiali nuovi si scaricano solo quando servono.
+- Rifare una tavola: ricaricarla con lo stesso nome. `D42_bis.png` aggiunge varianti.
+
 ## Struttura
 - `index.html`, `css/stile.css`
 - `js/main.js` — gesti, salvataggio, menu, livelli

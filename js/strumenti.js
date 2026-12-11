@@ -1,5 +1,5 @@
 // Atelier · strumenti dell'officina. Ogni strumento riceve il punto in caselle e il gesto in corso.
-import { TERRENI, OGGETTI, MATERIALI, APERTURE, TRACCIATI, uid } from '../ponte/scena.js';
+import { TERRENI, OGGETTI, MATERIALI, APERTURE, TRACCIATI, FAMIGLIE_TERRENI, FAMIGLIE_MATERIALI, uid } from '../ponte/scena.js';
 import { A, N, segna, dentro, passoAggancio, lungo, arrot, bottone, sep, etichetta, sceltaColore } from './app.js';
 import { CELLA, immagini, miniaturaTerreno, raggioOggetto, maniglie, manigliaPedina, colorePedina } from './render.js';
 import { tracciaPittura, disegnaTracciato, TIPI_MURETTO, TIPI_STACCIONATA, tipiDisponibili } from './strati.js';
@@ -12,8 +12,18 @@ const camp = id => { const t = TERRENI.find(x => x.id === id); return `<i class=
 const campTrama = k => `<i class="camp" style="background:#3a342e url(${miniaturaTerreno(k)}) center/300%"></i>`;
 const TAVOLOZZA_MURI = ['#8d857b', '#5a534c', '#cdbf9f', '#9a5a3c', '#7a5230', '#4a5a6a', '#6b7a4a', '#2e2a28'];
 // Rivestimenti dell'aerografo: sentieri prima, poi tutti i terreni illustrati
-const TRAME = [['sentiero-terra', 'Sentiero di terra'], ['sentiero-ciottoli', 'Ciottoli'], ['sentiero-ghiaia', 'Ghiaia'], ['sentiero-lastre', 'Lastre'], ['sentiero-sabbia', 'Sabbia battuta'], ['passerella', 'Assi'],
-  ...TERRENI.filter(t => t.id).map(t => [t.chiave, t.nome])];
+const SENTIERI = [['sentiero-terra', 'Sentiero di terra'], ['sentiero-ciottoli', 'Ciottoli'], ['sentiero-ghiaia', 'Ghiaia'], ['sentiero-lastre', 'Lastre'], ['sentiero-sabbia', 'Sabbia battuta'], ['passerella', 'Assi']];
+// calcolate ogni volta: i terreni delle tavole nuove arrivano dopo l'avvio
+const trame = () => [...SENTIERI.map(([chiave, nome]) => ({ chiave, nome, famiglia: 'sentieri' })), ...TERRENI.filter(t => t.id)];
+// Con centinaia di terreni e materiali: prima le linguette delle famiglie, poi solo le voci della famiglia scelta.
+function perFamiglia(add, voci, famiglie, chiave, attuale) {
+  const presenti = new Set(voci.map(v => v.famiglia || famiglie[0][0]));
+  if (presenti.size < 2) return voci;
+  if (!presenti.has(opz[chiave])) opz[chiave] = attuale?.famiglia && presenti.has(attuale.famiglia) ? attuale.famiglia : famiglie.find(([id]) => presenti.has(id))?.[0];
+  for (const [id, nome] of famiglie) if (presenti.has(id)) { const b = bottone(nome, opz[chiave] === id, () => { opz[chiave] = id; N.opzioni(); }); b.classList.add('famiglia'); add(b); }
+  add(sep());
+  return voci.filter(v => (v.famiglia || famiglie[0][0]) === opz[chiave]);
+}
 const TAVOLOZZA_PITTURA = ['#4f7a2e', '#2f5022', '#8aa84a', '#6b4a2b', '#4a3420', '#b89a6a', '#6e6a64', '#1e1a18', '#7a1a14', '#e8e2d0'];
 
 // ---------- Aperture: trovarle e aprirle ----------
@@ -59,7 +69,8 @@ const suolo = {
   opzioni(add, scegli) {
     add(bottone('Terreno', opz.modoSuolo === 'dipingi', scegli('modoSuolo', 'dipingi')), bottone('Blocca caselle', opz.modoSuolo === 'blocca', scegli('modoSuolo', 'blocca')), sep());
     if (opz.modoSuolo === 'blocca') { add(etichetta('Tocca o trascina per bloccare caselle intere, come nel Grimorio.')); return; }
-    TERRENI.forEach(t => add(bottone(camp(t.id) + (t.id ? t.nome : 'Gomma'), opz.terreno === t.id, scegli('terreno', t.id))));
+    const voci = perFamiglia(add, TERRENI.filter(t => t.id), FAMIGLIE_TERRENI, 'famTerreno', TERRENI.find(t => t.id === opz.terreno));
+    [TERRENI[0], ...voci].forEach(t => add(bottone(camp(t.id) + (t.id ? t.nome : 'Gomma'), opz.terreno === t.id, scegli('terreno', t.id))));
     add(sep(), etichetta('Pennello'));
     [1, 2, 3].forEach(n => add(bottone(n + '×' + n, opz.pennello === n, scegli('pennello', n))));
     add(sep(), bottone('Riempi tutto', false, () => N.modifica(() => { sc().terreno.fill(opz.terreno); segna('terreno'); })));
@@ -85,7 +96,10 @@ const pittura = {
   opzioni(add, scegli) {
     const modo = m => () => { opz.gomma = m === 'gomma'; if (m !== 'gomma') { opz.modoPittura = m; opz.opacita = m === 'trama' ? 1 : .35; } N.opzioni(); };
     add(bottone('Rivestimento', !opz.gomma && opz.modoPittura === 'trama', modo('trama')), bottone('Velatura di colore', !opz.gomma && opz.modoPittura !== 'trama', modo('colore')), bottone('Gomma', opz.gomma, modo('gomma')), sep());
-    if (!opz.gomma && opz.modoPittura === 'trama') { TRAME.forEach(([k, n]) => add(bottone(campTrama(k) + n, opz.trama === k, scegli('trama', k)))); add(sep()); }
+    if (!opz.gomma && opz.modoPittura === 'trama') {
+      const tutte = trame(), voci = perFamiglia(add, tutte, [['sentieri', 'Sentieri'], ...FAMIGLIE_TERRENI], 'famTrama', tutte.find(t => t.chiave === opz.trama));
+      voci.forEach(({ chiave: k, nome: n }) => add(bottone(campTrama(k) + n, opz.trama === k, scegli('trama', k)))); add(sep());
+    }
     else if (!opz.gomma) add(sceltaColore(opz.colore, TAVOLOZZA_PITTURA, c => { opz.colore = c; N.opzioni(); }), sep());
     add(etichetta('Misura')); [[.5, 'S'], [1, 'M'], [2, 'L'], [3.5, 'XL']].forEach(([v, n]) => add(bottone(n, opz.raggio === v, scegli('raggio', v))));
     add(sep(), etichetta('Intensità')); [[.15, 'Leggera'], [.35, 'Media'], [.7, 'Forte'], [1, 'Piena']].forEach(([v, n]) => add(bottone(n, opz.opacita === v, scegli('opacita', v))));
@@ -284,7 +298,8 @@ const strutture = {
       const m = s.muro, tratto = opz.soloTratto && s.seg != null, cur = tratto ? { materiale: m.tratti?.[s.seg]?.materiale || m.materiale, colore: m.tratti?.[s.seg]?.colore || m.colore } : m;
       const applica = f => N.modifica(() => { if (tratto) { m.tratti = m.tratti || {}; m.tratti[s.seg] = { materiale: cur.materiale, colore: cur.colore, ...f }; } else Object.assign(m, f); segna('muri'); });
       if (s.seg != null) add(bottone('Tutto il muro', !opz.soloTratto, scegli('soloTratto', false)), bottone('Solo questo tratto', opz.soloTratto, scegli('soloTratto', true)), sep());
-      MATERIALI.forEach(x => add(bottone(x.nome, cur.materiale === x.id, () => applica({ materiale: x.id, colore: x.colore }))));
+      perFamiglia(add, MATERIALI, FAMIGLIE_MATERIALI, 'famMateriale', MATERIALI.find(x => x.id === cur.materiale))
+        .forEach(x => add(bottone(x.nome, cur.materiale === x.id, () => applica({ materiale: x.id, colore: x.colore }))));
       add(sep(), sceltaColore(cur.colore, TAVOLOZZA_MURI, c => applica({ colore: c })));
       if (!tratto) { add(sep(), etichetta('Spessore')); [[.15, 'Sottile'], [.25, 'Normale'], [.5, 'Spesso'], [1, 'Mura']].forEach(([v, n]) => add(bottone(n, m.spessore === v, () => N.modifica(() => { m.spessore = v; segna('muri'); })))); }
       add(sep());
@@ -305,7 +320,8 @@ const strutture = {
       if (stato.cad.punti.length >= 3) add(bottone('Chiudi', false, () => finisciMuro(true)));
       add(bottone('Togli punto', false, () => { stato.cad.punti.pop(); N.opzioni(); N.ridisegna(); }), bottone('Annulla', false, () => { stato.cad = null; N.opzioni(); N.ridisegna(); }), sep());
     }
-    MATERIALI.forEach(x => add(bottone(x.nome, opz.materiale === x.id, () => { opz.materiale = x.id; opz.coloreMuro = x.colore; N.opzioni(); })));
+    perFamiglia(add, MATERIALI, FAMIGLIE_MATERIALI, 'famMateriale', MATERIALI.find(x => x.id === opz.materiale))
+      .forEach(x => add(bottone(x.nome, opz.materiale === x.id, () => { opz.materiale = x.id; opz.coloreMuro = x.colore; N.opzioni(); })));
     add(sep(), sceltaColore(opz.coloreMuro, TAVOLOZZA_MURI, c => { opz.coloreMuro = c; N.opzioni(); }));
     add(sep(), etichetta('Spessore')); [[.15, 'Sottile'], [.25, 'Normale'], [.5, 'Spesso'], [1, 'Mura']].forEach(([v, n]) => add(bottone(n, opz.spessore === v, scegli('spessore', v))));
     add(sep(), etichetta('Aggancio')); [['griglia', 'Griglia'], ['mezza', 'Mezza casella'], ['libero', 'Libero']].forEach(([v, n]) => add(bottone(n, opz.aggancio === v, scegli('aggancio', v))));
