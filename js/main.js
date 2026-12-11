@@ -177,17 +177,24 @@ function opzioni() {
   const o = $('opzioni'); o.replaceChildren();
   const add = (...n) => o.append(...n), scegli = (k, v) => () => { opz[k] = v; opzioni(); ridisegna(); };
   strumento().opzioni?.(add, scegli);
-  aggiornaCassetto();
+  applicaIcone(o); aggiornaCassetto();
 }
 N.opzioni = opzioni;
-function scegliStrumento(s) {
+function scegliStrumento(s, modo) {
   strumento().esci?.();
+  if (s === 'strutture') opz.modoStrutture = modo || (opz.modoStrutture === 'apertura' ? 'apertura' : opz.modoStrutture);
   A.strumento = s; stato.sel = null; stato.cursore = null; stato.piazza = null; stato.cad = null;
-  document.querySelectorAll('#strumenti button').forEach(x => x.classList.toggle('on', x.dataset.s === s));
-  apriCassetto(s === 'oggetti' || s === 'pedine' ? s : null); requestAnimationFrame(ridimensionaTela);
+  segnaBarra();
+  apriCassetto(s === 'oggetti' || s === 'pedine' ? s : s === 'strutture' && opz.modoStrutture === 'apertura' ? 'porte' : null); requestAnimationFrame(ridimensionaTela);
   opzioni(); ridisegna();
 }
-document.querySelectorAll('#strumenti button').forEach(b => b.onclick = () => scegliStrumento(b.dataset.s));
+// "Muri" e "Porte" sono lo stesso strumento Strutture in due modi.
+function segnaBarra() {
+  const porte = A.strumento === 'strutture' && opz.modoStrutture === 'apertura';
+  document.querySelectorAll('#strumenti button').forEach(x => x.classList.toggle('on', x.dataset.s === A.strumento && (!x.dataset.modo || (x.dataset.modo === 'apertura') === porte)));
+}
+N.segnaBarra = () => { segnaBarra(); if (A.strumento === 'strutture') apriCassetto(opz.modoStrutture === 'apertura' ? 'porte' : null); };
+document.querySelectorAll('#strumenti button').forEach(b => b.onclick = () => scegliStrumento(b.dataset.s, b.dataset.modo));
 
 // ---------- Livelli ----------
 const pannelloLivelli = $('livelli');
@@ -270,4 +277,4 @@ scegliStrumento('mano');
 aggiornaStoria(); ridimensionaTela(); centra(); salva();
 caricaRisorse().then(ok => { if (ok) { svuotaMotivi(); segna(); ridisegna(); } return preparaCassetto(); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__atelier = { get scena() { return A.sc; }, vista, opz, stato, scegliStrumento };
+window.__atelier = { get scena() { return A.sc; }, vista, opz, stato, scegliStrumento, rinfresca() { segna(); ridisegna(); } };

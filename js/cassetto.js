@@ -1,5 +1,5 @@
 // Atelier · cassetto delle miniature: griglia di oggetti o creature con ricerca, come un album di adesivi.
-import { OGGETTI } from '../ponte/scena.js';
+import { OGGETTI, APERTURE } from '../ponte/scena.js';
 import { A, N, el } from './app.js';
 import { immagini, registraOggetto } from './render.js';
 
@@ -23,7 +23,13 @@ const DIM_TAVOLA = { N1: 2, N2: 1.8, N3: 1, O1: .3, O2: .4, A3: .5, A4: 1.2, S1:
 const FAMIGLIA_VECCHIA = { natura: 'natura', interni: 'interni', strutture: 'strutture', luci: 'luci' };
 
 const bello = k => k.replace(/-/g, ' ').replace(/^./, c => c.toUpperCase());
-const voci = { oggetti: [], creature: [] };
+const voci = { oggetti: [], creature: [], porte: [] };
+// Porte e finestre disegnate: vanno nei muri (strumento Porte), non tra gli oggetti sparsi.
+const APERTURA_DI = {
+  porta: 'porta', 'porta-ferro': 'porta', 'porta-rotta': 'porta', 'tenda-porta': 'porta', 'porta-cella': 'porta',
+  'porta-doppia': 'doppia', saracinesca: 'cancello', cancello: 'cancello', 'cancello-ferro': 'cancello', arco: 'arco', 'porta-segreta': 'segreta',
+  finestra: 'finestra', 'finestra-sbarre': 'finestra', feritoia: 'finestra', vetrata: 'finestra', 'finestra-rotta': 'finestra',
+};
 let modo = null, filtro = 'tutti';
 
 // Taglie note delle creature disegnate (in caselle).
@@ -40,10 +46,13 @@ export async function preparaCassetto(base = 'img/') {
     const noto = OGGETTI.find(o => o.tipo === tipo);
     if (!noto) registraOggetto({ tipo, nome, dim: dim || 1, gruppo: famiglia });
     const img = [].concat(risorse.oggetti?.[tipo] || [])[0];
+    if (APERTURA_DI[tipo]) { voci.porte.push({ tipo: APERTURA_DI[tipo], disegno: tipo, nome: noto?.nome || nome, img: img ? base + img : null }); return; }
     voci.oggetti.push({ tipo, nome: noto?.nome || nome, famiglia, img: img ? base + img : null });
   };
   for (const t of tavole) if (t.tipo === 'oggetti') for (const v of t.voci) if (risorse.oggetti?.[v.nome]) aggiungi(v.nome, bello(v.nome), FAMIGLIA_TAVOLA[t.codice] || 'decori', DIM_TAVOLA[t.codice] || (t.codice[0] === 'O' ? .8 : 1));
   for (const o of OGGETTI) aggiungi(o.tipo, o.nome, FAMIGLIA_VECCHIA[o.gruppo] || 'decori');
+  // tipi senza disegno: restano quelli tracciati a mano
+  for (const a of APERTURE) if (!voci.porte.some(v => v.tipo === a.tipo)) voci.porte.push({ tipo: a.tipo, disegno: null, nome: a.nome, img: null });
   voci.creature = Object.entries(risorse.creature || {}).map(([k, f]) => ({ tipo: k, nome: NOMI_CREATURE[k] || bello(k), img: base + f, taglia: TAGLIA[k] || 1 }));
   voci.creature.unshift({ tipo: '', nome: 'Personaggio', giocatore: true, img: null });
   if (modo) riempi();
@@ -53,8 +62,8 @@ export const creature = () => voci.creature;
 export function apriCassetto(m) {
   modo = m; const c = $('cassetto');
   if (!m) { c.hidden = true; return; }
-  c.hidden = false; $('cassetto-titolo').textContent = m === 'oggetti' ? 'Oggetti' : 'Pedine';
-  $('cassetto-cerca').value = ''; $('cassetto-cerca').placeholder = m === 'oggetti' ? 'Cerca un oggetto…' : 'Cerca una creatura…';
+  c.hidden = false; $('cassetto-titolo').textContent = { oggetti: 'Oggetti', pedine: 'Pedine', porte: 'Porte e finestre' }[m];
+  $('cassetto-cerca').value = ''; $('cassetto-cerca').placeholder = { oggetti: 'Cerca un oggetto…', pedine: 'Cerca una creatura…', porte: 'Cerca porta o finestra…' }[m];
   riempi();
 }
 
@@ -69,6 +78,9 @@ function riempi() {
     const lista = voci.oggetti.filter(v => (q ? v.nome.toLowerCase().includes(q) || v.tipo.includes(q) : filtro === 'tutti' || v.famiglia === filtro));
     for (const v of lista) griglia.append(miniatura(v, opz.oggetto === v.tipo, () => { opz.oggetto = v.tipo; if (opz.modoOgg === 'cancella') opz.modoOgg = 'singolo'; riempi(); N.opzioni(); }));
     if (!lista.length) griglia.append(el('p', 'Nessun oggetto con questo nome.', { className: 'cassetto-vuoto' }));
+  } else if (modo === 'porte') {
+    const lista = voci.porte.filter(v => !q || v.nome.toLowerCase().includes(q));
+    for (const v of lista) griglia.append(miniatura(v, opz.apertura === v.tipo && (opz.disegnoAp || null) === v.disegno, () => { opz.apertura = v.tipo; opz.disegnoAp = v.disegno; riempi(); N.opzioni(); }));
   } else if (modo === 'pedine') {
     const lista = voci.creature.filter(v => !q || v.nome.toLowerCase().includes(q));
     for (const v of lista) {
@@ -90,6 +102,7 @@ function miniatura(v, on, f) {
 function segnaposto(v) {
   const s = v.giocatore
     ? `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%23efe1bf'/><circle cx='32' cy='26' r='9' fill='none' stroke='%232b6fb8' stroke-width='3'/><path d='M16 50c3-9 9-13 16-13s13 4 16 13' fill='none' stroke='%232b6fb8' stroke-width='3' stroke-linecap='round'/></svg>`
+    : v.disegno === null ? `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='4' y='27' width='14' height='10' fill='%238d857b'/><rect x='46' y='27' width='14' height='10' fill='%238d857b'/><rect x='18' y='29' width='28' height='6' fill='%238a5a2b' stroke='%233a2410'/></svg>`
     : `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='22' fill='none' stroke='%238a5f12' stroke-width='3' stroke-dasharray='4 5'/></svg>`;
   return 'data:image/svg+xml,' + s.replace(/\n/g, '');
 }

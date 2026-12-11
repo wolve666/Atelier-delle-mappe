@@ -14,9 +14,9 @@ export const A = {
     tracciato: 'muretto', modoTracciato: 'dito',
     // strutture
     modoStrutture: 'muro', materiale: 'pietra', coloreMuro: '#8d857b', spessore: 0.25,
-    aggancio: 'griglia', angoli: true, apertura: 'porta', soloTratto: false,
+    aggancio: 'griglia', angoli: true, apertura: 'porta', disegnoAp: null, magnete: true, soloTratto: false,
     // oggetti
-    gruppo: 'natura', oggetto: 'albero', modoOgg: 'singolo', variazioni: true, densita: 1,
+    gruppo: 'natura', oggetto: 'albero', modoOgg: 'singolo', variazioni: true, densita: 1, agganciaOgg: false,
   },
 };
 

@@ -86,6 +86,9 @@ button.icona.piccola { width: 34px; height: 34px; padding: 8px; color: var(--mut
   border-right: 2px solid var(--cuoio-scuro); box-shadow: 3px 0 10px #0005; z-index: 2;
 }
 #strumenti::after { border-radius: 0; inset: 0 5px 0 5px; border-width: 0 1.5px; }
+#strumenti .fase { position: relative; z-index: 1; width: 100%; margin: 8px 0 2px; text-align: center; font: 700 10px/1 "Cormorant Garamond", Georgia, serif; letter-spacing: 1.4px; text-transform: uppercase; color: var(--cucitura); display: flex; align-items: center; gap: 4px; }
+#strumenti .fase::before, #strumenti .fase::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--cucitura)); opacity: .6; }
+#strumenti .fase::after { transform: scaleX(-1); }
 #strumenti .divisore { width: 70%; height: 1px; margin: 4px 0; align-self: center; background: linear-gradient(90deg, transparent, var(--cucitura), transparent); }
 #strumenti button {
   width: 64px; padding: 7px 0 6px; border: 0; background: none; color: var(--su-cuoio-muto);
@@ -190,6 +193,8 @@ input { font: inherit; color: var(--inchiostro); background: var(--campo); borde
   #strumenti::after { inset: 4px 0; border-width: 1.5px 0; }
   #strumenti .divisore { width: 1px; height: auto; align-self: stretch; margin: 6px 2px; background: linear-gradient(transparent, var(--cucitura), transparent); }
   #strumenti button { width: 58px; flex: none; }
+  #strumenti .fase { width: auto; writing-mode: vertical-rl; transform: rotate(180deg); margin: 0 2px; font-size: 9px; letter-spacing: 1.2px; }
+  #strumenti .fase::before, #strumenti .fase::after { display: none; }
   #strumenti button i { width: 36px; height: 36px; }
   #cassetto { grid-area: tela; align-self: end; width: auto; height: 52%; margin: 0 8px; border-width: 1px 1px 0; border-radius: 16px 16px 0 0; z-index: 2; }
   .griglia-miniature { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
@@ -200,3 +205,4 @@ input { font: inherit; color: var(--inchiostro); background: var(--campo); borde
   .intestazione small { display: none; }
   header .divisore, #b-centra { display: none; }
 }
+#opzioni .mini, .mini { width: 17px; height: 17px; vertical-align: -3px; margin-right: 2px; }
