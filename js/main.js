@@ -178,11 +178,24 @@ window.addEventListener('keydown', e => {
 // ---------- Pannello opzioni e barra strumenti ----------
 const barraOpzioni = rendiScorrevole($('opzioni'));
 rendiScorrevole($('strumenti'));
+// Su PC le opzioni sono una scheda laterale (come il cassetto), tutte visibili; sul telefono restano una barra sopra la mappa.
+const suPC = matchMedia('(min-width: 721px)');
+function collocaOpzioni() {
+  const o = $('opzioni');
+  if (suPC.matches) { if (o.previousElementSibling !== $('cassetto')) $('cassetto').after(o); }
+  else if (o.parentNode !== document.querySelector('main')) $('tela').after(o);
+  barraOpzioni.aggiorna();
+}
+suPC.addEventListener('change', collocaOpzioni); collocaOpzioni();
 function opzioni() {
   const o = $('opzioni');
   barraOpzioni.ricostruisci(() => {
     const add = (...n) => o.append(...n), scegli = (k, v) => () => { opz[k] = v; opzioni(); ridisegna(); };
     strumento().opzioni?.(add, scegli);
+    if (o.children.length) {
+      const nome = document.querySelector('#strumenti button.on small')?.textContent || strumento().nome;
+      o.prepend(el('h2', nome, { className: 'opzioni-titolo' }));
+    }
   });
   applicaIcone(o); aggiornaCassetto();
 }

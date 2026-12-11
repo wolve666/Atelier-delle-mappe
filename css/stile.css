@@ -52,11 +52,12 @@ svg { display: block; width: 100%; height: 100%; }
 /* ---------- Disposizione ---------- */
 #app {
   height: 100dvh; display: grid;
-  grid-template: "testa testa testa" auto "barra cassetto tela" 1fr / auto auto 1fr;
+  grid-template: "testa testa testa" auto "barra opzioni tela" auto "barra cassetto tela" 1fr / auto auto 1fr;
 }
 header { grid-area: testa; }
 #strumenti { grid-area: barra; }
 #cassetto { grid-area: cassetto; }
+#app:has(#opzioni.vuota) #cassetto { grid-row: 2 / 4; }
 main { grid-area: tela; }
 
 /* ---------- Testata ---------- */
@@ -165,6 +166,21 @@ main {
 #opzioni button.on { background: linear-gradient(#a8771e, var(--oro)); border-color: #6b4a0e; color: #fff8e6; font-weight: 700; box-shadow: 0 1px 0 #fff4 inset; }
 [data-tema="notte"] #opzioni button.on { background: linear-gradient(#f0c66a, #c9973a); color: #2a2320; }
 #opzioni .sep { width: 1px; align-self: stretch; background: var(--carta-bordo); flex: none; margin: 2px 4px; }
+#opzioni .opzioni-titolo { display: none; }
+/* PC: le opzioni diventano una scheda laterale, sopra il cassetto se è aperto, altrimenti alta quanto la finestra. */
+@media (min-width: 721px) {
+  #app > #opzioni {
+    grid-area: opzioni; position: static; width: 300px; max-width: none; margin: 0; transform: none;
+    flex-wrap: wrap; align-content: flex-start; gap: 7px; padding: 6px 14px 16px; overflow: hidden auto; scrollbar-width: thin;
+    border-radius: 0; border-width: 0 1px 1px 0; z-index: 1; max-height: 46dvh; touch-action: auto;
+  }
+  #app > #cassetto[hidden] + #opzioni { grid-row: 2 / 4; max-height: none; }
+  #app > #opzioni .opzioni-titolo { display: block; flex-basis: 100%; margin: 8px 0 2px; font: 700 21px Almendra, Georgia, serif; color: var(--oro); }
+  #app > #opzioni .sep { flex-basis: 100%; width: auto; height: 1px; margin: 4px 0; align-self: auto; }
+  #app > #opzioni .etichetta { flex-basis: 100%; white-space: normal; line-height: 1.2; }
+  #app > #opzioni .colori { flex: 1 1 100%; flex-wrap: wrap; }
+  #app > #opzioni .freccia-scorri { display: none; }
+}
 #opzioni .etichetta { color: var(--muto); font: italic 600 15px "Cormorant Garamond", Georgia, serif; flex: none; }
 .camp { display: inline-block; width: 18px; height: 18px; border-radius: 4px; vertical-align: -2px; margin-right: 4px; border: 1px solid #0006; }
 .colori { display: inline-flex; gap: 4px; align-items: center; flex: none; }
