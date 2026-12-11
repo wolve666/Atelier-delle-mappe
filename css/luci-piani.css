@@ -1,0 +1,4 @@
+/* Atelier · selettore dei piani sopra la mappa (js/piani.js) */
+#piani { position: absolute; left: 10px; top: 10px; display: flex; flex-direction: column; gap: 4px; z-index: 2; padding: 6px; }
+#piani button { padding: 5px 10px; font-size: 14px; text-align: left; border-radius: 8px; border: 1px solid var(--carta-bordo, #b59f7f); background: var(--carta, #f3e6c8); color: var(--inchiostro, #2a2320); }
+#piani button.on { background: var(--oro, #8a5f12); border-color: var(--oro, #8a5f12); color: var(--carta, #f3e6c8); font-weight: 700; }

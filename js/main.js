@@ -8,6 +8,7 @@ import { STRUMENTI } from './strumenti.js';
 import { scenaEsempio } from './esempio.js';
 import { applicaIcone } from './icone.js';
 import { preparaCassetto, apriCassetto, aggiornaCassetto } from './cassetto.js';
+import { aggiornaPiani } from './piani.js';
 
 const $ = id => document.getElementById(id);
 const CHIAVE = 'atelier.v1', CHIAVE_GRIMORIO = 'grimorio-master-v1';
@@ -42,7 +43,7 @@ function registra(prima) {
   pila.push(prima); if (pila.length > 60) pila.shift(); rifai = [];
   salva(); aggiornaStoria();
 }
-function ripristina(json) { A.sc = JSON.parse(json); archivio.scene[A.sc.id] = A.sc; stato.sel = null; stato.cad = null; stato.ruota = null; segna(); salva(); opzioni(); ridisegna(); }
+function ripristina(json) { A.sc = JSON.parse(json); archivio.scene[A.sc.id] = A.sc; stato.sel = null; stato.cad = null; stato.ruota = null; segna(); salva(); opzioni(); ridisegna(); aggiornaPiani(); }
 $('b-annulla').onclick = () => { if (!pila.length) return; rifai.push(istantanea()); ripristina(pila.pop()); aggiornaStoria(); };
 $('b-ripeti').onclick = () => { if (!rifai.length) return; pila.push(istantanea()); ripristina(rifai.pop()); aggiornaStoria(); };
 function aggiornaStoria() { $('b-annulla').disabled = !pila.length; $('b-ripeti').disabled = !rifai.length; }
@@ -232,8 +233,9 @@ function riempiMenu() {
 function cambiaScena(s) {
   archivio.scene[s.id] = s; A.sc = s; archivio.corrente = s.id;
   pila = []; rifai = []; aggiornaStoria(); stato.sel = null; stato.cad = null; stato.ruota = null; segna();
-  $('titolo').textContent = A.sc.nome; salva(); opzioni(); centra();
+  $('titolo').textContent = A.sc.nome; salva(); opzioni(); centra(); aggiornaPiani();
 }
+Object.assign(N, { scene: () => archivio.scene, cambiaScena, salva });
 $('b-menu').onclick = () => { nota(''); daConfermare = null; riempiMenu(); menu.showModal(); };
 $('m-nuova').onclick = () => { cambiaScena(creaScena(20, 15)); riempiMenu(); nota('Scena nuova creata.'); };
 $('m-esempio').onclick = () => { cambiaScena(scenaEsempio()); riempiMenu(); nota('Scena di esempio creata.'); };
@@ -274,7 +276,7 @@ new ResizeObserver(() => ridimensionaTela()).observe(tela);
 // ---------- Avvio ----------
 $('titolo').textContent = A.sc.nome;
 scegliStrumento('mano');
-aggiornaStoria(); ridimensionaTela(); centra(); salva();
+aggiornaStoria(); ridimensionaTela(); centra(); salva(); aggiornaPiani();
 caricaRisorse().then(ok => { if (ok) { svuotaMotivi(); segna(); ridisegna(); } return preparaCassetto(); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 window.__atelier = { get scena() { return A.sc; }, vista, opz, stato, scegliStrumento, rinfresca() { segna(); ridisegna(); } };
