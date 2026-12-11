@@ -1,0 +1,4790 @@
+{
+ "cucciolo-di-drago-rosso": {
+  "nome": "Cucciolo di drago rosso",
+  "codice": "M14#1",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "red dragon wyrmling"
+ },
+ "cucciolo-di-drago-blu": {
+  "nome": "Cucciolo di drago blu",
+  "codice": "M14#2",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "blue dragon wyrmling"
+ },
+ "cucciolo-di-drago-verde": {
+  "nome": "Cucciolo di drago verde",
+  "codice": "M14#3",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "green dragon wyrmling"
+ },
+ "cucciolo-di-drago-bianco": {
+  "nome": "Cucciolo di drago bianco",
+  "codice": "M14#4",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "white dragon wyrmling"
+ },
+ "cucciolo-di-drago-nero": {
+  "nome": "Cucciolo di drago nero",
+  "codice": "M14#5",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "black dragon wyrmling"
+ },
+ "cucciolo-di-drago-d-oro": {
+  "nome": "Cucciolo di drago d'oro",
+  "codice": "M14#6",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "gold dragon wyrmling"
+ },
+ "cucciolo-di-drago-d-argento": {
+  "nome": "Cucciolo di drago d'argento",
+  "codice": "M14#7",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "silver dragon wyrmling"
+ },
+ "cucciolo-di-drago-di-bronzo": {
+  "nome": "Cucciolo di drago di bronzo",
+  "codice": "M14#8",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "bronze dragon wyrmling"
+ },
+ "cucciolo-di-drago-di-rame": {
+  "nome": "Cucciolo di drago di rame",
+  "codice": "M14#9",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "copper dragon wyrmling"
+ },
+ "cucciolo-di-drago-d-ottone": {
+  "nome": "Cucciolo di drago d'ottone",
+  "codice": "M14#10",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "brass dragon wyrmling"
+ },
+ "pteranodonte": {
+  "nome": "Pteranodonte",
+  "codice": "M14#11",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "pteranodon, wings spread"
+ },
+ "serpente-volante": {
+  "nome": "Serpente volante",
+  "codice": "M14#12",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "flying snake with feathered wings"
+ },
+ "serpente-velenoso": {
+  "nome": "Serpente velenoso",
+  "codice": "M14#13",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "poisonous snake"
+ },
+ "lucertola": {
+  "nome": "Lucertola",
+  "codice": "M14#14",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "lizard"
+ },
+ "serpente-costrittore": {
+  "nome": "Serpente costrittore",
+  "codice": "M14#15",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "constrictor snake, coiled"
+ },
+ "sciame-di-serpenti": {
+  "nome": "Sciame di serpenti",
+  "codice": "M14#16",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "swarm of poisonous snakes"
+ },
+ "gigante-delle-colline": {
+  "nome": "Gigante delle colline",
+  "codice": "E4#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "hill giant with a tree-trunk club"
+ },
+ "gigante-di-pietra": {
+  "nome": "Gigante di pietra",
+  "codice": "E4#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "stone giant with a stone club"
+ },
+ "drago-d-ottone-antico": {
+  "nome": "Drago d'ottone antico",
+  "codice": "E15#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "ancient brass dragon, wings spread"
+ },
+ "drago-di-bronzo-antico": {
+  "nome": "Drago di bronzo antico",
+  "codice": "E15#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "ancient bronze dragon, wings spread"
+ },
+ "diavolo-cornuto": {
+  "nome": "Diavolo cornuto",
+  "codice": "G15#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "horned devil with a fork and wings"
+ },
+ "diavolo-del-ghiaccio": {
+  "nome": "Diavolo del ghiaccio",
+  "codice": "G15#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "ice devil"
+ },
+ "signore-della-fossa": {
+  "nome": "Signore della fossa",
+  "codice": "G15#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "pit fiend"
+ },
+ "nycaloth": {
+  "nome": "Nycaloth",
+  "codice": "G15#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "nycaloth"
+ },
+ "roc": {
+  "nome": "Roc",
+  "codice": "E8#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "roc, a gigantic bird with wings spread"
+ },
+ "verme-purpureo": {
+  "nome": "Verme purpureo",
+  "codice": "E8#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "purple worm"
+ },
+ "chierico-della-conoscenza": {
+  "nome": "Chierico della conoscenza",
+  "codice": "P7#1",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "knowledge cleric, human woman, open book"
+ },
+ "chierico-della-natura": {
+  "nome": "Chierico della natura",
+  "codice": "P7#2",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "nature cleric, elf man, staff with leaves"
+ },
+ "chierico-della-tempesta": {
+  "nome": "Chierico della tempesta",
+  "codice": "P7#3",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "tempest cleric, dwarf woman, lightning hammer"
+ },
+ "chierico-della-morte": {
+  "nome": "Chierico della morte",
+  "codice": "P7#4",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "death cleric, tiefling man, skull scythe"
+ },
+ "mago-evocatore": {
+  "nome": "Mago evocatore",
+  "codice": "P7#5",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "conjurer wizard, halfling man, summoning circle glow"
+ },
+ "mago-ammaliatore": {
+  "nome": "Mago ammaliatore",
+  "codice": "P7#6",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "enchanter wizard, human woman, charming pink glow"
+ },
+ "mago-negromante": {
+  "nome": "Mago negromante",
+  "codice": "P7#7",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "necromancer wizard, human man, skeletal hand"
+ },
+ "mago-trasmutatore": {
+  "nome": "Mago trasmutatore",
+  "codice": "P7#8",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "transmuter wizard, gnome man, alchemical stone"
+ },
+ "paladino-spergiuro": {
+  "nome": "Paladino spergiuro",
+  "codice": "P7#9",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "oathbreaker paladin, human woman, broken corrupted armor"
+ },
+ "spirito-aberrante": {
+  "nome": "Spirito aberrante",
+  "codice": "P7#10",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "summoned aberrant spirit with tentacles"
+ },
+ "spirito-celestiale": {
+  "nome": "Spirito celestiale",
+  "codice": "P7#11",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "summoned celestial spirit, winged"
+ },
+ "spirito-costrutto": {
+  "nome": "Spirito costrutto",
+  "codice": "P7#12",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "summoned construct spirit of metal"
+ },
+ "spirito-draconico": {
+  "nome": "Spirito draconico",
+  "codice": "P7#13",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "summoned draconic spirit"
+ },
+ "spirito-elementale": {
+  "nome": "Spirito elementale",
+  "codice": "P7#14",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "summoned elemental spirit of fire"
+ },
+ "spirito-fatato": {
+  "nome": "Spirito fatato",
+  "codice": "P7#15",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "summoned fey spirit with a sword"
+ },
+ "spirito-immondo": {
+  "nome": "Spirito immondo",
+  "codice": "P7#16",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "summoned fiendish spirit"
+ },
+ "oste": {
+  "nome": "Oste",
+  "codice": "C1#1",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "innkeeper with an apron and a mug"
+ },
+ "cameriera": {
+  "nome": "Cameriera",
+  "codice": "C1#2",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "serving woman with a tray of drinks"
+ },
+ "musicista-di-strada": {
+  "nome": "Musicista di strada",
+  "codice": "C1#3",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "street musician with a drum"
+ },
+ "guardia-cittadina": {
+  "nome": "Guardia cittadina",
+  "codice": "C1#4",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "town guard with a spear and tabard"
+ },
+ "capitano-della-guardia": {
+  "nome": "Capitano della guardia",
+  "codice": "C1#5",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "captain of the guard with a sword and red plume"
+ },
+ "nobile": {
+  "nome": "Nobile",
+  "codice": "C1#6",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "noble lord in rich clothes"
+ },
+ "nobildonna": {
+  "nome": "Nobildonna",
+  "codice": "C1#7",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "noble lady in a long gown"
+ },
+ "mercante": {
+  "nome": "Mercante",
+  "codice": "C1#8",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "merchant with a coin purse and fine coat"
+ },
+ "fabbro": {
+  "nome": "Fabbro",
+  "codice": "C1#9",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "blacksmith with a hammer and leather apron"
+ },
+ "mendicante": {
+  "nome": "Mendicante",
+  "codice": "C1#10",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "beggar in rags"
+ },
+ "monello-di-strada": {
+  "nome": "Monello di strada",
+  "codice": "C1#11",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "street urchin child"
+ },
+ "contadino": {
+  "nome": "Contadino",
+  "codice": "C1#12",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "farmer with a pitchfork"
+ },
+ "sacerdote-del-tempio": {
+  "nome": "Sacerdote del tempio",
+  "codice": "C1#13",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "temple priest in robes"
+ },
+ "vecchio-studioso": {
+  "nome": "Vecchio studioso",
+  "codice": "C1#14",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "old scholar with a scroll"
+ },
+ "cacciatore": {
+  "nome": "Cacciatore",
+  "codice": "C1#15",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "hunter with a bow and a dead hare"
+ },
+ "pescatore": {
+  "nome": "Pescatore",
+  "codice": "C1#16",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "fisherman with a net"
+ },
+ "re": {
+  "nome": "Re",
+  "codice": "C2#1",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "king with crown and fur cloak"
+ },
+ "regina": {
+  "nome": "Regina",
+  "codice": "C2#2",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "queen with crown and gown"
+ },
+ "cavaliere-con-lancia": {
+  "nome": "Cavaliere con lancia",
+  "codice": "C2#3",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "knight in full armor with a lance"
+ },
+ "mago-di-corte": {
+  "nome": "Mago di corte",
+  "codice": "C2#4",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "court wizard with a tall staff"
+ },
+ "giullare": {
+  "nome": "Giullare",
+  "codice": "C2#5",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "jester in motley"
+ },
+ "araldo": {
+  "nome": "Araldo",
+  "codice": "C2#6",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "herald with a trumpet"
+ },
+ "servitore": {
+  "nome": "Servitore",
+  "codice": "C2#7",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "servant carrying a basket"
+ },
+ "cuoco": {
+  "nome": "Cuoco",
+  "codice": "C2#8",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "cook with a ladle"
+ },
+ "erborista": {
+  "nome": "Erborista",
+  "codice": "C2#9",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "herbalist healer with a satchel"
+ },
+ "alchimista": {
+  "nome": "Alchimista",
+  "codice": "C2#10",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "alchemist holding a glowing flask"
+ },
+ "capocarovana": {
+  "nome": "Capocarovana",
+  "codice": "C2#11",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "caravan master with a whip"
+ },
+ "marinaio": {
+  "nome": "Marinaio",
+  "codice": "C2#12",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "sailor with a rope coil"
+ },
+ "eremita": {
+  "nome": "Eremita",
+  "codice": "C2#13",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "hermit with a walking stick"
+ },
+ "strega-del-bosco": {
+  "nome": "Strega del bosco",
+  "codice": "C2#14",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "old forest witch with a cane"
+ },
+ "monaco-con-lanterna": {
+  "nome": "Monaco con lanterna",
+  "codice": "C2#15",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "monk of a monastery with a lantern"
+ },
+ "venditore-ambulante": {
+  "nome": "Venditore ambulante",
+  "codice": "C2#16",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "traveling peddler with a big backpack"
+ },
+ "minatore-nano": {
+  "nome": "Minatore nano",
+  "codice": "C3#1",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "dwarf miner with a pickaxe and lantern"
+ },
+ "ambasciatore-elfo": {
+  "nome": "Ambasciatore elfo",
+  "codice": "C3#2",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "elf envoy in green and silver"
+ },
+ "contadino-halfling": {
+  "nome": "Contadino halfling",
+  "codice": "C3#3",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "halfling farmer with a basket of vegetables"
+ },
+ "inventore-gnomo": {
+  "nome": "Inventore gnomo",
+  "codice": "C3#4",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "gnome tinkerer with tools and goggles"
+ },
+ "indovina-tiefling": {
+  "nome": "Indovina tiefling",
+  "codice": "C3#5",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "tiefling fortune teller with cards"
+ },
+ "guardia-dragonide": {
+  "nome": "Guardia dragonide",
+  "codice": "C3#6",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "dragonborn caravan guard with a halberd"
+ },
+ "bambino": {
+  "nome": "Bambino",
+  "codice": "C3#7",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "child playing with a wooden sword"
+ },
+ "anziana": {
+  "nome": "Anziana",
+  "codice": "C3#8",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "elderly woman with a cane"
+ },
+ "becchino": {
+  "nome": "Becchino",
+  "codice": "C3#9",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "gravedigger with a shovel"
+ },
+ "boia": {
+  "nome": "Boia",
+  "codice": "C3#10",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "executioner with a large axe and hood"
+ },
+ "prigioniero": {
+  "nome": "Prigioniero",
+  "codice": "C3#11",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "prisoner in chains"
+ },
+ "guida-della-foresta": {
+  "nome": "Guida della foresta",
+  "codice": "C3#12",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "forest guide with a staff"
+ },
+ "druido-del-bosco-sacro": {
+  "nome": "Druido del bosco sacro",
+  "codice": "C3#13",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "druid of the grove with a sickle"
+ },
+ "templare": {
+  "nome": "Templare",
+  "codice": "C3#14",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "templar knight with a cross-shaped sword guard"
+ },
+ "mercante-orco": {
+  "nome": "Mercante orco",
+  "codice": "C3#15",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "orc trader with packs"
+ },
+ "servo-goblin": {
+  "nome": "Servo goblin",
+  "codice": "C3#16",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "goblin servant with a broom"
+ },
+ "cavallo": {
+  "nome": "Cavallo",
+  "codice": "C4#1",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "horse"
+ },
+ "pony": {
+  "nome": "Pony",
+  "codice": "C4#2",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "pony"
+ },
+ "mulo": {
+  "nome": "Mulo",
+  "codice": "C4#3",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "mule with packs"
+ },
+ "mucca": {
+  "nome": "Mucca",
+  "codice": "C4#4",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "cow"
+ },
+ "bue": {
+  "nome": "Bue",
+  "codice": "C4#5",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "ox"
+ },
+ "maiale": {
+  "nome": "Maiale",
+  "codice": "C4#6",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "pig"
+ },
+ "capra": {
+  "nome": "Capra",
+  "codice": "C4#7",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "goat"
+ },
+ "pecora": {
+  "nome": "Pecora",
+  "codice": "C4#8",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "sheep"
+ },
+ "gallina": {
+  "nome": "Gallina",
+  "codice": "C4#9",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "chicken"
+ },
+ "anatra": {
+  "nome": "Anatra",
+  "codice": "C4#10",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "duck"
+ },
+ "cane": {
+  "nome": "Cane",
+  "codice": "C4#11",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "dog"
+ },
+ "gatto": {
+  "nome": "Gatto",
+  "codice": "C4#12",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "cat"
+ },
+ "coniglio": {
+  "nome": "Coniglio",
+  "codice": "C4#13",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "rabbit"
+ },
+ "gufo": {
+  "nome": "Gufo",
+  "codice": "C4#14",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "owl"
+ },
+ "corvo": {
+  "nome": "Corvo",
+  "codice": "C4#15",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "raven"
+ },
+ "falcone": {
+  "nome": "Falcone",
+  "codice": "C4#16",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "falcon"
+ },
+ "arciere": {
+  "nome": "Arciere",
+  "codice": "C5#1",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "archer with a longbow and quiver"
+ },
+ "campione-gladiatore": {
+  "nome": "Campione gladiatore",
+  "codice": "C5#2",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "champion gladiator-captain in heavy armor"
+ },
+ "signore-della-guerra": {
+  "nome": "Signore della guerra",
+  "codice": "C5#3",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "warlord with a banner and greatsword"
+ },
+ "cavaliere-nero": {
+  "nome": "Cavaliere nero",
+  "codice": "C5#4",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "blackguard in black armor with a flail"
+ },
+ "spadaccino": {
+  "nome": "Spadaccino",
+  "codice": "C5#5",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "swashbuckler with a rapier and wide hat"
+ },
+ "maestro-di-arti-marziali": {
+  "nome": "Maestro di arti marziali",
+  "codice": "C5#6",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "martial arts adept in a gi"
+ },
+ "maestro-ladro": {
+  "nome": "Maestro ladro",
+  "codice": "C5#7",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "master thief with lockpicks and dark leather"
+ },
+ "bardo": {
+  "nome": "Bardo",
+  "codice": "C5#8",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "bard performer with a lute and colorful cloak"
+ },
+ "cavaliere-errante": {
+  "nome": "Cavaliere errante",
+  "codice": "C5#9",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "questing knight with a sword and shield"
+ },
+ "fante": {
+  "nome": "Fante",
+  "codice": "C5#10",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "infantry soldier with spear and shield"
+ },
+ "boss": {
+  "nome": "Boss",
+  "codice": "C5#11",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "tough boss with a big club"
+ },
+ "duellante-nobile": {
+  "nome": "Duellante nobile",
+  "codice": "C5#12",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "noble duelist with rapier"
+ },
+ "balestriere-mercenario": {
+  "nome": "Balestriere mercenario",
+  "codice": "C5#13",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "mercenary crossbowman"
+ },
+ "cacciatore-di-taglie": {
+  "nome": "Cacciatore di taglie",
+  "codice": "C5#14",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "bounty hunter with a net and manacles"
+ },
+ "sergente-della-guardia": {
+  "nome": "Sergente della guardia",
+  "codice": "C5#15",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "city watch sergeant with a halberd"
+ },
+ "violinista": {
+  "nome": "Violinista",
+  "codice": "C5#16",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "performer maestro with a violin"
+ },
+ "mago-abiuratore-png": {
+  "nome": "Mago abiuratore PNG",
+  "codice": "C6#1",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "abjurer mage"
+ },
+ "mago-evocatore-png": {
+  "nome": "Mago evocatore PNG",
+  "codice": "C6#2",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "conjurer mage"
+ },
+ "mago-divinatore-png": {
+  "nome": "Mago divinatore PNG",
+  "codice": "C6#3",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "diviner mage"
+ },
+ "mago-ammaliatore-png": {
+  "nome": "Mago ammaliatore PNG",
+  "codice": "C6#4",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "enchanter mage"
+ },
+ "mago-invocatore-png": {
+  "nome": "Mago invocatore PNG",
+  "codice": "C6#5",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "evoker mage"
+ },
+ "mago-illusionista-png": {
+  "nome": "Mago illusionista PNG",
+  "codice": "C6#6",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "illusionist mage"
+ },
+ "mago-trasmutatore-png": {
+  "nome": "Mago trasmutatore PNG",
+  "codice": "C6#7",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "transmuter mage"
+ },
+ "apprendista-mago": {
+  "nome": "Apprendista mago",
+  "codice": "C6#8",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "apprentice wizard, teenager"
+ },
+ "arcidruido": {
+  "nome": "Arcidruido",
+  "codice": "C6#9",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "archdruid with antler crown"
+ },
+ "sacerdote-guerriero": {
+  "nome": "Sacerdote guerriero",
+  "codice": "C6#10",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "war priest in armor with a mace"
+ },
+ "sacerdote-del-kraken": {
+  "nome": "Sacerdote del kraken",
+  "codice": "C6#11",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "kraken priest with a tentacle-carved staff"
+ },
+ "ierofante-del-culto": {
+  "nome": "Ierofante del culto",
+  "codice": "C6#12",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "cult hierophant in a tall mask"
+ },
+ "sommo-sacerdote": {
+  "nome": "Sommo sacerdote",
+  "codice": "C6#13",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "high priest with mitre and censer"
+ },
+ "oracolo": {
+  "nome": "Oracolo",
+  "codice": "C6#14",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "oracle seer with a blindfold"
+ },
+ "warlock-dell-immondo-png": {
+  "nome": "Warlock dell'immondo PNG",
+  "codice": "C6#15",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "warlock of the fiend"
+ },
+ "warlock-fatato-png": {
+  "nome": "Warlock fatato PNG",
+  "codice": "C6#16",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "warlock of the archfey"
+ },
+ "fornaio": {
+  "nome": "Fornaio",
+  "codice": "C7#1",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "baker with bread"
+ },
+ "macellaio": {
+  "nome": "Macellaio",
+  "codice": "C7#2",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "butcher with a cleaver"
+ },
+ "sarto": {
+  "nome": "Sarto",
+  "codice": "C7#3",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "tailor with a measuring tape"
+ },
+ "carpentiere": {
+  "nome": "Carpentiere",
+  "codice": "C7#4",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "carpenter with a saw"
+ },
+ "scalpellino": {
+  "nome": "Scalpellino",
+  "codice": "C7#5",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "stonemason with a chisel"
+ },
+ "pastore": {
+  "nome": "Pastore",
+  "codice": "C7#6",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "shepherd with a crook"
+ },
+ "taglialegna": {
+  "nome": "Taglialegna",
+  "codice": "C7#7",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "woodcutter with an axe"
+ },
+ "stalliere": {
+  "nome": "Stalliere",
+  "codice": "C7#8",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "stable hand with a bucket"
+ },
+ "bibliotecario": {
+  "nome": "Bibliotecario",
+  "codice": "C7#9",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "librarian with books"
+ },
+ "cartografo": {
+  "nome": "Cartografo",
+  "codice": "C7#10",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "cartographer with rolled maps"
+ },
+ "usuraio": {
+  "nome": "Usuraio",
+  "codice": "C7#11",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "moneylender with scales and coins"
+ },
+ "speziale": {
+  "nome": "Speziale",
+  "codice": "C7#12",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "apothecary with potions"
+ },
+ "buttafuori": {
+  "nome": "Buttafuori",
+  "codice": "C7#13",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "tavern bouncer"
+ },
+ "lavandaia": {
+  "nome": "Lavandaia",
+  "codice": "C7#14",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "launderer with a basket"
+ },
+ "acchiappatopi": {
+  "nome": "Acchiappatopi",
+  "codice": "C7#15",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "rat catcher with a pole and traps"
+ },
+ "capitano-di-nave": {
+  "nome": "Capitano di nave",
+  "codice": "C7#16",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "ship captain with a spyglass"
+ },
+ "banditore": {
+  "nome": "Banditore",
+  "codice": "C8#1",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "town crier with a bell"
+ },
+ "suora": {
+  "nome": "Suora",
+  "codice": "C8#2",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "shrine nun"
+ },
+ "pellegrino": {
+  "nome": "Pellegrino",
+  "codice": "C8#3",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "pilgrim with a staff"
+ },
+ "profugo": {
+  "nome": "Profugo",
+  "codice": "C8#4",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "refugee with a bundle"
+ },
+ "danzatrice": {
+  "nome": "Danzatrice",
+  "codice": "C8#5",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "dancer"
+ },
+ "giocoliere": {
+  "nome": "Giocoliere",
+  "codice": "C8#6",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "juggler"
+ },
+ "mangiafuoco": {
+  "nome": "Mangiafuoco",
+  "codice": "C8#7",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "fire-eater"
+ },
+ "sindaco": {
+  "nome": "Sindaco",
+  "codice": "C8#8",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "mayor with a chain of office"
+ },
+ "giudice": {
+  "nome": "Giudice",
+  "codice": "C8#9",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "judge in robes"
+ },
+ "esattore": {
+  "nome": "Esattore",
+  "codice": "C8#10",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "tax collector with a ledger"
+ },
+ "scaricatore-di-porto": {
+  "nome": "Scaricatore di porto",
+  "codice": "C8#11",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "dock worker carrying a crate"
+ },
+ "contrabbandiere": {
+  "nome": "Contrabbandiere",
+  "codice": "C8#12",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "smuggler"
+ },
+ "casellante": {
+  "nome": "Casellante",
+  "codice": "C8#13",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "toll keeper"
+ },
+ "giocatore-d-azzardo": {
+  "nome": "Giocatore d'azzardo",
+  "codice": "C8#14",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "gambler with dice"
+ },
+ "lampionaio": {
+  "nome": "Lampionaio",
+  "codice": "C8#15",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "lamplighter"
+ },
+ "scrivano": {
+  "nome": "Scrivano",
+  "codice": "C8#16",
+  "gruppo": "png",
+  "taglia": 1,
+  "en": "scribe with quill and paper"
+ },
+ "drago-rosso-adulto": {
+  "nome": "Drago rosso adulto",
+  "codice": "E1#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "adult red dragon, wings spread"
+ },
+ "drago-blu-adulto": {
+  "nome": "Drago blu adulto",
+  "codice": "E1#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "adult blue dragon, wings spread"
+ },
+ "drago-verde-adulto": {
+  "nome": "Drago verde adulto",
+  "codice": "E2#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "adult green dragon, wings spread"
+ },
+ "drago-bianco-adulto": {
+  "nome": "Drago bianco adulto",
+  "codice": "E2#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "adult white dragon, wings spread"
+ },
+ "gigante-del-gelo": {
+  "nome": "Gigante del gelo",
+  "codice": "E5#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "frost giant with a huge axe"
+ },
+ "gigante-del-fuoco": {
+  "nome": "Gigante del fuoco",
+  "codice": "E5#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "fire giant with a huge greatsword"
+ },
+ "gigante-delle-nuvole": {
+  "nome": "Gigante delle nuvole",
+  "codice": "E6#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "cloud giant with a morningstar"
+ },
+ "gigante-delle-tempeste": {
+  "nome": "Gigante delle tempeste",
+  "codice": "E6#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "storm giant with a greatsword"
+ },
+ "idra": {
+  "nome": "Idra",
+  "codice": "E7#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "five-headed hydra"
+ },
+ "treant": {
+  "nome": "Treant",
+  "codice": "E7#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "treant, a walking tree"
+ },
+ "mammut": {
+  "nome": "Mammut",
+  "codice": "E9#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "mammoth"
+ },
+ "tirannosauro": {
+  "nome": "Tirannosauro",
+  "codice": "E9#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "tyrannosaurus"
+ },
+ "drago-d-ottone-adulto": {
+  "nome": "Drago d'ottone adulto",
+  "codice": "E10#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "adult brass dragon, wings spread"
+ },
+ "drago-di-bronzo-adulto": {
+  "nome": "Drago di bronzo adulto",
+  "codice": "E10#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "adult bronze dragon, wings spread"
+ },
+ "drago-di-rame-adulto": {
+  "nome": "Drago di rame adulto",
+  "codice": "E11#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "adult copper dragon, wings spread"
+ },
+ "drago-d-argento-adulto": {
+  "nome": "Drago d'argento adulto",
+  "codice": "E11#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "adult silver dragon, wings spread"
+ },
+ "drago-rosso-antico": {
+  "nome": "Drago rosso antico",
+  "codice": "E12#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "ancient red dragon, wings spread"
+ },
+ "drago-blu-antico": {
+  "nome": "Drago blu antico",
+  "codice": "E12#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "ancient blue dragon, wings spread"
+ },
+ "drago-verde-antico": {
+  "nome": "Drago verde antico",
+  "codice": "E13#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "ancient green dragon, wings spread"
+ },
+ "drago-bianco-antico": {
+  "nome": "Drago bianco antico",
+  "codice": "E13#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "ancient white dragon, wings spread"
+ },
+ "drago-nero-antico": {
+  "nome": "Drago nero antico",
+  "codice": "E14#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "ancient black dragon, wings spread"
+ },
+ "drago-d-oro-antico": {
+  "nome": "Drago d'oro antico",
+  "codice": "E14#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "ancient gold dragon, wings spread"
+ },
+ "drago-di-rame-antico": {
+  "nome": "Drago di rame antico",
+  "codice": "E16#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "ancient copper dragon, wings spread"
+ },
+ "drago-d-argento-antico": {
+  "nome": "Drago d'argento antico",
+  "codice": "E16#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "ancient silver dragon, wings spread"
+ },
+ "dracolich": {
+  "nome": "Dracolich",
+  "codice": "E17#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "dracolich"
+ },
+ "drago-d-ombra-adulto": {
+  "nome": "Drago d'ombra adulto",
+  "codice": "E17#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "adult shadow dragon, wings spread"
+ },
+ "balor": {
+  "nome": "Balor",
+  "codice": "E18#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "balor"
+ },
+ "goristro": {
+  "nome": "Goristro",
+  "codice": "E18#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "goristro"
+ },
+ "behir": {
+  "nome": "Behir",
+  "codice": "E19#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "behir"
+ },
+ "ciclope": {
+  "nome": "Ciclope",
+  "codice": "E19#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "cyclops with a club"
+ },
+ "fomoriano": {
+  "nome": "Fomoriano",
+  "codice": "E20#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "fomorian"
+ },
+ "empireo": {
+  "nome": "Empireo",
+  "codice": "E20#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "empyrean"
+ },
+ "tartaruga-drago": {
+  "nome": "Tartaruga drago",
+  "codice": "E21#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "dragon turtle"
+ },
+ "kraken": {
+  "nome": "Kraken",
+  "codice": "E21#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "kraken"
+ },
+ "tarrasque": {
+  "nome": "Tarrasque",
+  "codice": "E22#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "tarrasque"
+ },
+ "remorhaz": {
+  "nome": "Remorhaz",
+  "codice": "E22#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "remorhaz"
+ },
+ "triceratopo": {
+  "nome": "Triceratopo",
+  "codice": "E23#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "triceratops"
+ },
+ "anchilosauro": {
+  "nome": "Anchilosauro",
+  "codice": "E23#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "ankylosaurus"
+ },
+ "elefante": {
+  "nome": "Elefante",
+  "codice": "E24#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "elephant"
+ },
+ "alce-gigante": {
+  "nome": "Alce gigante",
+  "codice": "E24#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "giant elk"
+ },
+ "scimmia-gigante": {
+  "nome": "Scimmia gigante",
+  "codice": "E25#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "giant ape"
+ },
+ "serpente-costrittore-gigante": {
+  "nome": "Serpente costrittore gigante",
+  "codice": "E25#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "giant constrictor snake"
+ },
+ "coccodrillo-gigante": {
+  "nome": "Coccodrillo gigante",
+  "codice": "E26#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "giant crocodile"
+ },
+ "orca": {
+  "nome": "Orca",
+  "codice": "E26#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "killer whale"
+ },
+ "squalo-gigante": {
+  "nome": "Squalo gigante",
+  "codice": "E27#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "giant shark"
+ },
+ "yeti-abominevole": {
+  "nome": "Yeti abominevole",
+  "codice": "E27#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "abominable yeti"
+ },
+ "gufo-orso": {
+  "nome": "Gufo-orso",
+  "codice": "G1#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "owlbear"
+ },
+ "troll": {
+  "nome": "Troll",
+  "codice": "G1#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "troll with long arms and green skin"
+ },
+ "ogre": {
+  "nome": "Ogre",
+  "codice": "G1#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "ogre with a big wooden club"
+ },
+ "minotauro": {
+  "nome": "Minotauro",
+  "codice": "G1#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "minotaur with a greataxe"
+ },
+ "orso-bruno": {
+  "nome": "Orso bruno",
+  "codice": "G2#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "brown bear"
+ },
+ "ragno-gigante": {
+  "nome": "Ragno gigante",
+  "codice": "G2#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "giant spider with spread legs"
+ },
+ "cinghiale-gigante": {
+  "nome": "Cinghiale gigante",
+  "codice": "G2#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "giant boar"
+ },
+ "tigre-dai-denti-a-sciabola": {
+  "nome": "Tigre dai denti a sciabola",
+  "codice": "G2#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "saber-toothed tiger"
+ },
+ "cubo-gelatinoso": {
+  "nome": "Cubo gelatinoso",
+  "codice": "G3#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "gelatinous cube with bones and coins floating inside"
+ },
+ "gelatina-ocra": {
+  "nome": "Gelatina ocra",
+  "codice": "G3#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "ochre jelly"
+ },
+ "budino-nero": {
+  "nome": "Budino nero",
+  "codice": "G3#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "black pudding"
+ },
+ "otyugh": {
+  "nome": "Otyugh",
+  "codice": "G3#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "otyugh with three legs and tentacles"
+ },
+ "drago-rosso-giovane": {
+  "nome": "Drago rosso giovane",
+  "codice": "G4#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "young red dragon, wings spread"
+ },
+ "drago-blu-giovane": {
+  "nome": "Drago blu giovane",
+  "codice": "G4#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "young blue dragon, wings spread"
+ },
+ "drago-verde-giovane": {
+  "nome": "Drago verde giovane",
+  "codice": "G4#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "young green dragon, wings spread"
+ },
+ "drago-bianco-giovane": {
+  "nome": "Drago bianco giovane",
+  "codice": "G4#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "young white dragon, wings spread"
+ },
+ "elementale-del-fuoco": {
+  "nome": "Elementale del fuoco",
+  "codice": "G5#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "fire elemental"
+ },
+ "elementale-della-terra": {
+  "nome": "Elementale della terra",
+  "codice": "G5#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "earth elemental"
+ },
+ "elementale-dell-acqua": {
+  "nome": "Elementale dell'acqua",
+  "codice": "G5#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "water elemental"
+ },
+ "elementale-dell-aria": {
+  "nome": "Elementale dell'aria",
+  "codice": "G5#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "air elemental, a swirling whirlwind"
+ },
+ "golem-di-pietra": {
+  "nome": "Golem di pietra",
+  "codice": "G7#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "stone golem"
+ },
+ "golem-d-argilla": {
+  "nome": "Golem d'argilla",
+  "codice": "G7#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "clay golem"
+ },
+ "golem-di-ferro": {
+  "nome": "Golem di ferro",
+  "codice": "G7#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "iron golem"
+ },
+ "ettin": {
+  "nome": "Ettin",
+  "codice": "G7#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "ettin with two heads and two weapons"
+ },
+ "cavallo-da-sella": {
+  "nome": "Cavallo da sella",
+  "codice": "G8#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "riding horse with saddle"
+ },
+ "cavallo-da-guerra": {
+  "nome": "Cavallo da guerra",
+  "codice": "G8#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "warhorse in barding"
+ },
+ "centauro": {
+  "nome": "Centauro",
+  "codice": "G8#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "centaur with a longbow"
+ },
+ "lucertola-gigante": {
+  "nome": "Lucertola gigante",
+  "codice": "G8#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "giant lizard"
+ },
+ "vrock": {
+  "nome": "Vrock",
+  "codice": "G9#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "vrock, vulture demon with wings"
+ },
+ "hezrou": {
+  "nome": "Hezrou",
+  "codice": "G9#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "hezrou, toad-like demon"
+ },
+ "diavolo-d-ossa": {
+  "nome": "Diavolo d'ossa",
+  "codice": "G9#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "bone devil with a scorpion tail"
+ },
+ "glabrezu": {
+  "nome": "Glabrezu",
+  "codice": "G9#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "glabrezu with pincer arms"
+ },
+ "chimera": {
+  "nome": "Chimera",
+  "codice": "G10#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "chimera with lion, goat and dragon heads"
+ },
+ "bulette": {
+  "nome": "Bulette",
+  "codice": "G10#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "bulette, armored burrowing beast"
+ },
+ "ankheg": {
+  "nome": "Ankheg",
+  "codice": "G10#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "ankheg, giant burrowing insect"
+ },
+ "scorpione-gigante": {
+  "nome": "Scorpione gigante",
+  "codice": "G10#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "giant scorpion"
+ },
+ "beholder": {
+  "nome": "Beholder",
+  "codice": "G11#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "beholder"
+ },
+ "tiranno-della-morte": {
+  "nome": "Tiranno della morte",
+  "codice": "G11#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "death tyrant"
+ },
+ "beholder-zombi": {
+  "nome": "Beholder zombi",
+  "codice": "G11#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "beholder zombie, rotting"
+ },
+ "aboleth": {
+  "nome": "Aboleth",
+  "codice": "G11#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "aboleth"
+ },
+ "chuul": {
+  "nome": "Chuul",
+  "codice": "G12#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "chuul"
+ },
+ "cloaker": {
+  "nome": "Cloaker",
+  "codice": "G12#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "cloaker"
+ },
+ "strisciante-carogna": {
+  "nome": "Strisciante carogna",
+  "codice": "G12#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "carrion crawler"
+ },
+ "orrore-uncinato": {
+  "nome": "Orrore uncinato",
+  "codice": "G12#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "hook horror"
+ },
+ "umber-hulk": {
+  "nome": "Umber hulk",
+  "codice": "G13#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "umber hulk"
+ },
+ "roper": {
+  "nome": "Roper",
+  "codice": "G13#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "roper"
+ },
+ "grick-alfa": {
+  "nome": "Grick alfa",
+  "codice": "G13#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "grick alpha"
+ },
+ "bestia-distorcente": {
+  "nome": "Bestia distorcente",
+  "codice": "G13#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "displacer beast"
+ },
+ "barlgura": {
+  "nome": "Barlgura",
+  "codice": "G14#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "barlgura"
+ },
+ "chasme": {
+  "nome": "Chasme",
+  "codice": "G14#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "chasme"
+ },
+ "marilith": {
+  "nome": "Marilith",
+  "codice": "G14#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "marilith"
+ },
+ "nalfeshnee": {
+  "nome": "Nalfeshnee",
+  "codice": "G14#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "nalfeshnee"
+ },
+ "planetar": {
+  "nome": "Planetar",
+  "codice": "G16#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "planetar"
+ },
+ "solar": {
+  "nome": "Solar",
+  "codice": "G16#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "solar"
+ },
+ "androsfinge": {
+  "nome": "Androsfinge",
+  "codice": "G16#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "androsphinx"
+ },
+ "ginosfinge": {
+  "nome": "Ginosfinge",
+  "codice": "G16#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "gynosphinx"
+ },
+ "dao": {
+  "nome": "Dao",
+  "codice": "G17#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "dao"
+ },
+ "djinni": {
+  "nome": "Djinni",
+  "codice": "G17#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "djinni"
+ },
+ "efreeti": {
+  "nome": "Efreeti",
+  "codice": "G17#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "efreeti"
+ },
+ "marid": {
+  "nome": "Marid",
+  "codice": "G17#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "marid"
+ },
+ "naga-d-ossa": {
+  "nome": "Naga d'ossa",
+  "codice": "G18#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "bone naga"
+ },
+ "naga-guardiana": {
+  "nome": "Naga guardiana",
+  "codice": "G18#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "guardian naga"
+ },
+ "naga-spirituale": {
+  "nome": "Naga spirituale",
+  "codice": "G18#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "spirit naga"
+ },
+ "abominio-yuan-ti": {
+  "nome": "Abominio yuan-ti",
+  "codice": "G18#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "yuan-ti abomination"
+ },
+ "drider": {
+  "nome": "Drider",
+  "codice": "G19#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "drider"
+ },
+ "lamia": {
+  "nome": "Lamia",
+  "codice": "G19#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "lamia"
+ },
+ "oni": {
+  "nome": "Oni",
+  "codice": "G19#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "oni"
+ },
+ "mezzogre": {
+  "nome": "Mezzogre",
+  "codice": "G19#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "half-ogre with a battleaxe"
+ },
+ "allosauro": {
+  "nome": "Allosauro",
+  "codice": "G20#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "allosaurus"
+ },
+ "plesiosauro": {
+  "nome": "Plesiosauro",
+  "codice": "G20#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "plesiosaurus"
+ },
+ "polpo-gigante": {
+  "nome": "Polpo gigante",
+  "codice": "G20#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "giant octopus"
+ },
+ "squalo-cacciatore": {
+  "nome": "Squalo cacciatore",
+  "codice": "G20#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "hunter shark"
+ },
+ "aquila-gigante": {
+  "nome": "Aquila gigante",
+  "codice": "G21#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "giant eagle, wings spread"
+ },
+ "gufo-gigante": {
+  "nome": "Gufo gigante",
+  "codice": "G21#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "giant owl, wings spread"
+ },
+ "avvoltoio-gigante": {
+  "nome": "Avvoltoio gigante",
+  "codice": "G21#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "giant vulture, wings spread"
+ },
+ "pegaso": {
+  "nome": "Pegaso",
+  "codice": "G21#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "pegasus, wings spread"
+ },
+ "unicorno": {
+  "nome": "Unicorno",
+  "codice": "G22#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "unicorn"
+ },
+ "incubo-nero": {
+  "nome": "Incubo nero",
+  "codice": "G22#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "nightmare"
+ },
+ "gorgone": {
+  "nome": "Gorgone",
+  "codice": "G22#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "gorgon"
+ },
+ "worg": {
+  "nome": "Worg",
+  "codice": "G22#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "worg"
+ },
+ "lupo-invernale": {
+  "nome": "Lupo invernale",
+  "codice": "G23#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "winter wolf, white fur"
+ },
+ "orso-polare": {
+  "nome": "Orso polare",
+  "codice": "G23#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "polar bear"
+ },
+ "leone": {
+  "nome": "Leone",
+  "codice": "G23#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "lion"
+ },
+ "tigre": {
+  "nome": "Tigre",
+  "codice": "G23#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "tiger"
+ },
+ "rinoceronte": {
+  "nome": "Rinoceronte",
+  "codice": "G24#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "rhinoceros"
+ },
+ "iena-gigante": {
+  "nome": "Iena gigante",
+  "codice": "G24#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "giant hyena"
+ },
+ "capra-gigante": {
+  "nome": "Capra gigante",
+  "codice": "G24#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "giant goat"
+ },
+ "rospo-gigante": {
+  "nome": "Rospo gigante",
+  "codice": "G24#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "giant toad"
+ },
+ "becco-d-ascia": {
+  "nome": "Becco d'ascia",
+  "codice": "G25#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "axe beak, big flightless bird"
+ },
+ "cammello": {
+  "nome": "Cammello",
+  "codice": "G25#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "camel"
+ },
+ "alce": {
+  "nome": "Alce",
+  "codice": "G25#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "elk"
+ },
+ "cavallo-da-tiro": {
+  "nome": "Cavallo da tiro",
+  "codice": "G25#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "draft horse"
+ },
+ "cavalluccio-marino-gigante": {
+  "nome": "Cavalluccio marino gigante",
+  "codice": "G26#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "giant sea horse"
+ },
+ "merrow": {
+  "nome": "Merrow",
+  "codice": "G26#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "merrow"
+ },
+ "barone-sahuagin": {
+  "nome": "Barone sahuagin",
+  "codice": "G26#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "sahuagin baron with a trident"
+ },
+ "strano-d-acqua": {
+  "nome": "Strano d'acqua",
+  "codice": "G26#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "water weird"
+ },
+ "salamandra": {
+  "nome": "Salamandra",
+  "codice": "G27#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "salamander"
+ },
+ "cumulo-strisciante": {
+  "nome": "Cumulo strisciante",
+  "codice": "G27#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "shambling mound"
+ },
+ "guardiano-scudo": {
+  "nome": "Guardiano scudo",
+  "codice": "G27#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "shield guardian"
+ },
+ "tappeto-soffocante": {
+  "nome": "Tappeto soffocante",
+  "codice": "G27#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "rug of smothering"
+ },
+ "slaad-rosso": {
+  "nome": "Slaad rosso",
+  "codice": "G28#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "red slaad"
+ },
+ "slaad-blu": {
+  "nome": "Slaad blu",
+  "codice": "G28#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "blue slaad"
+ },
+ "slaad-verde": {
+  "nome": "Slaad verde",
+  "codice": "G28#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "green slaad"
+ },
+ "slaad-della-morte": {
+  "nome": "Slaad della morte",
+  "codice": "G28#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "death slaad with a greatsword"
+ },
+ "sovrano-miconide": {
+  "nome": "Sovrano miconide",
+  "codice": "G29#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "myconid sovereign, huge mushroom"
+ },
+ "yeti": {
+  "nome": "Yeti",
+  "codice": "G29#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "yeti, white fur"
+ },
+ "remorhaz-giovane": {
+  "nome": "Remorhaz giovane",
+  "codice": "G29#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "young remorhaz"
+ },
+ "ragno-della-fase": {
+  "nome": "Ragno della fase",
+  "codice": "G29#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "phase spider"
+ },
+ "drago-nero-giovane": {
+  "nome": "Drago nero giovane",
+  "codice": "G31#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "young black dragon, wings spread"
+ },
+ "drago-d-ottone-giovane": {
+  "nome": "Drago d'ottone giovane",
+  "codice": "G31#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "young brass dragon, wings spread"
+ },
+ "drago-di-bronzo-giovane": {
+  "nome": "Drago di bronzo giovane",
+  "codice": "G31#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "young bronze dragon, wings spread"
+ },
+ "drago-di-rame-giovane": {
+  "nome": "Drago di rame giovane",
+  "codice": "G31#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "young copper dragon, wings spread"
+ },
+ "drago-d-oro-giovane": {
+  "nome": "Drago d'oro giovane",
+  "codice": "G32#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "young gold dragon, wings spread"
+ },
+ "drago-d-argento-giovane": {
+  "nome": "Drago d'argento giovane",
+  "codice": "G32#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "young silver dragon, wings spread"
+ },
+ "drago-d-ombra-giovane": {
+  "nome": "Drago d'ombra giovane",
+  "codice": "G32#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "young shadow dragon, dark smoky scales, wings spread"
+ },
+ "coccodrillo": {
+  "nome": "Coccodrillo",
+  "codice": "G32#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "crocodile"
+ },
+ "goblin-arciere": {
+  "nome": "Goblin arciere",
+  "codice": "M1#1",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "goblin archer with a shortbow and a quiver of crude arrows"
+ },
+ "capo-goblin": {
+  "nome": "Capo goblin",
+  "codice": "M1#2",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "goblin chief with two notched scimitars and a necklace of bones"
+ },
+ "sciamano-goblin": {
+  "nome": "Sciamano goblin",
+  "codice": "M1#3",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "goblin shaman with a skull-topped staff and feathers"
+ },
+ "goblin-con-lancia": {
+  "nome": "Goblin con lancia",
+  "codice": "M1#4",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "goblin with a spear and a wicker shield"
+ },
+ "hobgoblin-soldato": {
+  "nome": "Hobgoblin soldato",
+  "codice": "M1#5",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "hobgoblin soldier in orderly scale armor, longsword and red-painted shield"
+ },
+ "hobgoblin-arciere": {
+  "nome": "Hobgoblin arciere",
+  "codice": "M1#6",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "hobgoblin archer with a longbow"
+ },
+ "capitano-hobgoblin": {
+  "nome": "Capitano hobgoblin",
+  "codice": "M1#7",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "hobgoblin captain with a greatsword and a short war banner on the back"
+ },
+ "mago-da-battaglia-hobgoblin": {
+  "nome": "Mago da battaglia hobgoblin",
+  "codice": "M1#8",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "hobgoblin battle mage in dark red robes, hands glowing orange"
+ },
+ "bugbear": {
+  "nome": "Bugbear",
+  "codice": "M1#9",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "bugbear, tall and furry, with a heavy morningstar"
+ },
+ "capo-bugbear": {
+  "nome": "Capo bugbear",
+  "codice": "M1#10",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "bugbear chief with a big axe and a bear-fur mantle"
+ },
+ "coboldo": {
+  "nome": "Coboldo",
+  "codice": "M1#11",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "kobold, small reptilian, with a spear"
+ },
+ "coboldo-fromboliere": {
+  "nome": "Coboldo frombolière",
+  "codice": "M1#12",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "kobold slinger with a leather sling"
+ },
+ "coboldo-alato": {
+  "nome": "Coboldo alato",
+  "codice": "M1#13",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "winged kobold carrying a rock to drop"
+ },
+ "coboldo-trappoliere": {
+  "nome": "Coboldo trappoliere",
+  "codice": "M1#14",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "kobold trapper with a net and a bag of caltrops"
+ },
+ "stregone-coboldo": {
+  "nome": "Stregone coboldo",
+  "codice": "M1#15",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "kobold sorcerer with a cloak of red dragon scales"
+ },
+ "guardia-coboldo": {
+  "nome": "Guardia coboldo",
+  "codice": "M1#16",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "kobold guard with a small round shield and short sword"
+ },
+ "guerriero-orco": {
+  "nome": "Guerriero orco",
+  "codice": "M2#1",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "orc warrior with a spear and a hide shield"
+ },
+ "capoguerra-orco": {
+  "nome": "Capoguerra orco",
+  "codice": "M2#2",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "orc war chief in heavy mismatched armor with a huge greataxe"
+ },
+ "sciamano-orco": {
+  "nome": "Sciamano orco",
+  "codice": "M2#3",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "orc shaman with bone fetishes and a glowing totem staff"
+ },
+ "berserker-orco": {
+  "nome": "Berserker orco",
+  "codice": "M2#4",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "orc berserker with two handaxes, bare chest and war paint"
+ },
+ "esploratore-orco": {
+  "nome": "Esploratore orco",
+  "codice": "M2#5",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "orc scout with a shortbow and a fur hood"
+ },
+ "bruto-orco": {
+  "nome": "Bruto orco",
+  "codice": "M2#6",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "orc brute with a spiked club"
+ },
+ "orco-d-elite": {
+  "nome": "Orco d'élite",
+  "codice": "M2#7",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "heavily armored orc elite in black iron plate with a halberd"
+ },
+ "orco-con-giavellotti": {
+  "nome": "Orco con giavellotti",
+  "codice": "M2#8",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "orc with javelins and a round shield"
+ },
+ "gnoll": {
+  "nome": "Gnoll",
+  "codice": "M2#9",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "gnoll with a flail, hyena head"
+ },
+ "gnoll-arciere": {
+  "nome": "Gnoll arciere",
+  "codice": "M2#10",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "gnoll archer with a longbow"
+ },
+ "capobranco-gnoll": {
+  "nome": "Capobranco gnoll",
+  "codice": "M2#11",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "gnoll pack leader with a spear and skull trophies"
+ },
+ "strega-gnoll": {
+  "nome": "Strega gnoll",
+  "codice": "M2#12",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "gnoll witch with a bone staff and ragged cloak"
+ },
+ "iena": {
+  "nome": "Iena",
+  "codice": "M2#13",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "spotted hyena, snarling"
+ },
+ "uomo-lucertola-guerriero": {
+  "nome": "Uomo lucertola guerriero",
+  "codice": "M2#14",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "lizardfolk warrior with a spear and a turtle-shell shield"
+ },
+ "uomo-lucertola-sciamano": {
+  "nome": "Uomo lucertola sciamano",
+  "codice": "M2#15",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "lizardfolk shaman with a feathered headdress"
+ },
+ "uomo-lucertola-cacciatore": {
+  "nome": "Uomo lucertola cacciatore",
+  "codice": "M2#16",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "lizardfolk hunter with a heavy club and javelins"
+ },
+ "scheletro-arciere": {
+  "nome": "Scheletro arciere",
+  "codice": "M3#1",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "skeleton archer with a shortbow"
+ },
+ "scheletro-guerriero": {
+  "nome": "Scheletro guerriero",
+  "codice": "M3#2",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "skeleton warrior with a spear"
+ },
+ "cavaliere-scheletro": {
+  "nome": "Cavaliere scheletro",
+  "codice": "M3#3",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "armored skeleton knight with a longsword and battered shield"
+ },
+ "zombi-in-cotta-di-maglia": {
+  "nome": "Zombi in cotta di maglia",
+  "codice": "M3#4",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "zombie in rotting chain mail"
+ },
+ "zombi-gonfio": {
+  "nome": "Zombi gonfio",
+  "codice": "M3#5",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "bloated swollen zombie"
+ },
+ "ghoul": {
+  "nome": "Ghoul",
+  "codice": "M3#6",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "ghoul, gaunt and grey, long claws"
+ },
+ "ghast": {
+  "nome": "Ghast",
+  "codice": "M3#7",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "ghast, a stronger ghoul with a sickly green tint"
+ },
+ "ombra": {
+  "nome": "Ombra",
+  "codice": "M3#8",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "shadow, a dark featureless humanoid silhouette"
+ },
+ "spettro": {
+  "nome": "Spettro",
+  "codice": "M3#9",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "specter, a pale translucent floating spirit"
+ },
+ "wraith": {
+  "nome": "Wraith",
+  "codice": "M3#10",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "wraith in a tattered black cloak with a ghostly sword"
+ },
+ "wight": {
+  "nome": "Wight",
+  "codice": "M3#11",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "wight in old dark armor with a longsword, glowing eyes"
+ },
+ "banshee": {
+  "nome": "Banshee",
+  "codice": "M3#12",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "banshee, a weeping ghostly woman with flowing hair"
+ },
+ "mummia": {
+  "nome": "Mummia",
+  "codice": "M3#13",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "mummy wrapped in old linen bandages"
+ },
+ "progenie-vampirica": {
+  "nome": "Progenie vampirica",
+  "codice": "M3#14",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "vampire spawn, pale, with clawed hands"
+ },
+ "mano-strisciante": {
+  "nome": "Mano strisciante",
+  "codice": "M3#15",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "crawling severed hand (tiny undead)"
+ },
+ "fuoco-fatuo": {
+  "nome": "Fuoco fatuo",
+  "codice": "M3#16",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "will-o'-wisp, a floating ball of pale blue light"
+ },
+ "pantera-nera": {
+  "nome": "Pantera nera",
+  "codice": "M4#1",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "black panther"
+ },
+ "cinghiale": {
+  "nome": "Cinghiale",
+  "codice": "M4#2",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "wild boar with tusks"
+ },
+ "ratto-gigante": {
+  "nome": "Ratto gigante",
+  "codice": "M4#3",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "giant rat"
+ },
+ "sciame-di-ratti": {
+  "nome": "Sciame di ratti",
+  "codice": "M4#4",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "swarm of rats"
+ },
+ "tasso-gigante": {
+  "nome": "Tasso gigante",
+  "codice": "M4#5",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "giant badger"
+ },
+ "mastino": {
+  "nome": "Mastino",
+  "codice": "M4#6",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "mastiff guard dog with a leather collar"
+ },
+ "serpente-velenoso-gigante": {
+  "nome": "Serpente velenoso gigante",
+  "codice": "M4#7",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "giant poisonous snake, coiled"
+ },
+ "rana-gigante": {
+  "nome": "Rana gigante",
+  "codice": "M4#8",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "giant frog"
+ },
+ "centopiedi-gigante": {
+  "nome": "Centopiedi gigante",
+  "codice": "M4#9",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "giant centipede"
+ },
+ "ragno-lupo-gigante": {
+  "nome": "Ragno lupo gigante",
+  "codice": "M4#10",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "giant wolf spider"
+ },
+ "falco": {
+  "nome": "Falco",
+  "codice": "M4#11",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "hawk with spread wings"
+ },
+ "pipistrello-gigante": {
+  "nome": "Pipistrello gigante",
+  "codice": "M4#12",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "giant bat with spread wings"
+ },
+ "corvo-2": {
+  "nome": "Corvo",
+  "codice": "M4#13",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "raven"
+ },
+ "sciame-di-pipistrelli": {
+  "nome": "Sciame di pipistrelli",
+  "codice": "M4#14",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "swarm of bats"
+ },
+ "sciacallo": {
+  "nome": "Sciacallo",
+  "codice": "M4#15",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "jackal"
+ },
+ "scarabeo-di-fuoco-gigante": {
+  "nome": "Scarabeo di fuoco gigante",
+  "codice": "M4#16",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "giant fire beetle with two glowing glands"
+ },
+ "bandito": {
+  "nome": "Bandito",
+  "codice": "M5#1",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "human bandit with a dagger and a scarf over the face"
+ },
+ "bandito-con-balestra": {
+  "nome": "Bandito con balestra",
+  "codice": "M5#2",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "bandit with a light crossbow"
+ },
+ "capo-dei-banditi": {
+  "nome": "Capo dei banditi",
+  "codice": "M5#3",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "bandit captain with a scimitar and a dagger, long coat"
+ },
+ "tagliagole": {
+  "nome": "Tagliagole",
+  "codice": "M5#4",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "thug with a heavy club and leather armor"
+ },
+ "cultista": {
+  "nome": "Cultista",
+  "codice": "M5#5",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "hooded cultist in dark red robes with a curved dagger"
+ },
+ "fanatico-del-culto": {
+  "nome": "Fanatico del culto",
+  "codice": "M5#6",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "cult fanatic holding a ritual knife and a glowing symbol"
+ },
+ "sacerdote-oscuro": {
+  "nome": "Sacerdote oscuro",
+  "codice": "M5#7",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "dark priest with a black mace and a horned holy symbol"
+ },
+ "assassino": {
+  "nome": "Assassino",
+  "codice": "M5#8",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "assassin in black leather with a poisoned short sword"
+ },
+ "spia": {
+  "nome": "Spia",
+  "codice": "M5#9",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "spy in a grey cloak with a hand crossbow"
+ },
+ "pirata": {
+  "nome": "Pirata",
+  "codice": "M5#10",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "pirate with a cutlass and a bandana"
+ },
+ "capitano-pirata": {
+  "nome": "Capitano pirata",
+  "codice": "M5#11",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "pirate captain with a tricorn hat and a pistol-like hand crossbow"
+ },
+ "berserker": {
+  "nome": "Berserker",
+  "codice": "M5#12",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "berserker with a greataxe and wolf pelt"
+ },
+ "guerriero-tribale": {
+  "nome": "Guerriero tribale",
+  "codice": "M5#13",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "tribal warrior with a spear and a hide shield"
+ },
+ "mago-malvagio": {
+  "nome": "Mago malvagio",
+  "codice": "M5#14",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "evil mage in purple robes casting a spell"
+ },
+ "negromante": {
+  "nome": "Negromante",
+  "codice": "M5#15",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "necromancer with a staff, skulls on the belt, green glow"
+ },
+ "mercenario-veterano": {
+  "nome": "Mercenario veterano",
+  "codice": "M5#16",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "veteran sellsword with a longsword and battered breastplate"
+ },
+ "elfo-scuro-guerriero": {
+  "nome": "Elfo scuro guerriero",
+  "codice": "M6#1",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "dark elf warrior with a hand crossbow and a short sword"
+ },
+ "sacerdotessa-elfa-scura": {
+  "nome": "Sacerdotessa elfa scura",
+  "codice": "M6#2",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "dark elf priestess with a whip and a spider amulet"
+ },
+ "duergar": {
+  "nome": "Duergar",
+  "codice": "M6#3",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "grey dwarf with a war pick and a heavy shield"
+ },
+ "grimlock": {
+  "nome": "Grimlock",
+  "codice": "M6#4",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "grimlock, a blind grey humanoid with a bone club"
+ },
+ "uomo-fungo": {
+  "nome": "Uomo fungo",
+  "codice": "M6#5",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "mushroom folk, a walking giant mushroom with arms"
+ },
+ "perforatore": {
+  "nome": "Perforatore",
+  "codice": "M6#6",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "piercer, a stalactite-shaped creature"
+ },
+ "melma-grigia": {
+  "nome": "Melma grigia",
+  "codice": "M6#7",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "grey ooze puddle"
+ },
+ "mostro-della-ruggine": {
+  "nome": "Mostro della ruggine",
+  "codice": "M6#8",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "rust monster, insect-like with long feathered antennae"
+ },
+ "mantoscuro": {
+  "nome": "Mantoscuro",
+  "codice": "M6#9",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "darkmantle with spread tentacles"
+ },
+ "stirge": {
+  "nome": "Stirge",
+  "codice": "M6#10",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "stirge, a bat-like bloodsucker with a long needle nose"
+ },
+ "fungo-viola": {
+  "nome": "Fungo viola",
+  "codice": "M6#11",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "violet fungus with purple tendrils"
+ },
+ "fungo-urlante": {
+  "nome": "Fungo urlante",
+  "codice": "M6#12",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "shrieker, a large pale mushroom"
+ },
+ "troglodita": {
+  "nome": "Troglodita",
+  "codice": "M6#13",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "troglodyte with a stone club"
+ },
+ "grick": {
+  "nome": "Grick",
+  "codice": "M6#14",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "grick, a worm with a beak and four tentacles"
+ },
+ "mimic": {
+  "nome": "Mimic",
+  "codice": "M6#15",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "mimic chest with teeth and tongue"
+ },
+ "sciame-di-insetti": {
+  "nome": "Sciame di insetti",
+  "codice": "M6#16",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "swarm of insects"
+ },
+ "sprite": {
+  "nome": "Sprite",
+  "codice": "M7#1",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "sprite with dragonfly wings and a tiny bow"
+ },
+ "pixie": {
+  "nome": "Pixie",
+  "codice": "M7#2",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "pixie with butterfly wings"
+ },
+ "driade": {
+  "nome": "Driade",
+  "codice": "M7#3",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "dryad with bark skin and leafy hair"
+ },
+ "satiro": {
+  "nome": "Satiro",
+  "codice": "M7#4",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "satyr with goat legs and panpipes"
+ },
+ "cane-intermittente": {
+  "nome": "Cane intermittente",
+  "codice": "M7#5",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "blink dog, a lean yellow-furred dog"
+ },
+ "imp": {
+  "nome": "Imp",
+  "codice": "M7#6",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "imp, small red devil with bat wings and a stinger tail"
+ },
+ "quasit": {
+  "nome": "Quasit",
+  "codice": "M7#7",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "quasit, small green demon with horns"
+ },
+ "mefite-del-fuoco": {
+  "nome": "Mefite del fuoco",
+  "codice": "M7#8",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "fire mephit, small winged creature of flame"
+ },
+ "mefite-del-ghiaccio": {
+  "nome": "Mefite del ghiaccio",
+  "codice": "M7#9",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "ice mephit, small winged creature of frost"
+ },
+ "mefite-della-polvere": {
+  "nome": "Mefite della polvere",
+  "codice": "M7#10",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "dust mephit, small winged creature of swirling grey dust"
+ },
+ "homunculus": {
+  "nome": "Homunculus",
+  "codice": "M7#11",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "homunculus, a tiny winged servant creature"
+ },
+ "pseudodrago": {
+  "nome": "Pseudodrago",
+  "codice": "M7#12",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "pseudodragon, a tiny red-brown dragon"
+ },
+ "arpia": {
+  "nome": "Arpia",
+  "codice": "M7#13",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "harpy with wings and talons"
+ },
+ "gargoyle": {
+  "nome": "Gargoyle",
+  "codice": "M7#14",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "gargoyle with stone wings spread"
+ },
+ "armatura-animata": {
+  "nome": "Armatura animata",
+  "codice": "M7#15",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "animated suit of armor with a sword"
+ },
+ "spada-volante": {
+  "nome": "Spada volante",
+  "codice": "M7#16",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "flying animated sword"
+ },
+ "lemure": {
+  "nome": "Lemure",
+  "codice": "M8#1",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "lemure, a melting blob-like devil"
+ },
+ "dretch": {
+  "nome": "Dretch",
+  "codice": "M8#2",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "dretch, a small pot-bellied demon"
+ },
+ "diavolo-barbuto": {
+  "nome": "Diavolo barbuto",
+  "codice": "M8#3",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "bearded devil with a glaive"
+ },
+ "segugio-infernale": {
+  "nome": "Segugio infernale",
+  "codice": "M8#4",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "hell hound with smoking jaws"
+ },
+ "diavolo-uncinato": {
+  "nome": "Diavolo uncinato",
+  "codice": "M8#5",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "barbed devil covered in spikes"
+ },
+ "demone-d-ombra": {
+  "nome": "Demone d'ombra",
+  "codice": "M8#6",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "shadow demon, a dark smoky shape with claws"
+ },
+ "megera-verde": {
+  "nome": "Megera verde",
+  "codice": "M8#7",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "green hag with long nails and mossy hair"
+ },
+ "megera-marina": {
+  "nome": "Megera marina",
+  "codice": "M8#8",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "sea hag with seaweed hair"
+ },
+ "megera-notturna": {
+  "nome": "Megera notturna",
+  "codice": "M8#9",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "night hag in a dark cloak with a glowing stone"
+ },
+ "medusa": {
+  "nome": "Medusa",
+  "codice": "M8#10",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "medusa with snake hair and a shortbow"
+ },
+ "doppelganger": {
+  "nome": "Doppelganger",
+  "codice": "M8#11",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "doppelganger, pale and featureless"
+ },
+ "lupo-mannaro": {
+  "nome": "Lupo mannaro",
+  "codice": "M8#12",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "werewolf in hybrid form"
+ },
+ "ratto-mannaro": {
+  "nome": "Ratto mannaro",
+  "codice": "M8#13",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "wererat in hybrid form with a short sword"
+ },
+ "sahuagin": {
+  "nome": "Sahuagin",
+  "codice": "M8#14",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "sahuagin with a trident"
+ },
+ "ettercap": {
+  "nome": "Ettercap",
+  "codice": "M8#15",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "ettercap, spider-like humanoid with webs"
+ },
+ "basilisco": {
+  "nome": "Basilisco",
+  "codice": "M8#16",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "basilisk, eight-legged reptile"
+ },
+ "mind-flayer": {
+  "nome": "Mind flayer",
+  "codice": "M9#1",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "mind flayer"
+ },
+ "mind-flayer-arcanista": {
+  "nome": "Mind flayer arcanista",
+  "codice": "M9#2",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "mind flayer arcanist with glowing violet hands and a staff"
+ },
+ "spettatore": {
+  "nome": "Spettatore",
+  "codice": "M9#3",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "spectator"
+ },
+ "gibbering-mouther": {
+  "nome": "Gibbering mouther",
+  "codice": "M9#4",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "gibbering mouther"
+ },
+ "grell": {
+  "nome": "Grell",
+  "codice": "M9#5",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "grell"
+ },
+ "nothic": {
+  "nome": "Nothic",
+  "codice": "M9#6",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "nothic"
+ },
+ "divoratore-d-intelletto": {
+  "nome": "Divoratore d'intelletto",
+  "codice": "M9#7",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "intellect devourer"
+ },
+ "flumph": {
+  "nome": "Flumph",
+  "codice": "M9#8",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "flumph"
+ },
+ "kuo-toa": {
+  "nome": "Kuo-toa",
+  "codice": "M9#9",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "kuo-toa"
+ },
+ "kuo-toa-con-frusta": {
+  "nome": "Kuo-toa con frusta",
+  "codice": "M9#10",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "kuo-toa whip with a pincer staff"
+ },
+ "arcisacerdote-kuo-toa": {
+  "nome": "Arcisacerdote kuo-toa",
+  "codice": "M9#11",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "kuo-toa archpriest with a scepter and fish-bone crown"
+ },
+ "guerriero-githyanki": {
+  "nome": "Guerriero githyanki",
+  "codice": "M9#12",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "githyanki warrior"
+ },
+ "cavaliere-githyanki": {
+  "nome": "Cavaliere githyanki",
+  "codice": "M9#13",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "githyanki knight with a glowing silver sword and spiked armor"
+ },
+ "monaco-githzerai": {
+  "nome": "Monaco githzerai",
+  "codice": "M9#14",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "githzerai monk in simple robes, shaved head, fighting stance"
+ },
+ "zerth-githzerai": {
+  "nome": "Zerth githzerai",
+  "codice": "M9#15",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "githzerai zerth surrounded by a faint psychic glow"
+ },
+ "girino-di-slaad": {
+  "nome": "Girino di slaad",
+  "codice": "M9#16",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "slaad tadpole, a small toad-like creature"
+ },
+ "lich": {
+  "nome": "Lich",
+  "codice": "M10#1",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "lich"
+ },
+ "demilich": {
+  "nome": "Demilich",
+  "codice": "M10#2",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "demilich"
+ },
+ "cavaliere-della-morte": {
+  "nome": "Cavaliere della morte",
+  "codice": "M10#3",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "death knight in black plate armor with burning eyes and a greatsword"
+ },
+ "vampiro": {
+  "nome": "Vampiro",
+  "codice": "M10#4",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "vampire noble in a high-collared dark cloak"
+ },
+ "signore-delle-mummie": {
+  "nome": "Signore delle mummie",
+  "codice": "M10#5",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "mummy lord with a golden death mask and ancient regalia"
+ },
+ "fantasma": {
+  "nome": "Fantasma",
+  "codice": "M10#6",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "ghost"
+ },
+ "poltergeist": {
+  "nome": "Poltergeist",
+  "codice": "M10#7",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "poltergeist"
+ },
+ "revenant": {
+  "nome": "Revenant",
+  "codice": "M10#8",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "revenant"
+ },
+ "teschio-fiammeggiante": {
+  "nome": "Teschio fiammeggiante",
+  "codice": "M10#9",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "flameskull"
+ },
+ "diavolo-delle-catene": {
+  "nome": "Diavolo delle catene",
+  "codice": "M10#10",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "chain devil wrapped in hooked chains"
+ },
+ "erinni": {
+  "nome": "Erinni",
+  "codice": "M10#11",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "erinyes"
+ },
+ "diavolo-spinoso": {
+  "nome": "Diavolo spinoso",
+  "codice": "M10#12",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "spined devil"
+ },
+ "mane": {
+  "nome": "Mane",
+  "codice": "M10#13",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "manes"
+ },
+ "yochlol": {
+  "nome": "Yochlol",
+  "codice": "M10#14",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "yochlol"
+ },
+ "cambion": {
+  "nome": "Cambion",
+  "codice": "M10#15",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "cambion"
+ },
+ "incubo": {
+  "nome": "Incubo",
+  "codice": "M10#16",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "incubus-like fiend with bat wings and elegant dark clothes"
+ },
+ "deva": {
+  "nome": "Deva",
+  "codice": "M11#1",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "deva"
+ },
+ "couatl": {
+  "nome": "Couatl",
+  "codice": "M11#2",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "couatl"
+ },
+ "azer": {
+  "nome": "Azer",
+  "codice": "M11#3",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "azer"
+ },
+ "magmin": {
+  "nome": "Magmin",
+  "codice": "M11#4",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "magmin"
+ },
+ "serpe-di-fuoco": {
+  "nome": "Serpe di fuoco",
+  "codice": "M11#5",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "fire snake"
+ },
+ "galeb-duhr": {
+  "nome": "Galeb duhr",
+  "codice": "M11#6",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "galeb duhr"
+ },
+ "xorn": {
+  "nome": "Xorn",
+  "codice": "M11#7",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "xorn"
+ },
+ "inseguitore-invisibile": {
+  "nome": "Inseguitore invisibile",
+  "codice": "M11#8",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "invisible stalker"
+ },
+ "mefite-del-magma": {
+  "nome": "Mefite del magma",
+  "codice": "M11#9",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "magma mephit"
+ },
+ "mefite-del-fango": {
+  "nome": "Mefite del fango",
+  "codice": "M11#10",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "mud mephit"
+ },
+ "mefite-del-fumo": {
+  "nome": "Mefite del fumo",
+  "codice": "M11#11",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "smoke mephit"
+ },
+ "mefite-del-vapore": {
+  "nome": "Mefite del vapore",
+  "codice": "M11#12",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "steam mephit"
+ },
+ "golem-di-carne": {
+  "nome": "Golem di carne",
+  "codice": "M11#13",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "flesh golem stitched from corpses"
+ },
+ "orrore-elmato": {
+  "nome": "Orrore elmato",
+  "codice": "M11#14",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "helmed horror"
+ },
+ "spaventapasseri-animato": {
+  "nome": "Spaventapasseri animato",
+  "codice": "M11#15",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "scarecrow animated, with a sack head and claws"
+ },
+ "monodrone": {
+  "nome": "Monodrone",
+  "codice": "M11#16",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "monodrone"
+ },
+ "aarakocra": {
+  "nome": "Aarakocra",
+  "codice": "M12#1",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "aarakocra"
+ },
+ "bullywug": {
+  "nome": "Bullywug",
+  "codice": "M12#2",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "bullywug"
+ },
+ "kenku": {
+  "nome": "Kenku",
+  "codice": "M12#3",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "kenku"
+ },
+ "thri-kreen": {
+  "nome": "Thri-kreen",
+  "codice": "M12#4",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "thri-kreen"
+ },
+ "tritone": {
+  "nome": "Tritone",
+  "codice": "M12#5",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "merfolk with a fish tail and a trident"
+ },
+ "sciacallo-mannaro": {
+  "nome": "Sciacallo mannaro",
+  "codice": "M12#6",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "jackalwere in hybrid form with a scimitar"
+ },
+ "orso-mannaro": {
+  "nome": "Orso mannaro",
+  "codice": "M12#7",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "werebear in hybrid form"
+ },
+ "cinghiale-mannaro": {
+  "nome": "Cinghiale mannaro",
+  "codice": "M12#8",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "wereboar in hybrid form with a maul"
+ },
+ "tigre-mannara": {
+  "nome": "Tigre mannara",
+  "codice": "M12#9",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "weretiger in hybrid form"
+ },
+ "re-degli-uomini-lucertola": {
+  "nome": "Re degli uomini lucertola",
+  "codice": "M12#10",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "lizardfolk king with a trident and a crown of bones"
+ },
+ "guerriero-mezzodrago": {
+  "nome": "Guerriero mezzodrago",
+  "codice": "M12#11",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "half-red-dragon warrior with scales and a greatsword"
+ },
+ "quaggoth": {
+  "nome": "Quaggoth",
+  "codice": "M12#12",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "quaggoth"
+ },
+ "gnomo-delle-profondita": {
+  "nome": "Gnomo delle profondità",
+  "codice": "M12#13",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "deep gnome scout with a war pick"
+ },
+ "elfo-scuro-d-elite": {
+  "nome": "Elfo scuro d'élite",
+  "codice": "M12#14",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "dark elf elite warrior with two short swords"
+ },
+ "mago-elfo-scuro": {
+  "nome": "Mago elfo scuro",
+  "codice": "M12#15",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "dark elf mage with spidery robes"
+ },
+ "rakshasa": {
+  "nome": "Rakshasa",
+  "codice": "M12#16",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "rakshasa"
+ },
+ "yuan-ti-purosangue": {
+  "nome": "Yuan-ti purosangue",
+  "codice": "M13#1",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "yuan-ti pureblood"
+ },
+ "yuan-ti-maledetto": {
+  "nome": "Yuan-ti maledetto",
+  "codice": "M13#2",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "yuan-ti malison"
+ },
+ "campione-gnoll": {
+  "nome": "Campione gnoll",
+  "codice": "M13#3",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "gnoll champion with a wicked flail and demonic marks"
+ },
+ "signore-della-guerra-hobgoblin": {
+  "nome": "Signore della guerra hobgoblin",
+  "codice": "M13#4",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "hobgoblin warlord with a ornate shield and longsword"
+ },
+ "sacerdotessa-sahuagin": {
+  "nome": "Sacerdotessa sahuagin",
+  "codice": "M13#5",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "sahuagin priestess with a coral staff"
+ },
+ "germoglio-miconide": {
+  "nome": "Germoglio miconide",
+  "codice": "M13#6",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "myconid sprout"
+ },
+ "miconide-adulto": {
+  "nome": "Miconide adulto",
+  "codice": "M13#7",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "myconid adult"
+ },
+ "piaga-aghiforme": {
+  "nome": "Piaga aghiforme",
+  "codice": "M13#8",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "needle blight"
+ },
+ "piaga-di-ramoscelli": {
+  "nome": "Piaga di ramoscelli",
+  "codice": "M13#9",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "twig blight"
+ },
+ "piaga-di-rampicanti": {
+  "nome": "Piaga di rampicanti",
+  "codice": "M13#10",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "vine blight"
+ },
+ "drago-fatato": {
+  "nome": "Drago fatato",
+  "codice": "M13#11",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "faerie dragon with butterfly wings"
+ },
+ "cocatrice": {
+  "nome": "Cocatrice",
+  "codice": "M13#12",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "cockatrice"
+ },
+ "peryton": {
+  "nome": "Peryton",
+  "codice": "M13#13",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "peryton"
+ },
+ "duodrone": {
+  "nome": "Duodrone",
+  "codice": "M13#14",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "duodrone"
+ },
+ "tridrone": {
+  "nome": "Tridrone",
+  "codice": "M13#15",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "tridrone"
+ },
+ "quadrone": {
+  "nome": "Quadrone",
+  "codice": "M13#16",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "quadrone"
+ },
+ "scimmia": {
+  "nome": "Scimmia",
+  "codice": "M15#1",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "ape"
+ },
+ "babbuino": {
+  "nome": "Babbuino",
+  "codice": "M15#2",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "baboon"
+ },
+ "tasso": {
+  "nome": "Tasso",
+  "codice": "M15#3",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "badger"
+ },
+ "pipistrello": {
+  "nome": "Pipistrello",
+  "codice": "M15#4",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "bat"
+ },
+ "orso-nero": {
+  "nome": "Orso nero",
+  "codice": "M15#5",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "black bear"
+ },
+ "falco-sanguinario": {
+  "nome": "Falco sanguinario",
+  "codice": "M15#6",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "blood hawk"
+ },
+ "granchio": {
+  "nome": "Granchio",
+  "codice": "M15#7",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "crab"
+ },
+ "cervo": {
+  "nome": "Cervo",
+  "codice": "M15#8",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "deer"
+ },
+ "aquila": {
+  "nome": "Aquila",
+  "codice": "M15#9",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "eagle"
+ },
+ "rana": {
+  "nome": "Rana",
+  "codice": "M15#10",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "frog"
+ },
+ "vespa-gigante": {
+  "nome": "Vespa gigante",
+  "codice": "M15#11",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "giant wasp"
+ },
+ "donnola-gigante": {
+  "nome": "Donnola gigante",
+  "codice": "M15#12",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "giant weasel"
+ },
+ "granchio-gigante": {
+  "nome": "Granchio gigante",
+  "codice": "M15#13",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "giant crab"
+ },
+ "polpo": {
+  "nome": "Polpo",
+  "codice": "M15#14",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "octopus"
+ },
+ "piranha": {
+  "nome": "Piranha",
+  "codice": "M15#15",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "quipper (piranha-like fish)"
+ },
+ "ratto": {
+  "nome": "Ratto",
+  "codice": "M15#16",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "rat"
+ },
+ "squalo-di-barriera": {
+  "nome": "Squalo di barriera",
+  "codice": "M16#1",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "reef shark"
+ },
+ "scorpione": {
+  "nome": "Scorpione",
+  "codice": "M16#2",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "scorpion"
+ },
+ "cavalluccio-marino": {
+  "nome": "Cavalluccio marino",
+  "codice": "M16#3",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "sea horse"
+ },
+ "ragno": {
+  "nome": "Ragno",
+  "codice": "M16#4",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "spider"
+ },
+ "avvoltoio": {
+  "nome": "Avvoltoio",
+  "codice": "M16#5",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "vulture"
+ },
+ "donnola": {
+  "nome": "Donnola",
+  "codice": "M16#6",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "weasel"
+ },
+ "sciame-di-piranha": {
+  "nome": "Sciame di piranha",
+  "codice": "M16#7",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "swarm of quippers"
+ },
+ "sciame-di-corvi": {
+  "nome": "Sciame di corvi",
+  "codice": "M16#8",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "swarm of ravens"
+ },
+ "sciame-di-vespe": {
+  "nome": "Sciame di vespe",
+  "codice": "M16#9",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "swarm of wasps"
+ },
+ "accolito": {
+  "nome": "Accolito",
+  "codice": "M16#10",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "acolyte in simple robes with a holy symbol"
+ },
+ "arcimago": {
+  "nome": "Arcimago",
+  "codice": "M16#11",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "archmage in rich robes with a staff and floating runes"
+ },
+ "gladiatore": {
+  "nome": "Gladiatore",
+  "codice": "M16#12",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "gladiator with a trident and net"
+ },
+ "mago": {
+  "nome": "Mago",
+  "codice": "M16#13",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "mage with a wand and spellbook"
+ },
+ "esploratore": {
+  "nome": "Esploratore",
+  "codice": "M16#14",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "scout with a longbow and camouflage cloak"
+ },
+ "druido": {
+  "nome": "Druido",
+  "codice": "M16#15",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "druid with a wooden staff and leaf cloak"
+ },
+ "popolano": {
+  "nome": "Popolano",
+  "codice": "M16#16",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "commoner in plain clothes"
+ },
+ "arcanaloth": {
+  "nome": "Arcanaloth",
+  "codice": "M17#1",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "arcanaloth"
+ },
+ "mezzoloth": {
+  "nome": "Mezzoloth",
+  "codice": "M17#2",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "mezzoloth"
+ },
+ "ultroloth": {
+  "nome": "Ultroloth",
+  "codice": "M17#3",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "ultroloth"
+ },
+ "slaad-grigio": {
+  "nome": "Slaad grigio",
+  "codice": "M17#4",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "gray slaad"
+ },
+ "cane-della-morte": {
+  "nome": "Cane della morte",
+  "codice": "M17#5",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "death dog"
+ },
+ "sacerdote-orco": {
+  "nome": "Sacerdote orco",
+  "codice": "M17#6",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "orc priest with one eye and a spear"
+ },
+ "orog": {
+  "nome": "Orog",
+  "codice": "M17#7",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "orog"
+ },
+ "spora-gassosa": {
+  "nome": "Spora gassosa",
+  "codice": "M17#8",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "gas spore"
+ },
+ "sciame-di-scarabei": {
+  "nome": "Sciame di scarabei",
+  "codice": "M17#9",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "swarm of beetles"
+ },
+ "sciame-di-centopiedi": {
+  "nome": "Sciame di centopiedi",
+  "codice": "M17#10",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "swarm of centipedes"
+ },
+ "sciame-di-ragni": {
+  "nome": "Sciame di ragni",
+  "codice": "M17#11",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "swarm of spiders"
+ },
+ "goblin-2": {
+  "nome": "Goblin",
+  "codice": "M17#12",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "goblin with a shortsword (variant)"
+ },
+ "scheletro-2": {
+  "nome": "Scheletro",
+  "codice": "M17#13",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "skeleton with an axe and shield (variant)"
+ },
+ "zombi-2": {
+  "nome": "Zombi",
+  "codice": "M17#14",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "zombie in peasant clothes (variant)"
+ },
+ "orco-arciere": {
+  "nome": "Orco arciere",
+  "codice": "M17#15",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "orc archer (variant)"
+ },
+ "coboldo-minatore": {
+  "nome": "Coboldo minatore",
+  "codice": "M17#16",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "kobold with a pickaxe (variant)"
+ },
+ "guerriera-umana": {
+  "nome": "Guerriera umana",
+  "codice": "P1#1",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "human fighter, woman, plate armor, longsword and kite shield, blue tabard"
+ },
+ "guerriero-nano": {
+  "nome": "Guerriero nano",
+  "codice": "P1#2",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "dwarf fighter, man, chain mail, battleaxe and round shield, braided red beard"
+ },
+ "barbaro-mezzorco": {
+  "nome": "Barbaro mezzorco",
+  "codice": "P1#3",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "half-orc barbarian, man, fur and leather, greataxe"
+ },
+ "barbara-goliath": {
+  "nome": "Barbara goliath",
+  "codice": "P1#4",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "goliath barbarian, woman, grey skin with markings, maul"
+ },
+ "maga-elfa": {
+  "nome": "Maga elfa",
+  "codice": "P1#5",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "elf wizard, woman, blue robes, staff and spellbook"
+ },
+ "mago-gnomo": {
+  "nome": "Mago gnomo",
+  "codice": "P1#6",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "gnome wizard, man, oversized hat, wand"
+ },
+ "ladro-halfling": {
+  "nome": "Ladro halfling",
+  "codice": "P1#7",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "halfling rogue, man, hood, twin daggers"
+ },
+ "ladra-tiefling": {
+  "nome": "Ladra tiefling",
+  "codice": "P1#8",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "tiefling rogue, woman, horns, rapier, dark leather"
+ },
+ "chierica-nana": {
+  "nome": "Chierica nana",
+  "codice": "P1#9",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "dwarf cleric, woman, warhammer and shield with a sun symbol"
+ },
+ "chierico-umano": {
+  "nome": "Chierico umano",
+  "codice": "P1#10",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "human cleric, man, white robes, mace and holy symbol"
+ },
+ "ranger-elfo-dei-boschi": {
+  "nome": "Ranger elfo dei boschi",
+  "codice": "P1#11",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "wood elf ranger, man, longbow, green cloak"
+ },
+ "ranger-umana": {
+  "nome": "Ranger umana",
+  "codice": "P1#12",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "human ranger, woman, two shortswords, fur cloak"
+ },
+ "bardo-mezzelfo": {
+  "nome": "Bardo mezzelfo",
+  "codice": "P1#13",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "half-elf bard, man, lute, feathered hat"
+ },
+ "paladino-umano": {
+  "nome": "Paladino umano",
+  "codice": "P1#14",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "human paladin, man, shining plate, greatsword, white cape"
+ },
+ "paladina-dragonide": {
+  "nome": "Paladina dragonide",
+  "codice": "P1#15",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "dragonborn paladin, woman, bronze scales, longsword and shield"
+ },
+ "monaca-umana": {
+  "nome": "Monaca umana",
+  "codice": "P1#16",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "human monk, woman, simple orange robes, quarterstaff"
+ },
+ "druido-umano": {
+  "nome": "Druido umano",
+  "codice": "P2#1",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "human druid, woman, leaf cloak, wooden staff"
+ },
+ "druido-elfo": {
+  "nome": "Druido elfo",
+  "codice": "P2#2",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "elf druid, man, antler circlet, scimitar"
+ },
+ "warlock-tiefling": {
+  "nome": "Warlock tiefling",
+  "codice": "P2#3",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "tiefling warlock, man, red skin, green eldritch glow, pact blade"
+ },
+ "warlock-umano": {
+  "nome": "Warlock umano",
+  "codice": "P2#4",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "human warlock, woman, dark hood, glowing tome"
+ },
+ "stregone-dragonide": {
+  "nome": "Stregone dragonide",
+  "codice": "P2#5",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "dragonborn sorcerer, blue scales, crackling lightning hands"
+ },
+ "stregone-aasimar": {
+  "nome": "Stregone aasimar",
+  "codice": "P2#6",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "aasimar sorcerer, woman, faint halo, golden glowing hands"
+ },
+ "bardo-halfling": {
+  "nome": "Bardo halfling",
+  "codice": "P2#7",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "halfling bard, woman, flute and colorful clothes"
+ },
+ "monaco-orco": {
+  "nome": "Monaco orco",
+  "codice": "P2#8",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "orc monk, man, hand wraps, fighting stance"
+ },
+ "monaco-elfo": {
+  "nome": "Monaco elfo",
+  "codice": "P2#9",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "elf monk, woman, quarterstaff, light robes"
+ },
+ "ladro-gnomo": {
+  "nome": "Ladro gnomo",
+  "codice": "P2#10",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "gnome rogue, woman, hand crossbow, goggles"
+ },
+ "ladro-umano": {
+  "nome": "Ladro umano",
+  "codice": "P2#11",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "human rogue, man, dark cloak, shortsword and dagger"
+ },
+ "guerriero-goliath": {
+  "nome": "Guerriero goliath",
+  "codice": "P2#12",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "goliath fighter, man, greatsword"
+ },
+ "guerriero-elfo": {
+  "nome": "Guerriero elfo",
+  "codice": "P2#13",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "elf fighter, woman, glaive, elegant scale armor"
+ },
+ "bardo-tiefling": {
+  "nome": "Bardo tiefling",
+  "codice": "P2#14",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "tiefling bard, man, violin, long coat"
+ },
+ "ranger-nano": {
+  "nome": "Ranger nano",
+  "codice": "P2#15",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "dwarf ranger, woman, heavy crossbow"
+ },
+ "paladino-aasimar": {
+  "nome": "Paladino aasimar",
+  "codice": "P2#16",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "aasimar paladin, man, warhammer, luminous feathered wings folded"
+ },
+ "barbaro-dragonide": {
+  "nome": "Barbaro dragonide",
+  "codice": "P3#1",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "dragonborn barbarian, red scales, greatsword"
+ },
+ "barbaro-umano": {
+  "nome": "Barbaro umano",
+  "codice": "P3#2",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "human barbarian, woman, two handaxes, war paint"
+ },
+ "druido-gnomo": {
+  "nome": "Druido gnomo",
+  "codice": "P3#3",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "gnome druid, woman, staff topped with a mushroom"
+ },
+ "chierico-halfling": {
+  "nome": "Chierico halfling",
+  "codice": "P3#4",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "halfling cleric, man, light mace and shield"
+ },
+ "chierico-tiefling": {
+  "nome": "Chierico tiefling",
+  "codice": "P3#5",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "tiefling cleric, woman, dark robes, skull-topped staff"
+ },
+ "chierico-orco": {
+  "nome": "Chierico orco",
+  "codice": "P3#6",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "orc cleric, man, chain mail, spear and holy symbol"
+ },
+ "warlock-elfo": {
+  "nome": "Warlock elfo",
+  "codice": "P3#7",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "elf warlock, woman, glowing thorny vines around the arms"
+ },
+ "warlock-goliath": {
+  "nome": "Warlock goliath",
+  "codice": "P3#8",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "goliath warlock, man, blue rune glow"
+ },
+ "mago-umano": {
+  "nome": "Mago umano",
+  "codice": "P3#9",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "human wizard, old man, long beard, pointed hat, staff"
+ },
+ "mago-tiefling": {
+  "nome": "Mago tiefling",
+  "codice": "P3#10",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "tiefling wizard, woman, purple robes, floating spellbook"
+ },
+ "stregone-umano": {
+  "nome": "Stregone umano",
+  "codice": "P3#11",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "human sorcerer, man, flames around the hands"
+ },
+ "ranger-orco": {
+  "nome": "Ranger orco",
+  "codice": "P3#12",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "orc ranger, woman, spear and hunting leathers"
+ },
+ "ranger-halfling": {
+  "nome": "Ranger halfling",
+  "codice": "P3#13",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "halfling ranger, man, shortbow"
+ },
+ "monaco-dragonide": {
+  "nome": "Monaco dragonide",
+  "codice": "P3#14",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "dragonborn monk, green scales, bare hands"
+ },
+ "bardo-umano": {
+  "nome": "Bardo umano",
+  "codice": "P3#15",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "human bard, woman, rapier and flowing cape"
+ },
+ "paladino-elfo": {
+  "nome": "Paladino elfo",
+  "codice": "P3#16",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "elf paladin, woman, silver armor, spear and shield with a moon symbol"
+ },
+ "barbaro-berserker": {
+  "nome": "Barbaro berserker",
+  "codice": "P4#1",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "berserker barbarian, human man, frenzied, greataxe"
+ },
+ "barbaro-del-cuore-selvaggio": {
+  "nome": "Barbaro del cuore selvaggio",
+  "codice": "P4#2",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "barbarian of the wild heart, elf woman, bear-claw totems"
+ },
+ "barbaro-dell-albero-del-mondo": {
+  "nome": "Barbaro dell'albero del mondo",
+  "codice": "P4#3",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "barbarian of the world tree, goliath man, glowing branch tattoos"
+ },
+ "barbaro-zelota": {
+  "nome": "Barbaro zelota",
+  "codice": "P4#4",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "zealot barbarian, dwarf woman, radiant battle aura, warhammer"
+ },
+ "bardo-della-danza": {
+  "nome": "Bardo della danza",
+  "codice": "P4#5",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "bard of dance, halfling woman, ribbons, mid-twirl"
+ },
+ "bardo-del-fascino": {
+  "nome": "Bardo del fascino",
+  "codice": "P4#6",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "bard of glamour, elf man, shimmering fey cloak"
+ },
+ "bardo-della-sapienza": {
+  "nome": "Bardo della sapienza",
+  "codice": "P4#7",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "bard of lore, gnome woman, book and quill"
+ },
+ "bardo-del-valore": {
+  "nome": "Bardo del valore",
+  "codice": "P4#8",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "bard of valor, human man, sword and lute on back"
+ },
+ "chierico-della-vita": {
+  "nome": "Chierico della vita",
+  "codice": "P4#9",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "life cleric, human woman, healing glow, mace"
+ },
+ "chierico-della-luce": {
+  "nome": "Chierico della luce",
+  "codice": "P4#10",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "light cleric, aasimar man, blazing sun symbol"
+ },
+ "chierico-dell-inganno": {
+  "nome": "Chierico dell'inganno",
+  "codice": "P4#11",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "trickery cleric, tiefling woman, mask and dagger"
+ },
+ "chierico-della-guerra": {
+  "nome": "Chierico della guerra",
+  "codice": "P4#12",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "war cleric, dwarf man, heavy armor, war pick"
+ },
+ "druido-della-terra": {
+  "nome": "Druido della terra",
+  "codice": "P4#13",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "circle of the land druid, orc woman, earthy cloak, staff"
+ },
+ "druido-della-luna": {
+  "nome": "Druido della luna",
+  "codice": "P4#14",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "circle of the moon druid, human man, crescent moon talisman"
+ },
+ "druido-del-mare": {
+  "nome": "Druido del mare",
+  "codice": "P4#15",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "circle of the sea druid, elf woman, swirling water around her"
+ },
+ "druido-delle-stelle": {
+  "nome": "Druido delle stelle",
+  "codice": "P4#16",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "circle of the stars druid, dragonborn man, glowing star map"
+ },
+ "guerriero-maestro-di-battaglia": {
+  "nome": "Guerriero maestro di battaglia",
+  "codice": "P5#1",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "battle master fighter, human woman, halberd"
+ },
+ "guerriero-campione": {
+  "nome": "Guerriero campione",
+  "codice": "P5#2",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "champion fighter, half-orc man, greatsword"
+ },
+ "cavaliere-mistico": {
+  "nome": "Cavaliere mistico",
+  "codice": "P5#3",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "eldritch knight fighter, elf man, glowing runed longsword"
+ },
+ "guerriero-psionico": {
+  "nome": "Guerriero psionico",
+  "codice": "P5#4",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "psi warrior fighter, tiefling woman, psionic shield glow"
+ },
+ "monaco-della-misericordia": {
+  "nome": "Monaco della misericordia",
+  "codice": "P5#5",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "warrior of mercy monk, human man, plague-doctor mask"
+ },
+ "monaco-dell-ombra": {
+  "nome": "Monaco dell'ombra",
+  "codice": "P5#6",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "warrior of shadow monk, elf woman, dark wrappings"
+ },
+ "monaco-degli-elementi": {
+  "nome": "Monaco degli elementi",
+  "codice": "P5#7",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "warrior of the elements monk, dwarf man, fire and water around fists"
+ },
+ "monaco-della-mano-aperta": {
+  "nome": "Monaco della mano aperta",
+  "codice": "P5#8",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "warrior of the open hand monk, halfling woman, palm strike"
+ },
+ "paladino-della-devozione": {
+  "nome": "Paladino della devozione",
+  "codice": "P5#9",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "oath of devotion paladin, human woman, white and gold armor"
+ },
+ "paladino-della-gloria": {
+  "nome": "Paladino della gloria",
+  "codice": "P5#10",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "oath of glory paladin, goliath man, laurel helm, spear"
+ },
+ "paladino-degli-antichi": {
+  "nome": "Paladino degli antichi",
+  "codice": "P5#11",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "oath of the ancients paladin, elf man, leafy armor"
+ },
+ "paladino-della-vendetta": {
+  "nome": "Paladino della vendetta",
+  "codice": "P5#12",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "oath of vengeance paladin, tiefling woman, black armor, two swords"
+ },
+ "ranger-signore-delle-bestie": {
+  "nome": "Ranger signore delle bestie",
+  "codice": "P5#13",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "beast master ranger, human man, with a wolf-like primal beast at his side"
+ },
+ "ranger-viandante-fatato": {
+  "nome": "Ranger viandante fatato",
+  "codice": "P5#14",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "fey wanderer ranger, elf woman, flowers in hair, bow"
+ },
+ "ranger-cacciatore-dell-oscurita": {
+  "nome": "Ranger cacciatore dell'oscurità",
+  "codice": "P5#15",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "gloom stalker ranger, dwarf man, dark cloak, crossbow"
+ },
+ "ranger-cacciatore": {
+  "nome": "Ranger cacciatore",
+  "codice": "P5#16",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "hunter ranger, orc woman, longbow and trophies"
+ },
+ "mistificatore-arcano": {
+  "nome": "Mistificatore arcano",
+  "codice": "P6#1",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "arcane trickster rogue, gnome man, mage hand glow"
+ },
+ "ladro-assassino": {
+  "nome": "Ladro assassino",
+  "codice": "P6#2",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "assassin rogue, human woman, black hood, poisoned dagger"
+ },
+ "lama-dell-anima": {
+  "nome": "Lama dell'anima",
+  "codice": "P6#3",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "soulknife rogue, elf man, psychic blades"
+ },
+ "ladro-furfante": {
+  "nome": "Ladro furfante",
+  "codice": "P6#4",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "thief rogue, halfling woman, grappling hook and sack"
+ },
+ "stregone-aberrante": {
+  "nome": "Stregone aberrante",
+  "codice": "P6#5",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "aberrant sorcerer, human man, tentacle-like purple energy"
+ },
+ "stregone-meccanico": {
+  "nome": "Stregone meccanico",
+  "codice": "P6#6",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "clockwork sorcerer, dwarf woman, glowing gears"
+ },
+ "stregone-draconico": {
+  "nome": "Stregone draconico",
+  "codice": "P6#7",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "draconic sorcerer, dragonborn woman, copper scales, fire breath glow"
+ },
+ "stregone-della-magia-selvaggia": {
+  "nome": "Stregone della magia selvaggia",
+  "codice": "P6#8",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "wild magic sorcerer, tiefling man, chaotic colored sparks"
+ },
+ "warlock-del-signore-fatato": {
+  "nome": "Warlock del signore fatato",
+  "codice": "P6#9",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "archfey warlock, elf woman, butterfly wings of light"
+ },
+ "warlock-celestiale": {
+  "nome": "Warlock celestiale",
+  "codice": "P6#10",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "celestial warlock, aasimar man, golden light"
+ },
+ "warlock-dell-immondo": {
+  "nome": "Warlock dell'immondo",
+  "codice": "P6#11",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "fiend warlock, tiefling woman, hellfire"
+ },
+ "warlock-del-grande-antico": {
+  "nome": "Warlock del grande antico",
+  "codice": "P6#12",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "great old one warlock, human man, eldritch purple eye symbol"
+ },
+ "mago-abiuratore": {
+  "nome": "Mago abiuratore",
+  "codice": "P6#13",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "abjurer wizard, dwarf man, shimmering shield"
+ },
+ "mago-divinatore": {
+  "nome": "Mago divinatore",
+  "codice": "P6#14",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "diviner wizard, human woman, crystal ball"
+ },
+ "mago-invocatore": {
+  "nome": "Mago invocatore",
+  "codice": "P6#15",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "evoker wizard, gnome woman, fireball in hand"
+ },
+ "mago-illusionista": {
+  "nome": "Mago illusionista",
+  "codice": "P6#16",
+  "gruppo": "personaggi",
+  "taglia": 1,
+  "en": "illusionist wizard, elf man, mirror images"
+ }
+}
