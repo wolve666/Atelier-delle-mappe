@@ -6,6 +6,8 @@ import { CELLA, disegna, disegnaTerreno, caricaRisorse } from './render.js';
 import { disegnaPittura, disegnaTracciati, disegnaMuri, svuotaMotivi } from './strati.js';
 import { STRUMENTI } from './strumenti.js';
 import { scenaEsempio } from './esempio.js';
+import { applicaIcone } from './icone.js';
+import { preparaCassetto, apriCassetto, aggiornaCassetto } from './cassetto.js';
 
 const $ = id => document.getElementById(id);
 const CHIAVE = 'atelier.v1', CHIAVE_GRIMORIO = 'grimorio-master-v1';
@@ -175,12 +177,14 @@ function opzioni() {
   const o = $('opzioni'); o.replaceChildren();
   const add = (...n) => o.append(...n), scegli = (k, v) => () => { opz[k] = v; opzioni(); ridisegna(); };
   strumento().opzioni?.(add, scegli);
+  aggiornaCassetto();
 }
 N.opzioni = opzioni;
 function scegliStrumento(s) {
   strumento().esci?.();
   A.strumento = s; stato.sel = null; stato.cursore = null; stato.piazza = null; stato.cad = null;
   document.querySelectorAll('#strumenti button').forEach(x => x.classList.toggle('on', x.dataset.s === s));
+  apriCassetto(s === 'oggetti' || s === 'pedine' ? s : null); requestAnimationFrame(ridimensionaTela);
   opzioni(); ridisegna();
 }
 document.querySelectorAll('#strumenti button').forEach(b => b.onclick = () => scegliStrumento(b.dataset.s));
@@ -251,10 +255,19 @@ $('m-file').onchange = async e => {
   } catch (err) { nota('Impossibile importare: ' + err.message); }
 };
 
+// ---------- Aspetto ----------
+const TEMI = ['pergamena', 'notte'];
+function tema(t) { if (!TEMI.includes(t)) t = 'pergamena'; document.body.dataset.tema = t; localStorage.setItem('atelier.tema', t); document.querySelector('meta[name=theme-color]').content = t === 'notte' ? '#2a2228' : '#2f4a2a'; }
+tema(new URLSearchParams(location.search).get('tema') || localStorage.getItem('atelier.tema'));
+document.querySelectorAll('[data-tema-scegli]').forEach(b => b.onclick = () => tema(b.dataset.temaScegli));
+$('b-centra').onclick = () => centra();
+applicaIcone();
+new ResizeObserver(() => ridimensionaTela()).observe(tela);
+
 // ---------- Avvio ----------
 $('titolo').textContent = A.sc.nome;
 scegliStrumento('mano');
 aggiornaStoria(); ridimensionaTela(); centra(); salva();
-caricaRisorse().then(ok => { if (ok) { svuotaMotivi(); segna(); ridisegna(); } });
+caricaRisorse().then(ok => { if (ok) { svuotaMotivi(); segna(); ridisegna(); } return preparaCassetto(); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 window.__atelier = { get scena() { return A.sc; }, vista, opz, stato, scegliStrumento };

@@ -1,0 +1,29 @@
+// Atelier · icone disegnate a tratto (SVG), al posto delle emoji.
+// Tratto a "pennino": linee arrotondate, qualche riempimento leggero col colore del tema.
+const t = (d, extra = '') => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}${extra}</svg>`;
+const f = 'fill="currentColor" fill-opacity=".18"';
+
+export const ICONE = {
+  mano: t(`<path ${f} d="M8 13V6.2a1.4 1.4 0 0 1 2.8 0V11M10.8 11V4.6a1.4 1.4 0 0 1 2.8 0V11M13.6 11V5.6a1.4 1.4 0 0 1 2.8 0V12M16.4 12V8.4a1.4 1.4 0 0 1 2.8 0v5.2c0 4-2.6 7.4-6.6 7.4h-.8c-2.2 0-3.6-.9-4.8-2.6L4.4 14a1.5 1.5 0 0 1 2.4-1.7L8 14"/>`),
+  suolo: t(`<path ${f} d="M12 3.5 21 8l-9 4.5L3 8z"/><path d="M3 12l9 4.5 9-4.5M3 16l9 4.5 9-4.5"/><path d="M9.5 7.2c.3-.8.7-1.2 1.2-1.4M13.4 9c.2-.7.6-1 1-1.2M11 8.6l.4-1"/>`),
+  pittura: t(`<path ${f} d="M14.5 4.5l5 5-7.2 7.2-5-5z"/><path d="M14.5 4.5 16.6 2.4a1.4 1.4 0 0 1 2 0l3 3a1.4 1.4 0 0 1 0 2L19.5 9.5"/><path d="M7.3 11.7c-2.4.2-3.6 1.8-3.8 4-.2 2-1 3.1-2 3.8 3.4.9 7.2.4 8.6-2.1.7-1.2.6-2.3.2-3.2"/>`),
+  tracciati: t(`<path d="M4 20c2.5-2.5 6-1.5 7.5-4S9 11 11.5 8.5 18 8 20 4"/><path stroke-dasharray="0.1 3.2" stroke-width="2.4" d="M3 15.5c1.5-1.2 3-1.2 4.5-.6M16.5 13c1.4-.2 2.6.3 3.8 1.4"/><circle cx="20" cy="4" r="1.3" fill="currentColor"/>`),
+  strutture: t(`<path ${f} d="M4 21V9l2-1.2V5h3v1.5L12 5l3 1.5V5h3v2.8L20 9v12z"/><path d="M4 13h16M4 17h16M8 13v4M12 17v4M16 13v4M12 9v4M8 9h8"/><path d="M10 21v-2.5a2 2 0 0 1 4 0V21"/>`),
+  oggetti: t(`<path ${f} d="M12 2.8 6.5 10h2.6L5 15.5h4.2L6 20h12l-3.2-4.5H19L14.9 10h2.6z"/><path d="M12 20v2.2"/>`),
+  pedine: t(`<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="6.3" ${f}/><circle cx="12" cy="10" r="2.1"/><path d="M8.4 16.2c.7-2 2-3 3.6-3s2.9 1 3.6 3"/>`),
+  seleziona: t(`<path ${f} d="M5 3.5l13.5 7.2-5.8 1.6 3.6 6.4-2.4 1.4-3.6-6.4L6 17.8z"/>`),
+  luci: t(`<path ${f} d="M12 3c-3.3 0-6 2.5-6 5.7 0 2.1 1.1 3.4 2.2 4.6.8.9 1.3 1.7 1.3 2.7h5c0-1 .5-1.8 1.3-2.7 1.1-1.2 2.2-2.5 2.2-4.6C18 5.5 15.3 3 12 3z"/><path d="M9.5 18.5h5M10.3 21h3.4"/><path d="M12 6.5c-1.3 0-2.4.9-2.6 2.2"/>`),
+  menu: t(`<path ${f} d="M6 4h11a2 2 0 0 1 2 2v12.5a1.5 1.5 0 0 1-1.5 1.5H8a2 2 0 0 1-2-2z"/><path d="M6 18a2 2 0 0 1 2-2h11M9.5 8h6M9.5 11h4"/>`),
+  livelli: t(`<path ${f} d="M12 4 21 8.5 12 13 3 8.5z"/><path d="M5.5 11.3 3 12.5 12 17l9-4.5-2.5-1.2M5.5 15.3 3 16.5 12 21l9-4.5-2.5-1.2"/>`),
+  annulla: t(`<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>`),
+  ripeti: t(`<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>`),
+  cerca: t(`<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5"/>`),
+  chiudi: t(`<path d="M6 6l12 12M18 6 6 18"/>`),
+  centra: t(`<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><circle cx="12" cy="12" r="2.2"/>`),
+  vista: t(`<path ${f} d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>`),
+};
+
+// Sostituisce ogni <i data-icona="nome"> con il suo SVG.
+export function applicaIcone(radice = document) {
+  radice.querySelectorAll('[data-icona]').forEach(n => { if (!n.firstElementChild) n.innerHTML = ICONE[n.dataset.icona] || ''; });
+}

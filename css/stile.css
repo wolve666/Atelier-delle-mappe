@@ -1,51 +1,202 @@
+/* Atelier delle Mappe · cuoio verde, pergamena e oro, come l'icona e il Grimorio del Master. */
 :root {
-  --bg: #1d1a26; --bg2: #4a3a52; --card: #2b2421; --ink: #f1e8d4; --mute: #b8ab92;
-  --gold: #e0b45a; --red: #d4604f; --green: #9bbd62; --line: #5e4a36; --blue: #6cc4f2;
+  --grana: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .06' numOctaves='4' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .3 0 0 0 0 .12 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E");
+  --raggio: 12px;
 }
+
+/* Tema "Pergamena": cuoio verde con cuciture d'oro, carta chiara (come l'icona). */
+[data-tema="pergamena"] {
+  --cuoio: #2f4a2a; --cuoio-chiaro: #46663b; --cuoio-scuro: #1c2e19; --cucitura: #d9b35e;
+  --carta: #f3e6c8; --carta-2: #e6d3a8; --carta-bordo: #b59f7f;
+  --inchiostro: #2a2320; --muto: #6b5f55; --oro: #8a5f12; --oro-vivo: #d9a944; --rosso: #9c3328; --blu: #2b6fb8;
+  --su-cuoio: #f3e6c8; --su-cuoio-muto: #c9c09a;
+  --tavolo: #241c15; --tavolo-2: #3a2c1f;
+  --campo: #fbf4e2;
+}
+/* Tema "Notte": noce e inchiostro scuro, filetti d'oro, pannello scuro tipo tavolo da gioco. */
+[data-tema="notte"] {
+  --cuoio: #2a2228; --cuoio-chiaro: #3b3039; --cuoio-scuro: #17121a; --cucitura: #b08a45;
+  --carta: #231d1c; --carta-2: #2f2725; --carta-bordo: #5e4a36;
+  --inchiostro: #f1e8d4; --muto: #b8ab92; --oro: #e0b45a; --oro-vivo: #f0c66a; --rosso: #d4604f; --blu: #6cc4f2;
+  --su-cuoio: #f1e8d4; --su-cuoio-muto: #a89a86;
+  --tavolo: #0f0d12; --tavolo-2: #1d1822;
+  --campo: #17131a;
+}
+
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 16px/1.35 "Alegreya Sans", system-ui, sans-serif; overflow: hidden; }
-body { display: flex; flex-direction: column; height: 100dvh; }
-button { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; cursor: pointer; }
-button:active { transform: translateY(1px); }
-button.on, button.primario { background: var(--gold); color: #2a2320; border-color: var(--gold); font-weight: 700; }
-button.icona { width: 44px; height: 44px; padding: 0; font-size: 22px; flex: none; }
-button:disabled { opacity: .4; }
-input { font: inherit; color: var(--ink); background: #1a1620; border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; width: 100%; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body { font: 16px/1.35 "Alegreya Sans", system-ui, sans-serif; color: var(--inchiostro); background: var(--tavolo); }
+:focus-visible { outline: 2px solid var(--oro-vivo); outline-offset: 2px; }
+svg { display: block; width: 100%; height: 100%; }
+[data-icona] { display: inline-block; width: 24px; height: 24px; flex: none; }
 
-header { display: flex; align-items: center; gap: 8px; padding: 8px 10px; padding-top: max(8px, env(safe-area-inset-top)); background: linear-gradient(var(--bg2), var(--bg)); border-bottom: 1px solid var(--line); }
-header h1 { flex: 1; margin: 0; font: 700 20px/1.1 Almendra, Georgia, serif; color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* ---------- Materiali ---------- */
+.cuoio {
+  color: var(--su-cuoio);
+  background: var(--grana), radial-gradient(120% 140% at 30% 0%, var(--cuoio-chiaro), var(--cuoio) 55%, var(--cuoio-scuro));
+  position: relative;
+}
+.cuoio::after { /* cucitura */
+  content: ""; position: absolute; inset: 5px; pointer-events: none;
+  border: 1.5px dashed var(--cucitura); border-radius: 8px; opacity: .75;
+}
+.carta {
+  color: var(--inchiostro);
+  background: var(--fibre), radial-gradient(140% 120% at 50% 0%, var(--carta), var(--carta-2));
+  border: 1px solid var(--carta-bordo);
+  box-shadow: 0 1px 0 #fff3 inset, 0 10px 30px #0007;
+}
+[data-tema="notte"] .carta { background: var(--grana), linear-gradient(var(--carta-2), var(--carta)); box-shadow: 0 0 0 1px #e0b45a22 inset, 0 10px 30px #000a; }
 
-main { position: relative; flex: 1; min-height: 0; }
+/* ---------- Disposizione ---------- */
+#app {
+  height: 100dvh; display: grid;
+  grid-template: "testa testa testa" auto "barra cassetto tela" 1fr / auto auto 1fr;
+}
+header { grid-area: testa; }
+#strumenti { grid-area: barra; }
+#cassetto { grid-area: cassetto; }
+main { grid-area: tela; }
+
+/* ---------- Testata ---------- */
+header {
+  display: flex; align-items: center; gap: 6px; padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top));
+  border-bottom: 2px solid var(--cuoio-scuro); box-shadow: 0 3px 10px #0006; z-index: 3;
+}
+header::after { border-radius: 0; inset: 5px 5px 4px; border-width: 1.5px 0; }
+.stemma { width: 38px; height: 38px; margin: 0 4px 0 2px; filter: drop-shadow(0 2px 3px #0008); }
+.intestazione { flex: 1; min-width: 0; line-height: 1; }
+.intestazione small { display: block; font: 600 11px/1 "Cormorant Garamond", Georgia, serif; letter-spacing: 2.5px; text-transform: uppercase; color: var(--cucitura); opacity: .9; }
+header h1 { margin: 3px 0 0; font: 700 22px/1.1 Almendra, Georgia, serif; color: var(--su-cuoio); text-shadow: 0 1px 0 #0008; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.divisore { width: 1px; align-self: stretch; margin: 6px 4px; background: linear-gradient(transparent, var(--cucitura), transparent); opacity: .6; flex: none; }
+
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { opacity: .35; cursor: default; }
+button.icona {
+  width: 42px; height: 42px; padding: 9px; flex: none; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff22, #0000 60%), #0000002a; border: 1px solid #d9b35e55; color: var(--su-cuoio);
+}
+button.icona:not(:disabled):hover { border-color: var(--cucitura); color: #fff; }
+button.icona.piccola { width: 34px; height: 34px; padding: 8px; color: var(--muto); background: none; border-color: var(--carta-bordo); }
+
+/* ---------- Barra degli strumenti (laterale) ---------- */
+#strumenti {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; width: 84px; padding: 14px 8px; overflow-y: auto; scrollbar-width: none;
+  border-right: 2px solid var(--cuoio-scuro); box-shadow: 3px 0 10px #0005; z-index: 2;
+}
+#strumenti::after { border-radius: 0; inset: 0 5px 0 5px; border-width: 0 1.5px; }
+#strumenti .divisore { width: 70%; height: 1px; margin: 4px 0; align-self: center; background: linear-gradient(90deg, transparent, var(--cucitura), transparent); }
+#strumenti button {
+  width: 64px; padding: 7px 0 6px; border: 0; background: none; color: var(--su-cuoio-muto);
+  display: flex; flex-direction: column; align-items: center; gap: 3px; border-radius: 12px; position: relative; z-index: 1;
+}
+#strumenti button i { width: 40px; height: 40px; padding: 7px; border-radius: 50%; border: 1px solid transparent; transition: .15s; }
+#strumenti button small { font: 600 12.5px/1 "Cormorant Garamond", Georgia, serif; letter-spacing: .3px; }
+#strumenti button:hover i { border-color: #d9b35e66; color: var(--su-cuoio); }
+#strumenti button.on { color: var(--su-cuoio); }
+#strumenti button.on i {
+  color: #3a2a0c; border: 2px solid var(--cucitura);
+  background: radial-gradient(circle at 40% 30%, #fff6d8, #e8cc84 55%, #b98b35);
+  box-shadow: 0 0 0 3px #0003, 0 0 14px #d9b35e88;
+}
+#strumenti button.on small { color: var(--cucitura); }
+
+/* ---------- Cassetto delle miniature ("sticker") ---------- */
+#cassetto { width: 300px; display: flex; flex-direction: column; min-height: 0; border-width: 0 1px 0 0; border-radius: 0; z-index: 1; }
+#cassetto[hidden] { display: none; }
+.cassetto-testa { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 6px; }
+.cassetto-testa h2 { margin: 0; font: 700 21px Almendra, Georgia, serif; color: var(--oro); }
+.ricerca { display: flex; align-items: center; gap: 8px; margin: 4px 14px 8px; padding: 0 10px; border: 1px solid var(--carta-bordo); border-radius: 999px; background: var(--campo); color: var(--muto); }
+.ricerca i { width: 18px; height: 18px; }
+.ricerca input { flex: 1; min-width: 0; border: 0; background: none; padding: 8px 0; font: inherit; color: var(--inchiostro); outline: none; }
+.gruppi { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 14px 10px; border-bottom: 1px solid var(--carta-bordo); }
+.gruppi button { padding: 4px 11px; border-radius: 999px; border: 1px solid var(--carta-bordo); background: none; font: 600 14px "Cormorant Garamond", Georgia, serif; color: var(--muto); }
+.gruppi button.on { background: var(--oro); border-color: var(--oro); color: var(--carta); }
+.griglia-miniature { flex: 1; overflow-y: auto; padding: 12px 14px 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-content: start; scrollbar-width: thin; }
+.miniatura {
+  aspect-ratio: 1; padding: 6px; border-radius: 10px; position: relative;
+  border: 1px solid var(--carta-bordo); background: radial-gradient(circle at 50% 45%, var(--campo), var(--carta-2));
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+}
+[data-tema="notte"] .miniatura { background: radial-gradient(circle at 50% 40%, #3a3232, #1a1517); }
+.miniatura img { flex: 1; min-height: 0; width: 100%; object-fit: contain; filter: drop-shadow(0 2px 2px #0006); }
+.miniatura span { font: 600 12.5px/1.05 "Cormorant Garamond", Georgia, serif; text-align: center; color: var(--muto); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.miniatura:hover { border-color: var(--oro); }
+.miniatura.on { border: 2px solid var(--oro); box-shadow: 0 0 0 3px #d9a94433, 0 4px 10px #0004; }
+.miniatura.on span { color: var(--oro); }
+.miniatura.tonda img { border-radius: 50%; aspect-ratio: 1; object-fit: cover; background: radial-gradient(circle, #6b5a44, #2a211a); border: 2px solid var(--rosso); }
+.miniatura.tonda.giocatore img { border-color: var(--blu); }
+.cassetto-vuoto { grid-column: 1 / -1; text-align: center; color: var(--muto); font-style: italic; padding: 20px 0; }
+
+/* ---------- Tela e opzioni ---------- */
+main {
+  position: relative; min-width: 0; min-height: 0; overflow: hidden;
+  background: var(--grana), radial-gradient(80% 80% at 50% 45%, var(--tavolo-2), var(--tavolo));
+}
 #tela { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
-#avviso { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: var(--card); border: 1px solid var(--gold); border-radius: 10px; padding: 8px 14px; max-width: 90%; text-align: center; box-shadow: 0 4px 16px #0008; }
+#avviso { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); border-radius: var(--raggio); padding: 8px 16px; max-width: 90%; text-align: center; font-weight: 500; }
 
-#opzioni { display: flex; gap: 6px; padding: 8px 10px; overflow-x: auto; background: var(--card); border-top: 1px solid var(--line); scrollbar-width: none; min-height: 58px; align-items: center; }
+#opzioni {
+  position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  max-width: calc(100% - 28px); display: flex; gap: 6px; padding: 8px 10px; overflow-x: auto; scrollbar-width: none;
+  border-radius: 16px; align-items: center;
+}
 #opzioni:empty { display: none; }
-#opzioni button { white-space: nowrap; flex: none; }
-#opzioni .sep { width: 1px; align-self: stretch; background: var(--line); flex: none; margin: 0 4px; }
-#opzioni .etichetta { color: var(--mute); font-size: 14px; flex: none; }
+#opzioni button { white-space: nowrap; flex: none; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--carta-bordo); background: var(--campo); color: var(--inchiostro); font-size: 15px; }
+#opzioni button:hover { border-color: var(--oro); }
+#opzioni button.on { background: linear-gradient(#a8771e, var(--oro)); border-color: #6b4a0e; color: #fff8e6; font-weight: 700; box-shadow: 0 1px 0 #fff4 inset; }
+[data-tema="notte"] #opzioni button.on { background: linear-gradient(#f0c66a, #c9973a); color: #2a2320; }
+#opzioni .sep { width: 1px; align-self: stretch; background: var(--carta-bordo); flex: none; margin: 2px 4px; }
+#opzioni .etichetta { color: var(--muto); font: italic 600 15px "Cormorant Garamond", Georgia, serif; flex: none; }
 .camp { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 4px; border: 1px solid #0006; }
+.colori { display: inline-flex; gap: 4px; align-items: center; flex: none; }
+.colori .colore { width: 28px; height: 28px; padding: 0 !important; border-radius: 50% !important; border: 2px solid #0005 !important; flex: none; }
+.colori .colore.on { border-color: var(--oro) !important; box-shadow: 0 0 0 2px var(--oro); }
+.colori input[type=color] { width: 34px; height: 30px; padding: 0 2px; border-radius: 8px; flex: none; border: 1px solid var(--carta-bordo); background: var(--campo); }
 
-nav { display: flex; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
-nav button { flex: 1; border: 0; border-radius: 0; background: none; padding: 6px 2px 8px; font-size: 12px; color: var(--mute); display: flex; flex-direction: column; align-items: center; gap: 2px; }
-nav button span { font-size: 22px; line-height: 1; }
-nav button.on { color: var(--gold); background: #e0b45a1c; font-weight: 700; }
-
-dialog { background: var(--card); color: var(--ink); border: 1px solid var(--gold); border-radius: 14px; padding: 4px 16px 16px; width: min(520px, 94vw); max-height: 88dvh; }
-dialog::backdrop { background: #000a; }
-dialog h2 { font: 700 18px Almendra, Georgia, serif; color: var(--gold); margin: 14px 0 8px; }
-dialog label { display: block; color: var(--mute); font-size: 14px; flex: 1; }
+/* ---------- Finestre ---------- */
+dialog {
+  color: var(--inchiostro); border: 0; border-radius: 16px; padding: 6px 20px 18px; width: min(540px, 94vw); max-height: 88dvh;
+  background: var(--fibre), radial-gradient(140% 120% at 50% 0%, var(--carta), var(--carta-2));
+  box-shadow: 0 0 0 1px var(--carta-bordo), 0 0 0 6px var(--cuoio), 0 0 0 7px var(--cucitura), 0 20px 60px #000c;
+}
+[data-tema="notte"] dialog { background: var(--grana), linear-gradient(var(--carta-2), var(--carta)); }
+dialog::backdrop { background: #0009; backdrop-filter: blur(2px); }
+dialog h2 { font: 700 20px Almendra, Georgia, serif; color: var(--oro); margin: 16px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--carta-bordo); }
+dialog label { display: block; color: var(--muto); font-size: 14px; flex: 1; }
+dialog button { padding: 7px 13px; border-radius: 10px; border: 1px solid var(--carta-bordo); background: var(--campo); color: var(--inchiostro); }
+dialog button.on, dialog button.primario { background: linear-gradient(#a8771e, var(--oro)); border-color: #6b4a0e; color: #fff8e6; font-weight: 700; }
+[data-tema="notte"] dialog button.on, [data-tema="notte"] dialog button.primario { background: linear-gradient(#f0c66a, #c9973a); color: #2a2320; }
+input { font: inherit; color: var(--inchiostro); background: var(--campo); border: 1px solid var(--carta-bordo); border-radius: 8px; padding: 7px 9px; width: 100%; }
 .riga { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin: 8px 0; }
 .riga.fine { justify-content: flex-end; }
-.scena { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
-.scena b { flex: 1; }
-.scena.corrente b { color: var(--gold); }
-.nota { color: var(--mute); font-size: 14px; min-height: 1em; }
-.livello { display: flex; gap: 6px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-.livello b { flex: 1; min-width: 90px; }
-.livello button { padding: 6px 9px; font-size: 14px; }
-.colori { display: inline-flex; gap: 4px; align-items: center; flex: none; }
-.colori .colore { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid #0006; flex: none; }
-.colori .colore.on { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
-.colori input[type=color] { width: 36px; height: 32px; padding: 0 2px; border-radius: 8px; flex: none; }
-nav button { font-size: 11px; }
+.scena { display: flex; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px dotted var(--carta-bordo); }
+.scena b { flex: 1; font-weight: 500; }
+.scena.corrente b { color: var(--oro); font-weight: 700; }
+.nota { color: var(--muto); font-size: 14px; min-height: 1em; }
+.livello { display: flex; gap: 6px; align-items: center; padding: 7px 0; border-bottom: 1px dotted var(--carta-bordo); flex-wrap: wrap; }
+.livello b { flex: 1; min-width: 90px; font-family: "Cormorant Garamond", Georgia, serif; font-size: 18px; }
+.livello button { padding: 5px 9px; font-size: 14px; }
+
+/* ---------- Telefono: barra in basso, cassetto a scomparsa sopra la barra ---------- */
+@media (max-width: 720px) {
+  #app { grid-template: "testa" auto "tela" 1fr "barra" auto / 1fr; }
+  header { padding: 8px 10px; padding-top: max(8px, env(safe-area-inset-top)); gap: 4px; }
+  .stemma { display: none; }
+  header h1 { font-size: 19px; }
+  button.icona { width: 38px; height: 38px; padding: 8px; }
+  #strumenti { flex-direction: row; width: auto; padding: 6px 8px; padding-bottom: max(6px, env(safe-area-inset-bottom)); overflow-x: auto; border-right: 0; border-top: 2px solid var(--cuoio-scuro); box-shadow: 0 -3px 10px #0005; }
+  #strumenti::after { inset: 4px 0; border-width: 1.5px 0; }
+  #strumenti .divisore { width: 1px; height: auto; align-self: stretch; margin: 6px 2px; background: linear-gradient(transparent, var(--cucitura), transparent); }
+  #strumenti button { width: 58px; flex: none; }
+  #strumenti button i { width: 36px; height: 36px; }
+  #cassetto { grid-area: tela; align-self: end; width: auto; height: 52%; margin: 0 8px; border-width: 1px 1px 0; border-radius: 16px 16px 0 0; z-index: 2; }
+  .griglia-miniature { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+  #cassetto:not([hidden]) ~ main #opzioni { bottom: calc(52% + 10px); }
+}
+.miniatura.tonda img { flex: none; width: 80%; height: auto; aspect-ratio: 1; }
+@media (max-width: 720px) {
+  .intestazione small { display: none; }
+  header .divisore, #b-centra { display: none; }
+}

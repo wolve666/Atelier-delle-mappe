@@ -43,12 +43,13 @@ function creaTexture(ctx, id) {
   return ctx.createPattern(c, 'repeat');
 }
 // Immagini disegnate (img/risorse.json): se ci sono, sostituiscono i disegni procedurali.
-export const immagini = { terreni: {}, oggetti: {}, materiali: {} };
+export const immagini = { terreni: {}, oggetti: {}, materiali: {}, creature: {} };
 const caricaImg = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 export async function caricaRisorse(base = 'img/') {
   let elenco; try { elenco = await (await fetch(base + 'risorse.json', { cache: 'no-cache' })).json(); } catch (e) { return false; }
     await Promise.all(Object.entries(elenco.terreni || {}).map(async ([k, f]) => { const i = await caricaImg(base + f); const t = TERRENI.find(x => x.chiave === k); if (i && t && t.id) immagini.terreni[t.id] = i; }));
   await Promise.all(Object.entries(elenco.materiali || {}).map(async ([k, f]) => { const i = await caricaImg(base + f); if (i) immagini.materiali[k] = i; }));
+  await Promise.all(Object.entries(elenco.creature || {}).map(async ([k, f]) => { const i = await caricaImg(base + f); if (i) immagini.creature[k] = i; }));
   await Promise.all(Object.entries(elenco.oggetti || {}).map(async ([k, fs]) => { const l = (await Promise.all([].concat(fs).map(f => caricaImg(base + f)))).filter(Boolean); if (l.length) immagini.oggetti[k] = l; }));
   for (const k in texture) delete texture[k];
   return true;
@@ -127,6 +128,8 @@ export function disegnaTerreno(sc) {
 
 // ---------- Oggetti ----------
 const DIM = Object.fromEntries(OGGETTI.map(o => [o.tipo, o])), INFO = DIM;
+// Oggetti nuovi arrivati dalle tavole disegnate e non ancora nel catalogo.
+export function registraOggetto(o) { if (DIM[o.tipo]) return; OGGETTI.push(o); DIM[o.tipo] = o; }
 let SO = 1; // scala delle ombre: shadowBlur non segue lo zoom
 export const raggioOggetto = o => (DIM[o.tipo]?.dim || 1) * (o.scala || 1) * CELLA / 2;
 
@@ -229,9 +232,10 @@ const visibile = (sc, l) => sc.livelli?.[l]?.visibile !== false;
 export function disegna(ctx, sc, vista, cache, stato) {
   const { w, h } = sc.griglia, S = CELLA, dpr = vista.dpr;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.fillStyle = '#0e0c12'; ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height); // sotto c'è il "tavolo" del CSS
   ctx.setTransform(vista.z * dpr, 0, 0, vista.z * dpr, vista.ox * dpr, vista.oy * dpr);
   SO = vista.z * dpr;
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 40 * SO; ctx.shadowOffsetY = 12 * SO; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w * S, h * S); ctx.restore();
   if (visibile(sc, 'suolo')) ctx.drawImage(cache.terreno, 0, 0); else { ctx.fillStyle = '#15121b'; ctx.fillRect(0, 0, w * S, h * S); }
   if (visibile(sc, 'pittura') && cache.pittura) ctx.drawImage(cache.pittura, 0, 0, w * S, h * S);
 
@@ -277,23 +281,8 @@ export function disegna(ctx, sc, vista, cache, stato) {
     ctx.restore();
   }
 
-  // Pedine: anello colorato (blu giocatori, rosso creature), nome sotto, taglia in caselle
-  if (visibile(sc, 'pedine')) for (const p of sc.pedine) {
-    if (p.x == null) continue;
-    const t = p.taglia || 1, cx = (p.x + t / 2) * S, cy = (p.y + t / 2) * S, R0 = S * t * .42, gioc = p.tipo === 'giocatore';
-    const anello = gioc ? '#3b7fd6' : '#c8372d';
-    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 8 * SO; ctx.shadowOffsetY = 3 * SO;
-    ctx.fillStyle = anello; ctx.beginPath(); ctx.arc(cx, cy, R0, 0, 7); ctx.fill(); ctx.restore();
-    const f = ctx.createRadialGradient(cx - R0 * .3, cy - R0 * .3, 0, cx, cy, R0); f.addColorStop(0, gioc ? '#3d4f66' : '#5a3434'); f.addColorStop(1, '#1b1714');
-    ctx.fillStyle = f; ctx.beginPath(); ctx.arc(cx, cy, R0 - 5, 0, 7); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, cy, R0, 0, 7); ctx.stroke();
-    ctx.fillStyle = '#f1e8d4'; ctx.font = `700 ${R0 * .7}px Almendra, Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText((p.nome || '?').split(/\s+/).map(s => s[0]).join('').slice(0, 2).toUpperCase(), cx, cy + 1);
-    const nome = p.nome || ''; ctx.font = `700 ${S * .2}px "Alegreya Sans", sans-serif`;
-    const lw = ctx.measureText(nome).width + 12, ly = cy + R0 + S * .06;
-    ctx.fillStyle = 'rgba(20,16,14,.78)'; ctx.beginPath(); ctx.roundRect(cx - lw / 2, ly - S * .02, lw, S * .26, S * .13); ctx.fill();
-    ctx.fillStyle = '#f1e8d4'; ctx.fillText(nome, cx, ly + S * .115);
-  }
+  // Pedine: ritratto dall'alto (o iniziali su pergamena), anello blu giocatori / rosso creature, taglia in caselle
+  if (visibile(sc, 'pedine')) for (const p of sc.pedine) if (p.x != null) disegnaPedina(ctx, p, S);
 
   // Guide dello strumento (selezioni, maniglie, anteprime CAD)
   const oro = '#e0b45a', px = 1 / vista.z;
@@ -346,4 +335,47 @@ export function disegna(ctx, sc, vista, cache, stato) {
 export function maniglie(o, vista) {
   const r = raggioOggetto(o) / CELLA, gap = 18 / vista.z / CELLA;
   return { scala: { x: o.x + r + gap * .6, y: o.y }, ruota: { x: o.x, y: o.y - r - gap * 1.6 } };
+}
+
+// Ritratto da usare: quello scelto, o una creatura disegnata con lo stesso nome.
+const ALIAS = { ogre: 'orco', ogro: 'orco', zombie: 'zombi', 'lupo terribile': 'lupo-crudele', 'lupo crudele': 'lupo-crudele' };
+export function ritratto(p) {
+  if (p.ritratto) return immagini.creature[p.ritratto];
+  const n = (p.nome || '').toLowerCase().replace(/\s*\d+$/, '').trim();
+  return immagini.creature[ALIAS[n] || n.replace(/\s+/g, '-')];
+}
+function disegnaPedina(ctx, p, S) {
+  const t = p.taglia || 1, cx = (p.x + t / 2) * S, cy = (p.y + t / 2) * S, R0 = S * t * .46, gioc = p.tipo === 'giocatore';
+  const anello = gioc ? ['#5ea2ec', '#1f5ca8'] : ['#e0574a', '#8e1f18'], img = ritratto(p), fascia = Math.max(4, R0 * .13);
+  // base con ombra
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.65)'; ctx.shadowBlur = 10 * SO; ctx.shadowOffsetX = 2 * SO; ctx.shadowOffsetY = 4 * SO;
+  ctx.fillStyle = '#1b1612'; ctx.beginPath(); ctx.arc(cx, cy, R0, 0, 7); ctx.fill(); ctx.restore();
+  // interno: ritratto o pergamena con iniziali
+  const Ri = R0 - fascia;
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, Ri, 0, 7); ctx.clip();
+  const f = ctx.createRadialGradient(cx - Ri * .3, cy - Ri * .35, 0, cx, cy, Ri);
+  if (img) { f.addColorStop(0, '#b59a6c'); f.addColorStop(.7, '#6e5a3e'); f.addColorStop(1, '#3a2f22'); } else { f.addColorStop(0, '#fbf1d6'); f.addColorStop(1, '#d9c290'); }
+  ctx.fillStyle = f; ctx.fillRect(cx - Ri, cy - Ri, 2 * Ri, 2 * Ri);
+  if (img) { const k = Ri * 2.25; ctx.drawImage(img, cx - k / 2, cy - k / 2 + Ri * .04, k, k); }
+  else {
+    ctx.fillStyle = gioc ? '#1f4f8a' : '#7a2018'; ctx.font = `700 ${Ri * .95}px Almendra, Georgia, serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText((p.nome || '?').split(/\s+/).map(s => s[0]).join('').slice(0, 2).toUpperCase(), cx, cy + Ri * .06);
+  }
+  const vel = ctx.createRadialGradient(cx, cy, Ri * .6, cx, cy, Ri); vel.addColorStop(0, 'rgba(0,0,0,0)'); vel.addColorStop(1, 'rgba(0,0,0,.35)');
+  ctx.fillStyle = vel; ctx.fillRect(cx - Ri, cy - Ri, 2 * Ri, 2 * Ri); ctx.restore();
+  // anello colorato con riflesso, filetto d'oro fuori
+  const g = ctx.createLinearGradient(cx, cy - R0, cx, cy + R0); g.addColorStop(0, anello[0]); g.addColorStop(1, anello[1]);
+  ctx.strokeStyle = g; ctx.lineWidth = fascia; ctx.beginPath(); ctx.arc(cx, cy, R0 - fascia / 2, 0, 7); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = fascia * .25; ctx.beginPath(); ctx.arc(cx, cy, R0 - fascia * .62, Math.PI * 1.1, Math.PI * 1.65); ctx.stroke();
+  ctx.strokeStyle = '#d9b35e'; ctx.lineWidth = Math.max(1.2, fascia * .22); ctx.beginPath(); ctx.arc(cx, cy, R0, 0, 7); ctx.stroke();
+  ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(cx, cy, Ri, 0, 7); ctx.stroke();
+  // cartiglio col nome
+  const nome = p.nome || ''; if (!nome) return;
+  const fs = Math.max(S * .19, Math.min(S * .26, R0 * .3)); ctx.font = `700 ${fs}px "Cormorant Garamond", Georgia, serif`;
+  const lw = ctx.measureText(nome).width + fs * 1.1, lh = fs * 1.25, ly = cy + R0 - lh * .35;
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 4 * SO; ctx.shadowOffsetY = 1.5 * SO;
+  const c = ctx.createLinearGradient(0, ly, 0, ly + lh); c.addColorStop(0, '#f8ecd0'); c.addColorStop(1, '#dcc597');
+  ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(cx - lw / 2, ly, lw, lh, lh * .28); ctx.fill(); ctx.restore();
+  ctx.strokeStyle = gioc ? '#1f5ca8' : '#8e1f18'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.roundRect(cx - lw / 2, ly, lw, lh, lh * .28); ctx.stroke();
+  ctx.fillStyle = '#2a2320'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(nome, cx, ly + lh * .54);
 }

@@ -296,7 +296,6 @@ export function spargi(p, raggio, tipo, quanti) {
   return messi;
 }
 const cancellaOggetti = p => { const r = opz.pennello * .75; sc().oggetti = sc().oggetti.filter(o => Math.hypot(o.x - p.x, o.y - p.y) > r); };
-const GRUPPI = [['natura', 'Natura'], ['interni', 'Interni'], ['strutture', 'Strutture'], ['luci', 'Luci']];
 const oggetti = {
   nome: 'Oggetti', livello: 'oggetti',
   inizio(p, g) {
@@ -311,9 +310,7 @@ const oggetti = {
   },
   cursore(p) { stato.cursore = opz.modoOgg === 'singolo' ? null : { cerchio: true, x: p.x, y: p.y, r: opz.pennello * .75 }; },
   opzioni(add, scegli) {
-    GRUPPI.forEach(([g, n]) => add(bottone(n, opz.gruppo === g, () => { opz.gruppo = g; const primo = OGGETTI.find(o => o.gruppo === g); if (primo) opz.oggetto = primo.tipo; N.opzioni(); })));
-    add(sep());
-    OGGETTI.filter(o => o.gruppo === opz.gruppo).forEach(t => add(bottone(t.nome, opz.oggetto === t.tipo, scegli('oggetto', t.tipo))));
+    add(etichetta(infoOgg(opz.oggetto)?.nome || opz.oggetto));
     add(sep(), bottone('Singolo', opz.modoOgg === 'singolo', scegli('modoOgg', 'singolo')), bottone('Spargi', opz.modoOgg === 'spargi', scegli('modoOgg', 'spargi')), bottone('Cancella', opz.modoOgg === 'cancella', scegli('modoOgg', 'cancella')));
     add(sep(), bottone('Variazioni', opz.variazioni, () => { opz.variazioni = !opz.variazioni; N.opzioni(); }));
     if (opz.modoOgg !== 'singolo') { add(sep(), etichetta('Area')); [1, 2, 3].forEach(n => add(bottone(['Piccola', 'Media', 'Grande'][n - 1], opz.pennello === n, scegli('pennello', n)))); }
@@ -381,4 +378,37 @@ const seleziona = {
   },
 };
 
-export const STRUMENTI = { mano, suolo, pittura, tracciati, strutture, oggetti, seleziona };
+// ---------- Pedine ----------
+// Si sceglie una creatura nel cassetto e si tocca la casella; toccando una pedina la si sposta.
+const pedine = {
+  nome: 'Pedine', livello: 'pedine',
+  inizio(p, g) {
+    const d = pedinaSotto(p);
+    if (d) { stato.sel = { tipo: 'pedina', o: d }; g.presa = { dx: d.x - p.x, dy: d.y - p.y }; N.opzioni(); return; }
+    if (stato.piazza) return seleziona.inizio(p, g);
+    const c = stato.creatura;
+    if (!c) { g.pan = true; stato.sel = null; N.opzioni(); return; }
+    const t = c.taglia || 1, x = Math.floor(p.x - (t - 1) / 2), y = Math.floor(p.y - (t - 1) / 2);
+    if (!dentro(x, y) || !dentro(x + t - 1, y + t - 1)) return;
+    const stessi = sc().pedine.filter(q => (q.ritratto || '') === c.tipo && q.nome.startsWith(c.nome)).length;
+    const nuova = { id: uid(), nome: stessi ? `${c.nome} ${stessi + 1}` : c.nome, tipo: c.giocatore ? 'giocatore' : 'creatura', x, y, taglia: t };
+    if (c.tipo) nuova.ritratto = c.tipo;
+    sc().pedine.push(nuova); stato.sel = { tipo: 'pedina', o: nuova }; g.presa = { dx: x - p.x, dy: y - p.y }; N.opzioni();
+  },
+  muovi(p, g) { if (g.presa && stato.sel?.tipo === 'pedina') seleziona.muovi(p, g); },
+  tasti: { Delete: () => { const s = stato.sel; if (s?.tipo === 'pedina') N.modifica(() => { sc().pedine = sc().pedine.filter(x => x !== s.o); stato.sel = null; }); } },
+  opzioni(add) {
+    const s = stato.sel;
+    if (s?.tipo === 'pedina') {
+      seleziona.opzioni(add);
+      add(bottone('Elimina', false, () => pedine.tasti.Delete()));
+      return;
+    }
+    const fuori = sc().pedine.filter(d => d.x == null);
+    if (stato.piazza) { add(etichetta(`Tocca la casella dove mettere ${stato.piazza.nome}.`), bottone('Annulla', false, () => { stato.piazza = null; N.opzioni(); })); return; }
+    add(etichetta(stato.creatura ? `Tocca la mappa per mettere: ${stato.creatura.nome}` : 'Scegli una creatura nel cassetto, poi tocca la mappa.'));
+    if (fuori.length) { add(sep(), etichetta('Fuori mappa:')); fuori.forEach(d => add(bottone(d.nome, false, () => { stato.piazza = d; N.opzioni(); }))); }
+  },
+};
+
+export const STRUMENTI = { mano, suolo, pittura, tracciati, strutture, oggetti, pedine, seleziona };
