@@ -1,6 +1,388 @@
 {
-  "terreni": {},
+  "terreni": {
+    "prato": "terreni/prato.webp",
+    "prato-secco": "terreni/prato-secco.webp",
+    "sottobosco": "terreni/sottobosco.webp",
+    "terra": "terreni/terra.webp",
+    "fango": "terreni/fango.webp",
+    "campo-arato": "terreni/campo-arato.webp",
+    "acqua": "terreni/acqua.webp",
+    "acqua-profonda": "terreni/acqua-profonda.webp",
+    "palude": "terreni/palude.webp",
+    "sabbia": "terreni/sabbia.webp",
+    "ghiaia": "terreni/ghiaia.webp",
+    "lava": "terreni/lava.webp",
+    "roccia": "terreni/roccia.webp",
+    "grotta": "terreni/grotta.webp",
+    "neve": "terreni/neve.webp",
+    "ghiaccio": "terreni/ghiaccio.webp",
+    "cenere": "terreni/cenere.webp",
+    "deserto": "terreni/deserto.webp",
+    "pavimento": "terreni/pavimento.webp",
+    "legno": "terreni/legno.webp",
+    "ciottolato": "terreni/ciottolato.webp",
+    "marmo": "terreni/marmo.webp",
+    "cotto": "terreni/cotto.webp",
+    "segrete": "terreni/segrete.webp",
+    "sentiero-terra": "terreni/sentiero-terra.webp",
+    "sentiero-ciottoli": "terreni/sentiero-ciottoli.webp",
+    "sentiero-ghiaia": "terreni/sentiero-ghiaia.webp",
+    "sentiero-lastre": "terreni/sentiero-lastre.webp",
+    "passerella": "terreni/passerella.webp",
+    "sentiero-sabbia": "terreni/sentiero-sabbia.webp"
+  },
   "oggetti": {
+    "porta": [
+      "oggetti/porta-1.webp",
+      "oggetti/porta-2.webp"
+    ],
+    "porta-ferro": [
+      "oggetti/porta-ferro-1.webp"
+    ],
+    "porta-doppia": [
+      "oggetti/porta-doppia-1.webp"
+    ],
+    "porta-rotta": [
+      "oggetti/porta-rotta-1.webp"
+    ],
+    "saracinesca": [
+      "oggetti/saracinesca-1.webp"
+    ],
+    "cancello": [
+      "oggetti/cancello-1.webp"
+    ],
+    "cancello-ferro": [
+      "oggetti/cancello-ferro-1.webp"
+    ],
+    "arco": [
+      "oggetti/arco-1.webp"
+    ],
+    "tenda-porta": [
+      "oggetti/tenda-porta-1.webp"
+    ],
+    "porta-segreta": [
+      "oggetti/porta-segreta-1.webp"
+    ],
+    "porta-cella": [
+      "oggetti/porta-cella-1.webp"
+    ],
+    "finestra": [
+      "oggetti/finestra-1.webp",
+      "oggetti/finestra-2.webp"
+    ],
+    "finestra-sbarre": [
+      "oggetti/finestra-sbarre-1.webp"
+    ],
+    "feritoia": [
+      "oggetti/feritoia-1.webp"
+    ],
+    "vetrata": [
+      "oggetti/vetrata-1.webp"
+    ],
+    "finestra-rotta": [
+      "oggetti/finestra-rotta-1.webp"
+    ],
+    "botola": [
+      "oggetti/botola-1.webp",
+      "oggetti/botola-2.webp"
+    ],
+    "botola-ferro": [
+      "oggetti/botola-ferro-1.webp"
+    ],
+    "scappatoia": [
+      "oggetti/scappatoia-1.webp"
+    ],
+    "tombino": [
+      "oggetti/tombino-1.webp"
+    ],
+    "grata": [
+      "oggetti/grata-1.webp"
+    ],
+    "pietra-muretto": [
+      "oggetti/pietra-muretto-1.webp",
+      "oggetti/pietra-muretto-2.webp",
+      "oggetti/pietra-muretto-3.webp",
+      "oggetti/pietra-muretto-4.webp"
+    ],
+    "paletto": [
+      "oggetti/paletto-1.webp"
+    ],
+    "asse-staccionata": [
+      "oggetti/asse-staccionata-1.webp"
+    ],
+    "steccato": [
+      "oggetti/steccato-1.webp"
+    ],
+    "cespuglio-siepe": [
+      "oggetti/cespuglio-siepe-1.webp",
+      "oggetti/cespuglio-siepe-2.webp"
+    ],
+    "pietra-guado": [
+      "oggetti/pietra-guado-1.webp",
+      "oggetti/pietra-guado-2.webp"
+    ],
+    "tronco-palizzata": [
+      "oggetti/tronco-palizzata-1.webp"
+    ],
+    "macerie": [
+      "oggetti/macerie-1.webp",
+      "oggetti/macerie-2.webp",
+      "oggetti/macerie-3.webp",
+      "oggetti/macerie-4.webp"
+    ],
+    "rovina-muro": [
+      "oggetti/rovina-muro-1.webp",
+      "oggetti/rovina-muro-2.webp"
+    ],
+    "colonna": [
+      "oggetti/colonna-1.webp"
+    ],
+    "colonna-rotta": [
+      "oggetti/colonna-rotta-1.webp"
+    ],
+    "obelisco": [
+      "oggetti/obelisco-1.webp"
+    ],
+    "masso": [
+      "oggetti/masso-1.webp",
+      "oggetti/masso-2.webp",
+      "oggetti/masso-3.webp"
+    ],
+    "rocce": [
+      "oggetti/rocce-1.webp"
+    ],
+    "scala-pietra": [
+      "oggetti/scala-pietra-1.webp"
+    ],
+    "scala-legno": [
+      "oggetti/scala-legno-1.webp"
+    ],
+    "scala-chiocciola": [
+      "oggetti/scala-chiocciola-1.webp"
+    ],
+    "scala-pioli": [
+      "oggetti/scala-pioli-1.webp"
+    ],
+    "voragine": [
+      "oggetti/voragine-1.webp"
+    ],
+    "fossa": [
+      "oggetti/fossa-1.webp"
+    ],
+    "pozzo": [
+      "oggetti/pozzo-1.webp"
+    ],
+    "fontana": [
+      "oggetti/fontana-1.webp"
+    ],
+    "ponte-legno": [
+      "oggetti/ponte-legno-1.webp"
+    ],
+    "ponte-pietra": [
+      "oggetti/ponte-pietra-1.webp"
+    ],
+    "molo": [
+      "oggetti/molo-1.webp"
+    ],
+    "barca": [
+      "oggetti/barca-1.webp"
+    ],
+    "altare": [
+      "oggetti/altare-1.webp",
+      "oggetti/altare-2.webp"
+    ],
+    "statua": [
+      "oggetti/statua-1.webp",
+      "oggetti/statua-2.webp"
+    ],
+    "cerchio-pietre": [
+      "oggetti/cerchio-pietre-1.webp",
+      "oggetti/cerchio-pietre-2.webp"
+    ],
+    "bancarella": [
+      "oggetti/bancarella-1.webp",
+      "oggetti/bancarella-2.webp"
+    ],
+    "tenda": [
+      "oggetti/tenda-1.webp",
+      "oggetti/tenda-2.webp"
+    ],
+    "padiglione": [
+      "oggetti/padiglione-1.webp",
+      "oggetti/padiglione-2.webp"
+    ],
+    "sarcofago": [
+      "oggetti/sarcofago-1.webp",
+      "oggetti/sarcofago-2.webp"
+    ],
+    "loculi": [
+      "oggetti/loculi-1.webp"
+    ],
+    "tomba": [
+      "oggetti/tomba-1.webp"
+    ],
+    "fossa-aperta": [
+      "oggetti/fossa-aperta-1.webp"
+    ],
+    "mausoleo": [
+      "oggetti/mausoleo-1.webp"
+    ],
+    "lapide": [
+      "oggetti/lapide-1.webp",
+      "oggetti/lapide-2.webp",
+      "oggetti/lapide-3.webp"
+    ],
+    "bara": [
+      "oggetti/bara-1.webp",
+      "oggetti/bara-2.webp"
+    ],
+    "ossa": [
+      "oggetti/ossa-1.webp",
+      "oggetti/ossa-2.webp"
+    ],
+    "teschio": [
+      "oggetti/teschio-1.webp"
+    ],
+    "ossario": [
+      "oggetti/ossario-1.webp"
+    ],
+    "urna": [
+      "oggetti/urna-1.webp"
+    ],
+    "gabbia": [
+      "oggetti/gabbia-1.webp",
+      "oggetti/gabbia-2.webp"
+    ],
+    "candele": [
+      "oggetti/candele-1.webp",
+      "oggetti/candele-2.webp"
+    ],
+    "corona-funebre": [
+      "oggetti/corona-funebre-1.webp"
+    ],
+    "carro": [
+      "oggetti/carro-1.webp"
+    ],
+    "carretto": [
+      "oggetti/carretto-1.webp"
+    ],
+    "carro-fieno": [
+      "oggetti/carro-fieno-1.webp"
+    ],
+    "pagliaio": [
+      "oggetti/pagliaio-1.webp"
+    ],
+    "falo": [
+      "oggetti/falo-1.webp"
+    ],
+    "accampamento": [
+      "oggetti/accampamento-1.webp"
+    ],
+    "catasta-legna": [
+      "oggetti/catasta-legna-1.webp"
+    ],
+    "fieno": [
+      "oggetti/fieno-1.webp",
+      "oggetti/fieno-2.webp"
+    ],
+    "abbeveratoio": [
+      "oggetti/abbeveratoio-1.webp"
+    ],
+    "spaventapasseri": [
+      "oggetti/spaventapasseri-1.webp"
+    ],
+    "cartello": [
+      "oggetti/cartello-1.webp"
+    ],
+    "treppiede": [
+      "oggetti/treppiede-1.webp"
+    ],
+    "giaciglio": [
+      "oggetti/giaciglio-1.webp"
+    ],
+    "incudine": [
+      "oggetti/incudine-1.webp",
+      "oggetti/incudine-2.webp"
+    ],
+    "carriola": [
+      "oggetti/carriola-1.webp"
+    ],
+    "pozzo-secchio": [
+      "oggetti/pozzo-secchio-1.webp"
+    ],
+    "stendardo": [
+      "oggetti/stendardo-1.webp"
+    ],
+    "albero": [
+      "oggetti/albero-1.webp",
+      "oggetti/albero-2.webp",
+      "oggetti/albero-3.webp",
+      "oggetti/albero-4.webp",
+      "oggetti/albero-5.webp",
+      "oggetti/albero-6.webp"
+    ],
+    "albero-grande": [
+      "oggetti/albero-grande-1.webp",
+      "oggetti/albero-grande-2.webp"
+    ],
+    "albero-autunno": [
+      "oggetti/albero-autunno-1.webp",
+      "oggetti/albero-autunno-2.webp"
+    ],
+    "salice": [
+      "oggetti/salice-1.webp",
+      "oggetti/salice-2.webp"
+    ],
+    "pino": [
+      "oggetti/pino-1.webp",
+      "oggetti/pino-2.webp",
+      "oggetti/pino-3.webp"
+    ],
+    "albero-morto": [
+      "oggetti/albero-morto-1.webp",
+      "oggetti/albero-morto-2.webp"
+    ],
+    "palma": [
+      "oggetti/palma-1.webp"
+    ],
+    "tronco-caduto": [
+      "oggetti/tronco-caduto-1.webp",
+      "oggetti/tronco-caduto-2.webp"
+    ],
+    "ceppo": [
+      "oggetti/ceppo-1.webp",
+      "oggetti/ceppo-2.webp"
+    ],
+    "cespuglio": [
+      "oggetti/cespuglio-1.webp",
+      "oggetti/cespuglio-2.webp",
+      "oggetti/cespuglio-3.webp"
+    ],
+    "rovi": [
+      "oggetti/rovi-1.webp"
+    ],
+    "felci": [
+      "oggetti/felci-1.webp"
+    ],
+    "canneto": [
+      "oggetti/canneto-1.webp"
+    ],
+    "ninfee": [
+      "oggetti/ninfee-1.webp",
+      "oggetti/ninfee-2.webp"
+    ],
+    "fungo-gigante": [
+      "oggetti/fungo-gigante-1.webp"
+    ],
+    "cristalli": [
+      "oggetti/cristalli-1.webp"
+    ],
+    "stalagmite": [
+      "oggetti/stalagmite-1.webp"
+    ],
+    "radici": [
+      "oggetti/radici-1.webp"
+    ],
     "fiore": [
       "oggetti/fiore-1.webp",
       "oggetti/fiore-2.webp",
@@ -18,7 +400,483 @@
       "oggetti/fiore-14.webp",
       "oggetti/fiore-15.webp",
       "oggetti/fiore-16.webp"
+    ],
+    "ciuffo": [
+      "oggetti/ciuffo-1.webp",
+      "oggetti/ciuffo-2.webp",
+      "oggetti/ciuffo-3.webp",
+      "oggetti/ciuffo-4.webp"
+    ],
+    "sasso": [
+      "oggetti/sasso-1.webp",
+      "oggetti/sasso-2.webp",
+      "oggetti/sasso-3.webp",
+      "oggetti/sasso-4.webp"
+    ],
+    "foglie": [
+      "oggetti/foglie-1.webp",
+      "oggetti/foglie-2.webp"
+    ],
+    "rametti": [
+      "oggetti/rametti-1.webp"
+    ],
+    "pigne": [
+      "oggetti/pigne-1.webp"
+    ],
+    "fungo": [
+      "oggetti/fungo-1.webp",
+      "oggetti/fungo-2.webp",
+      "oggetti/fungo-3.webp"
+    ],
+    "muschio": [
+      "oggetti/muschio-1.webp"
+    ],
+    "sedia": [
+      "oggetti/sedia-1.webp",
+      "oggetti/sedia-2.webp",
+      "oggetti/sedia-3.webp"
+    ],
+    "sgabello": [
+      "oggetti/sgabello-1.webp",
+      "oggetti/sgabello-2.webp"
+    ],
+    "panca": [
+      "oggetti/panca-1.webp",
+      "oggetti/panca-2.webp"
+    ],
+    "tavolo": [
+      "oggetti/tavolo-1.webp",
+      "oggetti/tavolo-2.webp",
+      "oggetti/tavolo-3.webp",
+      "oggetti/tavolo-4.webp"
+    ],
+    "tavolino": [
+      "oggetti/tavolino-1.webp"
+    ],
+    "trono": [
+      "oggetti/trono-1.webp"
+    ],
+    "scrivania": [
+      "oggetti/scrivania-1.webp"
+    ],
+    "banco": [
+      "oggetti/banco-1.webp",
+      "oggetti/banco-2.webp"
+    ],
+    "leggio": [
+      "oggetti/leggio-1.webp"
+    ],
+    "letto": [
+      "oggetti/letto-1.webp",
+      "oggetti/letto-2.webp",
+      "oggetti/letto-3.webp",
+      "oggetti/letto-4.webp"
+    ],
+    "armadio": [
+      "oggetti/armadio-1.webp"
+    ],
+    "cassettiera": [
+      "oggetti/cassettiera-1.webp"
+    ],
+    "scaffale": [
+      "oggetti/scaffale-1.webp"
+    ],
+    "libreria": [
+      "oggetti/libreria-1.webp"
+    ],
+    "forziere": [
+      "oggetti/forziere-1.webp",
+      "oggetti/forziere-2.webp"
+    ],
+    "baule": [
+      "oggetti/baule-1.webp"
+    ],
+    "culla": [
+      "oggetti/culla-1.webp"
+    ],
+    "specchio": [
+      "oggetti/specchio-1.webp"
+    ],
+    "paravento": [
+      "oggetti/paravento-1.webp"
+    ],
+    "rastrelliera": [
+      "oggetti/rastrelliera-1.webp"
+    ],
+    "manichino": [
+      "oggetti/manichino-1.webp"
+    ],
+    "vasca": [
+      "oggetti/vasca-1.webp"
+    ],
+    "tappeto": [
+      "oggetti/tappeto-1.webp",
+      "oggetti/tappeto-2.webp",
+      "oggetti/tappeto-3.webp",
+      "oggetti/tappeto-4.webp",
+      "oggetti/tappeto-5.webp",
+      "oggetti/tappeto-6.webp",
+      "oggetti/tappeto-7.webp",
+      "oggetti/tappeto-8.webp"
+    ],
+    "cuscini": [
+      "oggetti/cuscini-1.webp"
+    ],
+    "coperta": [
+      "oggetti/coperta-1.webp"
+    ],
+    "telo": [
+      "oggetti/telo-1.webp"
+    ],
+    "arazzo": [
+      "oggetti/arazzo-1.webp"
+    ],
+    "stuoia": [
+      "oggetti/stuoia-1.webp"
+    ],
+    "pelliccia": [
+      "oggetti/pelliccia-1.webp"
+    ],
+    "bandiera": [
+      "oggetti/bandiera-1.webp"
+    ],
+    "amaca": [
+      "oggetti/amaca-1.webp"
+    ],
+    "pentola": [
+      "oggetti/pentola-1.webp"
+    ],
+    "calderone": [
+      "oggetti/calderone-1.webp",
+      "oggetti/calderone-2.webp"
+    ],
+    "padella": [
+      "oggetti/padella-1.webp"
+    ],
+    "piatti": [
+      "oggetti/piatti-1.webp"
+    ],
+    "boccali": [
+      "oggetti/boccali-1.webp"
+    ],
+    "brocca": [
+      "oggetti/brocca-1.webp"
+    ],
+    "pane": [
+      "oggetti/pane-1.webp"
+    ],
+    "formaggio": [
+      "oggetti/formaggio-1.webp"
+    ],
+    "cesto-mele": [
+      "oggetti/cesto-mele-1.webp"
+    ],
+    "cesto-pesce": [
+      "oggetti/cesto-pesce-1.webp"
+    ],
+    "prosciutto": [
+      "oggetti/prosciutto-1.webp"
+    ],
+    "tagliere": [
+      "oggetti/tagliere-1.webp"
+    ],
+    "zangola": [
+      "oggetti/zangola-1.webp"
+    ],
+    "vasetti": [
+      "oggetti/vasetti-1.webp"
+    ],
+    "forno": [
+      "oggetti/forno-1.webp"
+    ],
+    "vino": [
+      "oggetti/vino-1.webp"
+    ],
+    "lanterna": [
+      "oggetti/lanterna-1.webp"
+    ],
+    "candela": [
+      "oggetti/candela-1.webp"
+    ],
+    "candeliere": [
+      "oggetti/candeliere-1.webp"
+    ],
+    "lampadario": [
+      "oggetti/lampadario-1.webp"
+    ],
+    "torcia": [
+      "oggetti/torcia-1.webp"
+    ],
+    "braciere": [
+      "oggetti/braciere-1.webp",
+      "oggetti/braciere-2.webp"
+    ],
+    "lampada": [
+      "oggetti/lampada-1.webp"
+    ],
+    "fuoco": [
+      "oggetti/fuoco-1.webp"
+    ],
+    "lampione": [
+      "oggetti/lampione-1.webp"
+    ],
+    "cristallo": [
+      "oggetti/cristallo-1.webp"
+    ],
+    "forgia": [
+      "oggetti/forgia-1.webp"
+    ],
+    "mola": [
+      "oggetti/mola-1.webp"
+    ],
+    "attrezzi": [
+      "oggetti/attrezzi-1.webp"
+    ],
+    "secchio": [
+      "oggetti/secchio-1.webp",
+      "oggetti/secchio-2.webp"
+    ],
+    "cavalletto": [
+      "oggetti/cavalletto-1.webp"
+    ],
+    "telaio": [
+      "oggetti/telaio-1.webp"
+    ],
+    "arcolaio": [
+      "oggetti/arcolaio-1.webp"
+    ],
+    "tornio": [
+      "oggetti/tornio-1.webp"
+    ],
+    "vasi": [
+      "oggetti/vasi-1.webp"
+    ],
+    "sacco-carbone": [
+      "oggetti/sacco-carbone-1.webp"
+    ],
+    "lingotti": [
+      "oggetti/lingotti-1.webp"
+    ],
+    "armi": [
+      "oggetti/armi-1.webp"
+    ],
+    "scudi": [
+      "oggetti/scudi-1.webp"
+    ],
+    "botte-acqua": [
+      "oggetti/botte-acqua-1.webp"
+    ],
+    "libri": [
+      "oggetti/libri-1.webp",
+      "oggetti/libri-2.webp"
+    ],
+    "pergamene": [
+      "oggetti/pergamene-1.webp"
+    ],
+    "alambicco": [
+      "oggetti/alambicco-1.webp"
+    ],
+    "pozione": [
+      "oggetti/pozione-1.webp",
+      "oggetti/pozione-2.webp",
+      "oggetti/pozione-3.webp"
+    ],
+    "pozioni": [
+      "oggetti/pozioni-1.webp"
+    ],
+    "sfera": [
+      "oggetti/sfera-1.webp"
+    ],
+    "globo": [
+      "oggetti/globo-1.webp"
+    ],
+    "telescopio": [
+      "oggetti/telescopio-1.webp"
+    ],
+    "mappa": [
+      "oggetti/mappa-1.webp"
+    ],
+    "teschio-candela": [
+      "oggetti/teschio-candela-1.webp"
+    ],
+    "cerchio-runico": [
+      "oggetti/cerchio-runico-1.webp"
+    ],
+    "specchio-magico": [
+      "oggetti/specchio-magico-1.webp"
+    ],
+    "monete": [
+      "oggetti/monete-1.webp",
+      "oggetti/monete-2.webp",
+      "oggetti/monete-3.webp"
+    ],
+    "gemme": [
+      "oggetti/gemme-1.webp"
+    ],
+    "calici": [
+      "oggetti/calici-1.webp"
+    ],
+    "corona": [
+      "oggetti/corona-1.webp"
+    ],
+    "borsa": [
+      "oggetti/borsa-1.webp"
+    ],
+    "spada": [
+      "oggetti/spada-1.webp"
+    ],
+    "scudo": [
+      "oggetti/scudo-1.webp"
+    ],
+    "arco-arma": [
+      "oggetti/arco-arma-1.webp"
+    ],
+    "chiave": [
+      "oggetti/chiave-1.webp"
+    ],
+    "idolo": [
+      "oggetti/idolo-1.webp"
+    ],
+    "portagioie": [
+      "oggetti/portagioie-1.webp"
+    ],
+    "ascia": [
+      "oggetti/ascia-1.webp"
+    ],
+    "elmo": [
+      "oggetti/elmo-1.webp"
+    ],
+    "cassa": [
+      "oggetti/cassa-1.webp",
+      "oggetti/cassa-2.webp"
+    ],
+    "casse": [
+      "oggetti/casse-1.webp"
+    ],
+    "barile": [
+      "oggetti/barile-1.webp",
+      "oggetti/barile-2.webp"
+    ],
+    "barili": [
+      "oggetti/barili-1.webp"
+    ],
+    "sacco": [
+      "oggetti/sacco-1.webp"
+    ],
+    "sacchi": [
+      "oggetti/sacchi-1.webp"
+    ],
+    "cesto": [
+      "oggetti/cesto-1.webp",
+      "oggetti/cesto-2.webp"
+    ],
+    "anfora": [
+      "oggetti/anfora-1.webp"
+    ],
+    "anfore": [
+      "oggetti/anfore-1.webp"
+    ],
+    "corda": [
+      "oggetti/corda-1.webp"
+    ],
+    "bancale": [
+      "oggetti/bancale-1.webp"
+    ],
+    "rete": [
+      "oggetti/rete-1.webp"
+    ],
+    "bilancia": [
+      "oggetti/bilancia-1.webp"
+    ],
+    "catene": [
+      "oggetti/catene-1.webp"
+    ],
+    "trappola": [
+      "oggetti/trappola-1.webp",
+      "oggetti/trappola-2.webp",
+      "oggetti/trappola-3.webp"
+    ],
+    "ceppi": [
+      "oggetti/ceppi-1.webp"
+    ],
+    "paglia": [
+      "oggetti/paglia-1.webp"
+    ],
+    "ragnatela": [
+      "oggetti/ragnatela-1.webp",
+      "oggetti/ragnatela-2.webp"
+    ],
+    "leva": [
+      "oggetti/leva-1.webp"
+    ],
+    "pozza": [
+      "oggetti/pozza-1.webp"
+    ],
+    "fango-pozza": [
+      "oggetti/fango-pozza-1.webp"
+    ],
+    "melma": [
+      "oggetti/melma-1.webp"
+    ],
+    "sangue": [
+      "oggetti/sangue-1.webp",
+      "oggetti/sangue-2.webp",
+      "oggetti/sangue-3.webp"
+    ],
+    "bruciatura": [
+      "oggetti/bruciatura-1.webp",
+      "oggetti/bruciatura-2.webp"
+    ],
+    "crepe": [
+      "oggetti/crepe-1.webp",
+      "oggetti/crepe-2.webp"
+    ],
+    "muschio-macchia": [
+      "oggetti/muschio-macchia-1.webp"
+    ],
+    "impronte": [
+      "oggetti/impronte-1.webp",
+      "oggetti/impronte-2.webp"
+    ],
+    "foglie-macchia": [
+      "oggetti/foglie-macchia-1.webp"
+    ],
+    "sabbia-macchia": [
+      "oggetti/sabbia-macchia-1.webp"
+    ],
+    "neve-macchia": [
+      "oggetti/neve-macchia-1.webp"
+    ],
+    "acqua-macchia": [
+      "oggetti/acqua-macchia-1.webp"
+    ],
+    "olio": [
+      "oggetti/olio-1.webp"
+    ],
+    "vino-macchia": [
+      "oggetti/vino-macchia-1.webp"
     ]
   },
-  "materiali": {}
+  "materiali": {
+    "pietra": "materiali/pietra.webp",
+    "conci": "materiali/conci.webp",
+    "mattoni": "materiali/mattoni.webp",
+    "legno": "materiali/legno.webp",
+    "intonaco": "materiali/intonaco.webp",
+    "roccia": "materiali/roccia.webp",
+    "secco": "materiali/secco.webp",
+    "palizzata": "materiali/palizzata.webp",
+    "marmo": "materiali/marmo.webp",
+    "rovina": "materiali/rovina.webp",
+    "fango": "materiali/fango.webp",
+    "ghiaccio": "materiali/ghiaccio.webp"
+  },
+  "creature": {
+    "goblin": "creature/goblin.webp",
+    "orco": "creature/orco.webp",
+    "scheletro": "creature/scheletro.webp",
+    "zombi": "creature/zombi.webp",
+    "lupo": "creature/lupo.webp",
+    "lupo-crudele": "creature/lupo-crudele.webp"
+  }
 }
