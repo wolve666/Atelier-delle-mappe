@@ -18,25 +18,52 @@ export const LIVELLI = [
 // Terreni: id = codice salvato nella griglia (non cambia mai), ordine = chi sta sopra nel disegno.
 // netto = bordi dritti a caselle (costruito); gli altri hanno bordi naturali.
 export const TERRENI = [
-  { id: 0, chiave: 'vuoto',     nome: 'Vuoto',     ordine: 0 },
-  { id: 1, chiave: 'acqua',     nome: 'Acqua',     ordine: 1, difficile: true },
-  { id: 6, chiave: 'terra',     nome: 'Terra',     ordine: 2 },
-  { id: 3, chiave: 'sabbia',    nome: 'Sabbia',    ordine: 3 },
-  { id: 2, chiave: 'prato',     nome: 'Prato',     ordine: 4 },
-  { id: 4, chiave: 'pavimento', nome: 'Pavimento', ordine: 5, netto: true },
-  { id: 7, chiave: 'legno',     nome: 'Legno',     ordine: 6, netto: true },
-  { id: 5, chiave: 'roccia',    nome: 'Roccia',    ordine: 7, blocca: true },
+  { id: 0,  chiave: 'vuoto',          nome: 'Vuoto',          ordine: 0 },
+  // acqua e riva
+  { id: 9,  chiave: 'acqua-profonda', nome: 'Acqua profonda', ordine: 0.5, difficile: true },
+  { id: 1,  chiave: 'acqua',          nome: 'Acqua',          ordine: 1, difficile: true },
+  { id: 10, chiave: 'palude',         nome: 'Palude',         ordine: 1.2, difficile: true },
+  { id: 11, chiave: 'fango',          nome: 'Fango',          ordine: 1.4, difficile: true },
+  { id: 24, chiave: 'lava',           nome: 'Lava',           ordine: 1.6, difficile: true },
+  // terre
+  { id: 6,  chiave: 'terra',          nome: 'Terra',          ordine: 2 },
+  { id: 12, chiave: 'campo-arato',    nome: 'Campo arato',    ordine: 2.2 },
+  { id: 13, chiave: 'cenere',         nome: 'Cenere',         ordine: 2.4 },
+  { id: 23, chiave: 'grotta',         nome: 'Grotta',         ordine: 2.6 },
+  { id: 3,  chiave: 'sabbia',         nome: 'Sabbia',         ordine: 3 },
+  { id: 14, chiave: 'deserto',        nome: 'Deserto',        ordine: 3.2 },
+  { id: 15, chiave: 'ghiaia',         nome: 'Ghiaia',         ordine: 3.4 },
+  { id: 16, chiave: 'neve',           nome: 'Neve',           ordine: 3.6, difficile: true },
+  { id: 17, chiave: 'ghiaccio',       nome: 'Ghiaccio',       ordine: 3.7, difficile: true },
+  // erba
+  { id: 18, chiave: 'prato-secco',    nome: 'Prato secco',    ordine: 3.8 },
+  { id: 2,  chiave: 'prato',          nome: 'Prato',          ordine: 4 },
+  { id: 19, chiave: 'sottobosco',     nome: 'Sottobosco',     ordine: 4.2 },
+  // pavimentazioni
+  { id: 8,  chiave: 'ciottolato',     nome: 'Ciottolato',     ordine: 4.5 },
+  { id: 4,  chiave: 'pavimento',      nome: 'Pavimento',      ordine: 5, netto: true },
+  { id: 20, chiave: 'cotto',          nome: 'Cotto',          ordine: 5.1, netto: true },
+  { id: 21, chiave: 'marmo',          nome: 'Marmo',          ordine: 5.2, netto: true },
+  { id: 22, chiave: 'segrete',        nome: 'Segrete',        ordine: 5.3, netto: true },
+  { id: 7,  chiave: 'legno',          nome: 'Legno',          ordine: 6, netto: true },
+  { id: 5,  chiave: 'roccia',         nome: 'Roccia',         ordine: 7, blocca: true },
 ];
 export const terreno = id => TERRENI.find(t => t.id === id);
 
 // Materiali dei muri: il colore è quello di partenza, ogni tratto può averne un altro.
 export const MATERIALI = [
-  { id: 'pietra',   nome: 'Pietra',   colore: '#8d857b' },
-  { id: 'mattoni',  nome: 'Mattoni',  colore: '#9a5a3c' },
-  { id: 'legno',    nome: 'Legno',    colore: '#7a5230' },
-  { id: 'intonaco', nome: 'Intonaco', colore: '#cdbf9f' },
-  { id: 'roccia',   nome: 'Roccia',   colore: '#5a534c' },
-  { id: 'terra',    nome: 'Terra',    colore: '#6b5238' },
+  { id: 'pietra',    nome: 'Pietra',     colore: '#907e6a' },
+  { id: 'conci',     nome: 'Conci',      colore: '#958470' },
+  { id: 'mattoni',   nome: 'Mattoni',    colore: '#9e674b' },
+  { id: 'legno',     nome: 'Legno',      colore: '#88715b' },
+  { id: 'palizzata', nome: 'Palizzata',  colore: '#795a3c' },
+  { id: 'intonaco',  nome: 'Intonaco',   colore: '#dac8ae' },
+  { id: 'marmo',     nome: 'Marmo',      colore: '#cfd0d1' },
+  { id: 'secco',     nome: 'Pietra a secco', colore: '#756c64' },
+  { id: 'rovina',    nome: 'Rovina',     colore: '#716a49' },
+  { id: 'roccia',    nome: 'Roccia',     colore: '#6d6963' },
+  { id: 'terra',     nome: 'Terra',      colore: '#b28257', disegno: 'fango' },
+  { id: 'ghiaccio',  nome: 'Ghiaccio',   colore: '#75abc4' },
 ];
 
 // Aperture: stanno su un tratto di muro. vista = lascia passare lo sguardo, passa = lascia passare chi cammina (se aperta).
@@ -54,8 +81,12 @@ export const TRACCIATI = [
   { tipo: 'muretto',     nome: 'Muretto di pietre', larghezza: 0.5, blocca: true },
   { tipo: 'staccionata', nome: 'Staccionata',       larghezza: 0.25, blocca: true },
   { tipo: 'siepe',       nome: 'Siepe',             larghezza: 0.9, blocca: true, opaco: true },
-  { tipo: 'sentiero',    nome: 'Sentiero',          larghezza: 1.2 },
-  { tipo: 'ciottolato',  nome: 'Ciottolato',        larghezza: 1.5 },
+  { tipo: 'sentiero',    nome: 'Sentiero',          larghezza: 1.2, disegno: 'sentiero-terra' },
+  { tipo: 'ciottolato',  nome: 'Ciottolato',        larghezza: 1.5, disegno: 'sentiero-ciottoli' },
+  { tipo: 'ghiaia',      nome: 'Sentiero di ghiaia', larghezza: 1.2, disegno: 'sentiero-ghiaia' },
+  { tipo: 'lastre',      nome: 'Lastre di pietra',  larghezza: 1.5, disegno: 'sentiero-lastre' },
+  { tipo: 'sabbia',      nome: 'Sentiero di sabbia', larghezza: 1.2, disegno: 'sentiero-sabbia' },
+  { tipo: 'passerella',  nome: 'Passerella',        larghezza: 1.2, disegno: 'passerella', netto: true },
 ];
 
 // Oggetti: dimensione in caselle, blocca = ostacolo al movimento, opaco = ferma la vista e la luce,

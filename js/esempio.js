@@ -12,6 +12,7 @@ export function scenaEsempio() {
   for (let y = 8; y <= 14; y++) { set(6, y, 4); set(7, y, 4); }                 // ponte di pietra
   for (let y = 2; y < 7; y++) for (let x = 15; x < 19; x++) set(x, y, 4);        // sala in pietra
   for (let y = 2; y < 7; y++) for (let x = 19; x < 24; x++) set(x, y, 7);        // stanza in legno
+  for (let y = 7; y < 10; y++) for (let x = 13; x < 25; x++) if (R() < .9 || y === 7) set(x, y, 8); // piazzetta in ciottolato
 
   // Edificio: contorno chiuso in pietra, parete interna in legno
   const esterno = { id: uid(), punti: [[15, 2], [24, 2], [24, 7], [15, 7]], chiuso: true, spessore: .25, materiale: 'pietra', colore: '#8d857b', tratti: { 0: { materiale: 'mattoni', colore: '#9a5a3c' } } };
@@ -29,12 +30,14 @@ export function scenaEsempio() {
   s.tracciati.push(
     { id: uid(), tipo: 'sentiero', larghezza: 1.2, seme: 11, punti: [[3, 17.5], [5, 15.5], [6.5, 14.5], [7, 13], [7, 9], [9, 8.2], [13, 8], [17.5, 7.6]] },
     { id: uid(), tipo: 'muretto', larghezza: .5, seme: 12, punti: [[10, 9.2], [12, 8.8], [14, 8.9], [16, 9.3], [19, 9.6], [22, 9.4]] },
+    { id: uid(), tipo: 'ciottolato', larghezza: 1.5, seme: 14, punti: [[12.5, 1], [12.8, 3.5], [12.4, 6], [13.6, 8.2]] },
     { id: uid(), tipo: 'staccionata', larghezza: .25, seme: 13, punti: [[18, 13], [24, 13], [24, 17], [18, 17], [18, 14]] },
   );
   // Pittura: erba scura ai bordi, fango davanti alla porta
   s.pittura.push(
     { colore: '#2f5022', opacita: .35, raggio: 2.5, morbidezza: .95, gomma: false, punti: [[1, 16], [4, 15], [9, 16.5], [14, 16]] },
     { colore: '#6b4a2b', opacita: .5, raggio: 1, morbidezza: .9, gomma: false, punti: [[16.8, 8], [17.6, 8.3], [18.4, 8]] },
+    { trama: 'sentiero-terra', colore: '#6b4a2b', opacita: 1, raggio: 1, morbidezza: .8, gomma: false, punti: [[2, 2.5], [4, 3.5], [6, 4], [9, 4.2], [12, 5]] },
   );
 
   const og = (tipo, x, y, rot = 0, scala = 1) => s.oggetti.push({ id: uid(), tipo, x, y, rot, scala, var: Math.floor(R() * 1e6) });
