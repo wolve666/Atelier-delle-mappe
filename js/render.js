@@ -317,7 +317,15 @@ export function disegna(ctx, sc, vista, cache, stato) {
       ctx.beginPath(); ctx.arc(m.ruota.x * S, m.ruota.y * S, 9 * px, 0, 7); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(s.o.x * S, s.o.y * S - r); ctx.lineTo(m.ruota.x * S, m.ruota.y * S + 9 * px); ctx.strokeStyle = oro; ctx.stroke();
     }
-    if (s.tipo === 'pedina' && s.o.x != null) { const t = s.o.taglia || 1; ctx.beginPath(); ctx.roundRect(s.o.x * S + 2 * px, s.o.y * S + 2 * px, t * S - 4 * px, t * S - 4 * px, S * .16); ctx.stroke(); }
+    if (s.tipo === 'pedina' && s.o.x != null) {
+      const t = s.o.taglia || 1; ctx.beginPath(); ctx.roundRect(s.o.x * S + 2 * px, s.o.y * S + 2 * px, t * S - 4 * px, t * S - 4 * px, S * .16); ctx.stroke(); ctx.setLineDash([]);
+      // maniglia di rotazione: un pallino d'oro nella direzione in cui guarda, da trascinare tutto intorno (360°)
+      if (stato.ruota !== s.o) {
+        const c = { x: (s.o.x + t / 2) * S, y: (s.o.y + t / 2) * S }, m = manigliaPedina(s.o, vista), a = (s.o.dir || 0) * Math.PI / 180, e = t * S / 2;
+        ctx.strokeStyle = oro; ctx.lineWidth = 2 * px; ctx.beginPath(); ctx.moveTo(c.x + Math.sin(a) * e, c.y - Math.cos(a) * e); ctx.lineTo(m.x * S, m.y * S); ctx.stroke();
+        ctx.fillStyle = oro; ctx.strokeStyle = '#2a2320'; ctx.beginPath(); ctx.arc(m.x * S, m.y * S, 9 * px, 0, 7); ctx.fill(); ctx.stroke();
+      }
+    }
     if (s.tipo === 'muro' && s.muro) {
       ctx.setLineDash([]); ctx.strokeStyle = 'rgba(224,180,90,.55)'; ctx.lineWidth = 2 * px;
       ctx.beginPath(); s.muro.punti.forEach((v, i) => i ? ctx.lineTo(v[0] * S, v[1] * S) : ctx.moveTo(v[0] * S, v[1] * S)); if (s.muro.chiuso) ctx.closePath(); ctx.stroke();
@@ -350,6 +358,11 @@ export function disegna(ctx, sc, vista, cache, stato) {
   }
 }
 
+// Maniglia di rotazione della pedina selezionata (in caselle): fuori dal riquadro, verso p.dir.
+export function manigliaPedina(p, vista) {
+  const t = p.taglia || 1, R = t / 2 + 28 / vista.z / CELLA, a = (p.dir || 0) * Math.PI / 180;
+  return { x: p.x + t / 2 + Math.sin(a) * R, y: p.y + t / 2 - Math.cos(a) * R };
+}
 // Posizione delle maniglie dell'oggetto selezionato, in caselle.
 export function maniglie(o, vista) {
   const r = raggioOggetto(o) / CELLA, gap = 18 / vista.z / CELLA;
