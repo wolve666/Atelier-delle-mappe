@@ -1,7 +1,7 @@
 # Atelier delle Mappe
 
 Editor di mappe di gioco per il **Grimorio del Master**. Funziona nel browser, da telefono e da PC,
-senza installazione. Le scene si salvano sul dispositivo (localStorage) e si esportano come file.
+senza installazione, oppure installato come app. Le scene si salvano sul dispositivo (localStorage) e si esportano come file.
 
 ## Strumenti
 - **Muovi**: trascina per spostarti, due dita o rotella per lo zoom, tocca una porta per aprirla.
@@ -24,6 +24,19 @@ senza installazione. Le scene si salvano sul dispositivo (localStorage) e si esp
 - `js/render.js` e `js/strati.js` — disegno su canvas (terreni, pittura, tracciati, muri, oggetti, luci, pedine)
 - `js/esempio.js` — la scena d'esempio
 - `ponte/` — formato Scena e messaggi, condivisi con Grimorio e Pergamena del giocatore (vedi `ponte/README.md`).
+
+## Installare e aggiornare
+- **Installare**: Menu → App → *Installa l’app* (Chrome, Edge, Android). Su iPhone e iPad: Condividi → *Aggiungi alla schermata Home*.
+  L’app installata si apre a tutto schermo e funziona anche senza rete.
+- **Versione**: in alto accanto al nome e in Menu → App. Viene da `version.json`.
+- **Aggiornamenti leggeri**: `file.json` elenca ogni file con la sua impronta. L’app controlla `version.json` all’avvio
+  (e ogni mezz’ora); se c’è una versione nuova mostra *Aggiornamento disponibile* con quanti file e quanti KB scaricare,
+  e riscarica solo i file cambiati (vedi `sw.js` e `js/aggiornamenti.js`).
+- Ritratti (`img/creature`) e oggetti (`img/oggetti`) non si scaricano all’avvio: arrivano la prima volta che servono e poi restano.
+- **Non serve fare niente a mano**: a ogni modifica su `main` GitHub rilancia `strumenti/versione.py`
+  (`.github/workflows/versione.yml`), che aggiorna `file.json` e alza l’ultimo numero della versione.
+  Per un salto più grande si scrive a mano in `version.json`, per esempio `{"version": "1.3.0", "novita": "Livelli e muri CAD"}`:
+  le novità compaiono nell’avviso di aggiornamento. Nei rami non serve ricalcolare `file.json`.
 
 ## Pubblicazione
 GitHub Pages dal ramo `main`, cartella principale: https://wolve666.github.io/Atelier-delle-mappe/

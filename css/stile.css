@@ -168,9 +168,9 @@ dialog {
 dialog::backdrop { background: #0009; backdrop-filter: blur(2px); }
 dialog h2 { font: 700 20px Almendra, Georgia, serif; color: var(--oro); margin: 16px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--carta-bordo); }
 dialog label { display: block; color: var(--muto); font-size: 14px; flex: 1; }
-dialog button { padding: 7px 13px; border-radius: 10px; border: 1px solid var(--carta-bordo); background: var(--campo); color: var(--inchiostro); }
-dialog button.on, dialog button.primario { background: linear-gradient(#a8771e, var(--oro)); border-color: #6b4a0e; color: #fff8e6; font-weight: 700; }
-[data-tema="notte"] dialog button.on, [data-tema="notte"] dialog button.primario { background: linear-gradient(#f0c66a, #c9973a); color: #2a2320; }
+dialog button, #aggiornamento button { padding: 7px 13px; border-radius: 10px; border: 1px solid var(--carta-bordo); background: var(--campo); color: var(--inchiostro); }
+dialog button.on, dialog button.primario, #aggiornamento button.primario { background: linear-gradient(#a8771e, var(--oro)); border-color: #6b4a0e; color: #fff8e6; font-weight: 700; }
+[data-tema="notte"] dialog button.on, [data-tema="notte"] dialog button.primario, [data-tema="notte"] #aggiornamento button.primario { background: linear-gradient(#f0c66a, #c9973a); color: #2a2320; }
 input { font: inherit; color: var(--inchiostro); background: var(--campo); border: 1px solid var(--carta-bordo); border-radius: 8px; padding: 7px 9px; width: 100%; }
 .riga { display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end; margin: 8px 0; }
 .riga.fine { justify-content: flex-end; }
@@ -206,3 +206,14 @@ input { font: inherit; color: var(--inchiostro); background: var(--campo); borde
   header .divisore, #b-centra { display: none; }
 }
 #opzioni .mini, .mini { width: 17px; height: 17px; vertical-align: -3px; margin-right: 2px; }
+
+/* ---------- Versione e aggiornamenti ---------- */
+button.versione { all: unset; cursor: pointer; letter-spacing: 1px; text-transform: none; margin-left: 4px; }
+button.versione:focus-visible { outline: 2px solid var(--oro-vivo); }
+[data-versione].nuova::after { content: " · nuova"; color: var(--oro-vivo); font-weight: 700; }
+.versione-menu { align-self: center; color: var(--muto); }
+.versione-menu b { color: var(--inchiostro); }
+#aggiornamento { position: absolute; right: 14px; top: 14px; width: min(360px, calc(100% - 28px)); border-radius: var(--raggio); padding: 12px 14px 4px; z-index: 5; }
+#aggiornamento strong { font: 700 18px Almendra, Georgia, serif; color: var(--oro); }
+#aggiornamento p { margin: 6px 0; font-size: 14px; }
+#aggiornamento button:disabled { opacity: .55; }

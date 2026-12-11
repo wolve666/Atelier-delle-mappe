@@ -2,7 +2,8 @@
 import { LIVELLI, creaScena, valida, daGrimorio, ridimensiona, uid } from '../ponte/scena.js';
 import { apriCanale } from '../ponte/canale.js';
 import { A, N, sporco, segna, el, bottone, sep, etichetta } from './app.js';
-import { CELLA, disegna, disegnaTerreno, caricaRisorse } from './render.js';
+import { CELLA, disegna, disegnaTerreno, caricaRisorse, quandoArrivano } from './render.js';
+import { avviaAggiornamenti } from './aggiornamenti.js';
 import { disegnaPittura, disegnaTracciati, disegnaMuri, svuotaMotivi } from './strati.js';
 import { STRUMENTI } from './strumenti.js';
 import { scenaEsempio } from './esempio.js';
@@ -277,6 +278,8 @@ new ResizeObserver(() => ridimensionaTela()).observe(tela);
 $('titolo').textContent = A.sc.nome;
 scegliStrumento('mano');
 aggiornaStoria(); ridimensionaTela(); centra(); salva(); aggiornaPiani();
+// Ritratti e oggetti arrivano quando servono: appena un'immagine è pronta si ridisegna.
+quandoArrivano(() => { segna('tracciati', 'muri'); ridisegna(); });
 caricaRisorse().then(ok => { if (ok) { svuotaMotivi(); segna(); ridisegna(); } return preparaCassetto(); });
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+avviaAggiornamenti();
 window.__atelier = { get scena() { return A.sc; }, vista, opz, stato, scegliStrumento, rinfresca() { segna(); ridisegna(); } };
