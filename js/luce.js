@@ -144,7 +144,7 @@ export function calcola(sc) {
   for (const p of sc.pedine) {
     if (p.x == null) continue;
     const u = ultimaPos.get(p.id);
-    if (u && (u.x !== p.x || u.y !== p.y)) p.dir = Math.round(Math.atan2(p.y - u.y, p.x - u.x) * 180 / Math.PI);
+    if (u && (u.x !== p.x || u.y !== p.y)) p.dir = (Math.round(Math.atan2(p.y - u.y, p.x - u.x) * 180 / Math.PI) + 450) % 360; // 0 = in alto, senso orario
     ultimaPos.set(p.id, { x: p.x, y: p.y });
   }
   const chiave = chiaveDi(sc);
@@ -174,7 +174,7 @@ export function calcola(sc) {
   gv.fillStyle = '#000'; gv.fillRect(0, 0, W, H); gv.fillStyle = '#fff';
   for (const p of sc.pedine) {
     if (p.x == null || p.tipo !== 'giocatore') continue;
-    const c = centroPedina(p), poli = campoVisivo(c, segs, { dir: p.dir || 0, cono: p.cono || 360 });
+    const c = centroPedina(p), poli = campoVisivo(c, segs, { dir: (p.dir || 0) - 90, cono: p.cono || 360 });
     campi.push({ pedina: p, punti: poli });
     percorso(gv, poli); gv.fill();
     if (p.scurovisione > 0) {

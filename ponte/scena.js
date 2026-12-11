@@ -125,7 +125,7 @@ export function creaScena(w = 20, h = 15, nome = 'Nuova scena') {
     muri: [],          // { id, punti: [[x,y]…], chiuso, spessore, materiale, colore, tratti: { indice: { materiale, colore } } }
     aperture: [],      // { id, muro, seg, t, larghezza, tipo, aperta, verso }
     oggetti: [],       // { id, tipo, x, y, rot, scala, var }
-    pedine: [],        // { id, rif: { app, id }, nome, tipo, x, y, taglia, luce, scurovisione, cono, dir }
+    pedine: [],        // { id, rif: { app, id }, nome, tipo, x, y, taglia, luce, scurovisione, cono (gradi), dir (gradi, 0 = in alto, senso orario) }
     ambiente: 'giorno', // vedi AMBIENTI
     zone: [],          // { id, tipo, punti: [[x,y]…] } poligoni che cambiano la luce (vedi ZONE)
     nebbia: { attiva: false, esplorato: '' }, // esplorato = caselle già viste dai giocatori (4×4 per casella, base64)

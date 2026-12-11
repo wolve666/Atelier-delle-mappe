@@ -84,7 +84,7 @@ export const luci = {
         SCUROVISIONE.forEach(([v, n]) => add(bottone(n, (d.scurovisione || 0) === v, () => N.modifica(() => { d.scurovisione = v; }))));
         add(sep(), etichetta('Sguardo'));
         CONI.forEach(([v, n]) => add(bottone(n, (d.cono || 360) === v, () => N.modifica(() => { d.cono = v; }))));
-        if ((d.cono || 360) < 360) add(bottone('⟲', false, () => N.modifica(() => { d.dir = ((d.dir || 0) - 45) % 360; }), 'Gira a sinistra'), bottone('⟳', false, () => N.modifica(() => { d.dir = ((d.dir || 0) + 45) % 360; }), 'Gira a destra'));
+        if ((d.cono || 360) < 360) add(bottone('⟲', false, () => N.modifica(() => { d.dir = ((d.dir || 0) + 315) % 360; }), 'Gira a sinistra'), bottone('⟳', false, () => N.modifica(() => { d.dir = ((d.dir || 0) + 45) % 360; }), 'Gira a destra'));
       }
       return;
     }
