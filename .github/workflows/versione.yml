@@ -1,0 +1,33 @@
+name: Versione e elenco dei file
+
+# A ogni modifica su main ricalcola file.json (impronta di ogni file dell'app).
+# Se qualcosa è cambiato e la versione non è stata alzata a mano, alza l'ultimo numero.
+# Così l'app installata vede "Aggiornamento disponibile" e scarica solo i file cambiati.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'file.json']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: versione
+  cancel-in-progress: false
+
+jobs:
+  versione:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Ricalcola file.json
+        run: python3 strumenti/versione.py
+      - name: Salva se cambiato
+        run: |
+          if git diff --quiet -- file.json version.json; then echo "niente da salvare"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add file.json version.json
+          git commit -m "Versione $(python3 -c "import json;print(json.load(open('version.json'))['version'])")"
+          git push

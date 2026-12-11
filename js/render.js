@@ -15,17 +15,47 @@ export function rng(seme) {
 const texture = {};
 const FONDO = '#3a342e';
 // Immagini disegnate (img/risorse.json): se ci sono, sostituiscono i disegni procedurali.
+// Terreni e materiali (pochi e piccoli) si caricano all'avvio; oggetti e creature (centinaia di file)
+// solo quando servono: la prima volta che il disegno li chiede, poi restano in memoria e nella cache dell'app.
+const pigri = (elenco, alias = {}) => {
+  const pronti = {}, inCorso = new Set();
+  return new Proxy(pronti, {
+    get(t, k) {
+      if (typeof k !== 'string') return undefined;
+      if (k in pronti) return pronti[k];
+      const v = elenco[k] ? k : alias[k] && elenco[alias[k]] ? alias[k] : null;
+      if (!v) return undefined;
+      if (v !== k) return this.get(t, v);
+      if (!inCorso.has(k)) {
+        inCorso.add(k);
+        Promise.all([].concat(elenco[k]).map(caricaImg)).then(l => {
+          l = l.filter(Boolean); if (!l.length) return;
+          pronti[k] = Array.isArray(elenco[k]) ? l : l[0]; quandoArriva();
+        });
+      }
+      return undefined;
+    },
+    has: (t, k) => k in elenco || k in alias,
+  });
+};
+let timerArrivo = 0;
+// Quando arriva un'immagine ritardata: ridisegna (una volta sola per gruppo di arrivi).
+let ridisegnaDopo = () => {};
+export const quandoArrivano = f => { ridisegnaDopo = f; };
+function quandoArriva() { clearTimeout(timerArrivo); timerArrivo = setTimeout(() => ridisegnaDopo(), 60); }
 export const immagini = { terreni: {}, trame: {}, oggetti: {}, materiali: {}, creature: {} };
 // Oggetti del catalogo che usano il disegno di un altro
 const ALIAS_OGGETTI = { scala: 'scala-legno' };
 const caricaImg = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 export async function caricaRisorse(base = 'img/') {
   let elenco; try { elenco = await (await fetch(base + 'risorse.json', { cache: 'no-cache' })).json(); } catch (e) { return false; }
+  const conBase = o => Object.fromEntries(Object.entries(o || {}).map(([k, f]) => [k, Array.isArray(f) ? f.map(x => base + x) : base + f]));
+  // oggetti: sempre come elenco di varianti
+  const ogg = conBase(elenco.oggetti); for (const k in ogg) ogg[k] = [].concat(ogg[k]);
+  immagini.oggetti = pigri(ogg, ALIAS_OGGETTI);
+  immagini.creature = pigri(conBase(elenco.creature));
   await Promise.all(Object.entries(elenco.terreni || {}).map(async ([k, f]) => { const i = await caricaImg(base + f); if (!i) return; immagini.trame[k] = i; const t = TERRENI.find(x => x.chiave === k); if (t && t.id) immagini.terreni[t.id] = i; }));
   await Promise.all(Object.entries(elenco.materiali || {}).map(async ([k, f]) => { const i = await caricaImg(base + f); if (i) immagini.materiali[k] = i; }));
-  await Promise.all(Object.entries(elenco.creature || {}).map(async ([k, f]) => { const i = await caricaImg(base + f); if (i) immagini.creature[k] = i; }));
-  await Promise.all(Object.entries(elenco.oggetti || {}).map(async ([k, fs]) => { const l = (await Promise.all([].concat(fs).map(f => caricaImg(base + f)))).filter(Boolean); if (l.length) immagini.oggetti[k] = l; }));
-  for (const [k, v] of Object.entries(ALIAS_OGGETTI)) if (!immagini.oggetti[k] && immagini.oggetti[v]) immagini.oggetti[k] = immagini.oggetti[v];
   for (const k in texture) delete texture[k];
   return true;
 }

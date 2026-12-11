@@ -19,7 +19,7 @@
 <header class="cuoio">
   <button id="b-menu" class="icona" aria-label="Scene e menu" title="Scene e menu"><i data-icona="menu"></i></button>
   <img class="stemma" src="img/icona-48.png" alt="">
-  <div class="intestazione"><small>Atelier delle Mappe</small><h1 id="titolo">Atelier delle Mappe</h1></div>
+  <div class="intestazione"><small>Atelier delle Mappe <button class="versione" data-versione title="Versione: tocca per cercare aggiornamenti"></button></small><h1 id="titolo">Atelier delle Mappe</h1></div>
   <button id="b-centra" class="icona" aria-label="Centra la mappa" title="Centra la mappa"><i data-icona="centra"></i></button>
   <button id="b-livelli" class="icona" aria-label="Livelli" title="Livelli"><i data-icona="livelli"></i></button>
   <span class="divisore"></span>
@@ -58,6 +58,12 @@
   <canvas id="tela"></canvas>
   <section id="opzioni" class="carta" aria-label="Opzioni dello strumento"></section>
   <div id="avviso" class="carta" hidden></div>
+  <div id="aggiornamento" class="carta" role="status" hidden>
+    <strong id="agg-titolo"></strong>
+    <p id="agg-novita" hidden></p>
+    <p id="agg-testo" class="nota"></p>
+    <div class="riga fine"><button type="button" id="agg-no">Più tardi</button><button type="button" id="agg-si" class="primario">Aggiorna</button></div>
+  </div>
 </main>
 </div>
 
@@ -98,6 +104,14 @@
     </div>
     <input type="file" id="m-file" accept=".json,application/json" hidden>
     <p class="nota" id="m-nota"></p>
+    <h2>App</h2>
+    <div class="riga">
+      <span class="versione-menu">Versione <b data-versione></b></span>
+      <button type="button" id="m-controlla">Cerca aggiornamenti</button>
+      <button type="button" id="m-installa" class="primario" hidden>Installa l’app</button>
+    </div>
+    <p class="nota" id="m-versione-nota"></p>
+    <p class="nota" id="m-installa-nota"></p>
     <div class="riga fine"><button value="chiudi" class="primario">Chiudi</button></div>
   </form>
 </dialog>
