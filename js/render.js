@@ -10,49 +10,22 @@ export function rng(seme) {
   return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
-// ---------- Texture procedurali ----------
-export const COLORI = {
-  1: { base: '#2f6f8f', alt: '#3b84a6', bordo: '#a9dbe8' },
-  2: { base: '#5b7f3a', alt: '#6c9445', bordo: '#3e5a26' },
-  3: { base: '#cdb27c', alt: '#dcc48f', bordo: '#a68a55' },
-  4: { base: '#8c8478', alt: '#9a9285', bordo: '#5e574e' },
-  5: { base: '#4d4742', alt: '#5e5750', bordo: '#1e1b19' },
-  6: { base: '#5e4a35', alt: '#6e573e', bordo: '#3f2f20' },
-  7: { base: '#7a5230', alt: '#8a5f38', bordo: '#3a2414' },
-};
+// Niente texture disegnate a codice: ogni terreno usa la sua illustrazione (img/terreni).
+// Se un'immagine manca si vede solo un fondo neutro, finché non la si aggiunge.
 const texture = {};
-function creaTexture(ctx, id) {
-  const c = document.createElement('canvas'); c.width = c.height = CELLA * 2;
-  const g = c.getContext('2d'), R = rng(id * 97 + 13), col = COLORI[id], N = CELLA * 2;
-  g.fillStyle = col.base; g.fillRect(0, 0, N, N);
-  for (let i = 0; i < 900; i++) { g.fillStyle = R() < .5 ? col.alt : col.base; g.globalAlpha = .25 + R() * .35; const s = 1 + R() * 3; g.fillRect(R() * N, R() * N, s, s); }
-  g.globalAlpha = 1;
-  if (id === 1) { g.strokeStyle = 'rgba(200,235,250,.35)'; g.lineWidth = 2; for (let i = 0; i < 9; i++) { const x = R() * N, y = R() * N; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 8, y - 5, x + 16, y); g.quadraticCurveTo(x + 24, y + 5, x + 32, y); g.stroke(); } }
-  if (id === 2) { g.strokeStyle = 'rgba(40,70,25,.55)'; g.lineWidth = 1.5; for (let i = 0; i < 70; i++) { const x = R() * N, y = R() * N; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 2 + R() * 4, y - 4 - R() * 5); g.stroke(); } }
-  if (id === 3) { g.fillStyle = 'rgba(120,95,50,.35)'; for (let i = 0; i < 160; i++) g.fillRect(R() * N, R() * N, 1.5, 1.5); }
-  if (id === 4) { g.strokeStyle = 'rgba(40,36,32,.55)'; g.lineWidth = 2; const s = CELLA / 2; for (let y = 0; y <= N; y += s) { g.beginPath(); g.moveTo(0, y); g.lineTo(N, y); g.stroke(); const off = (y / s) % 2 ? s / 2 : 0; for (let x = off; x <= N; x += s) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + s); g.stroke(); } } }
-  if (id === 6) { g.fillStyle = 'rgba(40,28,18,.35)'; for (let i = 0; i < 40; i++) { g.beginPath(); g.ellipse(R() * N, R() * N, 2 + R() * 4, 1.5 + R() * 3, R() * 3, 0, 7); g.fill(); } }
-  if (id === 7) {
-    const s = CELLA / 4; // assi larghe un quarto di casella, giunti sfalsati
-    for (let y = 0; y < N; y += s) {
-      const tono = R(); g.fillStyle = `rgba(${tono < .5 ? '60,35,15' : '150,100,55'},${.12 + R() * .15})`; g.fillRect(0, y, N, s);
-      g.strokeStyle = 'rgba(35,20,8,.75)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, y); g.lineTo(N, y); g.stroke();
-      const off = R() * CELLA; for (let x = off % CELLA; x < N; x += CELLA * (1 + Math.floor(R() * 2))) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + s); g.stroke(); }
-      g.strokeStyle = 'rgba(40,22,10,.18)'; g.lineWidth = 1; for (let k = 0; k < 3; k++) { const yy = y + 3 + R() * (s - 6); g.beginPath(); g.moveTo(0, yy); g.bezierCurveTo(N / 3, yy + R() * 3 - 1.5, 2 * N / 3, yy - R() * 3 + 1.5, N, yy); g.stroke(); }
-    }
-  }
-  if (id === 5) { g.strokeStyle = 'rgba(20,18,16,.6)'; g.lineWidth = 1.5; for (let i = 0; i < 14; i++) { let x = R() * N, y = R() * N; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 4; k++) { x += -10 + R() * 20; y += -10 + R() * 20; g.lineTo(x, y); } g.stroke(); } }
-  return ctx.createPattern(c, 'repeat');
-}
+const FONDO = '#3a342e';
 // Immagini disegnate (img/risorse.json): se ci sono, sostituiscono i disegni procedurali.
-export const immagini = { terreni: {}, oggetti: {}, materiali: {}, creature: {} };
+export const immagini = { terreni: {}, trame: {}, oggetti: {}, materiali: {}, creature: {} };
+// Oggetti del catalogo che usano il disegno di un altro
+const ALIAS_OGGETTI = { scala: 'scala-legno' };
 const caricaImg = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
 export async function caricaRisorse(base = 'img/') {
   let elenco; try { elenco = await (await fetch(base + 'risorse.json', { cache: 'no-cache' })).json(); } catch (e) { return false; }
-    await Promise.all(Object.entries(elenco.terreni || {}).map(async ([k, f]) => { const i = await caricaImg(base + f); const t = TERRENI.find(x => x.chiave === k); if (i && t && t.id) immagini.terreni[t.id] = i; }));
+  await Promise.all(Object.entries(elenco.terreni || {}).map(async ([k, f]) => { const i = await caricaImg(base + f); if (!i) return; immagini.trame[k] = i; const t = TERRENI.find(x => x.chiave === k); if (t && t.id) immagini.terreni[t.id] = i; }));
   await Promise.all(Object.entries(elenco.materiali || {}).map(async ([k, f]) => { const i = await caricaImg(base + f); if (i) immagini.materiali[k] = i; }));
   await Promise.all(Object.entries(elenco.creature || {}).map(async ([k, f]) => { const i = await caricaImg(base + f); if (i) immagini.creature[k] = i; }));
   await Promise.all(Object.entries(elenco.oggetti || {}).map(async ([k, fs]) => { const l = (await Promise.all([].concat(fs).map(f => caricaImg(base + f)))).filter(Boolean); if (l.length) immagini.oggetti[k] = l; }));
+  for (const [k, v] of Object.entries(ALIAS_OGGETTI)) if (!immagini.oggetti[k] && immagini.oggetti[v]) immagini.oggetti[k] = immagini.oggetti[v];
   for (const k in texture) delete texture[k];
   return true;
 }
@@ -60,11 +33,17 @@ const CELLE_TEXTURE = 4; // un'immagine di terreno copre 4×4 caselle
 export function motivoTerreno(ctx, id) {
   if (texture[id]) return texture[id];
   const img = immagini.terreni[id];
-  if (!img) return texture[id] = creaTexture(ctx, id);
-  const p = ctx.createPattern(img, 'repeat'), k = CELLA * CELLE_TEXTURE / img.width;
-  p.setTransform(new DOMMatrix().scale(k, k));
-  return texture[id] = p;
+  if (!img) return FONDO; // non in cache: l'immagine può arrivare dopo
+  return texture[id] = motivoTrama(ctx, img);
 }
+// Motivo ripetuto di un'illustrazione: 1 immagine = 4×4 caselle. m = trasformazione in più (spostamento, rotazione).
+export function motivoTrama(ctx, img, m = new DOMMatrix()) {
+  const p = ctx.createPattern(img, 'repeat'), k = CELLA * CELLE_TEXTURE / img.width;
+  p.setTransform(m.scale(k, k));
+  return p;
+}
+// Miniatura di un terreno per i bottoni
+export const miniaturaTerreno = chiave => `img/terreni/${chiave}.webp`;
 
 // ---------- Terreno: maschere sfumate ----------
 // Ogni strato k copre le caselle con terreno >= k: gli strati bassi stanno sotto quelli alti.
@@ -93,7 +72,7 @@ function maschera(sc, k) {
   if (NETTI.has(k)) {
     piena.getContext('2d').drawImage(m, -PAD * P, -PAD * P);
     const gb = bordo.getContext('2d'); gb.drawImage(piena, 0, 0); gb.globalCompositeOperation = 'destination-out'; gb.drawImage(piena, 2, 2); gb.drawImage(piena, -2, -2); gb.drawImage(piena, 2, -2); gb.drawImage(piena, -2, 2);
-    return { piena, bordo };
+    return { piena, bordo: sfuma(bordo, piena) };
   }
   const s = document.createElement('canvas'); s.width = W; s.height = H;
   const gs = s.getContext('2d'); gs.filter = `blur(${P * .42}px)`; gs.drawImage(m, 0, 0);
@@ -104,7 +83,14 @@ function maschera(sc, k) {
     if (a > 128) { ip.data[q] = ip.data[q + 1] = ip.data[q + 2] = ip.data[q + 3] = 255; if (a < 175) ib.data[q + 3] = 255; }
   }
   piena.getContext('2d').putImageData(ip, 0, 0); bordo.getContext('2d').putImageData(ib, 0, 0);
-  return { piena, bordo };
+  return { piena, bordo: sfuma(bordo, piena) };
+}
+// sfoca il bordo verso l'interno, così resta un'ombra morbida e non un contorno
+function sfuma(bordo, piena) {
+  const c = document.createElement('canvas'); c.width = bordo.width; c.height = bordo.height;
+  const g = c.getContext('2d'); g.filter = `blur(${P * .12}px)`; g.drawImage(bordo, 0, 0); g.filter = 'none';
+  g.globalCompositeOperation = 'destination-in'; g.drawImage(piena, 0, 0);
+  return c;
 }
 function riempi(dest, maschera, riempimento, dx = 0, dy = 0) {
   const c = document.createElement('canvas'); c.width = dest.canvas.width; c.height = dest.canvas.height;
@@ -120,10 +106,11 @@ export function disegnaTerreno(sc) {
   g.fillStyle = '#15121b'; g.fillRect(0, 0, c.width, c.height);
   for (const { id: k } of [...TERRENI].sort((a, b) => a.ordine - b.ordine)) {
     if (!k || !sc.terreno.some(t => NETTI.has(k) ? t === k : rango(t) >= rango(k))) continue;
-    const { piena, bordo } = maschera(sc, k), col = COLORI[k];
-    if (k === 5) riempi(g, piena, 'rgba(0,0,0,.5)', 5, 7);
+    const { piena, bordo } = maschera(sc, k), acqua = terreno(k)?.chiave?.startsWith('acqua');
+    if (terreno(k)?.blocca) riempi(g, piena, 'rgba(0,0,0,.5)', 5, 7); // la roccia getta ombra
     riempi(g, piena, motivoTerreno(g, k));
-    riempi(g, bordo, k === 1 ? 'rgba(169,219,232,.55)' : k === 5 ? col.bordo : col.bordo + '99');
+    // bordo appena accennato, sfumato: un velo d'ombra (o di riflesso sull'acqua), non una linea
+    riempi(g, bordo, acqua ? 'rgba(220,240,245,.22)' : 'rgba(20,14,8,.28)');
   }
   return c;
 }
@@ -136,7 +123,7 @@ let SO = 1; // scala delle ombre: shadowBlur non segue lo zoom
 export const raggioOggetto = o => (DIM[o.tipo]?.dim || 1) * (o.scala || 1) * CELLA / 2;
 
 function disegnaOggetto(g, o) {
-  const R = rng(o.var || 1), r = raggioOggetto(o);
+  const r = raggioOggetto(o);
   const disegni = immagini.oggetti[o.tipo];
   if (disegni) {
     const img = disegni[(o.var || 0) % disegni.length];
@@ -146,96 +133,10 @@ function disegnaOggetto(g, o) {
     g.rotate((o.rot || 0) * Math.PI / 180); g.drawImage(img, -r, -r, 2 * r, 2 * r); g.restore();
     return;
   }
-  g.save(); g.translate(o.x * CELLA, o.y * CELLA); g.rotate((o.rot || 0) * Math.PI / 180);
-  g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 8 * SO; g.shadowOffsetX = 3 * SO; g.shadowOffsetY = 4 * SO;
-  switch (o.tipo) {
-    case 'albero': {
-      const tinte = ['#2f5a24', '#3a6b2b', '#284d20'], base = tinte[Math.floor(R() * 3)];
-      g.fillStyle = base; g.beginPath();
-      for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, rr = r * (.55 + R() * .2); g.moveTo(Math.cos(a) * rr * .55 + r * .4, Math.sin(a) * rr * .55); g.arc(Math.cos(a) * rr * .55, Math.sin(a) * rr * .55, r * .42, 0, Math.PI * 2); }
-      g.fill(); g.shadowColor = 'transparent';
-      g.fillStyle = 'rgba(140,190,90,.35)'; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(-r * .25 + R() * r * .3, -r * .25 + R() * r * .3, r * (.12 + R() * .1), 0, 7); g.fill(); }
-      break; }
-    case 'cespuglio': {
-      g.fillStyle = R() < .5 ? '#4b7a33' : '#557f2f'; g.beginPath();
-      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; g.moveTo(Math.cos(a) * r * .45 + r * .4, Math.sin(a) * r * .45); g.arc(Math.cos(a) * r * .45, Math.sin(a) * r * .45, r * .42, 0, 7); }
-      g.fill(); break; }
-    case 'masso': case 'macerie': {
-      const pezzi = o.tipo === 'macerie' ? 5 : 1;
-      for (let p = 0; p < pezzi; p++) {
-        const cx = pezzi > 1 ? (R() - .5) * r : 0, cy = pezzi > 1 ? (R() - .5) * r : 0, rr = pezzi > 1 ? r * (.25 + R() * .2) : r * .9, lati = 6 + Math.floor(R() * 3);
-        g.fillStyle = pezzi > 1 ? '#7d756b' : '#6f6a63'; g.beginPath();
-        for (let i = 0; i < lati; i++) { const a = i / lati * Math.PI * 2, d = rr * (.75 + R() * .25); i ? g.lineTo(cx + Math.cos(a) * d, cy + Math.sin(a) * d) : g.moveTo(cx + Math.cos(a) * d, cy + Math.sin(a) * d); }
-        g.closePath(); g.fill(); g.shadowColor = 'transparent'; g.strokeStyle = '#3c3833'; g.lineWidth = 2; g.stroke();
-      }
-      break; }
-    case 'cassa': {
-      g.fillStyle = '#8a5a2b'; g.fillRect(-r, -r, 2 * r, 2 * r); g.shadowColor = 'transparent';
-      g.strokeStyle = '#4e3115'; g.lineWidth = 3; g.strokeRect(-r, -r, 2 * r, 2 * r);
-      g.beginPath(); g.moveTo(-r, -r); g.lineTo(r, r); g.moveTo(r, -r); g.lineTo(-r, r); g.stroke(); break; }
-    case 'barile': {
-      g.fillStyle = '#7a4d26'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.shadowColor = 'transparent';
-      g.strokeStyle = '#3a2410'; g.lineWidth = 3; g.stroke(); g.beginPath(); g.arc(0, 0, r * .6, 0, 7); g.stroke(); break; }
-    case 'colonna': {
-      g.fillStyle = '#b9b2a6'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.shadowColor = 'transparent';
-      g.strokeStyle = '#6e685e'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#d2ccc1'; g.beginPath(); g.arc(-r * .2, -r * .2, r * .45, 0, 7); g.fill(); break; }
-    case 'fiore': {
-      g.shadowColor = 'transparent'; const tinte = ['#e8d44d', '#e86a8a', '#f2f0ea', '#9a7ae0', '#e8873a', '#d94040'], c = tinte[Math.floor(R() * tinte.length)];
-      g.fillStyle = '#3f6b2a'; g.beginPath(); g.arc(0, 0, r * .9, 0, 7); g.fill();
-      for (let i = 0; i < 4; i++) { const a = R() * 7, d = R() * r * .6; g.fillStyle = c; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(Math.cos(a) * d + Math.cos(k * 1.26) * r * .14, Math.sin(a) * d + Math.sin(k * 1.26) * r * .14, r * .12, 0, 7); g.fill(); } g.fillStyle = '#f5d040'; g.beginPath(); g.arc(Math.cos(a) * d, Math.sin(a) * d, r * .07, 0, 7); g.fill(); }
-      break; }
-    case 'ciuffo': {
-      g.shadowColor = 'transparent'; g.strokeStyle = R() < .5 ? '#4e7a30' : '#6b8f3a'; g.lineWidth = 1.6; g.lineCap = 'round';
-      for (let i = 0; i < 14; i++) { const a = R() * 7, l = r * (.6 + R() * .5); g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(Math.cos(a) * l * .5 + 2, Math.sin(a) * l * .5, Math.cos(a) * l, Math.sin(a) * l); g.stroke(); }
-      break; }
-    case 'sasso': {
-      g.fillStyle = '#7d766d'; g.beginPath(); g.ellipse(0, 0, r * .8, r * .6, R() * 3, 0, 7); g.fill(); g.shadowColor = 'transparent';
-      g.strokeStyle = '#3c3833'; g.lineWidth = 1.2; g.stroke(); g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.arc(-r * .2, -r * .15, r * .25, 0, 7); g.fill();
-      break; }
-    case 'tappeto': {
-      const W = r, H = r * .68, tinte = ['#7a2f2a', '#2f4f6a', '#5a3d6b'], c = tinte[Math.floor(R() * 3)];
-      g.shadowColor = 'transparent'; g.fillStyle = c; g.fillRect(-W, -H, 2 * W, 2 * H);
-      g.strokeStyle = '#c9a35a'; g.lineWidth = 4; g.strokeRect(-W + 7, -H + 7, 2 * W - 14, 2 * H - 14);
-      g.lineWidth = 1.5; g.strokeRect(-W + 14, -H + 14, 2 * W - 28, 2 * H - 28);
-      g.beginPath(); g.ellipse(0, 0, W * .35, H * .45, 0, 0, 7); g.stroke();
-      g.strokeStyle = '#d9c9a0'; g.lineWidth = 1; for (let x = -W + 3; x < W; x += 4) { g.beginPath(); g.moveTo(x, -H); g.lineTo(x, -H - 5); g.moveTo(x, H); g.lineTo(x, H + 5); g.stroke(); }
-      const sf = g.createRadialGradient(0, 0, 0, 0, 0, W); sf.addColorStop(0, 'rgba(255,255,255,.08)'); sf.addColorStop(1, 'rgba(0,0,0,.25)'); g.fillStyle = sf; g.fillRect(-W, -H, 2 * W, 2 * H);
-      break; }
-    case 'panca': {
-      g.fillStyle = '#8a5a30'; g.fillRect(-r, -r * .2, 2 * r, r * .4); g.shadowColor = 'transparent';
-      g.strokeStyle = '#4a2c12'; g.lineWidth = 2; g.strokeRect(-r, -r * .2, 2 * r, r * .4); g.beginPath(); g.moveTo(-r, 0); g.lineTo(r, 0); g.stroke(); break; }
-    case 'letto': {
-      const W = r * .62, H = r;
-      g.fillStyle = '#6b4424'; g.fillRect(-W, -H, 2 * W, 2 * H); g.shadowColor = 'transparent';
-      g.fillStyle = '#e8dcc0'; g.fillRect(-W + 4, -H + 4, 2 * W - 8, 2 * H - 8);
-      g.fillStyle = '#f4ecd8'; g.fillRect(-W + 8, -H + 8, 2 * W - 16, H * .35);
-      const tinte = ['#8c2f2f', '#2f5a7a', '#4f6b2f'], c = tinte[Math.floor(R() * 3)]; g.fillStyle = c; g.fillRect(-W + 4, -H * .35, 2 * W - 8, H * 1.35 - 4);
-      g.fillStyle = 'rgba(255,255,255,.15)'; g.fillRect(-W + 4, -H * .35, 2 * W - 8, 5); g.strokeStyle = '#3a2410'; g.lineWidth = 2; g.strokeRect(-W, -H, 2 * W, 2 * H); break; }
-    case 'lanterna': case 'candela': case 'torcia': {
-      g.fillStyle = '#2a2622'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.shadowColor = 'transparent';
-      const f = g.createRadialGradient(0, 0, 0, 0, 0, r * .8); f.addColorStop(0, '#fff6c8'); f.addColorStop(1, '#f0a040'); g.fillStyle = f; g.beginPath(); g.arc(0, 0, r * .7, 0, 7); g.fill(); break; }
-    case 'braciere': case 'falo': {
-      g.fillStyle = '#3a3532'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.shadowColor = 'transparent';
-      g.strokeStyle = '#1c1917'; g.lineWidth = 3; g.stroke();
-      const f = g.createRadialGradient(0, 0, 0, 0, 0, r * .8); f.addColorStop(0, '#ffe9a0'); f.addColorStop(.45, '#ff8a2a'); f.addColorStop(1, '#7a1e0e'); g.fillStyle = f; g.beginPath(); g.arc(0, 0, r * .78, 0, 7); g.fill();
-      g.fillStyle = 'rgba(30,20,15,.6)'; for (let i = 0; i < 7; i++) { g.beginPath(); g.arc((R() - .5) * r, (R() - .5) * r, r * .12, 0, 7); g.fill(); } break; }
-    case 'scala': {
-      const W = r * .6, H = r; g.fillStyle = '#6e4a2a'; g.fillRect(-W, -H, 2 * W, 2 * H); g.shadowColor = 'transparent';
-      for (let i = 0; i < 7; i++) { const y = -H + i * 2 * H / 7; g.fillStyle = mescolaGrigio(.12 + i * .1); g.fillRect(-W, y, 2 * W, 2 * H / 7); g.strokeStyle = 'rgba(30,18,8,.8)'; g.lineWidth = 2; g.strokeRect(-W, y, 2 * W, 2 * H / 7); }
-      g.strokeStyle = '#3a2410'; g.lineWidth = 3; g.strokeRect(-W, -H, 2 * W, 2 * H); break; }
-    case 'botola': {
-      g.fillStyle = '#7a5230'; g.fillRect(-r, -r, 2 * r, 2 * r); g.shadowColor = 'transparent';
-      g.strokeStyle = 'rgba(40,22,10,.8)'; g.lineWidth = 2; for (let x = -r + r / 2; x < r; x += r / 2) { g.beginPath(); g.moveTo(x, -r); g.lineTo(x, r); g.stroke(); }
-      g.strokeStyle = '#2a2622'; g.lineWidth = 4; g.strokeRect(-r, -r, 2 * r, 2 * r); g.lineWidth = 3; g.beginPath(); g.arc(r * .45, 0, r * .18, 0, 7); g.stroke(); break; }
-    case 'tavolo': {
-      g.fillStyle = '#9a6a3a'; g.fillRect(-r, -r * .6, 2 * r, 1.2 * r); g.shadowColor = 'transparent';
-      g.strokeStyle = '#5a3a1a'; g.lineWidth = 3; g.strokeRect(-r, -r * .6, 2 * r, 1.2 * r);
-      g.strokeStyle = 'rgba(60,35,15,.5)'; g.lineWidth = 1.5; for (let y = -r * .6 + 8; y < r * .6; y += 8) { g.beginPath(); g.moveTo(-r, y); g.lineTo(r, y); g.stroke(); } break; }
-  }
-  g.restore();
+  // senza illustrazione: solo un segnaposto tratteggiato, per poterlo vedere e spostare
+  g.save(); g.translate(o.x * CELLA, o.y * CELLA); g.setLineDash([4, 4]); g.strokeStyle = 'rgba(240,230,210,.45)'; g.lineWidth = 1.5;
+  g.beginPath(); g.arc(0, 0, r * .8, 0, 7); g.stroke(); g.restore();
 }
-
-const mescolaGrigio = k => `rgba(0,0,0,${k})`; // gradini sempre più in ombra verso il basso
 
 // ---------- Scena completa ----------
 const visibile = (sc, l) => sc.livelli?.[l]?.visibile !== false;

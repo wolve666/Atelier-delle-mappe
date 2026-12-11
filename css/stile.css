@@ -152,7 +152,7 @@ main {
 [data-tema="notte"] #opzioni button.on { background: linear-gradient(#f0c66a, #c9973a); color: #2a2320; }
 #opzioni .sep { width: 1px; align-self: stretch; background: var(--carta-bordo); flex: none; margin: 2px 4px; }
 #opzioni .etichetta { color: var(--muto); font: italic 600 15px "Cormorant Garamond", Georgia, serif; flex: none; }
-.camp { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 4px; border: 1px solid #0006; }
+.camp { display: inline-block; width: 18px; height: 18px; border-radius: 4px; vertical-align: -2px; margin-right: 4px; border: 1px solid #0006; }
 .colori { display: inline-flex; gap: 4px; align-items: center; flex: none; }
 .colori .colore { width: 28px; height: 28px; padding: 0 !important; border-radius: 50% !important; border: 2px solid #0005 !important; flex: none; }
 .colori .colore.on { border-color: var(--oro) !important; box-shadow: 0 0 0 2px var(--oro); }

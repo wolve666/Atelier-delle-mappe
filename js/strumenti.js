@@ -1,15 +1,19 @@
 // Atelier · strumenti dell'officina. Ogni strumento riceve il punto in caselle e il gesto in corso.
 import { TERRENI, OGGETTI, MATERIALI, APERTURE, TRACCIATI, uid } from '../ponte/scena.js';
 import { A, N, segna, dentro, passoAggancio, lungo, arrot, bottone, sep, etichetta, sceltaColore } from './app.js';
-import { CELLA, COLORI, raggioOggetto, maniglie, manigliaPedina, colorePedina } from './render.js';
+import { CELLA, miniaturaTerreno, raggioOggetto, maniglie, manigliaPedina, colorePedina } from './render.js';
 import { tracciaPittura, disegnaTracciato } from './strati.js';
 import { dist, suSegmento, segmenti, muroVicino, verticeVicino, posaApertura, riposiziona, centriAperture, aggancia, semplifica } from './geometria.js';
 
 const sc = () => A.sc, opz = A.opz, stato = A.stato;
 const infoOgg = t => OGGETTI.find(o => o.tipo === t);
 const infoAp = t => APERTURE.find(a => a.tipo === t) || APERTURE[0];
-const camp = id => `<i class="camp" style="background:${id ? COLORI[id].base : '#15121b'}"></i>`;
+const camp = id => { const t = TERRENI.find(x => x.id === id); return `<i class="camp" style="background:${id ? `#3a342e url(${miniaturaTerreno(t.chiave)}) center/300%` : '#15121b'}"></i>`; };
+const campTrama = k => `<i class="camp" style="background:#3a342e url(${miniaturaTerreno(k)}) center/300%"></i>`;
 const TAVOLOZZA_MURI = ['#8d857b', '#5a534c', '#cdbf9f', '#9a5a3c', '#7a5230', '#4a5a6a', '#6b7a4a', '#2e2a28'];
+// Rivestimenti dell'aerografo: sentieri prima, poi tutti i terreni illustrati
+const TRAME = [['sentiero-terra', 'Sentiero di terra'], ['sentiero-ciottoli', 'Ciottoli'], ['sentiero-ghiaia', 'Ghiaia'], ['sentiero-lastre', 'Lastre'], ['sentiero-sabbia', 'Sabbia battuta'], ['passerella', 'Assi'],
+  ...TERRENI.filter(t => t.id).map(t => [t.chiave, t.nome])];
 const TAVOLOZZA_PITTURA = ['#4f7a2e', '#2f5022', '#8aa84a', '#6b4a2b', '#4a3420', '#b89a6a', '#6e6a64', '#1e1a18', '#7a1a14', '#e8e2d0'];
 
 // ---------- Aperture: trovarle e aprirle ----------
@@ -67,6 +71,7 @@ const pittura = {
   nome: 'Pittura', livello: 'pittura',
   inizio(p, g) {
     g.tratto = { colore: opz.colore, opacita: opz.opacita, raggio: opz.raggio, morbidezza: opz.morbidezza, gomma: opz.gomma, punti: [[arrot(p.x), arrot(p.y)]] };
+    if (!opz.gomma && opz.modoPittura === 'trama') g.tratto.trama = opz.trama;
     sc().pittura.push(g.tratto);
     const c = N.cache.pittura; if (c) tracciaPittura(c.getContext('2d'), g.tratto);
   },
@@ -78,17 +83,19 @@ const pittura = {
   },
   cursore(p) { stato.cursore = { cerchio: true, x: p.x, y: p.y, r: opz.raggio }; },
   opzioni(add, scegli) {
-    add(bottone('Colore', !opz.gomma, scegli('gomma', false)), bottone('Gomma', opz.gomma, scegli('gomma', true)), sep());
-    if (!opz.gomma) add(sceltaColore(opz.colore, TAVOLOZZA_PITTURA, c => { opz.colore = c; N.opzioni(); }), sep());
+    const modo = m => () => { opz.gomma = m === 'gomma'; if (m !== 'gomma') { opz.modoPittura = m; opz.opacita = m === 'trama' ? 1 : .35; } N.opzioni(); };
+    add(bottone('Rivestimento', !opz.gomma && opz.modoPittura === 'trama', modo('trama')), bottone('Velatura di colore', !opz.gomma && opz.modoPittura !== 'trama', modo('colore')), bottone('Gomma', opz.gomma, modo('gomma')), sep());
+    if (!opz.gomma && opz.modoPittura === 'trama') { TRAME.forEach(([k, n]) => add(bottone(campTrama(k) + n, opz.trama === k, scegli('trama', k)))); add(sep()); }
+    else if (!opz.gomma) add(sceltaColore(opz.colore, TAVOLOZZA_PITTURA, c => { opz.colore = c; N.opzioni(); }), sep());
     add(etichetta('Misura')); [[.5, 'S'], [1, 'M'], [2, 'L'], [3.5, 'XL']].forEach(([v, n]) => add(bottone(n, opz.raggio === v, scegli('raggio', v))));
-    add(sep(), etichetta('Intensità')); [[.15, 'Leggera'], [.35, 'Media'], [.7, 'Forte']].forEach(([v, n]) => add(bottone(n, opz.opacita === v, scegli('opacita', v))));
+    add(sep(), etichetta('Intensità')); [[.15, 'Leggera'], [.35, 'Media'], [.7, 'Forte'], [1, 'Piena']].forEach(([v, n]) => add(bottone(n, opz.opacita === v, scegli('opacita', v))));
     add(sep(), etichetta('Bordo')); [[.95, 'Sfumato'], [.6, 'Medio'], [.15, 'Netto']].forEach(([v, n]) => add(bottone(n, opz.morbidezza === v, scegli('morbidezza', v))));
   },
 };
 
 // ---------- Tracciati ----------
 const infoTr = t => TRACCIATI.find(x => x.tipo === t);
-function nuovoTracciato(punti) { return { id: uid(), tipo: opz.tracciato, larghezza: infoTr(opz.tracciato).larghezza, seme: Math.floor(Math.random() * 1e6), punti }; }
+function nuovoTracciato(punti) { return { id: uid(), tipo: opz.tracciato, larghezza: +(infoTr(opz.tracciato).larghezza * (opz.largTr || 1)).toFixed(2), seme: Math.floor(Math.random() * 1e6), punti }; }
 function chiudiTracciatoPunti() {
   const c = stato.cad; stato.cad = null;
   if (c && c.punti.length > 1) N.modifica(() => { sc().tracciati.push(nuovoTracciato(c.punti.map(v => [arrot(v.x), arrot(v.y)]))); segna('tracciati'); });
@@ -120,7 +127,8 @@ const tracciati = {
   esci() { stato.cad = null; stato.tracciatoInCorso = null; },
   tasti: { Enter: chiudiTracciatoPunti, Escape: () => { stato.cad = null; N.opzioni(); } },
   opzioni(add, scegli) {
-    TRACCIATI.forEach(t => add(bottone(t.nome, opz.tracciato === t.tipo, scegli('tracciato', t.tipo))));
+    TRACCIATI.forEach(t => add(bottone((t.disegno ? campTrama(t.disegno) : '') + t.nome, opz.tracciato === t.tipo, scegli('tracciato', t.tipo))));
+    add(sep(), etichetta('Larghezza')); [[.6, 'Stretto'], [1, 'Normale'], [1.6, 'Largo'], [2.5, 'Strada']].forEach(([v, n]) => add(bottone(n, (opz.largTr || 1) === v, scegli('largTr', v))));
     add(sep(), bottone('Col dito', opz.modoTracciato === 'dito', scegli('modoTracciato', 'dito')), bottone('A punti', opz.modoTracciato === 'punti', scegli('modoTracciato', 'punti')), bottone('Cancella', opz.modoTracciato === 'cancella', scegli('modoTracciato', 'cancella')));
     if (opz.modoTracciato === 'punti') {
       add(sep());

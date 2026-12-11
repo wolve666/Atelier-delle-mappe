@@ -28,9 +28,9 @@ Vive dentro l'Atelier: le altre app lo caricano da `https://wolve666.github.io/A
 ```
 
 - `livelli`: suolo, pittura, tracciati, strutture, oggetti, pedine. `giocatori` dice se il livello andrà nella vista di gioco.
-- `terreno`: un codice per casella, riga per riga (`y * w + x`). 0 vuoto, 1 acqua, 2 prato, 3 sabbia, 4 pavimento, 5 roccia, 6 terra, 7 legno.
+- `terreno`: un codice per casella, riga per riga (`y * w + x`). 0 vuoto, 1 acqua, 2 prato, 3 sabbia, 4 pavimento, 5 roccia, 6 terra, 7 legno, 8 ciottolato, 9 acqua profonda, 10 palude, 11 fango, 12 campo arato, 13 cenere, 14 deserto, 15 ghiaia, 16 neve, 17 ghiaccio, 18 prato secco, 19 sottobosco, 20 cotto, 21 marmo, 22 segrete, 23 grotta, 24 lava (elenco completo in `TERRENI`).
 - `pittura`: pennellate dell'aerografo (colore sfumato sopra il terreno).
-- `tracciati`: linee con un disegno lungo il percorso (muretto, staccionata, siepe, sentiero, ciottolato).
+- `tracciati`: linee con un disegno lungo il percorso (muretto, staccionata, siepe, sentiero, ciottolato, ghiaia, lastre, sabbia, passerella).
 - `muri`: polilinee libere in caselle (anche decimali), come in un CAD. `tratti` cambia materiale o colore di un singolo tratto (indice del segmento).
 - `aperture`: porte, finestre, archi, cancelli e passaggi segreti, appoggiati al segmento `seg` del muro alla frazione `t`.
 - `ostacoli`: caselle bloccate per intero, come `S.map.ob` del Grimorio.

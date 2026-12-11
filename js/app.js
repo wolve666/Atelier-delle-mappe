@@ -9,9 +9,9 @@ export const A = {
     // suolo
     terreno: 2, pennello: 1, modoSuolo: 'dipingi',
     // pittura
-    colore: '#4f7a2e', raggio: 1, opacita: 0.35, morbidezza: 0.8, gomma: false,
+    colore: '#4f7a2e', raggio: 1, opacita: 1, morbidezza: 0.8, gomma: false, modoPittura: 'trama', trama: 'sentiero-terra',
     // tracciati
-    tracciato: 'muretto', modoTracciato: 'dito',
+    tracciato: 'muretto', modoTracciato: 'dito', largTr: 1,
     // strutture
     modoStrutture: 'muro', materiale: 'pietra', coloreMuro: '#8d857b', spessore: 0.25,
     aggancio: 'griglia', angoli: true, apertura: 'porta', disegnoAp: null, magnete: true, soloTratto: false,
