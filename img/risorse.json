@@ -1562,5 +1562,983 @@
     "mago-divinatore": "creature/mago-divinatore.webp",
     "mago-invocatore": "creature/mago-invocatore.webp",
     "mago-illusionista": "creature/mago-illusionista.webp"
+  },
+  "info": {
+    "terreni": {},
+    "materiali": {},
+    "oggetti": {
+      "porta": {
+        "famiglia": "strutture",
+        "dim": 1,
+        "apertura": "porta"
+      },
+      "porta-ferro": {
+        "famiglia": "strutture",
+        "dim": 1,
+        "apertura": "porta"
+      },
+      "porta-doppia": {
+        "famiglia": "strutture",
+        "dim": 1,
+        "apertura": "doppia"
+      },
+      "porta-rotta": {
+        "famiglia": "strutture",
+        "dim": 1,
+        "apertura": "porta"
+      },
+      "saracinesca": {
+        "famiglia": "strutture",
+        "dim": 1,
+        "apertura": "cancello"
+      },
+      "cancello": {
+        "famiglia": "strutture",
+        "dim": 1,
+        "apertura": "cancello"
+      },
+      "cancello-ferro": {
+        "famiglia": "strutture",
+        "dim": 1,
+        "apertura": "cancello"
+      },
+      "arco": {
+        "famiglia": "strutture",
+        "dim": 1,
+        "apertura": "arco"
+      },
+      "tenda-porta": {
+        "famiglia": "strutture",
+        "dim": 1,
+        "apertura": "porta"
+      },
+      "porta-segreta": {
+        "famiglia": "strutture",
+        "dim": 1,
+        "apertura": "segreta"
+      },
+      "porta-cella": {
+        "famiglia": "strutture",
+        "dim": 1,
+        "apertura": "porta"
+      },
+      "finestra": {
+        "famiglia": "strutture",
+        "dim": 1,
+        "apertura": "finestra"
+      },
+      "finestra-sbarre": {
+        "famiglia": "strutture",
+        "dim": 1,
+        "apertura": "finestra"
+      },
+      "feritoia": {
+        "famiglia": "strutture",
+        "dim": 1,
+        "apertura": "finestra"
+      },
+      "vetrata": {
+        "famiglia": "strutture",
+        "dim": 1,
+        "apertura": "finestra"
+      },
+      "finestra-rotta": {
+        "famiglia": "strutture",
+        "dim": 1,
+        "apertura": "finestra"
+      },
+      "botola": {
+        "famiglia": "strutture",
+        "dim": 1
+      },
+      "botola-ferro": {
+        "famiglia": "strutture",
+        "dim": 1
+      },
+      "scappatoia": {
+        "famiglia": "strutture",
+        "dim": 1
+      },
+      "tombino": {
+        "famiglia": "strutture",
+        "dim": 1
+      },
+      "grata": {
+        "famiglia": "strutture",
+        "dim": 1
+      },
+      "pietra-muretto": {
+        "famiglia": "strutture",
+        "dim": 0.5
+      },
+      "paletto": {
+        "famiglia": "strutture",
+        "dim": 0.5
+      },
+      "asse-staccionata": {
+        "famiglia": "strutture",
+        "dim": 0.5
+      },
+      "steccato": {
+        "famiglia": "strutture",
+        "dim": 0.5
+      },
+      "cespuglio-siepe": {
+        "famiglia": "strutture",
+        "dim": 0.5
+      },
+      "pietra-guado": {
+        "famiglia": "strutture",
+        "dim": 0.5
+      },
+      "tronco-palizzata": {
+        "famiglia": "strutture",
+        "dim": 0.5
+      },
+      "macerie": {
+        "famiglia": "natura",
+        "dim": 1.2
+      },
+      "rovina-muro": {
+        "famiglia": "natura",
+        "dim": 1.2
+      },
+      "colonna": {
+        "famiglia": "natura",
+        "dim": 1.2
+      },
+      "colonna-rotta": {
+        "famiglia": "natura",
+        "dim": 1.2
+      },
+      "obelisco": {
+        "famiglia": "natura",
+        "dim": 1.2
+      },
+      "masso": {
+        "famiglia": "natura",
+        "dim": 1.2
+      },
+      "rocce": {
+        "famiglia": "natura",
+        "dim": 1.2
+      },
+      "scala-pietra": {
+        "famiglia": "strutture",
+        "dim": 2
+      },
+      "scala-legno": {
+        "famiglia": "strutture",
+        "dim": 2
+      },
+      "scala-chiocciola": {
+        "famiglia": "strutture",
+        "dim": 2
+      },
+      "scala-pioli": {
+        "famiglia": "strutture",
+        "dim": 2
+      },
+      "voragine": {
+        "famiglia": "strutture",
+        "dim": 2
+      },
+      "fossa": {
+        "famiglia": "strutture",
+        "dim": 2
+      },
+      "pozzo": {
+        "famiglia": "strutture",
+        "dim": 2.2
+      },
+      "fontana": {
+        "famiglia": "strutture",
+        "dim": 2.2
+      },
+      "ponte-legno": {
+        "famiglia": "strutture",
+        "dim": 2.2
+      },
+      "ponte-pietra": {
+        "famiglia": "strutture",
+        "dim": 2.2
+      },
+      "molo": {
+        "famiglia": "strutture",
+        "dim": 2.2
+      },
+      "barca": {
+        "famiglia": "strutture",
+        "dim": 2.2
+      },
+      "altare": {
+        "famiglia": "luoghi",
+        "dim": 2
+      },
+      "statua": {
+        "famiglia": "luoghi",
+        "dim": 2
+      },
+      "cerchio-pietre": {
+        "famiglia": "luoghi",
+        "dim": 2
+      },
+      "bancarella": {
+        "famiglia": "luoghi",
+        "dim": 2
+      },
+      "tenda": {
+        "famiglia": "luoghi",
+        "dim": 2
+      },
+      "padiglione": {
+        "famiglia": "luoghi",
+        "dim": 2
+      },
+      "sarcofago": {
+        "famiglia": "luoghi",
+        "dim": 2
+      },
+      "loculi": {
+        "famiglia": "luoghi",
+        "dim": 2
+      },
+      "tomba": {
+        "famiglia": "luoghi",
+        "dim": 2
+      },
+      "fossa-aperta": {
+        "famiglia": "luoghi",
+        "dim": 2
+      },
+      "mausoleo": {
+        "famiglia": "luoghi",
+        "dim": 2
+      },
+      "lapide": {
+        "famiglia": "luoghi",
+        "dim": 1
+      },
+      "bara": {
+        "famiglia": "luoghi",
+        "dim": 1
+      },
+      "ossa": {
+        "famiglia": "luoghi",
+        "dim": 1
+      },
+      "teschio": {
+        "famiglia": "luoghi",
+        "dim": 1
+      },
+      "ossario": {
+        "famiglia": "luoghi",
+        "dim": 1
+      },
+      "urna": {
+        "famiglia": "luoghi",
+        "dim": 1
+      },
+      "gabbia": {
+        "famiglia": "luoghi",
+        "dim": 1
+      },
+      "candele": {
+        "famiglia": "luoghi",
+        "dim": 1
+      },
+      "corona-funebre": {
+        "famiglia": "luoghi",
+        "dim": 1
+      },
+      "carro": {
+        "famiglia": "luoghi",
+        "dim": 2.5
+      },
+      "carretto": {
+        "famiglia": "luoghi",
+        "dim": 2.5
+      },
+      "carro-fieno": {
+        "famiglia": "luoghi",
+        "dim": 2.5
+      },
+      "pagliaio": {
+        "famiglia": "luoghi",
+        "dim": 2.5
+      },
+      "falo": {
+        "famiglia": "luoghi",
+        "dim": 2.5
+      },
+      "accampamento": {
+        "famiglia": "luoghi",
+        "dim": 2.5
+      },
+      "catasta-legna": {
+        "famiglia": "luoghi",
+        "dim": 1
+      },
+      "fieno": {
+        "famiglia": "luoghi",
+        "dim": 1
+      },
+      "abbeveratoio": {
+        "famiglia": "luoghi",
+        "dim": 1
+      },
+      "spaventapasseri": {
+        "famiglia": "luoghi",
+        "dim": 1
+      },
+      "cartello": {
+        "famiglia": "luoghi",
+        "dim": 1
+      },
+      "treppiede": {
+        "famiglia": "luoghi",
+        "dim": 1
+      },
+      "giaciglio": {
+        "famiglia": "luoghi",
+        "dim": 1
+      },
+      "incudine": {
+        "famiglia": "luoghi",
+        "dim": 1
+      },
+      "carriola": {
+        "famiglia": "luoghi",
+        "dim": 1
+      },
+      "pozzo-secchio": {
+        "famiglia": "luoghi",
+        "dim": 1
+      },
+      "stendardo": {
+        "famiglia": "luoghi",
+        "dim": 1
+      },
+      "albero": {
+        "famiglia": "natura",
+        "dim": 2
+      },
+      "albero-grande": {
+        "famiglia": "natura",
+        "dim": 2
+      },
+      "albero-autunno": {
+        "famiglia": "natura",
+        "dim": 2
+      },
+      "salice": {
+        "famiglia": "natura",
+        "dim": 2
+      },
+      "pino": {
+        "famiglia": "natura",
+        "dim": 1.8
+      },
+      "albero-morto": {
+        "famiglia": "natura",
+        "dim": 1.8
+      },
+      "palma": {
+        "famiglia": "natura",
+        "dim": 1.8
+      },
+      "tronco-caduto": {
+        "famiglia": "natura",
+        "dim": 1.8
+      },
+      "ceppo": {
+        "famiglia": "natura",
+        "dim": 1.8
+      },
+      "cespuglio": {
+        "famiglia": "natura",
+        "dim": 1
+      },
+      "rovi": {
+        "famiglia": "natura",
+        "dim": 1
+      },
+      "felci": {
+        "famiglia": "natura",
+        "dim": 1
+      },
+      "canneto": {
+        "famiglia": "natura",
+        "dim": 1
+      },
+      "ninfee": {
+        "famiglia": "natura",
+        "dim": 1
+      },
+      "fungo-gigante": {
+        "famiglia": "natura",
+        "dim": 1
+      },
+      "cristalli": {
+        "famiglia": "natura",
+        "dim": 1
+      },
+      "stalagmite": {
+        "famiglia": "natura",
+        "dim": 1
+      },
+      "radici": {
+        "famiglia": "natura",
+        "dim": 1
+      },
+      "fiore": {
+        "famiglia": "natura",
+        "dim": 0.3
+      },
+      "ciuffo": {
+        "famiglia": "natura",
+        "dim": 0.4
+      },
+      "sasso": {
+        "famiglia": "natura",
+        "dim": 0.4
+      },
+      "foglie": {
+        "famiglia": "natura",
+        "dim": 0.4
+      },
+      "rametti": {
+        "famiglia": "natura",
+        "dim": 0.4
+      },
+      "pigne": {
+        "famiglia": "natura",
+        "dim": 0.4
+      },
+      "fungo": {
+        "famiglia": "natura",
+        "dim": 0.4
+      },
+      "muschio": {
+        "famiglia": "natura",
+        "dim": 0.4
+      },
+      "sedia": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "sgabello": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "panca": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "tavolo": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "tavolino": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "trono": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "scrivania": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "banco": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "leggio": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "letto": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "armadio": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "cassettiera": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "scaffale": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "libreria": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "forziere": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "baule": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "culla": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "specchio": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "paravento": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "rastrelliera": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "manichino": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "vasca": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "tappeto": {
+        "famiglia": "interni",
+        "dim": 2
+      },
+      "cuscini": {
+        "famiglia": "interni",
+        "dim": 2
+      },
+      "coperta": {
+        "famiglia": "interni",
+        "dim": 2
+      },
+      "telo": {
+        "famiglia": "interni",
+        "dim": 2
+      },
+      "arazzo": {
+        "famiglia": "interni",
+        "dim": 2
+      },
+      "stuoia": {
+        "famiglia": "interni",
+        "dim": 2
+      },
+      "pelliccia": {
+        "famiglia": "interni",
+        "dim": 2
+      },
+      "bandiera": {
+        "famiglia": "interni",
+        "dim": 2
+      },
+      "amaca": {
+        "famiglia": "interni",
+        "dim": 2
+      },
+      "pentola": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "calderone": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "padella": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "piatti": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "boccali": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "brocca": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "pane": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "formaggio": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "cesto-mele": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "cesto-pesce": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "prosciutto": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "tagliere": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "zangola": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "vasetti": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "forno": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "vino": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "lanterna": {
+        "famiglia": "luci",
+        "dim": 0.8
+      },
+      "candela": {
+        "famiglia": "luci",
+        "dim": 0.8
+      },
+      "candeliere": {
+        "famiglia": "luci",
+        "dim": 0.8
+      },
+      "lampadario": {
+        "famiglia": "luci",
+        "dim": 0.8
+      },
+      "torcia": {
+        "famiglia": "luci",
+        "dim": 0.8
+      },
+      "braciere": {
+        "famiglia": "luci",
+        "dim": 0.8
+      },
+      "lampada": {
+        "famiglia": "luci",
+        "dim": 0.8
+      },
+      "fuoco": {
+        "famiglia": "luci",
+        "dim": 0.8
+      },
+      "lampione": {
+        "famiglia": "luci",
+        "dim": 0.8
+      },
+      "cristallo": {
+        "famiglia": "luci",
+        "dim": 0.8
+      },
+      "forgia": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "mola": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "attrezzi": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "secchio": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "cavalletto": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "telaio": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "arcolaio": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "tornio": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "vasi": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "sacco-carbone": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "lingotti": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "armi": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "scudi": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "botte-acqua": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "libri": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "pergamene": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "alambicco": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "pozione": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "pozioni": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "sfera": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "globo": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "telescopio": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "mappa": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "teschio-candela": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "cerchio-runico": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "specchio-magico": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "monete": {
+        "famiglia": "tesori",
+        "dim": 0.8
+      },
+      "gemme": {
+        "famiglia": "tesori",
+        "dim": 0.8
+      },
+      "calici": {
+        "famiglia": "tesori",
+        "dim": 0.8
+      },
+      "corona": {
+        "famiglia": "tesori",
+        "dim": 0.8
+      },
+      "borsa": {
+        "famiglia": "tesori",
+        "dim": 0.8
+      },
+      "spada": {
+        "famiglia": "tesori",
+        "dim": 0.8
+      },
+      "scudo": {
+        "famiglia": "tesori",
+        "dim": 0.8
+      },
+      "arco-arma": {
+        "famiglia": "tesori",
+        "dim": 0.8
+      },
+      "chiave": {
+        "famiglia": "tesori",
+        "dim": 0.8
+      },
+      "idolo": {
+        "famiglia": "tesori",
+        "dim": 0.8
+      },
+      "portagioie": {
+        "famiglia": "tesori",
+        "dim": 0.8
+      },
+      "ascia": {
+        "famiglia": "tesori",
+        "dim": 0.8
+      },
+      "elmo": {
+        "famiglia": "tesori",
+        "dim": 0.8
+      },
+      "cassa": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "casse": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "barile": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "barili": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "sacco": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "sacchi": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "cesto": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "anfora": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "anfore": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "corda": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "bancale": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "rete": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "bilancia": {
+        "famiglia": "interni",
+        "dim": 0.8
+      },
+      "catene": {
+        "famiglia": "tesori",
+        "dim": 0.8
+      },
+      "trappola": {
+        "famiglia": "tesori",
+        "dim": 0.8
+      },
+      "ceppi": {
+        "famiglia": "tesori",
+        "dim": 0.8
+      },
+      "paglia": {
+        "famiglia": "tesori",
+        "dim": 0.8
+      },
+      "ragnatela": {
+        "famiglia": "tesori",
+        "dim": 0.8
+      },
+      "leva": {
+        "famiglia": "tesori",
+        "dim": 0.8
+      },
+      "pozza": {
+        "famiglia": "tesori",
+        "dim": 0.8
+      },
+      "fango-pozza": {
+        "famiglia": "tesori",
+        "dim": 0.8
+      },
+      "melma": {
+        "famiglia": "tesori",
+        "dim": 0.8
+      },
+      "sangue": {
+        "famiglia": "decori",
+        "dim": 0.9
+      },
+      "bruciatura": {
+        "famiglia": "decori",
+        "dim": 0.9
+      },
+      "crepe": {
+        "famiglia": "decori",
+        "dim": 0.9
+      },
+      "muschio-macchia": {
+        "famiglia": "decori",
+        "dim": 0.9
+      },
+      "impronte": {
+        "famiglia": "decori",
+        "dim": 0.9
+      },
+      "foglie-macchia": {
+        "famiglia": "decori",
+        "dim": 0.9
+      },
+      "sabbia-macchia": {
+        "famiglia": "decori",
+        "dim": 0.9
+      },
+      "neve-macchia": {
+        "famiglia": "decori",
+        "dim": 0.9
+      },
+      "acqua-macchia": {
+        "famiglia": "decori",
+        "dim": 0.9
+      },
+      "olio": {
+        "famiglia": "decori",
+        "dim": 0.9
+      },
+      "vino-macchia": {
+        "famiglia": "decori",
+        "dim": 0.9
+      }
+    }
   }
 }

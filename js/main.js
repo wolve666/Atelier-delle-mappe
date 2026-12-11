@@ -308,7 +308,7 @@ $('titolo').textContent = A.sc.nome;
 scegliStrumento('mano');
 aggiornaStoria(); ridimensionaTela(); centra(); salva(); aggiornaPiani();
 // Ritratti e oggetti arrivano quando servono: appena un'immagine è pronta si ridisegna.
-quandoArrivano(() => { segna('tracciati', 'muri'); ridisegna(); });
+quandoArrivano(l => { segna('tracciati', 'muri', ...l); ridisegna(); });
 caricaRisorse().then(ok => { if (ok) { svuotaMotivi(); segna(); ridisegna(); } return preparaCassetto(); });
 avviaAggiornamenti();
 window.__atelier = { get scena() { return A.sc; }, vista, opz, stato, scegliStrumento, rinfresca() { segna(); ridisegna(); } };

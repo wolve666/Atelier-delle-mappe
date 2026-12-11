@@ -6,7 +6,7 @@ name: Versione e elenco dei file
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'file.json']
+    paths-ignore: ['**.md', 'file.json', 'arrivi/**']
   workflow_dispatch:
 
 permissions:

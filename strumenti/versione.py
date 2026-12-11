@@ -14,7 +14,7 @@ GitHub lo fa da solo a ogni modifica su main (.github/workflows/versione.yml).
 import hashlib, json, os, sys
 
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ESCLUSI_CARTELLE = {'.git', '.github', '__pycache__', 'node_modules'}
+ESCLUSI_CARTELLE = {'.git', '.github', '__pycache__', 'node_modules', 'arrivi', 'strumenti'}  # strumenti: catalogo e script, l'app non li usa
 ESCLUSI_FILE = {'file.json', 'version.json', '.gitignore', '.nojekyll'}
 ESCLUSE_ESTENSIONI = {'.md', '.py', '.yml', '.yaml'}
 
