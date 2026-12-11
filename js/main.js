@@ -6,6 +6,8 @@ import { CELLA, disegna, disegnaTerreno, caricaRisorse } from './render.js';
 import { disegnaPittura, disegnaTracciati, disegnaMuri, svuotaMotivi } from './strati.js';
 import { STRUMENTI } from './strumenti.js';
 import { scenaEsempio } from './esempio.js';
+import { applicaIcone } from './icone.js';
+import { preparaCassetto, apriCassetto, aggiornaCassetto } from './cassetto.js';
 import { aggiornaPiani } from './piani.js';
 
 const $ = id => document.getElementById(id);
@@ -41,7 +43,7 @@ function registra(prima) {
   pila.push(prima); if (pila.length > 60) pila.shift(); rifai = [];
   salva(); aggiornaStoria();
 }
-function ripristina(json) { A.sc = JSON.parse(json); archivio.scene[A.sc.id] = A.sc; stato.sel = null; stato.cad = null; segna(); salva(); opzioni(); ridisegna(); aggiornaPiani(); }
+function ripristina(json) { A.sc = JSON.parse(json); archivio.scene[A.sc.id] = A.sc; stato.sel = null; stato.cad = null; stato.ruota = null; segna(); salva(); opzioni(); ridisegna(); aggiornaPiani(); }
 $('b-annulla').onclick = () => { if (!pila.length) return; rifai.push(istantanea()); ripristina(pila.pop()); aggiornaStoria(); };
 $('b-ripeti').onclick = () => { if (!rifai.length) return; pila.push(istantanea()); ripristina(rifai.pop()); aggiornaStoria(); };
 function aggiornaStoria() { $('b-annulla').disabled = !pila.length; $('b-ripeti').disabled = !rifai.length; }
@@ -104,7 +106,7 @@ tela.addEventListener('pointerdown', e => {
     // Il secondo dito trasforma il gesto in zoom: si annulla quanto fatto dal primo.
     if (gesto) {
       if (gesto.avviato && gesto.prima !== istantanea()) { A.sc = JSON.parse(gesto.prima); archivio.scene[A.sc.id] = A.sc; segna(); }
-      stato.sel = null; stato.tracciatoInCorso = null; gesto = null; opzioni();
+      stato.sel = null; stato.ruota = null; stato.tracciatoInCorso = null; gesto = null; opzioni();
     }
     avviaPinza(); return;
   }
@@ -176,15 +178,24 @@ function opzioni() {
   const o = $('opzioni'); o.replaceChildren();
   const add = (...n) => o.append(...n), scegli = (k, v) => () => { opz[k] = v; opzioni(); ridisegna(); };
   strumento().opzioni?.(add, scegli);
+  applicaIcone(o); aggiornaCassetto();
 }
 N.opzioni = opzioni;
-function scegliStrumento(s) {
+function scegliStrumento(s, modo) {
   strumento().esci?.();
-  A.strumento = s; stato.sel = null; stato.cursore = null; stato.piazza = null; stato.cad = null;
-  document.querySelectorAll('#strumenti button').forEach(x => x.classList.toggle('on', x.dataset.s === s));
+  if (s === 'strutture') opz.modoStrutture = modo || (opz.modoStrutture === 'apertura' ? 'apertura' : opz.modoStrutture);
+  A.strumento = s; stato.sel = null; stato.cursore = null; stato.piazza = null; stato.cad = null; stato.ruota = null;
+  segnaBarra();
+  apriCassetto(s === 'oggetti' || s === 'pedine' ? s : s === 'strutture' && opz.modoStrutture === 'apertura' ? 'porte' : null); requestAnimationFrame(ridimensionaTela);
   opzioni(); ridisegna();
 }
-document.querySelectorAll('#strumenti button').forEach(b => b.onclick = () => scegliStrumento(b.dataset.s));
+// "Muri" e "Porte" sono lo stesso strumento Strutture in due modi.
+function segnaBarra() {
+  const porte = A.strumento === 'strutture' && opz.modoStrutture === 'apertura';
+  document.querySelectorAll('#strumenti button').forEach(x => x.classList.toggle('on', x.dataset.s === A.strumento && (!x.dataset.modo || (x.dataset.modo === 'apertura') === porte)));
+}
+N.segnaBarra = () => { segnaBarra(); if (A.strumento === 'strutture') apriCassetto(opz.modoStrutture === 'apertura' ? 'porte' : null); };
+document.querySelectorAll('#strumenti button').forEach(b => b.onclick = () => scegliStrumento(b.dataset.s, b.dataset.modo));
 
 // ---------- Livelli ----------
 const pannelloLivelli = $('livelli');
@@ -221,7 +232,7 @@ function riempiMenu() {
 }
 function cambiaScena(s) {
   archivio.scene[s.id] = s; A.sc = s; archivio.corrente = s.id;
-  pila = []; rifai = []; aggiornaStoria(); stato.sel = null; stato.cad = null; segna();
+  pila = []; rifai = []; aggiornaStoria(); stato.sel = null; stato.cad = null; stato.ruota = null; segna();
   $('titolo').textContent = A.sc.nome; salva(); opzioni(); centra(); aggiornaPiani();
 }
 Object.assign(N, { scene: () => archivio.scene, cambiaScena, salva });
@@ -253,10 +264,19 @@ $('m-file').onchange = async e => {
   } catch (err) { nota('Impossibile importare: ' + err.message); }
 };
 
+// ---------- Aspetto ----------
+const TEMI = ['pergamena', 'notte'];
+function tema(t) { if (!TEMI.includes(t)) t = 'pergamena'; document.body.dataset.tema = t; localStorage.setItem('atelier.tema', t); document.querySelector('meta[name=theme-color]').content = t === 'notte' ? '#2a2228' : '#2f4a2a'; }
+tema(new URLSearchParams(location.search).get('tema') || localStorage.getItem('atelier.tema'));
+document.querySelectorAll('[data-tema-scegli]').forEach(b => b.onclick = () => tema(b.dataset.temaScegli));
+$('b-centra').onclick = () => centra();
+applicaIcone();
+new ResizeObserver(() => ridimensionaTela()).observe(tela);
+
 // ---------- Avvio ----------
 $('titolo').textContent = A.sc.nome;
 scegliStrumento('mano');
 aggiornaStoria(); ridimensionaTela(); centra(); salva(); aggiornaPiani();
-caricaRisorse().then(ok => { if (ok) { svuotaMotivi(); segna(); ridisegna(); } });
+caricaRisorse().then(ok => { if (ok) { svuotaMotivi(); segna(); ridisegna(); } return preparaCassetto(); });
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-window.__atelier = { get scena() { return A.sc; }, vista, opz, stato, scegliStrumento };
+window.__atelier = { get scena() { return A.sc; }, vista, opz, stato, scegliStrumento, rinfresca() { segna(); ridisegna(); } };
