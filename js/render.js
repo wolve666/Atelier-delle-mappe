@@ -43,7 +43,7 @@ let timerArrivo = 0;
 let ridisegnaDopo = () => {};
 export const quandoArrivano = f => { ridisegnaDopo = f; };
 function quandoArriva() { clearTimeout(timerArrivo); timerArrivo = setTimeout(() => ridisegnaDopo(), 60); }
-export const immagini = { terreni: {}, trame: {}, oggetti: {}, materiali: {}, creature: {} };
+export const immagini = { terreni: {}, trame: {}, oggetti: {}, materiali: {}, muretti: {}, creature: {} };
 // Oggetti del catalogo che usano il disegno di un altro
 const ALIAS_OGGETTI = { scala: 'scala-legno' };
 const caricaImg = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
@@ -56,6 +56,8 @@ export async function caricaRisorse(base = 'img/') {
   immagini.creature = pigri(conBase(elenco.creature));
   await Promise.all(Object.entries(elenco.terreni || {}).map(async ([k, f]) => { const i = await caricaImg(base + f); if (!i) return; immagini.trame[k] = i; const t = TERRENI.find(x => x.chiave === k); if (t && t.id) immagini.terreni[t.id] = i; }));
   await Promise.all(Object.entries(elenco.materiali || {}).map(async ([k, f]) => { const i = await caricaImg(base + f); if (i) immagini.materiali[k] = i; }));
+  // strisce dipinte dei muretti (tavole W): se ci sono, prendono il posto della cima del muro
+  await Promise.all(Object.entries(elenco.muretti || {}).map(async ([k, f]) => { const i = await caricaImg(base + f); if (i) immagini.muretti[k] = i; }));
   for (const k in texture) delete texture[k];
   return true;
 }

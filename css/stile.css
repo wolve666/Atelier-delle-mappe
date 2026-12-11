@@ -57,7 +57,7 @@ svg { display: block; width: 100%; height: 100%; }
 header { grid-area: testa; }
 #strumenti { grid-area: barra; }
 #cassetto { grid-area: cassetto; }
-#app:has(#opzioni.vuota) #cassetto { grid-row: 2 / 4; }
+#app:has(#opzioni.vuota) #cassetto, #app:has(#opzioni.chiusa) #cassetto { grid-row: 2 / 4; }
 main { grid-area: tela; }
 
 /* ---------- Testata ---------- */
@@ -146,7 +146,7 @@ main {
   max-width: calc(100% - 28px); display: flex; gap: 6px; padding: 8px 10px; overflow-x: auto; scrollbar-width: none;
   border-radius: 16px; align-items: center;
 }
-#opzioni.vuota { display: none; }
+#opzioni.vuota, #opzioni.chiusa { display: none !important; }
 /* Frecce di scorrimento: restano incollate ai bordi della barra e compaiono solo se c'è altro da vedere. */
 .freccia-scorri {
   position: sticky; z-index: 3; flex: none; align-self: center; width: 30px; height: 30px; padding: 5px !important;

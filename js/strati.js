@@ -111,9 +111,83 @@ function pezzi(g, t, img, L, tipo) {
   g.restore();
 }
 
+// Muretto continuo: l'illustrazione della cima del muro (pietra a secco, mattoni, rovina…) viene
+// "srotolata" lungo la linea, una fettina sottile dopo l'altra, così i corsi di pietre seguono le curve
+// senza giunte. Il seme sceglie una fascia diversa dell'illustrazione, così due muretti non sono uguali.
+// id, nome, illustrazione di ripiego (cima del muro) finché non c'è la striscia dipinta del muretto.
+// I tipi senza ripiego compaiono solo quando la loro striscia è stata importata.
+// Tavole W (immagini/prompt-tavole.txt), strisce dall'alto in basso → img/muretti/<id>.webp, chiave "muretti" in risorse.json:
+// W1 secco, pietra, rovina, roccia · W2 conci, mattoni, marmo, ghiaccio · W3 edera, arenaria, basalto, neve.
+export const TIPI_MURETTO = [
+  ['secco', 'Pietra a secco', 'secco'], ['pietra', 'Pietre e malta', 'pietra'], ['rovina', 'Rovina con muschio', 'rovina'],
+  ['conci', 'Conci squadrati', 'conci'], ['mattoni', 'Mattoni', 'mattoni'], ['roccia', 'Massi', 'roccia'],
+  ['marmo', 'Marmo', 'marmo'], ['ghiaccio', 'Ghiaccio', 'ghiaccio'],
+  ['edera', 'Coperto d\'edera', null], ['arenaria', 'Arenaria', null], ['basalto', 'Basalto', null], ['neve', 'Sotto la neve', null],
+];
+export const tipiMurettoDisponibili = () => TIPI_MURETTO.filter(([id, , rip]) => immagini.muretti[id] || rip);
+const SCALA_MURETTO = .2; // pixel del mondo per pixel dell'illustrazione (512 px ≈ 1,1 caselle)
+function murettoContinuo(g, t, img, L, striscia = false) {
+  const iw = img.width, ih = img.height, k = striscia ? L / ih : SCALA_MURETTO;
+  // punti fitti lungo la linea, con la distanza percorsa e la direzione addolcita
+  const pts = [], ds = 2;
+  for (let i = 0; i < t.punti.length - 1; i++) {
+    const [ax, ay] = t.punti[i], [bx, by] = t.punti[i + 1], d = Math.hypot(bx - ax, by - ay) * S, n = Math.max(1, Math.ceil(d / ds));
+    for (let j = 0; j < n; j++) pts.push({ x: (ax + (bx - ax) * j / n) * S, y: (ay + (by - ay) * j / n) * S });
+  }
+  const u = t.punti[t.punti.length - 1]; pts.push({ x: u[0] * S, y: u[1] * S });
+  let s = 0;
+  pts.forEach((p, i) => { if (i) s += Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y); p.s = s; });
+  const M = 4;
+  pts.forEach((p, i) => { const a = pts[Math.max(0, i - M)], b = pts[Math.min(pts.length - 1, i + M)]; p.ang = Math.atan2(b.y - a.y, b.x - a.x); });
+
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const p of pts) { x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
+  const pad = Math.ceil(L * 1.5), bx = Math.floor(x0 - pad), by = Math.floor(y0 - pad);
+  const c = tela(x1 - x0 + 2 * pad, y1 - y0 + 2 * pad), q = c.getContext('2d');
+  const linea = (ctx = q) => { ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p.x - bx, p.y - by) : ctx.moveTo(p.x - bx, p.y - by)); };
+  // fascia dell'illustrazione da usare (cambia col seme)
+  const sh = striscia ? ih : Math.min(ih, L / k), sy = striscia ? 0 : (((t.seme || 1) * 131) % Math.max(1, ih - sh)), ox = ((t.seme || 1) * 977) % iw;
+  if (!striscia) { // sotto: la stessa illustrazione stesa, chiude gli spiragli nelle curve strette
+    q.lineCap = 'butt'; q.lineJoin = 'round'; q.lineWidth = L * .96;
+    const sotto = q.createPattern(img, 'repeat'); sotto.setTransform(new DOMMatrix().translate(-bx, -by).scale(k, k));
+    q.strokeStyle = sotto; linea(); q.stroke();
+  }
+  // sopra: le fettine orientate lungo la linea
+  const sw = Math.max(1, ds * 1.8 / k);
+  for (const p of pts) {
+    const sx = Math.min(iw - sw, (ox + p.s / k) % iw);
+    q.save(); q.translate(p.x - bx, p.y - by); q.rotate(p.ang);
+    q.drawImage(img, sx, sy, sw, sh, -ds * .9, -L / 2, ds * 1.8, L); q.restore();
+  }
+  if (!striscia) murettoBordi(q, t, pts, L, bx, by, linea);
+  // l'ombra a terra, poi il muretto
+  g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = L * .35; g.shadowOffsetX = L * .12; g.shadowOffsetY = L * .2;
+  g.drawImage(c, bx, by); g.restore();
+}
+// Sulla cima del muro (che è una trama piena) servono bordi irregolari e un po' di volume.
+function murettoBordi(q, t, pts, L, bx, by, linea) {
+  const R = rng(t.seme || 1);
+  q.globalCompositeOperation = 'destination-out'; q.fillStyle = '#000';
+  for (let i = 0; i < pts.length; i += 3) {
+    const p = pts[i], lato = R() < .5 ? -1 : 1, o = lato * L * (.5 + R() * .04), r = L * (.04 + R() * .07);
+    q.beginPath(); q.arc(p.x - bx - Math.sin(p.ang) * o, p.y - by + Math.cos(p.ang) * o, r, 0, 7); q.fill();
+  }
+  // volume: bordi più scuri, la cima resta chiara
+  q.globalCompositeOperation = 'source-atop';
+  q.filter = `blur(${L * .12}px)`; q.strokeStyle = 'rgba(20,14,8,.45)'; q.lineWidth = L * 1.05; linea(); q.stroke();
+  q.filter = 'none'; q.globalCompositeOperation = 'source-over';
+}
+
 export function disegnaTracciato(g, t) {
   const L = (t.larghezza || 1) * S, info = INFO_TR[t.tipo];
   if (info?.disegno) { const img = immagini.trame[info.disegno]; if (img) striscia(g, t, img, L); return; }
+  if (t.tipo === 'muretto') {
+    const id = t.materiale || 'secco', dip = immagini.muretti[id];
+    if (dip) { murettoContinuo(g, t, dip, L, true); return; }
+    const rip = TIPI_MURETTO.find(x => x[0] === id)?.[2] || 'secco', img = immagini.materiali[rip] || immagini.materiali.secco;
+    if (img) murettoContinuo(g, t, img, L);
+    return;
+  }
   const img = immagini.oggetti[PEZZI[t.tipo]]?.[0];
   if (img) pezzi(g, t, img, L, t.tipo);
 }

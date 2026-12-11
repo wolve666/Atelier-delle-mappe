@@ -197,15 +197,26 @@ function opzioni() {
       o.prepend(el('h2', nome, { className: 'opzioni-titolo' }));
     }
   });
+  o.classList.toggle('chiusa', !!stato.schedeChiuse);
   applicaIcone(o); aggiornaCassetto();
 }
 N.opzioni = opzioni;
+function cassettoDi(s) { return s === 'oggetti' || s === 'pedine' ? s : s === 'strutture' && opz.modoStrutture === 'apertura' ? 'porte' : null; }
 function scegliStrumento(s, modo) {
+  // Ripremere lo strumento già attivo chiude (o riapre) scheda opzioni e cassetto: lo strumento resta in mano.
+  const stesso = s === A.strumento && (s !== 'strutture' || (modo === 'apertura') === (opz.modoStrutture === 'apertura'));
+  if (stesso) {
+    stato.schedeChiuse = !stato.schedeChiuse;
+    apriCassetto(stato.schedeChiuse ? null : cassettoDi(s));
+    $('opzioni').classList.toggle('chiusa', stato.schedeChiuse);
+    requestAnimationFrame(ridimensionaTela); return;
+  }
+  stato.schedeChiuse = false;
   strumento().esci?.();
   if (s === 'strutture') opz.modoStrutture = modo || (opz.modoStrutture === 'apertura' ? 'apertura' : opz.modoStrutture);
   A.strumento = s; stato.sel = null; stato.cursore = null; stato.piazza = null; stato.cad = null; stato.ruota = null;
   segnaBarra();
-  apriCassetto(s === 'oggetti' || s === 'pedine' ? s : s === 'strutture' && opz.modoStrutture === 'apertura' ? 'porte' : null); requestAnimationFrame(ridimensionaTela);
+  apriCassetto(cassettoDi(s)); requestAnimationFrame(ridimensionaTela);
   opzioni(); ridisegna();
 }
 // "Muri" e "Porte" sono lo stesso strumento Strutture in due modi.
@@ -213,8 +224,8 @@ function segnaBarra() {
   const porte = A.strumento === 'strutture' && opz.modoStrutture === 'apertura';
   document.querySelectorAll('#strumenti button[data-s]').forEach(x => x.classList.toggle('on', x.dataset.s === A.strumento && (!x.dataset.modo || (x.dataset.modo === 'apertura') === porte)));
 }
-N.segnaBarra = () => { segnaBarra(); if (A.strumento === 'strutture') apriCassetto(opz.modoStrutture === 'apertura' ? 'porte' : null); };
-document.querySelectorAll('#strumenti button[data-s]').forEach(b => b.onclick = () => scegliStrumento(b.dataset.s, b.dataset.modo));
+N.segnaBarra = () => { segnaBarra(); if (A.strumento === 'strutture' && !stato.schedeChiuse) apriCassetto(opz.modoStrutture === 'apertura' ? 'porte' : null); };
+document.querySelectorAll('#strumenti button[data-s]').forEach(b => { b.onclick = () => scegliStrumento(b.dataset.s, b.dataset.modo); b.title = 'Premi di nuovo per chiudere o riaprire le opzioni'; });
 
 // ---------- Livelli ----------
 const pannelloLivelli = $('livelli');
