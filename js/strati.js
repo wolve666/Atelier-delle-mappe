@@ -163,6 +163,8 @@ export function disegnaMuri(sc, vistaMaster = true) {
     }
     g.globalCompositeOperation = 'destination-out'; g.fillRect(-hw, -sp / 2 - 3, 2 * hw, sp + 6);
     g.globalCompositeOperation = 'source-over';
+    const dis = ap.disegno && immagini.oggetti[ap.disegno]?.[0];
+    if (dis) { disegnaApertura(g, dis, ap, hw, sp); stipite0(g, m, sp, -hw); stipite0(g, m, sp, hw); g.restore(); continue; }
     const stipite = (x0) => { g.fillStyle = '#1c140e'; g.fillRect(x0 - 3, -sp / 2 - 2, 6, sp + 4); g.fillStyle = mescola(m.colore || '#8d857b', .1); g.fillRect(x0 - 1.5, -sp / 2, 3, sp); };
     if (ap.tipo === 'finestra') {
       g.fillStyle = '#1c140e'; g.fillRect(-hw, -sp * .28, 2 * hw, sp * .56);
@@ -191,3 +193,27 @@ export function disegnaMuri(sc, vistaMaster = true) {
   }
   return { tela: c, margine: MARGINE };
 }
+
+// Porta o finestra disegnata: l'illustrazione (ritagliata dai margini trasparenti) riempie il varco.
+const ritagli = new WeakMap();
+function ritaglio(img) {
+  if (ritagli.has(img)) return ritagli.get(img);
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data;
+  let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  let r = x1 > x0 ? { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 } : { x: 0, y: 0, w: img.width, h: img.height };
+  if (r.h > r.w) r = { ...r, ruota: true }; // disegnata in verticale: la giriamo lungo il muro
+  ritagli.set(img, r); return r;
+}
+function disegnaApertura(g, img, ap, hw, sp) {
+  const r = ritaglio(img), lung = 2 * hw, lato = r.ruota ? r.w : r.h, base = r.ruota ? r.h : r.w, spess = Math.max(sp * 1.1, Math.min(lung * lato / base, sp * 2.2));
+  g.save();
+  if (ap.aperta && !/finestra|arco/.test(ap.tipo)) { g.translate(-hw, 0); g.rotate(-1.2 * (ap.verso || 1)); g.translate(hw, 0); }
+  if (r.ruota) g.rotate(Math.PI / 2);
+  const W = r.ruota ? spess : lung, H = r.ruota ? lung : spess;
+  g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 6; g.shadowOffsetY = 2;
+  g.drawImage(img, r.x, r.y, r.w, r.h, -W / 2, -H / 2, W, H);
+  g.restore();
+}
+function stipite0(g, m, sp, x0) { g.fillStyle = '#1c140e'; g.fillRect(x0 - 3, -sp / 2 - 2, 6, sp + 4); g.fillStyle = mescola(m.colore || '#8d857b', .1); g.fillRect(x0 - 1.5, -sp / 2, 3, sp); }

@@ -1,7 +1,7 @@
 // Atelier · strumenti dell'officina. Ogni strumento riceve il punto in caselle e il gesto in corso.
 import { TERRENI, OGGETTI, MATERIALI, APERTURE, TRACCIATI, uid } from '../ponte/scena.js';
 import { A, N, segna, dentro, passoAggancio, lungo, arrot, bottone, sep, etichetta, sceltaColore } from './app.js';
-import { CELLA, COLORI, raggioOggetto, maniglie } from './render.js';
+import { CELLA, COLORI, raggioOggetto, maniglie, colorePedina } from './render.js';
 import { tracciaPittura, disegnaTracciato } from './strati.js';
 import { dist, suSegmento, segmenti, muroVicino, verticeVicino, posaApertura, riposiziona, centriAperture, aggancia, semplifica } from './geometria.js';
 
@@ -167,14 +167,22 @@ const strutture = {
       const v = aperturaVicina(p);
       if (v) { stato.sel = { tipo: 'apertura', o: v.ap, pos: v.pos }; g.apertura = v; }
       else {
-        const s = muroVicino(sc().muri, p, .4);
+        const s = opz.magnete ? muroVicino(sc().muri, p, .6) : null;
+        if (!opz.magnete) {
+          const tipo = opz.disegnoAp && infoOgg(opz.disegnoAp) ? opz.disegnoAp : null;
+          if (!tipo) { N.avviso('Senza magnete serve un disegno: scegline uno nel cassetto.'); g.pan = true; N.opzioni(); return; }
+          if (!dentro(Math.floor(p.x), Math.floor(p.y))) return;
+          const o = { ...nuovoOggetto(tipo, p.x, p.y), rot: 0, scala: 1 }; sc().oggetti.push(o); stato.sel = null;
+          g.libera = o; N.opzioni(); return;
+        }
         if (s) {
           const info = infoAp(opz.apertura), L = dist(...segmenti(s.muro)[s.seg]), lw = Math.min(info.larghezza, L);
           let pos = s.t * L; if (passoAggancio()) pos = Math.round(pos / .5) * .5; pos = Math.max(lw / 2, Math.min(L - lw / 2, pos));
           const ap = { id: uid(), muro: s.muro.id, seg: s.seg, t: arrot(pos / L), larghezza: lw, tipo: info.tipo, aperta: false, verso: 1 };
+          if (opz.disegnoAp) ap.disegno = opz.disegnoAp;
           sc().aperture.push(ap); segna('muri');
           stato.sel = { tipo: 'apertura', o: ap, pos: posaApertura(s.muro, ap) }; g.apertura = { ap, m: s.muro };
-        } else { stato.sel = null; g.pan = true; }
+        } else { stato.sel = null; g.pan = true; if (!sc().muri.length) N.avviso('Prima costruisci un muro: porte e finestre si incastrano lì.'); }
       }
       N.opzioni();
     }
@@ -188,6 +196,7 @@ const strutture = {
       const st = passoAggancio() || .01, dx = Math.round((p.x - g.sposta.da.x) / st) * st, dy = Math.round((p.y - g.sposta.da.y) / st) * st;
       stato.sel.muro.punti = g.sposta.orig.map(v => [arrot(v[0] + dx), arrot(v[1] + dy)]); segna('muri');
     }
+    if (g.libera) { const q = agganciaOgg(p); g.libera.x = q.x; g.libera.y = q.y; }
     if (g.apertura) {
       const { ap, m } = g.apertura, [a, b] = segmenti(m)[ap.seg], L = dist(a, b), q = suSegmento(p, a, b), lw = ap.larghezza;
       let pos = q.t * L; if (passoAggancio()) pos = Math.round(pos / .5) * .5; pos = Math.max(lw / 2, Math.min(L - lw / 2, pos));
@@ -224,9 +233,11 @@ const strutture = {
     if (s.tipo === 'apertura') N.modifica(() => { sc().aperture = sc().aperture.filter(a => a !== s.o); stato.sel = null; segna('muri'); });
   },
   opzioni(add, scegli) {
-    const modi = [['muro', 'Muro'], ['stanza', 'Stanza'], ['apertura', 'Porte e finestre'], ['modifica', 'Modifica']];
-    modi.forEach(([m, n]) => add(bottone(n, opz.modoStrutture === m, () => { opz.modoStrutture = m; stato.cad = null; stato.sel = null; N.opzioni(); N.ridisegna(); })));
-    add(sep());
+    if (opz.modoStrutture !== 'apertura') {
+      const modi = [['muro', 'Muro'], ['stanza', 'Stanza'], ['modifica', 'Modifica']];
+      modi.forEach(([m, n]) => add(bottone(n, opz.modoStrutture === m, () => { opz.modoStrutture = m; stato.cad = null; stato.sel = null; N.opzioni(); N.ridisegna(); })));
+      add(sep());
+    }
     const s = stato.sel;
     if (opz.modoStrutture === 'apertura') {
       if (s?.tipo === 'apertura') {
@@ -237,9 +248,11 @@ const strutture = {
         add(sep());
         if (info.apribile) add(bottone(ap.aperta ? 'Chiudi' : 'Apri', false, () => N.modifica(() => { ap.aperta = !ap.aperta; segna('muri'); })));
         add(bottone('Gira', false, () => N.modifica(() => { ap.verso = -(ap.verso || 1); segna('muri'); })), bottone('Elimina', false, () => strutture.elimina()));
+        if (ap.disegno) add(bottone('Disegno semplice', false, () => N.modifica(() => { delete ap.disegno; segna('muri'); })));
+        else if (opz.disegnoAp) add(bottone('Usa il disegno scelto', false, () => N.modifica(() => { ap.disegno = opz.disegnoAp; segna('muri'); })));
       } else {
-        APERTURE.forEach(a => add(bottone(a.nome, opz.apertura === a.tipo, scegli('apertura', a.tipo))));
-        add(etichetta('Tocca un muro per aggiungerla, oppure una già messa per modificarla.'));
+        add(bottone('<i data-icona="magnete" class="mini"></i> Magnete nei muri', opz.magnete, () => { opz.magnete = !opz.magnete; N.opzioni(); }, 'Con il magnete porte e finestre si incastrano nei muri; senza, si posano libere come oggetti'));
+        add(sep(), etichetta(opz.magnete ? 'Scegli nel cassetto e tocca un muro: si incastra da sola.' : 'Magnete spento: tocca dove vuoi, si posa libera come un oggetto.'));
       }
       return;
     }
@@ -280,6 +293,8 @@ const strutture = {
 };
 
 // ---------- Oggetti ----------
+// Aggancio facoltativo degli oggetti: al centro o all'angolo delle caselle (passo mezza casella).
+const agganciaOgg = p => opz.agganciaOgg ? { x: Math.round(p.x * 2) / 2, y: Math.round(p.y * 2) / 2 } : { x: arrot(p.x), y: arrot(p.y) };
 function nuovoOggetto(tipo, x, y) {
   const R = Math.random, v = opz.variazioni;
   return { id: uid(), tipo, x: arrot(x), y: arrot(y), rot: v ? Math.round(R() * 360) : 0, scala: v ? +(.8 + R() * .4).toFixed(2) : 1, var: Math.floor(R() * 1e6) };
@@ -296,26 +311,24 @@ export function spargi(p, raggio, tipo, quanti) {
   return messi;
 }
 const cancellaOggetti = p => { const r = opz.pennello * .75; sc().oggetti = sc().oggetti.filter(o => Math.hypot(o.x - p.x, o.y - p.y) > r); };
-const GRUPPI = [['natura', 'Natura'], ['interni', 'Interni'], ['strutture', 'Strutture'], ['luci', 'Luci']];
 const oggetti = {
   nome: 'Oggetti', livello: 'oggetti',
   inizio(p, g) {
-    if (opz.modoOgg === 'singolo') { if (dentro(Math.floor(p.x), Math.floor(p.y))) { g.nuovo = nuovoOggetto(opz.oggetto, p.x, p.y); sc().oggetti.push(g.nuovo); } }
+    if (opz.modoOgg === 'singolo') { if (dentro(Math.floor(p.x), Math.floor(p.y))) { const q = agganciaOgg(p); g.nuovo = nuovoOggetto(opz.oggetto, q.x, q.y); if (opz.agganciaOgg) g.nuovo.rot = Math.round(g.nuovo.rot / 90) * 90 % 360; sc().oggetti.push(g.nuovo); } }
     else if (opz.modoOgg === 'spargi') spargi(p, opz.pennello * .75, opz.oggetto, 2);
     else cancellaOggetti(p);
   },
   muovi(p, g) {
-    if (opz.modoOgg === 'singolo' && g.nuovo) { g.nuovo.x = arrot(p.x); g.nuovo.y = arrot(p.y); }
+    if (opz.modoOgg === 'singolo' && g.nuovo) { const q = agganciaOgg(p); g.nuovo.x = q.x; g.nuovo.y = q.y; }
     else if (opz.modoOgg === 'spargi') lungo(g.ultimo, p, q => spargi(q, opz.pennello * .75, opz.oggetto, 1), .3);
     else lungo(g.ultimo, p, cancellaOggetti);
   },
   cursore(p) { stato.cursore = opz.modoOgg === 'singolo' ? null : { cerchio: true, x: p.x, y: p.y, r: opz.pennello * .75 }; },
   opzioni(add, scegli) {
-    GRUPPI.forEach(([g, n]) => add(bottone(n, opz.gruppo === g, () => { opz.gruppo = g; const primo = OGGETTI.find(o => o.gruppo === g); if (primo) opz.oggetto = primo.tipo; N.opzioni(); })));
-    add(sep());
-    OGGETTI.filter(o => o.gruppo === opz.gruppo).forEach(t => add(bottone(t.nome, opz.oggetto === t.tipo, scegli('oggetto', t.tipo))));
+    add(etichetta(infoOgg(opz.oggetto)?.nome || opz.oggetto));
     add(sep(), bottone('Singolo', opz.modoOgg === 'singolo', scegli('modoOgg', 'singolo')), bottone('Spargi', opz.modoOgg === 'spargi', scegli('modoOgg', 'spargi')), bottone('Cancella', opz.modoOgg === 'cancella', scegli('modoOgg', 'cancella')));
     add(sep(), bottone('Variazioni', opz.variazioni, () => { opz.variazioni = !opz.variazioni; N.opzioni(); }));
+    if (opz.modoOgg === 'singolo') add(bottone('<i data-icona="magnete" class="mini"></i> Aggancia alla griglia', opz.agganciaOgg, () => { opz.agganciaOgg = !opz.agganciaOgg; N.opzioni(); }, 'Posa gli oggetti a mezze caselle e dritti'));
     if (opz.modoOgg !== 'singolo') { add(sep(), etichetta('Area')); [1, 2, 3].forEach(n => add(bottone(['Piccola', 'Media', 'Grande'][n - 1], opz.pennello === n, scegli('pennello', n)))); }
     if (opz.modoOgg === 'spargi') { add(sep(), etichetta('Densità')); [[.6, 'Rada'], [1, 'Normale'], [1.6, 'Fitta']].forEach(([v, n]) => add(bottone(n, opz.densita === v, scegli('densita', v)))); }
   },
@@ -349,7 +362,7 @@ const seleziona = {
     if (g.maniglia === 'scala') { o.scala = +Math.max(.2, Math.min(6, g.s0 * dist(p, o) / g.d0)).toFixed(2); return; }
     if (g.maniglia === 'ruota') { o.rot = (Math.round((Math.atan2(p.y - o.y, p.x - o.x) * 180 / Math.PI + 90) / 5) * 5 + 360) % 360; return; }
     if (!g.presa) return;
-    if (stato.sel.tipo === 'oggetto') { o.x = arrot(p.x + g.presa.dx); o.y = arrot(p.y + g.presa.dy); }
+    if (stato.sel.tipo === 'oggetto') { const q = agganciaOgg({ x: p.x + g.presa.dx, y: p.y + g.presa.dy }); o.x = q.x; o.y = q.y; }
     else { const t = o.taglia || 1, x = Math.round(p.x + g.presa.dx), y = Math.round(p.y + g.presa.dy); if (dentro(x, y) && dentro(x + t - 1, y + t - 1)) { o.x = x; o.y = y; } }
   },
   fine(g) { if (g.maniglia) N.opzioni(); if (!g.mosso && !stato.sel) mano.fine(g); },
@@ -381,4 +394,64 @@ const seleziona = {
   },
 };
 
-export const STRUMENTI = { mano, suolo, pittura, tracciati, strutture, oggetti, seleziona };
+// ---------- Pedine ----------
+// Primo tocco: posa la pedina (o prende e trascina una già messa). Secondo tocco sulla pedina scelta:
+// si apre il quadrante di rotazione. Terzo tocco: fissa la direzione in cui guarda (p.dir, gradi da 0 = su, senso orario).
+const TAVOLOZZA_PEDINE = ['#3d8bff', '#e0443a', '#3fbf6a', '#f0c040', '#a66bff', '#ff8a3d', '#34d0d8', '#f4f0e6'];
+const dirVerso = (d, p) => { const t = d.taglia || 1, a = Math.atan2(p.x - (d.x + t / 2), -(p.y - (d.y + t / 2))) * 180 / Math.PI; return (Math.round(a / 5) * 5 + 360) % 360; };
+const vicinoAlCentro = (d, p) => { const t = d.taglia || 1; return Math.hypot(p.x - (d.x + t / 2), p.y - (d.y + t / 2)) < t * .22; };
+const pedine = {
+  nome: 'Pedine', livello: 'pedine',
+  inizio(p, g) {
+    if (stato.ruota) { g.ruota = stato.ruota; if (!vicinoAlCentro(g.ruota, p)) g.ruota.dir = dirVerso(g.ruota, p); return; }
+    const d = pedinaSotto(p);
+    if (d) { g.giaScelta = stato.sel?.o === d; stato.sel = { tipo: 'pedina', o: d }; g.presa = { dx: d.x - p.x, dy: d.y - p.y }; N.opzioni(); return; }
+    if (stato.piazza) { seleziona.inizio(p, g); g.presa = null; return; }
+    const c = stato.creatura;
+    if (!c) { g.pan = true; stato.sel = null; N.opzioni(); return; }
+    const t = c.taglia || 1, x = Math.floor(p.x - (t - 1) / 2), y = Math.floor(p.y - (t - 1) / 2);
+    if (!dentro(x, y) || !dentro(x + t - 1, y + t - 1)) return;
+    const stessi = sc().pedine.filter(q => (q.ritratto || '') === c.tipo && q.nome.startsWith(c.nome)).length;
+    const nuova = { id: uid(), nome: stessi ? `${c.nome} ${stessi + 1}` : c.nome, tipo: c.giocatore ? 'giocatore' : 'creatura', x, y, taglia: t, dir: 0 };
+    if (c.tipo) nuova.ritratto = c.tipo;
+    sc().pedine.push(nuova); stato.sel = { tipo: 'pedina', o: nuova }; g.presa = { dx: x - p.x, dy: y - p.y }; N.opzioni();
+  },
+  muovi(p, g) {
+    if (g.ruota) { if (!vicinoAlCentro(g.ruota, p)) g.ruota.dir = dirVerso(g.ruota, p); return; }
+    if (g.presa && stato.sel?.tipo === 'pedina') seleziona.muovi(p, g);
+  },
+  fine(g) {
+    if (g.ruota) { stato.ruota = null; N.opzioni(); return; }            // terzo tocco: direzione fissata
+    if (g.giaScelta && !g.mosso && stato.sel?.o.x != null) { stato.ruota = stato.sel.o; N.opzioni(); } // secondo tocco: apre la rotazione
+  },
+  cursore(p) { stato.cursore = null; if (stato.ruota && !vicinoAlCentro(stato.ruota, p)) stato.ruota.dir = dirVerso(stato.ruota, p); },
+  esci() { stato.ruota = null; },
+  tasti: {
+    Delete: () => { const s = stato.sel; if (s?.tipo === 'pedina') N.modifica(() => { sc().pedine = sc().pedine.filter(x => x !== s.o); stato.sel = null; stato.ruota = null; }); },
+    Escape: () => { stato.ruota = null; stato.sel = null; },
+    Enter: () => { stato.ruota = null; },
+  },
+  opzioni(add) {
+    const s = stato.sel;
+    if (stato.ruota) {
+      add(etichetta(`Gira ${stato.ruota.nome}: tocca la direzione in cui guarda.`), bottone('Fissa', true, () => { stato.ruota = null; N.opzioni(); N.ridisegna(); }));
+      return;
+    }
+    if (s?.tipo === 'pedina') {
+      const d = s.o;
+      add(etichetta(d.nome), sceltaColore(colorePedina(d), TAVOLOZZA_PEDINE, c => N.modifica(() => { d.colore = c; })), sep());
+      [[1, 'Media'], [2, 'Grande'], [3, 'Enorme'], [4, 'Mastodontica']].forEach(([t, n]) => add(bottone(n, (d.taglia || 1) === t, () => N.modifica(() => { d.taglia = t; }))));
+      add(sep(), bottone('Ruota', false, () => { stato.ruota = d; N.opzioni(); N.ridisegna(); }),
+        bottone(d.tipo === 'giocatore' ? 'Rendi nemico' : 'Rendi alleato', false, () => N.modifica(() => { d.tipo = d.tipo === 'giocatore' ? 'creatura' : 'giocatore'; })),
+        bottone('Togli', false, () => N.modifica(() => { d.x = null; d.y = null; stato.sel = null; }), 'Togli dalla mappa (resta tra le pedine fuori mappa)'),
+        bottone('Elimina', false, () => pedine.tasti.Delete()));
+      return;
+    }
+    const fuori = sc().pedine.filter(d => d.x == null);
+    if (stato.piazza) { add(etichetta(`Tocca la casella dove mettere ${stato.piazza.nome}.`), bottone('Annulla', false, () => { stato.piazza = null; N.opzioni(); })); return; }
+    add(etichetta(stato.creatura ? `Tocca la mappa per mettere: ${stato.creatura.nome}. Tocca di nuovo la pedina per girarla, poi tocca per fissarla.` : 'Scegli una creatura nel cassetto, poi tocca la mappa.'));
+    if (fuori.length) { add(sep(), etichetta('Fuori mappa:')); fuori.forEach(d => add(bottone(d.nome, false, () => { stato.piazza = d; N.opzioni(); }))); }
+  },
+};
+
+export const STRUMENTI = { mano, suolo, pittura, tracciati, strutture, oggetti, pedine, seleziona };

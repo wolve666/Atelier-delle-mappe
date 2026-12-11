@@ -3,7 +3,7 @@
 export const A = {
   sc: null,
   vista: { ox: 0, oy: 0, z: 1, dpr: 1 },
-  stato: { sel: null, cursore: null, cad: null, piazza: null, tracciatoInCorso: null },
+  stato: { sel: null, cursore: null, cad: null, piazza: null, tracciatoInCorso: null, creatura: null, ruota: null },
   strumento: 'mano',
   opz: {
     // suolo
@@ -14,9 +14,9 @@ export const A = {
     tracciato: 'muretto', modoTracciato: 'dito',
     // strutture
     modoStrutture: 'muro', materiale: 'pietra', coloreMuro: '#8d857b', spessore: 0.25,
-    aggancio: 'griglia', angoli: true, apertura: 'porta', soloTratto: false,
+    aggancio: 'griglia', angoli: true, apertura: 'porta', disegnoAp: null, magnete: true, soloTratto: false,
     // oggetti
-    gruppo: 'natura', oggetto: 'albero', modoOgg: 'singolo', variazioni: true, densita: 1,
+    gruppo: 'natura', oggetto: 'albero', modoOgg: 'singolo', variazioni: true, densita: 1, agganciaOgg: false,
   },
 };
 

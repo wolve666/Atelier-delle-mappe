@@ -51,7 +51,7 @@ export function scenaEsempio() {
   og('masso', 10.4, 15.2, 20, 1.1); og('macerie', 13.5, 7.9);
   s.pedine = [
     { id: uid(), nome: 'Aria Vento', tipo: 'giocatore', x: 3, y: 15 }, { id: uid(), nome: 'Brom', tipo: 'giocatore', x: 4, y: 16 },
-    { id: uid(), nome: 'Goblin', tipo: 'creatura', x: 16, y: 5 }, { id: uid(), nome: 'Ogre', tipo: 'creatura', x: 9, y: 3, taglia: 2 },
+    { id: uid(), nome: 'Goblin', tipo: 'creatura', ritratto: 'goblin', x: 16, y: 5 }, { id: uid(), nome: 'Orco', tipo: 'creatura', ritratto: 'orco', x: 9, y: 3, taglia: 2 }, { id: uid(), nome: 'Lupo', tipo: 'creatura', ritratto: 'lupo', x: 6, y: 9 },
   ];
   return s;
 }
