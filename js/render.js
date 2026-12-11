@@ -43,7 +43,7 @@ let timerArrivo = 0;
 let ridisegnaDopo = () => {};
 export const quandoArrivano = f => { ridisegnaDopo = f; };
 function quandoArriva() { clearTimeout(timerArrivo); timerArrivo = setTimeout(() => ridisegnaDopo(), 60); }
-export const immagini = { terreni: {}, trame: {}, oggetti: {}, materiali: {}, muretti: {}, creature: {} };
+export const immagini = { terreni: {}, trame: {}, oggetti: {}, materiali: {}, muretti: {}, staccionate: {}, paletti: {}, creature: {} };
 // Oggetti del catalogo che usano il disegno di un altro
 const ALIAS_OGGETTI = { scala: 'scala-legno' };
 const caricaImg = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
@@ -57,7 +57,8 @@ export async function caricaRisorse(base = 'img/') {
   await Promise.all(Object.entries(elenco.terreni || {}).map(async ([k, f]) => { const i = await caricaImg(base + f); if (!i) return; immagini.trame[k] = i; const t = TERRENI.find(x => x.chiave === k); if (t && t.id) immagini.terreni[t.id] = i; }));
   await Promise.all(Object.entries(elenco.materiali || {}).map(async ([k, f]) => { const i = await caricaImg(base + f); if (i) immagini.materiali[k] = i; }));
   // strisce dipinte dei muretti (tavole W): se ci sono, prendono il posto della cima del muro
-  await Promise.all(Object.entries(elenco.muretti || {}).map(async ([k, f]) => { const i = await caricaImg(base + f); if (i) immagini.muretti[k] = i; }));
+  for (const gruppo of ['muretti', 'staccionate', 'paletti'])
+    await Promise.all(Object.entries(elenco[gruppo] || {}).map(async ([k, f]) => { const i = await caricaImg(base + f); if (i) immagini[gruppo][k] = i; }));
   for (const k in texture) delete texture[k];
   return true;
 }
@@ -186,11 +187,12 @@ export function disegna(ctx, sc, vista, cache, stato) {
 
   // Griglia
   if (stato.griglia !== false) {
-    ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.lineWidth = 1 / vista.z;
+    // doppia linea (chiara sotto, scura sopra): si vede sia sui terreni chiari sia su quelli scuri
     ctx.beginPath();
     for (let x = 0; x <= w; x++) { ctx.moveTo(x * S, 0); ctx.lineTo(x * S, h * S); }
     for (let y = 0; y <= h; y++) { ctx.moveTo(0, y * S); ctx.lineTo(w * S, y * S); }
-    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,246,222,.28)'; ctx.lineWidth = 3 / vista.z; ctx.stroke();
+    ctx.strokeStyle = 'rgba(15,10,6,.62)'; ctx.lineWidth = 1.4 / vista.z; ctx.stroke();
   }
 
   // Caselle bloccate (solo per il master)
