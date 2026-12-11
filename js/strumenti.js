@@ -30,6 +30,7 @@ const mano = {
   inizio(p, g) { g.pan = true; },
   fine(g) {
     if (g.mosso) return;
+    if (passaggioSotto(g.ultimo)) return; // scale e botole portano a un altro piano
     const v = aperturaVicina(g.ultimo);
     if (v && (infoAp(v.ap.tipo).apribile)) { v.ap.aperta = !v.ap.aperta; segna('muri'); }
   },
@@ -381,4 +382,6 @@ const seleziona = {
   },
 };
 
-export const STRUMENTI = { mano, suolo, pittura, tracciati, strutture, oggetti, seleziona };
+import { luci } from './strumento-luci.js';
+import { passaggioSotto } from './piani.js';
+export const STRUMENTI = { mano, suolo, pittura, tracciati, strutture, oggetti, seleziona, luci };

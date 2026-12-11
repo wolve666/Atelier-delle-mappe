@@ -36,6 +36,7 @@ export const MATERIALI = [
   { id: 'legno',    nome: 'Legno',    colore: '#7a5230' },
   { id: 'intonaco', nome: 'Intonaco', colore: '#cdbf9f' },
   { id: 'roccia',   nome: 'Roccia',   colore: '#5a534c' },
+  { id: 'terra',    nome: 'Terra',    colore: '#6b5238' },
 ];
 
 // Aperture: stanno su un tratto di muro. vista = lascia passare lo sguardo, passa = lascia passare chi cammina (se aperta).
@@ -52,20 +53,21 @@ export const APERTURE = [
 export const TRACCIATI = [
   { tipo: 'muretto',     nome: 'Muretto di pietre', larghezza: 0.5, blocca: true },
   { tipo: 'staccionata', nome: 'Staccionata',       larghezza: 0.25, blocca: true },
-  { tipo: 'siepe',       nome: 'Siepe',             larghezza: 0.9, blocca: true },
+  { tipo: 'siepe',       nome: 'Siepe',             larghezza: 0.9, blocca: true, opaco: true },
   { tipo: 'sentiero',    nome: 'Sentiero',          larghezza: 1.2 },
   { tipo: 'ciottolato',  nome: 'Ciottolato',        larghezza: 1.5 },
 ];
 
-// Oggetti: dimensione in caselle, blocca = ostacolo al movimento,
-// sotto = disegnato prima degli altri (tappeti), luce = raggio in caselle della luce calda.
+// Oggetti: dimensione in caselle, blocca = ostacolo al movimento, opaco = ferma la vista e la luce,
+// sotto = disegnato prima degli altri (tappeti), luce = raggio in caselle dell'alone caldo,
+// intensa / fioca = caselle di luce intensa e poi di luce fioca (regole 5e: torcia 4 + 4).
 export const OGGETTI = [
-  { tipo: 'albero',    nome: 'Albero',    dim: 1.6, blocca: true, gruppo: 'natura' },
+  { tipo: 'albero',    nome: 'Albero',    dim: 1.6, blocca: true, opaco: true, gruppo: 'natura' },
   { tipo: 'cespuglio', nome: 'Cespuglio', dim: 0.8, gruppo: 'natura' },
   { tipo: 'fiore',     nome: 'Fiori',     dim: 0.3, gruppo: 'natura' },
   { tipo: 'ciuffo',    nome: 'Erba alta', dim: 0.35, gruppo: 'natura' },
   { tipo: 'sasso',     nome: 'Sasso',     dim: 0.3, gruppo: 'natura' },
-  { tipo: 'masso',     nome: 'Masso',     dim: 0.9, blocca: true, gruppo: 'natura' },
+  { tipo: 'masso',     nome: 'Masso',     dim: 0.9, blocca: true, opaco: true, gruppo: 'natura' },
   { tipo: 'macerie',   nome: 'Macerie',   dim: 0.9, gruppo: 'natura' },
   { tipo: 'tappeto',   nome: 'Tappeto',   dim: 2.0, sotto: true, gruppo: 'interni' },
   { tipo: 'tavolo',    nome: 'Tavolo',    dim: 1.2, gruppo: 'interni' },
@@ -73,9 +75,38 @@ export const OGGETTI = [
   { tipo: 'letto',     nome: 'Letto',     dim: 1.4, gruppo: 'interni' },
   { tipo: 'cassa',     nome: 'Cassa',     dim: 0.7, gruppo: 'interni' },
   { tipo: 'barile',    nome: 'Barile',    dim: 0.6, gruppo: 'interni' },
-  { tipo: 'colonna',   nome: 'Colonna',   dim: 0.8, blocca: true, gruppo: 'strutture' },
-  { tipo: 'lanterna',  nome: 'Lanterna',  dim: 0.4, luce: 3, gruppo: 'luci' },
-  { tipo: 'braciere',  nome: 'Braciere',  dim: 0.8, luce: 4.5, gruppo: 'luci' },
+  { tipo: 'colonna',   nome: 'Colonna',   dim: 0.8, blocca: true, opaco: true, gruppo: 'strutture' },
+  { tipo: 'scala',     nome: 'Scala',     dim: 1.4, gruppo: 'strutture', passaggio: 1 },   // porta al piano sopra
+  { tipo: 'botola',    nome: 'Botola',    dim: 0.9, gruppo: 'strutture', passaggio: -1 },  // porta al piano sotto
+  { tipo: 'candela',   nome: 'Candela',   dim: 0.25, luce: 1.2, intensa: 1, fioca: 1, gruppo: 'luci' },
+  { tipo: 'torcia',    nome: 'Torcia',    dim: 0.4, luce: 2.5, intensa: 4, fioca: 4, gruppo: 'luci' },
+  { tipo: 'lanterna',  nome: 'Lanterna',  dim: 0.4, luce: 3, intensa: 6, fioca: 6, gruppo: 'luci' },
+  { tipo: 'braciere',  nome: 'Braciere',  dim: 0.8, luce: 4.5, intensa: 4, fioca: 4, gruppo: 'luci' },
+  { tipo: 'falo',      nome: 'Falò',      dim: 1.0, luce: 5, intensa: 6, fioca: 6, gruppo: 'luci' },
+];
+
+// Luce dell'ambiente (regole 5e): intensa = si vede bene, fioca = svantaggio a Percezione, buio = non si vede.
+export const AMBIENTI = [
+  { id: 'giorno',   nome: 'Giorno',   livello: 1 },
+  { id: 'penombra', nome: 'Penombra', livello: 0.5 },
+  { id: 'buio',     nome: 'Buio',     livello: 0 },
+];
+// Luci che una pedina può portare con sé (caselle di luce intensa + fioca).
+export const LUCI_PEDINA = [
+  { id: '',         nome: 'Nessuna' },
+  { id: 'candela',  nome: 'Candela',  intensa: 1, fioca: 1 },
+  { id: 'torcia',   nome: 'Torcia',   intensa: 4, fioca: 4 },
+  { id: 'lanterna', nome: 'Lanterna', intensa: 6, fioca: 6 },
+  { id: 'trucco',   nome: 'Trucchetto Luce', intensa: 4, fioca: 4 },
+  { id: 'giorno',   nome: 'Luce diurna',    intensa: 12, fioca: 12 },
+];
+// Zone che cambiano la luce dell'ambiente in un'area (una grotta di giorno, una radura illuminata di notte).
+// magica = oscurità magica: nemmeno la scurovisione ci vede.
+export const ZONE = [
+  { tipo: 'buio',     nome: 'Buio',      livello: 0 },
+  { tipo: 'penombra', nome: 'Penombra',  livello: 0.5 },
+  { tipo: 'luce',     nome: 'Luce',      livello: 1 },
+  { tipo: 'magica',   nome: 'Oscurità magica', livello: 0, magica: true },
 ];
 
 export const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
@@ -94,7 +125,11 @@ export function creaScena(w = 20, h = 15, nome = 'Nuova scena') {
     muri: [],          // { id, punti: [[x,y]…], chiuso, spessore, materiale, colore, tratti: { indice: { materiale, colore } } }
     aperture: [],      // { id, muro, seg, t, larghezza, tipo, aperta, verso }
     oggetti: [],       // { id, tipo, x, y, rot, scala, var }
-    pedine: [],        // { id, rif: { app, id }, nome, tipo, x, y, taglia }
+    pedine: [],        // { id, rif: { app, id }, nome, tipo, x, y, taglia, luce, scurovisione, cono, dir }
+    ambiente: 'giorno', // vedi AMBIENTI
+    zone: [],          // { id, tipo, punti: [[x,y]…] } poligoni che cambiano la luce (vedi ZONE)
+    nebbia: { attiva: false, esplorato: '' }, // esplorato = caselle già viste dai giocatori (4×4 per casella, base64)
+    // luogo (facoltativo): { id, nome, piano } — le scene con lo stesso luogo.id sono i piani di un edificio o di un dungeon
   };
 }
 
@@ -163,7 +198,10 @@ export function valida(o) {
   if (w < 1 || h < 1 || w > 200 || h > 200) throw new Error('Dimensioni della griglia non valide.');
   const sc = Object.assign(creaScena(w, h), o);
   if (!Array.isArray(sc.terreno) || sc.terreno.length !== w * h) sc.terreno = new Array(w * h).fill(4);
-  for (const k of ['ostacoli', 'pittura', 'tracciati', 'muri', 'aperture', 'oggetti', 'pedine']) if (!Array.isArray(sc[k])) sc[k] = [];
+  for (const k of ['ostacoli', 'pittura', 'tracciati', 'muri', 'aperture', 'oggetti', 'pedine', 'zone']) if (!Array.isArray(sc[k])) sc[k] = [];
+  if (!AMBIENTI.some(a => a.id === sc.ambiente)) sc.ambiente = 'giorno';
+  if (!sc.nebbia || typeof sc.nebbia !== 'object') sc.nebbia = { attiva: false, esplorato: '' };
+  if (sc.luogo && !(sc.luogo.id && Number.isInteger(sc.luogo.piano))) delete sc.luogo;
   sc.livelli = Object.assign(livelliPredefiniti(), sc.livelli || {});
   if (Array.isArray(o.pareti)) { const v = daPareti(o.pareti); sc.muri.push(...v.muri); sc.aperture.push(...v.aperture); }
   delete sc.pareti;

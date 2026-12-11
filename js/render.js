@@ -1,5 +1,7 @@
 // Atelier · disegno della Scena su canvas.
 import { TERRENI, OGGETTI, terreno } from '../ponte/scena.js';
+import { disegnaLuciENebbia, pedinaDaDisegnare, segnoNascosta } from './luce.js';
+import { disegnaPianoVicino } from './piani.js';
 
 export const CELLA = 64; // pixel per casella nel mondo
 
@@ -206,14 +208,22 @@ function disegnaOggetto(g, o) {
       g.fillStyle = '#f4ecd8'; g.fillRect(-W + 8, -H + 8, 2 * W - 16, H * .35);
       const tinte = ['#8c2f2f', '#2f5a7a', '#4f6b2f'], c = tinte[Math.floor(R() * 3)]; g.fillStyle = c; g.fillRect(-W + 4, -H * .35, 2 * W - 8, H * 1.35 - 4);
       g.fillStyle = 'rgba(255,255,255,.15)'; g.fillRect(-W + 4, -H * .35, 2 * W - 8, 5); g.strokeStyle = '#3a2410'; g.lineWidth = 2; g.strokeRect(-W, -H, 2 * W, 2 * H); break; }
-    case 'lanterna': {
+    case 'lanterna': case 'candela': case 'torcia': {
       g.fillStyle = '#2a2622'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.shadowColor = 'transparent';
       const f = g.createRadialGradient(0, 0, 0, 0, 0, r * .8); f.addColorStop(0, '#fff6c8'); f.addColorStop(1, '#f0a040'); g.fillStyle = f; g.beginPath(); g.arc(0, 0, r * .7, 0, 7); g.fill(); break; }
-    case 'braciere': {
+    case 'braciere': case 'falo': {
       g.fillStyle = '#3a3532'; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.shadowColor = 'transparent';
       g.strokeStyle = '#1c1917'; g.lineWidth = 3; g.stroke();
       const f = g.createRadialGradient(0, 0, 0, 0, 0, r * .8); f.addColorStop(0, '#ffe9a0'); f.addColorStop(.45, '#ff8a2a'); f.addColorStop(1, '#7a1e0e'); g.fillStyle = f; g.beginPath(); g.arc(0, 0, r * .78, 0, 7); g.fill();
       g.fillStyle = 'rgba(30,20,15,.6)'; for (let i = 0; i < 7; i++) { g.beginPath(); g.arc((R() - .5) * r, (R() - .5) * r, r * .12, 0, 7); g.fill(); } break; }
+    case 'scala': {
+      const W = r * .6, H = r; g.fillStyle = '#6e4a2a'; g.fillRect(-W, -H, 2 * W, 2 * H); g.shadowColor = 'transparent';
+      for (let i = 0; i < 7; i++) { const y = -H + i * 2 * H / 7; g.fillStyle = mescolaGrigio(.12 + i * .1); g.fillRect(-W, y, 2 * W, 2 * H / 7); g.strokeStyle = 'rgba(30,18,8,.8)'; g.lineWidth = 2; g.strokeRect(-W, y, 2 * W, 2 * H / 7); }
+      g.strokeStyle = '#3a2410'; g.lineWidth = 3; g.strokeRect(-W, -H, 2 * W, 2 * H); break; }
+    case 'botola': {
+      g.fillStyle = '#7a5230'; g.fillRect(-r, -r, 2 * r, 2 * r); g.shadowColor = 'transparent';
+      g.strokeStyle = 'rgba(40,22,10,.8)'; g.lineWidth = 2; for (let x = -r + r / 2; x < r; x += r / 2) { g.beginPath(); g.moveTo(x, -r); g.lineTo(x, r); g.stroke(); }
+      g.strokeStyle = '#2a2622'; g.lineWidth = 4; g.strokeRect(-r, -r, 2 * r, 2 * r); g.lineWidth = 3; g.beginPath(); g.arc(r * .45, 0, r * .18, 0, 7); g.stroke(); break; }
     case 'tavolo': {
       g.fillStyle = '#9a6a3a'; g.fillRect(-r, -r * .6, 2 * r, 1.2 * r); g.shadowColor = 'transparent';
       g.strokeStyle = '#5a3a1a'; g.lineWidth = 3; g.strokeRect(-r, -r * .6, 2 * r, 1.2 * r);
@@ -221,6 +231,8 @@ function disegnaOggetto(g, o) {
   }
   g.restore();
 }
+
+const mescolaGrigio = k => `rgba(0,0,0,${k})`; // gradini sempre più in ombra verso il basso
 
 // ---------- Scena completa ----------
 const visibile = (sc, l) => sc.livelli?.[l]?.visibile !== false;
@@ -277,9 +289,13 @@ export function disegna(ctx, sc, vista, cache, stato) {
     ctx.restore();
   }
 
+  // Luci, linea di vista e nebbia (js/luce.js), poi i muri del piano vicino (js/piani.js)
+  disegnaLuciENebbia(ctx, sc, vista, S);
+  disegnaPianoVicino(ctx, sc, vista, S);
+
   // Pedine: anello colorato (blu giocatori, rosso creature), nome sotto, taglia in caselle
   if (visibile(sc, 'pedine')) for (const p of sc.pedine) {
-    if (p.x == null) continue;
+    if (p.x == null || !pedinaDaDisegnare(sc, p)) continue;
     const t = p.taglia || 1, cx = (p.x + t / 2) * S, cy = (p.y + t / 2) * S, R0 = S * t * .42, gioc = p.tipo === 'giocatore';
     const anello = gioc ? '#3b7fd6' : '#c8372d';
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 8 * SO; ctx.shadowOffsetY = 3 * SO;
@@ -294,6 +310,8 @@ export function disegna(ctx, sc, vista, cache, stato) {
     ctx.fillStyle = 'rgba(20,16,14,.78)'; ctx.beginPath(); ctx.roundRect(cx - lw / 2, ly - S * .02, lw, S * .26, S * .13); ctx.fill();
     ctx.fillStyle = '#f1e8d4'; ctx.fillText(nome, cx, ly + S * .115);
   }
+
+  if (visibile(sc, 'pedine')) for (const p of sc.pedine) segnoNascosta(ctx, sc, p, S, vista);
 
   // Guide dello strumento (selezioni, maniglie, anteprime CAD)
   const oro = '#e0b45a', px = 1 / vista.z;
