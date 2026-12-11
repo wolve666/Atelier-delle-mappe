@@ -14,7 +14,7 @@ function freccia(lato, barra) {
 
 export function rendiScorrevole(barra) {
   const sx = freccia('sx', barra), dx = freccia('dx', barra);
-  const orizzontale = () => getComputedStyle(barra).flexDirection.startsWith('row');
+  const orizzontale = () => { const c = getComputedStyle(barra); return c.flexDirection.startsWith('row') && c.flexWrap !== 'wrap'; };
   const aggiorna = () => {
     const resto = barra.scrollWidth - barra.clientWidth, attiva = orizzontale() && resto > 2;
     sx.classList.toggle('vista', attiva && barra.scrollLeft > 2);
@@ -54,11 +54,11 @@ export function rendiScorrevole(barra) {
   return {
     // Ricostruisce il contenuto tenendo ferma la posizione di scorrimento.
     ricostruisci(riempi) {
-      const s = barra.scrollLeft;
+      const s = barra.scrollLeft, t = barra.scrollTop;
       barra.replaceChildren(); riempi();
       const vuota = !barra.children.length;
       barra.classList.toggle('vuota', vuota);
-      metti(); barra.scrollLeft = s; aggiorna();
+      metti(); barra.scrollLeft = s; barra.scrollTop = t; aggiorna();
     },
     aggiorna,
   };
