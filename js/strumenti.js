@@ -41,14 +41,26 @@ function aperturaVicina(p) {
 // ---------- Muovi ----------
 const mano = {
   nome: 'Muovi',
-  inizio(p, g) { g.pan = true; },
+  inizio(p, g) { if (opz.trascinaZoom) g.zoom = { z: A.vista.z }; else g.pan = true; },
+  muovi(p, g, e) {
+    // modo "Trascina per lo zoom": su = avvicina, giù = allontana (per chi non ha rotella né due dita)
+    if (!g.zoom) return;
+    const dy = e.clientY - g.inizio.y; N.zoomA(g.inizio.x, g.inizio.y, g.zoom.z * Math.exp(-dy * .006));
+  },
   fine(g) {
     if (g.mosso) return;
     if (passaggioSotto(g.ultimo)) return; // scale e botole portano a un altro piano
     const v = aperturaVicina(g.ultimo);
     if (v && (infoAp(v.ap.tipo).apribile)) { v.ap.aperta = !v.ap.aperta; segna('muri'); }
   },
-  opzioni(add) { add(etichetta('Trascina per spostarti, due dita o rotella per lo zoom. Tocca una porta per aprirla.'), bottone('Centra', false, () => N.centra())); },
+  opzioni(add) {
+    add(etichetta('Trascinando la mappa:'),
+      bottone('Sposti', !opz.trascinaZoom, () => { opz.trascinaZoom = false; N.opzioni(); }),
+      bottone('Fai zoom', !!opz.trascinaZoom, () => { opz.trascinaZoom = true; N.opzioni(); }, 'Trascina in su per avvicinare, in giù per allontanare'),
+      sep(), etichetta('Zoom'),
+      bottone('−', false, () => N.zoomPasso(1 / 1.25), 'Allontana'), bottone('+', false, () => N.zoomPasso(1.25), 'Avvicina'), bottone('Centra', false, () => N.centra()),
+      sep(), etichetta(opz.trascinaZoom ? 'Trascina in su per avvicinare, in giù per allontanare. Tocca una porta per aprirla.' : 'Trascina per spostarti; due dita o rotella per lo zoom. Tocca una porta per aprirla.'));
+  },
 };
 
 // ---------- Suolo ----------
