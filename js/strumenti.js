@@ -175,6 +175,32 @@ function finisciMuro(chiudi = false) {
   if (c && c.punti.length >= (chiudi ? 3 : 2)) N.modifica(() => { sc().muri.push(nuovoMuro(c.punti, chiudi)); segna('muri'); });
   N.opzioni(); N.ridisegna();
 }
+// Muro disegnato col dito: la linea si semplifica in pochi tratti dritti (così porte e finestre ci stanno),
+// poi i punti si agganciano alla griglia se l'aggancio è acceso; capi vicini = muro chiuso.
+function rdp(pts, eps) {
+  if (pts.length < 3) return pts;
+  const [a, b] = [pts[0], pts.at(-1)], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1e-9;
+  let iMax = 0, dMax = 0;
+  for (let i = 1; i < pts.length - 1; i++) { const d = Math.abs(dy * pts[i][0] - dx * pts[i][1] + b[0] * a[1] - b[1] * a[0]) / L; if (d > dMax) { dMax = d; iMax = i; } }
+  if (dMax <= eps) return [a, b];
+  return [...rdp(pts.slice(0, iMax + 1), eps).slice(0, -1), ...rdp(pts.slice(iMax), eps)];
+}
+function muroDaTratto(tratto) {
+  if (tratto.length < 2) return null;
+  const chiuso = tratto.length > 8 && Math.hypot(tratto[0][0] - tratto.at(-1)[0], tratto[0][1] - tratto.at(-1)[1]) < .7;
+  let pts;
+  if (chiuso) { // anello: si divide nel punto più lontano dall'inizio e si semplificano le due metà
+    const giro = [...tratto.slice(0, -1), tratto[0]];
+    let k = 1, dMax = 0; giro.forEach((q, i) => { const d = Math.hypot(q[0] - giro[0][0], q[1] - giro[0][1]); if (d > dMax) { dMax = d; k = i; } });
+    pts = [...rdp(giro.slice(0, k + 1), .3).slice(0, -1), ...rdp(giro.slice(k), .3)].slice(0, -1);
+  } else pts = rdp(tratto, .3);
+  const passo = passoAggancio();
+  let v = pts.map(([x, y], i) => (i === 0 || i === pts.length - 1) && !chiuso ? agg({ x, y }, null) : passo ? aggancia({ x, y }, { passo }) : { x, y });
+  v = v.filter((q, i) => !i || Math.hypot(q.x - v[i - 1].x, q.y - v[i - 1].y) > .05);
+  if (chiuso && v.length > 1 && Math.hypot(v[0].x - v.at(-1).x, v[0].y - v.at(-1).y) < .05) v.pop();
+  if (v.length < 2 || (chiuso && v.length < 3)) return null;
+  return nuovoMuro(v, chiuso && v.length >= 3);
+}
 const agg = (p, prec, escludi) => aggancia(p, { passo: passoAggancio(), muri: sc().muri, prec, angoli: opz.angoli && !!prec, escludi });
 
 // tratti con materiale proprio: si spostano quando si aggiunge o toglie un vertice
@@ -189,6 +215,7 @@ const strutture = {
   inizio(p, g) {
     const modo = opz.modoStrutture;
     if (modo === 'muro') { const prec = stato.cad?.punti.at(-1); if (!stato.cad) stato.cad = { punti: [] }; stato.cad.cursore = agg(p, prec); }
+    if (modo === 'dito') { g.dito = [[p.x, p.y]]; stato.cad = { punti: [{ x: p.x, y: p.y }], cursore: null }; return; }
     if (modo === 'stanza') { g.a = aggancia(p, { passo: passoAggancio() }); stato.cad = { punti: [], rett: { x: g.a.x, y: g.a.y, w: 0, h: 0 } }; }
     if (modo === 'modifica') {
       const v = verticeVicino(sc().muri, p, 18 / A.vista.z / CELLA);
@@ -227,6 +254,7 @@ const strutture = {
   muovi(p, g) {
     const modo = opz.modoStrutture;
     if (modo === 'muro' && stato.cad) stato.cad.cursore = agg(p, stato.cad.punti.at(-1));
+    if (g.dito) { const u = g.dito.at(-1); if (Math.hypot(p.x - u[0], p.y - u[1]) >= .15) { g.dito.push([p.x, p.y]); stato.cad.punti.push({ x: p.x, y: p.y }); } }
     if (modo === 'stanza' && g.a) { const b = aggancia(p, { passo: passoAggancio() }); stato.cad.rett = { x: Math.min(g.a.x, b.x), y: Math.min(g.a.y, b.y), w: Math.abs(b.x - g.a.x), h: Math.abs(b.y - g.a.y) }; }
     if (g.vert) { const m = g.vert.muro, q = agg(p, null, m); m.punti[g.vert.i] = [arrot(q.x), arrot(q.y)]; riposiziona(sc(), m, g.centri); segna('muri'); }
     if (g.sposta) {
@@ -248,6 +276,7 @@ const strutture = {
       if (ultimo && dist(q, ultimo) < .05) { finisciMuro(false); return; }
       c.punti.push(q); N.opzioni();
     }
+    if (g.dito) { stato.cad = null; const m = muroDaTratto(g.dito); if (m) { sc().muri.push(m); segna('muri'); } N.opzioni(); return; }
     if (modo === 'stanza' && stato.cad?.rett) {
       const r = stato.cad.rett; stato.cad = null;
       if (r.w > 0 && r.h > 0) sc().muri.push(nuovoMuro([{ x: r.x, y: r.y }, { x: r.x + r.w, y: r.y }, { x: r.x + r.w, y: r.y + r.h }, { x: r.x, y: r.y + r.h }], true)), segna('muri');
@@ -256,7 +285,7 @@ const strutture = {
   cursore(p) {
     stato.cursore = null;
     if (opz.modoStrutture === 'muro' && stato.cad) stato.cad.cursore = agg(p, stato.cad.punti.at(-1));
-    else if (opz.modoStrutture === 'muro' || opz.modoStrutture === 'stanza') { const q = agg(p, null); stato.cursore = { vertice: true, ...q }; }
+    else if (opz.modoStrutture === 'muro' || opz.modoStrutture === 'stanza' || opz.modoStrutture === 'dito') { const q = agg(p, null); stato.cursore = { vertice: true, ...q }; }
   },
   esci() { stato.cad = null; },
   tasti: {
@@ -271,8 +300,8 @@ const strutture = {
   },
   opzioni(add, scegli) {
     if (opz.modoStrutture !== 'apertura') {
-      const modi = [['muro', 'Muro'], ['stanza', 'Stanza'], ['modifica', 'Modifica']];
-      modi.forEach(([m, n]) => add(bottone(n, opz.modoStrutture === m, () => { opz.modoStrutture = m; stato.cad = null; stato.sel = null; N.opzioni(); N.ridisegna(); })));
+      const modi = [['muro', 'Muro a punti'], ['dito', 'Col dito'], ['stanza', 'Stanza'], ['modifica', 'Modifica']];
+      modi.forEach(([m, n]) => add(bottone(n, opz.modoStrutture === m, () => { opz.modoStrutture = m; opz.ultimoModoMuro = m; stato.cad = null; stato.sel = null; N.opzioni(); N.ridisegna(); })));
       add(sep());
     }
     const s = stato.sel;
@@ -328,6 +357,7 @@ const strutture = {
     add(bottone('Angoli 15°', opz.angoli, () => { opz.angoli = !opz.angoli; N.opzioni(); }));
     if (opz.modoStrutture === 'muro' && !stato.cad?.punti.length) add(etichetta('Tocca i punti del muro. Tocca di nuovo l’ultimo punto per finire, il primo per chiudere.'));
     if (opz.modoStrutture === 'stanza') add(etichetta('Trascina da un angolo all’altro.'));
+    if (opz.modoStrutture === 'dito') add(etichetta('Disegna il muro col dito o col mouse: diventa una linea di tratti dritti. Torna al punto di partenza per chiuderlo.'));
   },
 };
 
