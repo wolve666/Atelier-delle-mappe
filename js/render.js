@@ -210,13 +210,15 @@ export function disegna(ctx, sc, vista, cache, stato) {
   if (visibile(sc, 'pittura') && cache.pittura) ctx.drawImage(cache.pittura, 0, 0, w * S, h * S);
 
   // Griglia
-  if (stato.griglia !== false) {
+  // intensità scelta dal master: 0 spenta, 1 leggera, 2 normale, 3 forte (righe nere e spesse)
+  const forza = GRIGLIA[typeof stato.griglia === 'number' ? stato.griglia : 2];
+  if (forza) {
     // doppia linea (chiara sotto, scura sopra): si vede sia sui terreni chiari sia su quelli scuri
     ctx.beginPath();
     for (let x = 0; x <= w; x++) { ctx.moveTo(x * S, 0); ctx.lineTo(x * S, h * S); }
     for (let y = 0; y <= h; y++) { ctx.moveTo(0, y * S); ctx.lineTo(w * S, y * S); }
-    ctx.strokeStyle = 'rgba(255,246,222,.28)'; ctx.lineWidth = 3 / vista.z; ctx.stroke();
-    ctx.strokeStyle = 'rgba(15,10,6,.62)'; ctx.lineWidth = 1.4 / vista.z; ctx.stroke();
+    ctx.strokeStyle = `rgba(255,246,222,${forza.chiaro})`; ctx.lineWidth = (forza.spessore + 1.6) / vista.z; ctx.stroke();
+    ctx.strokeStyle = `rgba(8,5,3,${forza.scuro})`; ctx.lineWidth = forza.spessore / vista.z; ctx.stroke();
   }
 
   // Caselle bloccate (solo per il master)
@@ -318,6 +320,7 @@ export function disegna(ctx, sc, vista, cache, stato) {
 }
 
 // Maniglia di rotazione della pedina selezionata (in caselle): fuori dal riquadro, verso p.dir.
+export const GRIGLIA = [null, { scuro: .4, chiaro: .14, spessore: 1 }, { scuro: .75, chiaro: .22, spessore: 1.5 }, { scuro: .95, chiaro: .3, spessore: 2.4 }];
 export function manigliaPedina(p, vista) {
   const t = p.taglia || 1, R = t / 2 + 28 / vista.z / CELLA, a = (p.dir || 0) * Math.PI / 180;
   return { x: p.x + t / 2 + Math.sin(a) * R, y: p.y + t / 2 - Math.cos(a) * R };

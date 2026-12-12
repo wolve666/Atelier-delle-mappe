@@ -1,5 +1,5 @@
 // Atelier delle Mappe · nucleo: archivio, annulla, vista, gesti, menu, livelli.
-import { LIVELLI, creaScena, valida, daGrimorio, ridimensiona, uid } from '../ponte/scena.js';
+import { LIVELLI, TERRENI, creaScena, valida, daGrimorio, ridimensiona, uid } from '../ponte/scena.js';
 import { apriCanale } from '../ponte/canale.js';
 import { A, N, sporco, segna, el, bottone, sep, etichetta } from './app.js';
 import { CELLA, disegna, disegnaTerreno, caricaRisorse, quandoArrivano } from './render.js';
@@ -177,7 +177,7 @@ window.addEventListener('keydown', e => {
 
 // ---------- Pannello opzioni e barra strumenti ----------
 const barraOpzioni = rendiScorrevole($('opzioni'));
-rendiScorrevole($('strumenti'));
+rendiScorrevole($('strumenti')); rendiScorrevole($('cassetto-griglia'));
 // Su PC le opzioni sono una scheda laterale (come il cassetto), tutte visibili; sul telefono restano una barra sopra la mappa.
 const suPC = matchMedia('(min-width: 721px)');
 function collocaOpzioni() {
@@ -259,6 +259,7 @@ function riempiMenu() {
     l.append(r);
   });
   $('m-nome').value = A.sc.nome; $('m-w').value = A.sc.griglia.w; $('m-h').value = A.sc.griglia.h;
+  opzioniBase($('m-base'), localStorage.getItem(CHIAVE_BASE) ?? 4); opzioniBase($('m-base-scena'), A.sc.terrenoBase ?? 0);
 }
 function cambiaScena(s) {
   archivio.scene[s.id] = s; A.sc = s; archivio.corrente = s.id;
@@ -267,7 +268,33 @@ function cambiaScena(s) {
 }
 Object.assign(N, { scene: () => archivio.scene, cambiaScena, salva });
 $('b-menu').onclick = () => { nota(''); daConfermare = null; riempiMenu(); menu.showModal(); };
-$('m-nuova').onclick = () => { cambiaScena(creaScena(20, 15)); riempiMenu(); nota('Scena nuova creata.'); };
+// ---------- Pavimento di base ----------
+const CHIAVE_BASE = 'atelier.pavimentoBase';
+function opzioniBase(sel, valore) {
+  sel.replaceChildren(el('option', 'Nessuno', { value: '0' }), ...TERRENI.filter(t => t.id).map(t => el('option', '', { value: String(t.id), textContent: t.nome })));
+  sel.value = String(valore);
+}
+$('m-nuova').onclick = () => {
+  const base = +$('m-base').value; localStorage.setItem(CHIAVE_BASE, base);
+  cambiaScena(creaScena(20, 15, 'Nuova scena', base)); riempiMenu(); nota('Scena nuova creata.');
+};
+$('m-base-scena').onchange = () => {
+  const nuova = +$('m-base-scena').value, vecchia = A.sc.terrenoBase ?? 0;
+  // le caselle vuote o col vecchio pavimento di base prendono il nuovo
+  N.modifica(() => { A.sc.terreno = A.sc.terreno.map(v => v === vecchia || v === 0 ? nuova : v); A.sc.terrenoBase = nuova; segna(); });
+  nota('Pavimento di base cambiato.');
+};
+// ---------- Griglia ----------
+const CHIAVE_GRIGLIA = 'atelier.griglia';
+function griglia(n) {
+  stato.griglia = n; localStorage.setItem(CHIAVE_GRIGLIA, n);
+  document.querySelectorAll('[data-griglia]').forEach(b => b.classList.toggle('on', +b.dataset.griglia === n));
+  $('b-griglia').classList.toggle('spenta', n === 0); $('b-griglia').title = `Griglia: ${['spenta', 'leggera', 'normale', 'forte'][n]} (tocca per cambiare)`;
+  ridisegna();
+}
+document.querySelectorAll('[data-griglia]').forEach(b => b.onclick = () => griglia(+b.dataset.griglia));
+$('b-griglia').onclick = () => griglia(((stato.griglia ?? 2) + 1) % 4);
+{ const g = localStorage.getItem(CHIAVE_GRIGLIA); griglia(g == null ? 2 : Math.max(0, Math.min(3, +g || 0))); }
 $('m-esempio').onclick = () => { cambiaScena(scenaEsempio()); riempiMenu(); nota('Scena di esempio creata.'); };
 $('m-nome').onchange = () => { A.sc.nome = $('m-nome').value.trim() || 'Senza nome'; $('titolo').textContent = A.sc.nome; salva(); riempiMenu(); };
 $('m-dim').onclick = () => {

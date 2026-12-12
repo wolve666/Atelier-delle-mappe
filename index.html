@@ -20,6 +20,7 @@
   <button id="b-menu" class="icona" aria-label="Scene e menu" title="Scene e menu"><i data-icona="menu"></i></button>
   <img class="stemma" src="img/icona-48.png" alt="">
   <div class="intestazione"><small>Atelier delle Mappe <button class="versione" data-versione title="Versione: tocca per cercare aggiornamenti"></button></small><h1 id="titolo">Atelier delle Mappe</h1></div>
+  <button id="b-griglia" class="icona" aria-label="Griglia" title="Griglia: tocca per cambiare intensità (spenta, leggera, normale, forte)"><i data-icona="griglia"></i></button>
   <button id="b-centra" class="icona" aria-label="Centra la mappa" title="Centra la mappa"><i data-icona="centra"></i></button>
   <button id="b-livelli" class="icona" aria-label="Livelli" title="Livelli"><i data-icona="livelli"></i></button>
   <span class="divisore"></span>
@@ -80,6 +81,7 @@
     <h2>Scene</h2>
     <div id="elenco-scene"></div>
     <div class="riga">
+      <label>Pavimento di base <select id="m-base"></select></label>
       <button type="button" id="m-nuova">Nuova scena</button>
       <button type="button" id="m-esempio">Scena di esempio</button>
     </div>
@@ -89,6 +91,17 @@
       <label>Larghezza <input id="m-w" type="number" min="4" max="120" inputmode="numeric"></label>
       <label>Altezza <input id="m-h" type="number" min="4" max="120" inputmode="numeric"></label>
       <button type="button" id="m-dim">Applica</button>
+    </div>
+    <div class="riga">
+      <label>Pavimento di base di questa scena <select id="m-base-scena"></select></label>
+    </div>
+    <p class="nota">Il pavimento di base riempie da solo le caselle nuove quando ingrandisci la mappa.</p>
+    <h2>Griglia</h2>
+    <div class="riga" id="m-griglia">
+      <button type="button" data-griglia="0">Spenta</button>
+      <button type="button" data-griglia="1">Leggera</button>
+      <button type="button" data-griglia="2">Normale</button>
+      <button type="button" data-griglia="3">Forte</button>
     </div>
     <h2>Aspetto</h2>
     <div class="riga">
