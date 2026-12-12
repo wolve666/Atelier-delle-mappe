@@ -64,14 +64,49 @@ export function ostacoli(sc) {
 }
 
 // ---------- Campo visivo: il poligono di quello che si vede da o ----------
-function raggio(o, a, segs) {
-  const dx = Math.cos(a), dy = Math.sin(a);
+// Ogni raggio prima provava tutti gli ostacoli della mappa (migliaia con un bosco). Ora gli ostacoli stanno in
+// una griglia di caselle e il raggio guarda solo le caselle che attraversa, dalla più vicina: stesso risultato,
+// molto meno lavoro.
+function preparaGriglia(segs) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const s of segs) { x0 = Math.min(x0, s[0], s[2]); x1 = Math.max(x1, s[0], s[2]); y0 = Math.min(y0, s[1], s[3]); y1 = Math.max(y1, s[1], s[3]); }
+  if (!segs.length) return { segs, celle: null };
+  x0 = Math.floor(x0); y0 = Math.floor(y0);
+  const W = Math.floor(x1) - x0 + 1, H = Math.floor(y1) - y0 + 1, celle = Array.from({ length: W * H }, () => []);
+  segs.forEach((s, i) => {
+    const ax = Math.floor(Math.min(s[0], s[2])) - x0, bx = Math.floor(Math.max(s[0], s[2])) - x0;
+    const ay = Math.floor(Math.min(s[1], s[3])) - y0, by = Math.floor(Math.max(s[1], s[3])) - y0;
+    for (let y = ay; y <= by; y++) for (let x = ax; x <= bx; x++) celle[y * W + x].push(i);
+  });
+  return { segs, celle, x0, y0, W, H, visti: new Int32Array(segs.length), giro: 0 };
+}
+function colpo(o, dx, dy, s) {
+  const sx = s[2] - s[0], sy = s[3] - s[1], den = dx * sy - dy * sx;
+  if (Math.abs(den) < 1e-12) return Infinity;
+  const ex = s[0] - o.x, ey = s[1] - o.y, t = (ex * sy - ey * sx) / den, u = (ex * dy - ey * dx) / den;
+  return t > 1e-9 && u >= -1e-9 && u <= 1 + 1e-9 ? t : Infinity;
+}
+function raggio(o, a, G) {
+  const dx = Math.cos(a), dy = Math.sin(a), { segs, celle } = G;
   let tmin = Infinity;
-  for (const s of segs) {
-    const sx = s[2] - s[0], sy = s[3] - s[1], den = dx * sy - dy * sx;
-    if (Math.abs(den) < 1e-12) continue;
-    const ex = s[0] - o.x, ey = s[1] - o.y, t = (ex * sy - ey * sx) / den, u = (ex * dy - ey * dx) / den;
-    if (t > 1e-9 && u >= -1e-9 && u <= 1 + 1e-9 && t < tmin) tmin = t;
+  let cx = Math.floor(o.x) - G.x0, cy = Math.floor(o.y) - G.y0;
+  if (!celle || cx < 0 || cy < 0 || cx >= G.W || cy >= G.H) {
+    // chi guarda sta fuori dagli ostacoli: si provano tutti, come prima
+    for (const s of segs) { const t = colpo(o, dx, dy, s); if (t < tmin) tmin = t; }
+  } else {
+    const giro = ++G.giro, px = dx > 0 ? 1 : -1, py = dy > 0 ? 1 : -1;
+    const fx = o.x - Math.floor(o.x), fy = o.y - Math.floor(o.y);
+    const ddx = dx ? Math.abs(1 / dx) : Infinity, ddy = dy ? Math.abs(1 / dy) : Infinity;
+    let tx = dx ? (dx > 0 ? 1 - fx : fx) * ddx : Infinity, ty = dy ? (dy > 0 ? 1 - fy : fy) * ddy : Infinity;
+    for (;;) {
+      for (const i of celle[cy * G.W + cx]) {
+        if (G.visti[i] === giro) continue; G.visti[i] = giro;
+        const t = colpo(o, dx, dy, segs[i]); if (t < tmin) tmin = t;
+      }
+      if (tmin <= Math.min(tx, ty)) break; // il colpo più vicino è già dentro questa casella
+      if (tx < ty) { cx += px; tx += ddx; } else { cy += py; ty += ddy; }
+      if (cx < 0 || cy < 0 || cx >= G.W || cy >= G.H) break;
+    }
   }
   if (!isFinite(tmin)) tmin = 1000;
   return [o.x + dx * tmin, o.y + dy * tmin];
@@ -91,8 +126,22 @@ export function campoVisivo(o, tutti, { dir = 0, cono = 360, portata = Infinity 
   let rel = angoli.map(a => norm(a - d));
   if (!pieno) { rel = rel.filter(r => r >= -meta && r <= meta); rel.push(-meta, meta); }
   rel.sort((a, b) => a - b);
-  const punti = rel.map(r => raggio(o, r + d, segs));
+  const G = preparaGriglia(segs), punti = semplifica(rel.map(r => raggio(o, r + d, G)));
   return pieno ? punti : [[o.x, o.y], ...punti];
+}
+// Toglie i punti che stanno in linea retta tra il precedente e il successivo (tanti raggi colpiscono lo stesso muro):
+// la forma resta identica, ma ha molti meno punti da riempire e contornare a ogni fotogramma.
+function semplifica(punti) {
+  const out = [];
+  for (const p of punti) {
+    while (out.length >= 2) {
+      const a = out[out.length - 2], b = out[out.length - 1];
+      const cr = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]), avanti = (b[0] - a[0]) * (p[0] - b[0]) + (b[1] - a[1]) * (p[1] - b[1]);
+      if (Math.abs(cr) < 1e-9 && avanti >= 0) out.pop(); else break;
+    }
+    out.push(p);
+  }
+  return out;
 }
 
 // ---------- Memoria dell'esplorato (bit, base64) ----------
@@ -128,7 +177,8 @@ export function scopriTutto(sc, v) {
 // ---------- Calcolo completo ----------
 const ultimaPos = new Map(); // per girare il cono nella direzione in cui la pedina si è mossa
 let ultimo = { chiave: null, ris: null };
-const tela = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+// leggi = tela che poi si legge pixel per pixel: tenuta in memoria normale, così leggerla non ferma la scheda video
+const tela = (w, h, leggi) => { const c = document.createElement('canvas'); c.width = w; c.height = h; if (leggi) c.getContext('2d', { willReadFrequently: true }); return c; };
 const grigio = v => { const n = Math.round(Math.max(0, Math.min(1, v)) * 255); return `rgb(${n},${n},${n})`; };
 const percorso = (g, punti) => { g.beginPath(); punti.forEach(([x, y], i) => i ? g.lineTo(x * RES, y * RES) : g.moveTo(x * RES, y * RES)); g.closePath(); };
 
@@ -139,7 +189,14 @@ function chiaveDi(sc) {
     sc.tracciati.filter(t => INFO_TR[t.tipo]?.opaco).map(t => t.punti)]) + sc.terreno.join('');
 }
 
+// Durante il disegno di un fotogramma la scena non cambia: luci e viste si controllano una volta sola,
+// anche se le chiedono la nebbia e poi ogni pedina.
+let nelFotogramma = false, giaControllato = false;
+export function fotogrammaLuce(inizio) { nelFotogramma = inizio; giaControllato = false; }
+
 export function calcola(sc) {
+  if (nelFotogramma && giaControllato && ultimo.ris) return ultimo.ris;
+  giaControllato = nelFotogramma;
   // Il cono segue l'ultimo spostamento della pedina
   for (const p of sc.pedine) {
     if (p.x == null) continue;
@@ -151,7 +208,7 @@ export function calcola(sc) {
   if (ultimo.chiave === chiave) return ultimo.ris;
 
   const { w, h } = sc.griglia, W = w * RES, H = h * RES, segs = ostacoli(sc);
-  const L = tela(W, H), gl = L.getContext('2d');
+  const L = tela(W, H, true), gl = L.getContext('2d');
   // 1. luce dell'ambiente e zone
   gl.fillStyle = grigio(AMBIENTI.find(a => a.id === sc.ambiente)?.livello ?? 1); gl.fillRect(0, 0, W, H);
   const magiche = [];
@@ -170,7 +227,7 @@ export function calcola(sc) {
     gl.fillStyle = gr; gl.fillRect(f.x * RES - R, f.y * RES - R, 2 * R, 2 * R); gl.restore();
   }
   // 3. campi visivi dei giocatori e scurovisione
-  const V = tela(W, H), gv = V.getContext('2d'), campi = [];
+  const V = tela(W, H, true), gv = V.getContext('2d'), campi = [];
   gv.fillStyle = '#000'; gv.fillRect(0, 0, W, H); gv.fillStyle = '#fff';
   for (const p of sc.pedine) {
     if (p.x == null || p.tipo !== 'giocatore') continue;

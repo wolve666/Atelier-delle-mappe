@@ -66,7 +66,7 @@ function ridisegna() {
   requestAnimationFrame(() => {
     inAttesa = false;
     const c = N.cache, sc = A.sc;
-    if (sporco.has('terreno') || !c.terreno) c.terreno = disegnaTerreno(sc);
+    if (sporco.has('terreno') || !c.terreno) c.terreno = disegnaTerreno(sc, c.terreno);
     if (sporco.has('pittura') || !c.pittura) c.pittura = disegnaPittura(sc);
     if (sporco.has('tracciati') || !c.tracciati) c.tracciati = disegnaTracciati(sc);
     if (sporco.has('muri') || !c.muri) c.muri = disegnaMuri(sc);
@@ -338,7 +338,8 @@ $('titolo').textContent = A.sc.nome;
 scegliStrumento('mano', undefined, true); // all'avvio la scheda è aperta
 aggiornaStoria(); ridimensionaTela(); centra(); salva(); aggiornaPiani();
 // Ritratti e oggetti arrivano quando servono: appena un'immagine è pronta si ridisegna.
-quandoArrivano(l => { segna('tracciati', 'muri', ...l); ridisegna(); });
-caricaRisorse().then(ok => { if (ok) { svuotaMotivi(); segna(); ridisegna(); } return preparaCassetto(); });
+// (una trama del suolo arrivata dopo: il suolo si rifà tutto, non solo la zona che si sta dipingendo)
+quandoArrivano(l => { if (l.includes('terreno')) N.cache.terreno = null; segna('tracciati', 'muri', ...l); ridisegna(); });
+caricaRisorse().then(ok => { if (ok) { svuotaMotivi(); N.cache.terreno = null; segna(); ridisegna(); } return preparaCassetto(); });
 avviaAggiornamenti();
 window.__atelier = { get scena() { return A.sc; }, vista, opz, stato, scegliStrumento, rinfresca() { segna(); ridisegna(); } };
