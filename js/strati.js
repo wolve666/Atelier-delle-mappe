@@ -220,12 +220,20 @@ function staccionataContinua(g, t, L) {
     if (rip === 'palizzata') H = L * 1.4;
     reg = { x: 0, w: img.width, y: (t.seme || 1) * 131 % (img.height * .7), h: img.height * (rip === 'palizzata' ? .19 : .1) };
   }
-  const pts = puntiFitti(t, 2), { c, q, bx, by } = tela4(pts, Math.ceil(L * 3));
-  nastro(q, pts, img, reg, H, (t.seme || 1) * 577 % reg.w, bx, by);
-  conOmbra(g, c, bx, by, L, .8);
+  const pts = puntiFitti(t, 2), { c, q, bx, by } = tela4(pts, Math.ceil(L * 3)), seme = t.seme || 1;
+  if (!dip && paletti) {
+    // due traverse parallele, sottili, come una staccionata vera vista dall'alto
+    const sposta = o => pts.map(p => ({ ...p, x: p.x - Math.sin(p.ang) * o, y: p.y + Math.cos(p.ang) * o }));
+    const h = H * .55;
+    nastro(q, sposta(-L * .26), img, reg, h, seme * 577 % reg.w, bx, by);
+    nastro(q, sposta(L * .26), img, reg, h, seme * 311 % reg.w, bx, by);
+    // legno più caldo, come il resto della mappa
+    q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(132,88,46,.38)'; q.fillRect(0, 0, c.width, c.height); q.globalCompositeOperation = 'source-over';
+  } else nastro(q, pts, img, reg, H, seme * 577 % reg.w, bx, by);
+  conOmbra(g, c, bx, by, L, .7);
   if (!paletti) return;
   const pal = immagini.paletti?.[id] || immagini.oggetti.paletto?.[0]; if (!pal) return;
-  const d = Math.max(L * 1.5, S * .34), tot = pts[pts.length - 1].s, posti = [];
+  const d = Math.max(L * 1.15, S * .24), tot = pts[pts.length - 1].s, posti = [];
   const metti = p => { if (!posti.some(o => Math.abs(o.s - p.s) < S * .6)) posti.push(p); };
   metti(pts[0]); metti(pts[pts.length - 1]);
   // spigoli dei tracciati a punti

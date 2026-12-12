@@ -30,6 +30,10 @@ let modo = null, filtro = 'tutti';
 const TAGLIA = { orco: 2, 'lupo-crudele': 2 };
 const NOMI_CREATURE = { orco: 'Orco', 'lupo-crudele': 'Lupo crudele', zombi: 'Zombi' };
 
+import { EROI } from './eroi.js';
+let filtroPedine = 'tutti';
+const GRUPPI_PEDINE = [['tutti', 'Tutte'], ['eroi', 'Eroi'], ['creature', 'Creature']];
+
 export async function preparaCassetto(base = 'img/') {
   let risorse = {};
   try { risorse = await (await fetch(base + 'risorse.json', { cache: 'no-cache' })).json(); } catch (e) {}
@@ -46,7 +50,8 @@ export async function preparaCassetto(base = 'img/') {
   for (const o of OGGETTI) aggiungi(o.tipo, o.nome, FAMIGLIA_VECCHIA[o.gruppo] || 'decori');
   // tipi senza disegno: restano quelli tracciati a mano
   for (const a of APERTURE) if (!voci.porte.some(v => v.tipo === a.tipo)) voci.porte.push({ tipo: a.tipo, disegno: null, nome: a.nome, img: null });
-  voci.creature = Object.entries(risorse.creature || {}).map(([k, f]) => ({ tipo: k, nome: NOMI_CREATURE[k] || bello(k), img: base + f, taglia: TAGLIA[k] || 1 }));
+  voci.creature = Object.entries(risorse.creature || {}).map(([k, f]) => ({ tipo: k, nome: NOMI_CREATURE[k] || bello(k), img: base + f, taglia: TAGLIA[k] || 1, giocatore: EROI.has(k) }));
+  voci.creature.sort((a, b) => b.giocatore - a.giocatore); // prima gli eroi
   voci.creature.unshift({ tipo: '', nome: 'Personaggio', giocatore: true, img: null });
   if (modo) riempi();
 }
@@ -75,9 +80,15 @@ function riempi() {
     const lista = voci.porte.filter(v => !q || v.nome.toLowerCase().includes(q));
     for (const v of lista) griglia.append(miniatura(v, opz.apertura === v.tipo && (opz.disegnoAp || null) === v.disegno, () => { opz.apertura = v.tipo; opz.disegnoAp = v.disegno; riempi(); N.opzioni(); }));
   } else if (modo === 'pedine') {
-    const lista = voci.creature.filter(v => !q || v.nome.toLowerCase().includes(q));
+    for (const [id, nome] of GRUPPI_PEDINE) { const b = el('button', nome); b.classList.toggle('on', filtroPedine === id); b.onclick = () => { filtroPedine = id; riempi(); }; gruppi.append(b); }
+    const per = A.stato.ritrattoPer; // si sta scegliendo il ritratto di una pedina già sulla mappa
+    if (per) { const b = el('button', 'Annulla scelta ritratto'); b.onclick = () => { A.stato.ritrattoPer = null; riempi(); N.opzioni(); }; gruppi.append(b); }
+    const lista = voci.creature.filter(v => (q ? v.nome.toLowerCase().includes(q) : filtroPedine === 'tutti' || (filtroPedine === 'eroi') === !!v.giocatore) && !(per && !v.tipo));
     for (const v of lista) {
-      const m = miniatura(v, A.stato.creatura === v, () => { A.stato.creatura = v; riempi(); N.opzioni(); });
+      const scegli = per
+        ? () => { N.modifica(() => { per.ritratto = v.tipo; }); A.stato.ritrattoPer = null; riempi(); N.opzioni(); }
+        : () => { A.stato.creatura = v; riempi(); N.opzioni(); };
+      const m = miniatura(v, per ? per.ritratto === v.tipo : A.stato.creatura === v, scegli);
       m.classList.add('tonda'); if (v.giocatore) m.classList.add('giocatore'); griglia.append(m);
     }
     if (!lista.length) griglia.append(el('p', 'Nessuna creatura con questo nome.', { className: 'cassetto-vuoto' }));

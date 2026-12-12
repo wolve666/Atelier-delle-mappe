@@ -351,8 +351,8 @@ function disegnaPedina(ctx, p, S) {
   ctx.shadowBlur = 8 * SO; ctx.strokeStyle = rgba(col, .95); ctx.lineWidth = Math.max(2, S * .045); ctx.stroke();
   ctx.restore();
   ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(x + m + 2, y + m + 2, L - 2 * m - 4, L - 2 * m - 4, r * .8); ctx.stroke();
-  // figura, girata dentro il riquadro (non ne esce)
-  ctx.save(); ctx.beginPath(); ctx.roundRect(x + m, y + m, L - 2 * m, L - 2 * m, r); ctx.clip(); ctx.translate(cx, cy); ctx.rotate(dir);
+  // figura girata attorno al centro, senza ritaglio: la creatura resta sempre intera anche se esce dal riquadro
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(dir);
   if (img) {
     const k = L * .98;
     ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 6 * SO; ctx.shadowOffsetX = 2 * SO; ctx.shadowOffsetY = 3 * SO;
@@ -386,15 +386,26 @@ function disegnaPedina(ctx, p, S) {
 // Quadrante di rotazione attorno alla pedina che si sta girando.
 function disegnaQuadrante(ctx, p, S, px) {
   const t = p.taglia || 1, L = t * S, cx = (p.x + t / 2) * S, cy = (p.y + t / 2) * S, R = L * .5 + S * .45, col = colorePedina(p), dir = (p.dir || 0) * Math.PI / 180;
+  const TAU = Math.PI * 2, band = S * .14;
   ctx.save();
-  ctx.fillStyle = 'rgba(20,16,14,.35)'; ctx.beginPath(); ctx.arc(cx, cy, R + S * .18, 0, 7); ctx.arc(cx, cy, R - S * .18, 0, 7, true); ctx.fill('evenodd');
-  ctx.strokeStyle = '#e8cc84'; ctx.lineWidth = 2 * px; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
-  for (let k = 0; k < 24; k++) { const a = k * Math.PI / 12, l = k % 6 === 0 ? S * .16 : k % 3 === 0 ? S * .1 : S * .05; ctx.beginPath(); ctx.moveTo(cx + Math.sin(a) * (R - l), cy - Math.cos(a) * (R - l)); ctx.lineTo(cx + Math.sin(a) * (R + l * .5), cy - Math.cos(a) * (R + l * .5)); ctx.lineWidth = (k % 6 === 0 ? 2.5 : 1.2) * px; ctx.stroke(); }
-  // cono indicativo di direzione
-  const g = ctx.createRadialGradient(cx, cy, L * .3, cx, cy, R); g.addColorStop(0, rgba(col, .45)); g.addColorStop(1, rgba(col, 0));
-  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R, dir - Math.PI / 2 - .5, dir - Math.PI / 2 + .5); ctx.closePath(); ctx.fill();
-  // maniglia
+  // anello: una fascia velata con due fili d'oro, chiusa esattamente su 360°
+  ctx.fillStyle = 'rgba(20,16,14,.28)'; ctx.beginPath(); ctx.arc(cx, cy, R + band, 0, TAU); ctx.arc(cx, cy, R - band, TAU, 0, true); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(232,204,132,.9)'; ctx.lineWidth = 1.2 * px;
+  ctx.beginPath(); ctx.arc(cx, cy, R + band, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, R - band, 0, TAU); ctx.stroke();
+  // tacche ogni 15°, più lunghe ogni 45° e ai punti cardinali, tutte centrate sull'anello
+  ctx.lineCap = 'round';
+  for (let k = 0; k < 24; k++) {
+    const a = k * TAU / 24, l = k % 6 === 0 ? band * 2 : k % 3 === 0 ? band * 1.3 : band * .7;
+    ctx.lineWidth = (k % 6 === 0 ? 2.2 : 1.2) * px; ctx.strokeStyle = '#e8cc84';
+    ctx.beginPath(); ctx.moveTo(cx + Math.sin(a) * (R - l / 2), cy - Math.cos(a) * (R - l / 2)); ctx.lineTo(cx + Math.sin(a) * (R + l / 2), cy - Math.cos(a) * (R + l / 2)); ctx.stroke();
+  }
+  // spicchio della direzione
+  const g = ctx.createRadialGradient(cx, cy, L * .3, cx, cy, R + band); g.addColorStop(0, rgba(col, .4)); g.addColorStop(1, rgba(col, 0));
+  ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, R + band, dir - Math.PI / 2 - .4, dir - Math.PI / 2 + .4); ctx.closePath(); ctx.fill();
+  // maniglia sull'anello
   const hx = cx + Math.sin(dir) * R, hy = cy - Math.cos(dir) * R;
-  ctx.fillStyle = col; ctx.strokeStyle = '#fff8e6'; ctx.lineWidth = 2.5 * px; ctx.beginPath(); ctx.arc(hx, hy, S * .17, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 4 * px;
+  ctx.fillStyle = col; ctx.strokeStyle = '#fff8e6'; ctx.lineWidth = 2.5 * px; ctx.beginPath(); ctx.arc(hx, hy, S * .16, 0, TAU); ctx.fill(); ctx.stroke();
   ctx.restore();
 }

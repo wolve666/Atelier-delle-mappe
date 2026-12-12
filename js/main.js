@@ -211,7 +211,7 @@ function scegliStrumento(s, modo) {
     $('opzioni').classList.toggle('chiusa', stato.schedeChiuse);
     requestAnimationFrame(ridimensionaTela); return;
   }
-  stato.schedeChiuse = false;
+  stato.schedeChiuse = false; stato.ritrattoPer = null;
   strumento().esci?.();
   if (s === 'strutture') opz.modoStrutture = modo || (opz.modoStrutture === 'apertura' ? 'apertura' : opz.modoStrutture);
   A.strumento = s; stato.sel = null; stato.cursore = null; stato.piazza = null; stato.cad = null; stato.ruota = null;
