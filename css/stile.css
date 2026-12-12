@@ -180,6 +180,9 @@ main {
   #app > #opzioni .etichetta { flex-basis: 100%; white-space: normal; line-height: 1.2; }
   #app > #opzioni .colori { flex: 1 1 100%; flex-wrap: wrap; }
   #app > #opzioni .freccia-scorri { display: none; }
+  /* il titolo è già in cima alla scheda opzioni: niente doppione sul cassetto */
+  #app:has(> #opzioni:not(.vuota):not(.chiusa)) .cassetto-testa { display: none; }
+  #app:has(> #opzioni:not(.vuota):not(.chiusa)) .ricerca { margin-top: 12px; }
 }
 #opzioni .etichetta { color: var(--muto); font: italic 600 15px "Cormorant Garamond", Georgia, serif; flex: none; }
 .camp { display: inline-block; width: 18px; height: 18px; border-radius: 4px; vertical-align: -2px; margin-right: 4px; border: 1px solid #0006; }

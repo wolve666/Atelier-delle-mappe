@@ -101,5 +101,4 @@ function segnaposto(v) {
 }
 
 $('cassetto-cerca').addEventListener('input', riempi);
-$('cassetto-chiudi').onclick = () => { $('cassetto').hidden = true; };
 export const aggiornaCassetto = () => { if (modo && !$('cassetto').hidden) riempi(); };
