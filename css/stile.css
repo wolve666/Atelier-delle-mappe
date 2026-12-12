@@ -177,7 +177,9 @@ main {
   #app > #cassetto[hidden] + #opzioni { grid-row: 2 / 4; max-height: none; }
   #app > #opzioni .opzioni-titolo { display: block; flex-basis: 100%; margin: 8px 0 2px; font: 700 21px Almendra, Georgia, serif; color: var(--oro); }
   #app > #opzioni .sep { flex-basis: 100%; width: auto; height: 1px; margin: 4px 0; align-self: auto; }
-  #app > #opzioni .etichetta { flex-basis: 100%; white-space: normal; line-height: 1.2; }
+  #app > #opzioni .campo-nome { flex: 1 1 160px; min-width: 140px; width: auto; padding: 6px 10px; border-radius: 10px; font: 700 17px "Cormorant Garamond", Georgia, serif; }
+@media (min-width: 721px) { #app > #opzioni .campo-nome { flex-basis: 100%; } }
+#opzioni .etichetta { flex-basis: 100%; white-space: normal; line-height: 1.2; }
   #app > #opzioni .colori { flex: 1 1 100%; flex-wrap: wrap; }
   #app > #opzioni .freccia-scorri { display: none; }
   /* il titolo è già in cima alla scheda opzioni: niente doppione sul cassetto */

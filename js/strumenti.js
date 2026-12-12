@@ -432,7 +432,7 @@ const seleziona = {
       return;
     }
     if (s.tipo === 'pedina') {
-      add(etichetta(`${s.o.nome} · ${s.o.dir || 0}°`), ...bottoniRotazione(s.o), sep()); [[1, 'Media'], [2, 'Grande'], [3, 'Enorme'], [4, 'Mastodontica']].forEach(([t, n]) => add(bottone(n, (s.o.taglia || 1) === t, () => N.modifica(() => { s.o.taglia = t; }))));
+      add(campoNome(s.o), etichetta(`${s.o.dir || 0}°`), ...bottoniRotazione(s.o), sep()); [[1, 'Media'], [2, 'Grande'], [3, 'Enorme'], [4, 'Mastodontica']].forEach(([t, n]) => add(bottone(n, (s.o.taglia || 1) === t, () => N.modifica(() => { s.o.taglia = t; }))));
       add(bottone('Alleato/nemico', false, () => N.modifica(() => { s.o.tipo = s.o.tipo === 'giocatore' ? 'creatura' : 'giocatore'; })), bottone('Togli dalla mappa', false, () => N.modifica(() => { s.o.x = null; s.o.y = null; stato.sel = null; })));
       add(etichetta('Trascina il pallino d’oro per girarla a 360°.'));
       return;
@@ -453,6 +453,15 @@ const seleziona = {
 // ---------- Pedine ----------
 // Primo tocco: posa la pedina (o prende e trascina una già messa). Secondo tocco sulla pedina scelta:
 // si apre il quadrante di rotazione. Terzo tocco: fissa la direzione in cui guarda (p.dir, gradi da 0 = su, senso orario).
+// Campo per dare un nome alla pedina: si salva quando si preme Invio o si esce dal campo.
+function campoNome(d) {
+  const i = document.createElement('input');
+  i.type = 'text'; i.className = 'campo-nome'; i.value = d.nome || ''; i.placeholder = 'Nome della pedina'; i.maxLength = 40; i.title = 'Nome della pedina';
+  i.onkeydown = e => { if (e.key === 'Enter' || e.key === 'Escape') { if (e.key === 'Escape') i.value = d.nome || ''; i.blur(); } };
+  i.onchange = () => { const n = i.value.trim(); if (n && n !== d.nome) N.modifica(() => { d.nome = n; }); };
+  if (stato.nomina === d) { stato.nomina = null; requestAnimationFrame(() => { i.focus(); i.select(); }); }
+  return i;
+}
 const TAVOLOZZA_PEDINE = ['#3d8bff', '#e0443a', '#3fbf6a', '#f0c040', '#a66bff', '#ff8a3d', '#34d0d8', '#f4f0e6'];
 const pedine = {
   nome: 'Pedine', livello: 'pedine',
@@ -468,7 +477,7 @@ const pedine = {
     if (!dentro(x, y) || !dentro(x + t - 1, y + t - 1)) return;
     const stessi = sc().pedine.filter(q => (q.ritratto || '') === c.tipo && q.nome.startsWith(c.nome)).length;
     const nuova = { id: uid(), nome: stessi ? `${c.nome} ${stessi + 1}` : c.nome, tipo: c.giocatore ? 'giocatore' : 'creatura', x, y, taglia: t, dir: 0 };
-    if (c.tipo) nuova.ritratto = c.tipo;
+    if (c.tipo) nuova.ritratto = c.tipo; else stato.nomina = nuova; // personaggio: si scrive subito il nome
     sc().pedine.push(nuova); stato.sel = { tipo: 'pedina', o: nuova }; g.presa = { dx: x - p.x, dy: y - p.y }; N.opzioni();
   },
   muovi(p, g) {
@@ -490,13 +499,15 @@ const pedine = {
   },
   opzioni(add) {
     const s = stato.sel;
+    if (stato.ritrattoPer && s?.o !== stato.ritrattoPer) stato.ritrattoPer = null;
     if (stato.ruota) {
       add(etichetta(`Gira ${stato.ruota.nome}: tocca la direzione in cui guarda.`), bottone('Fissa', true, () => { stato.ruota = null; N.opzioni(); N.ridisegna(); }));
       return;
     }
     if (s?.tipo === 'pedina') {
       const d = s.o;
-      add(etichetta(`${d.nome} · ${d.dir || 0}°`), ...bottoniRotazione(d), sep(), sceltaColore(colorePedina(d), TAVOLOZZA_PEDINE, c => N.modifica(() => { d.colore = c; })), sep());
+      add(campoNome(d), bottone(stato.ritrattoPer === d ? 'Scegli nel cassetto…' : 'Cambia ritratto', stato.ritrattoPer === d, () => { stato.ritrattoPer = stato.ritrattoPer === d ? null : d; N.opzioni(); }, 'Scegli un eroe o una creatura nel cassetto per questa pedina'),
+        etichetta(`${d.dir || 0}°`), ...bottoniRotazione(d), sep(), sceltaColore(colorePedina(d), TAVOLOZZA_PEDINE, c => N.modifica(() => { d.colore = c; })), sep());
       [[1, 'Media'], [2, 'Grande'], [3, 'Enorme'], [4, 'Mastodontica']].forEach(([t, n]) => add(bottone(n, (d.taglia || 1) === t, () => N.modifica(() => { d.taglia = t; }))));
       add(sep(), bottone('Ruota 360°', false, () => { stato.ruota = d; N.opzioni(); N.ridisegna(); }),
         bottone(d.tipo === 'giocatore' ? 'Rendi nemico' : 'Rendi alleato', false, () => N.modifica(() => { d.tipo = d.tipo === 'giocatore' ? 'creatura' : 'giocatore'; })),
