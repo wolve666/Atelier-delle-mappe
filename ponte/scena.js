@@ -163,13 +163,14 @@ export const ZONE = [
 export const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
 const livelliPredefiniti = () => Object.fromEntries(LIVELLI.map(l => [l.id, { visibile: true, bloccato: false, giocatori: true }]));
 
-export function creaScena(w = 20, h = 15, nome = 'Nuova scena') {
+export function creaScena(w = 20, h = 15, nome = 'Nuova scena', base = 4) {
   return {
     formato: FORMATO, versione: VERSIONE, id: uid(), nome,
     aggiornata: new Date().toISOString(),
     griglia: { w, h, metri: 1.5 },
     livelli: livelliPredefiniti(),
-    terreno: new Array(w * h).fill(4),
+    terreno: new Array(w * h).fill(base),
+    terrenoBase: base, // pavimento che riempie le caselle nuove quando si ingrandisce la mappa (0 = nessuno)
     ostacoli: [],      // caselle bloccate per intero ("x,y"), come S.map.ob del Grimorio
     pittura: [],       // tratti di aerografo: { colore, opacita, raggio, morbidezza, gomma, punti: [[x,y]…] }
     tracciati: [],     // { id, tipo, larghezza, seme, punti: [[x,y]…] }
@@ -185,7 +186,7 @@ export function creaScena(w = 20, h = 15, nome = 'Nuova scena') {
 }
 
 export function ridimensiona(sc, w, h) {
-  const t = new Array(w * h).fill(0);
+  const t = new Array(w * h).fill(sc.terrenoBase ?? 0);
   for (let y = 0; y < Math.min(h, sc.griglia.h); y++)
     for (let x = 0; x < Math.min(w, sc.griglia.w); x++) t[y * w + x] = sc.terreno[y * sc.griglia.w + x];
   sc.griglia.w = w; sc.griglia.h = h; sc.terreno = t;
@@ -249,6 +250,10 @@ export function valida(o) {
   if (w < 1 || h < 1 || w > 200 || h > 200) throw new Error('Dimensioni della griglia non valide.');
   const sc = Object.assign(creaScena(w, h), o);
   if (!Array.isArray(sc.terreno) || sc.terreno.length !== w * h) sc.terreno = new Array(w * h).fill(4);
+  if (o.terrenoBase == null) { // scene vecchie: il pavimento di base è il terreno più diffuso
+    const n = {}; for (const v of sc.terreno) n[v] = (n[v] || 0) + 1;
+    sc.terrenoBase = +Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0] || 0;
+  }
   for (const k of ['ostacoli', 'pittura', 'tracciati', 'muri', 'aperture', 'oggetti', 'pedine', 'zone']) if (!Array.isArray(sc[k])) sc[k] = [];
   if (!AMBIENTI.some(a => a.id === sc.ambiente)) sc.ambiente = 'giorno';
   if (!sc.nebbia || typeof sc.nebbia !== 'object') sc.nebbia = { attiva: false, esplorato: '' };

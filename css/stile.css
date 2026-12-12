@@ -80,6 +80,8 @@ button.icona {
 }
 button.icona > [data-icona] { width: 55%; height: 55%; }
 button.icona:not(:disabled):hover { border-color: var(--cucitura); color: #fff; }
+button.icona.spenta { opacity: .55; }
+select { font: inherit; color: var(--inchiostro); background: var(--campo); border: 1px solid var(--carta-bordo); border-radius: 8px; padding: 7px 9px; width: 100%; }
 button.icona.piccola { width: 34px; height: 34px; padding: 0; color: var(--muto); background: none; border-color: var(--carta-bordo); }
 
 /* ---------- Barra degli strumenti (laterale) ---------- */
@@ -148,18 +150,15 @@ main {
   border-radius: 16px; align-items: center;
 }
 #opzioni.vuota, #opzioni.chiusa { display: none !important; }
-/* Frecce di scorrimento: restano incollate ai bordi della barra e compaiono solo se c'è altro da vedere. */
+/* Frecce di scorrimento: stanno sopra l'area che scorre e compaiono solo se c'è altro da vedere. */
 .freccia-scorri {
-  position: sticky; z-index: 3; flex: none; align-self: center; width: 30px; height: 30px; padding: 5px !important;
-  border-radius: 50% !important; border: 1px solid var(--cucitura) !important; color: #3a2a0c !important;
-  background: radial-gradient(circle at 40% 30%, #fff6d8, #e8cc84 55%, #b98b35) !important; box-shadow: 0 1px 6px #0007;
-  opacity: 0; visibility: hidden; transition: opacity .15s;
+  position: fixed; z-index: 40; width: 30px; height: 30px; padding: 5px; border-radius: 50%;
+  border: 1px solid var(--cucitura); color: #3a2a0c; cursor: pointer;
+  background: radial-gradient(circle at 40% 30%, #fff6d8, #e8cc84 55%, #b98b35); box-shadow: 0 1px 6px #0007;
 }
-.freccia-scorri.vista { opacity: 1; visibility: visible; }
-.freccia-scorri.sx { left: 0; margin-right: -36px; }
-.freccia-scorri.dx { right: 0; margin-left: -36px; }
+.freccia-scorri[hidden] { display: none; }
+.freccia-scorri:hover { filter: brightness(1.08); }
 .freccia-scorri svg { width: 100%; height: 100%; display: block; stroke-width: 2.4; }
-#strumenti > .freccia-scorri { display: none; }
 .trascina, .trascina * { cursor: grabbing !important; user-select: none; }
 #opzioni { overscroll-behavior-x: contain; touch-action: pan-x; }
 #opzioni button { white-space: nowrap; flex: none; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--carta-bordo); background: var(--campo); color: var(--inchiostro); font-size: 15px; }
@@ -182,7 +181,6 @@ main {
 @media (min-width: 721px) { #app > #opzioni .campo-nome { flex-basis: 100%; } }
 #opzioni .etichetta { flex-basis: 100%; white-space: normal; line-height: 1.2; }
   #app > #opzioni .colori { flex: 1 1 100%; flex-wrap: wrap; }
-  #app > #opzioni .freccia-scorri { display: none; }
   /* il titolo è già in cima alla scheda opzioni: niente doppione sul cassetto */
   #app:has(> #opzioni:not(.vuota):not(.chiusa)) .cassetto-testa { display: none; }
   #app:has(> #opzioni:not(.vuota):not(.chiusa)) .ricerca { margin-top: 12px; }
@@ -227,7 +225,6 @@ input { font: inherit; color: var(--inchiostro); background: var(--campo); borde
   button.icona { width: 38px; height: 38px; }
   #strumenti { flex-direction: row; width: auto; padding: 6px 8px; padding-bottom: max(6px, env(safe-area-inset-bottom)); overflow-x: auto; border-right: 0; border-top: 2px solid var(--cuoio-scuro); box-shadow: 0 -3px 10px #0005; }
   #strumenti::after { inset: 4px 0; border-width: 1.5px 0; }
-  #strumenti > .freccia-scorri { display: block; position: sticky; z-index: 3; width: 30px; height: 30px; flex: none; }
   #strumenti .divisore { width: 1px; height: auto; align-self: stretch; margin: 6px 2px; background: linear-gradient(transparent, var(--cucitura), transparent); }
   #strumenti button { width: 58px; flex: none; }
   #strumenti .fase { width: auto; writing-mode: vertical-rl; transform: rotate(180deg); margin: 0 2px; font-size: 9px; letter-spacing: 1.2px; }

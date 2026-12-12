@@ -7,7 +7,7 @@
 // - muri, porte chiuse, roccia, siepi e oggetti opachi fermano luce e sguardo; finestre, archi e porte aperte no;
 // - la scurovisione fa vedere il buio come penombra e la penombra come luce, ma non l'oscurità magica;
 // - un giocatore vede ciò che è illuminato (o nella sua scurovisione) e nella sua linea di vista, dentro il suo cono;
-// - quello che vede uno lo vede tutto il tavolo: le aree viste si sommano e restano "esplorate".
+// - quello che vede uno lo vede tutto il tavolo: le aree viste si sommano e restano scoperte per sempre.
 import { OGGETTI, TRACCIATI, APERTURE, AMBIENTI, LUCI_PEDINA, ZONE, terreno } from '../ponte/scena.js';
 import { segmenti } from './geometria.js';
 
@@ -214,7 +214,7 @@ export function pedinaVista(sc, p) {
 }
 
 // ---------- Velo da disegnare sopra la mappa ----------
-// giocatori: nero dove non si è mai visto, memoria scura dove si è già stati, luce vera dove si vede ora.
+// giocatori: nero dove non si è mai visto; dove si è già stati la nebbia resta tolta (solo le luci della scena).
 // master: il buio in trasparenza e una tinta viola dove i giocatori non sono ancora arrivati.
 function velo(sc, ris, modo) {
   const k = modo + '|' + (sc.nebbia?.esplorato?.length || 0) + '|' + (sc.nebbia?.esplorato || '').slice(-64);
@@ -227,7 +227,8 @@ function velo(sc, ris, modo) {
     if (modo === 'giocatori') {
       if (!nebbia) a = (1 - luce[i] / 255) * .9;
       else if (visto[i]) a = (1 - visto[i] / 255) * .82;
-      else if (esplorato) { r = 10; gg = 10; b = 18; a = .74; }
+      // già scoperto: la nebbia resta tolta, si vede la mappa con le sue luci (le creature lontane no)
+      else if (esplorato) a = (1 - luce[i] / 255) * .82;
       else a = 1;
     } else {
       a = vistaLuce.mostraLuci ? (1 - luce[i] / 255) * .5 : 0;

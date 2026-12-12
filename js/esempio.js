@@ -5,7 +5,7 @@ import { rng } from './render.js';
 export function scenaEsempio() {
   const w = 26, h = 18, s = creaScena(w, h, 'Il guado del mulino'), R = rng(7);
   const set = (x, y, t) => { if (x >= 0 && y >= 0 && x < w && y < h) s.terreno[y * w + x] = t; };
-  s.terreno.fill(2);
+  s.terreno.fill(2); s.terrenoBase = 2;
   const fiume = x => Math.round(10.5 + Math.sin(x / 3.5) * 2.2);
   for (let x = 0; x < w; x++) { const c = fiume(x); set(x, c, 1); set(x, c + 1, 1); if (R() < .45) set(x, c - 1, 3); if (R() < .45) set(x, c + 2, 3); }
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (x + y * 1.4 < 7 + R() * 1.5) set(x, y, 5);
