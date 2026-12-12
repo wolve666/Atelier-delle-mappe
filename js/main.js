@@ -75,6 +75,8 @@ function ridisegna() {
   });
 }
 N.ridisegna = ridisegna; N.centra = centra;
+N.zoomA = (x, y, z) => zoomA(x, y, z);
+N.zoomPasso = k => { const r = tela.getBoundingClientRect(); zoomA(r.left + r.width / 2, r.top + r.height / 2, vista.z * k); };
 window.addEventListener('resize', ridimensionaTela);
 
 const mondo = (cx, cy) => { const r = tela.getBoundingClientRect(); return { x: (cx - r.left - vista.ox) / vista.z / CELLA, y: (cy - r.top - vista.oy) / vista.z / CELLA }; };
@@ -202,9 +204,9 @@ function opzioni() {
 }
 N.opzioni = opzioni;
 function cassettoDi(s) { return s === 'oggetti' || s === 'pedine' ? s : s === 'strutture' && opz.modoStrutture === 'apertura' ? 'porte' : null; }
-function scegliStrumento(s, modo) {
+function scegliStrumento(s, modo, forza = false) {
   // Ripremere lo strumento già attivo chiude (o riapre) scheda opzioni e cassetto: lo strumento resta in mano.
-  const stesso = s === A.strumento && (s !== 'strutture' || (modo === 'apertura') === (opz.modoStrutture === 'apertura'));
+  const stesso = !forza && s === A.strumento && (s !== 'strutture' || (modo === 'apertura') === (opz.modoStrutture === 'apertura'));
   if (stesso) {
     stato.schedeChiuse = !stato.schedeChiuse;
     apriCassetto(stato.schedeChiuse ? null : cassettoDi(s));
@@ -333,7 +335,7 @@ new ResizeObserver(() => ridimensionaTela()).observe(tela);
 
 // ---------- Avvio ----------
 $('titolo').textContent = A.sc.nome;
-scegliStrumento('mano');
+scegliStrumento('mano', undefined, true); // all'avvio la scheda è aperta
 aggiornaStoria(); ridimensionaTela(); centra(); salva(); aggiornaPiani();
 // Ritratti e oggetti arrivano quando servono: appena un'immagine è pronta si ridisegna.
 quandoArrivano(l => { segna('tracciati', 'muri', ...l); ridisegna(); });
