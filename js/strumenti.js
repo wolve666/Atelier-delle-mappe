@@ -212,6 +212,29 @@ N.scegliMateriale = id => {
   if (materialeDelMuro()) applicaAlMuro({ materiale: x.id, colore: x.colore });
   else { opz.materiale = x.id; opz.coloreMuro = x.colore; }
 };
+// Toglie un solo tratto del muro (e le porte che ci stanno). Tratti con materiale proprio e porte degli altri tratti seguono.
+function togliTrattoMuro(m, i) {
+  N.modifica(() => {
+    const n = m.punti.length, tratti = m.tratti || {};
+    sc().aperture = sc().aperture.filter(a => !(a.muro === m.id && a.seg === i));
+    if (m.chiuso) {
+      const giro = k => (k - (i + 1) + n) % n;
+      m.punti = [...m.punti.slice(i + 1), ...m.punti.slice(0, i + 1)]; m.chiuso = false;
+      const t = {}; for (const [k, v] of Object.entries(tratti)) if (+k !== i) t[giro(+k)] = v; m.tratti = t;
+      for (const a of sc().aperture) if (a.muro === m.id) a.seg = giro(a.seg);
+    } else {
+      const pA = m.punti.slice(0, i + 1), pB = m.punti.slice(i + 1), tA = {}, tB = {};
+      for (const [k, v] of Object.entries(tratti)) { if (+k < i) tA[k] = v; else if (+k > i) tB[+k - i - 1] = v; }
+      const nuovo = pB.length >= 2 ? { ...structuredClone(m), id: uid(), punti: pB, tratti: tB } : null;
+      for (const a of sc().aperture) if (a.muro === m.id && a.seg > i && nuovo) { a.muro = nuovo.id; a.seg -= i + 1; }
+      sc().aperture = sc().aperture.filter(a => !(a.muro === m.id && a.seg > i));
+      if (pA.length >= 2) { m.punti = pA; m.tratti = tA; }
+      else { sc().muri = sc().muri.filter(x => x !== m); sc().aperture = sc().aperture.filter(a => a.muro !== m.id); }
+      if (nuovo) sc().muri.push(nuovo);
+    }
+    stato.sel = null; segna('muri');
+  });
+}
 const strutture = {
   nome: 'Strutture', livello: 'strutture',
   inizio(p, g) {
@@ -225,7 +248,7 @@ const strutture = {
       else {
         const s = muroVicino(sc().muri, p, .3);
         if (s) { stato.sel = { tipo: 'muro', muro: s.muro, seg: s.seg, vertice: null }; g.sposta = { da: p, orig: s.muro.punti.map(v => [...v]) }; }
-        else { stato.sel = null; g.pan = true; }
+        else { stato.sel = null; g.pan = true; g.fuori = true; }
       }
       N.opzioni();
     }
@@ -272,6 +295,8 @@ const strutture = {
   },
   fine(g) {
     const modo = opz.modoStrutture;
+    // arrivati col doppio tocco da Seleziona: un tocco fuori dal muro riporta alla freccia
+    if (modo === 'modifica' && g.fuori && !g.mosso && stato.tornaSeleziona) { N.scegliStrumento('seleziona'); return; }
     if (modo === 'muro' && stato.cad) {
       const c = stato.cad, q = c.cursore, primo = c.punti[0], ultimo = c.punti.at(-1);
       if (primo && c.punti.length >= 3 && dist(q, primo) < .05) { finisciMuro(true); return; }
@@ -293,7 +318,16 @@ const strutture = {
   tasti: {
     Enter: () => finisciMuro(false), Escape: () => { stato.cad = null; stato.sel = null; N.opzioni(); },
     Backspace: () => { if (stato.cad?.punti.length) { stato.cad.punti.pop(); N.opzioni(); } },
-    Delete: () => strutture.elimina(),
+    // Canc in Modifica toglie solo quello che è scelto: un vertice, un tratto, oppure (muro intero) tutto il muro
+    Delete: () => {
+      const s = stato.sel;
+      if (opz.modoStrutture === 'modifica' && s?.tipo === 'muro') {
+        const m = s.muro;
+        if (s.vertice != null && m.punti.length > 2) { N.modifica(() => cambiaVertici(m, () => { m.punti.splice(s.vertice, 1); spostaTratti(m, s.vertice, -1); if (m.punti.length < 3) m.chiuso = false; stato.sel = { tipo: 'muro', muro: m, seg: null, vertice: null }; })); return; }
+        if (s.seg != null) { togliTrattoMuro(m, s.seg); return; }
+      }
+      strutture.elimina();
+    },
   },
   elimina() {
     const s = stato.sel; if (!s) return;
@@ -341,6 +375,7 @@ const strutture = {
       if (s.vertice != null && m.punti.length > 2) add(bottone('Togli vertice', false, () => N.modifica(() => cambiaVertici(m, () => {
         m.punti.splice(s.vertice, 1); spostaTratti(m, s.vertice, -1); if (m.punti.length < 3) m.chiuso = false; stato.sel = { tipo: 'muro', muro: m, seg: null, vertice: null };
       }))));
+      if (s.seg != null) add(bottone('Togli tratto', false, () => togliTrattoMuro(m, s.seg), 'Toglie solo questo tratto: un muro aperto si divide in due, uno chiuso si apre lì'));
       if (m.punti.length >= 3) add(bottone(m.chiuso ? 'Apri contorno' : 'Chiudi contorno', false, () => N.modifica(() => cambiaVertici(m, () => { m.chiuso = !m.chiuso; }))));
       add(bottone('Elimina muro', false, () => strutture.elimina()), sep(), ...bottoniStrato(m, 'muro', 'il muro'));
       return;
@@ -469,8 +504,8 @@ const seleziona = {
     // punti del tracciato: si prende un punto, o il tracciato intero per spostarlo
     if (s?.tipo === 'tracciato' && s.punti) {
       const t = s.o, i = t.punti.findIndex(v => Math.hypot(v[0] - p.x, v[1] - p.y) < tolleranza());
-      if (i >= 0) { s.vertice = i; g.vertTr = i; N.opzioni(); return; }
-      if (tracciatoVicino(p) === t) { s.vertice = null; g.spostaTr = { da: p, orig: t.punti.map(v => [...v]) }; N.opzioni(); return; }
+      if (i >= 0) { s.vertice = i; s.seg = null; g.vertTr = i; N.opzioni(); return; }
+      if (tracciatoVicino(p) === t) { s.vertice = null; s.seg = trattoVicino(t, p); g.spostaTr = { da: p, orig: t.punti.map(v => [...v]) }; N.opzioni(); return; }
     }
     if (s?.tipo === 'oggetto') {
       const m = maniglie(s.o, A.vista), tol = 16 / A.vista.z / CELLA;
@@ -479,9 +514,11 @@ const seleziona = {
     }
     if (presaRotazionePedina(p, g)) return;
     const prima = s ? (s.muro || s.o) : null;
-    const d = pedinaSotto(p), o = d ? null : oggettoSotto(p);
+    const d = pedinaSotto(p), o = d ? null : oggettoSotto(p) || fonteSotto(p);
     stato.sel = d ? { tipo: 'pedina', o: d } : o ? { tipo: 'oggetto', o } : null;
-    // niente oggetti né pedine: un muro o un tracciato
+    // una porta (anche a mappa fissata): il primo tocco la sceglie, i tocchi dopo la aprono e chiudono
+    if (!stato.sel) { const v = aperturaVicina(p); if (v) { stato.sel = { tipo: 'apertura', o: v.ap, pos: v.pos }; g.porta = { gia: prima === v.ap }; } }
+    // niente oggetti, pedine o porte: un muro o un tracciato
     if (!stato.sel) {
       const m = sc().livelli.strutture?.bloccato ? null : muroVicino(sc().muri, p, .15);
       const t = m || sc().livelli.tracciati?.bloccato ? null : tracciatoVicino(p);
@@ -489,7 +526,7 @@ const seleziona = {
       else if (t) stato.sel = { tipo: 'tracciato', o: t };
     }
     if ((stato.sel ? (stato.sel.muro || stato.sel.o) : null) !== prima) stato.completa = false;
-    g.presa = stato.sel && (stato.sel.tipo === 'oggetto' || stato.sel.tipo === 'pedina') ? { dx: stato.sel.o.x - p.x, dy: stato.sel.o.y - p.y } : null;
+    g.presa = stato.sel && (stato.sel.tipo === 'pedina' || (stato.sel.tipo === 'oggetto' && !sc().livelli.oggetti?.bloccato)) ? { dx: stato.sel.o.x - p.x, dy: stato.sel.o.y - p.y } : null;
     if (!g.presa) g.pan = true; // sul vuoto, su un muro o su un tracciato: si sposta la mappa
     N.opzioni();
   },
@@ -509,6 +546,7 @@ const seleziona = {
     if (g.mosso) { ultimoTocco = null; return; }
     const s = stato.sel;
     if (!s) { ultimoTocco = null; toccoLibero(g); return; }
+    if (s.tipo === 'apertura') { if ((g.porta?.gia || A.inGioco) && infoAp(s.o.tipo).apribile) apriChiudi(s.o); return; }
     if (s.tipo === 'tracciato' && s.punti) { if (doppioTocco(g) && g.spostaTr) { aggiungiPuntoTracciato(s.o, g.ultimo); N.opzioni(); } return; }
     if (doppioTocco(g)) modificaCompleta();
   },
@@ -516,7 +554,9 @@ const seleziona = {
   tasti: {
     Delete: () => {
       const s = stato.sel;
-      if (s?.tipo === 'tracciato' && s.punti && s.vertice != null) { togliPuntoTracciato(); return; }
+      if (s?.tipo === 'tracciato' && s.punti) { if (s.vertice != null) togliPuntoTracciato(); else if (s.seg != null) togliTrattoTracciato(); return; }
+      if (s?.tipo === 'apertura') { if (!sc().livelli.strutture?.bloccato) N.modifica(() => { sc().aperture = sc().aperture.filter(a => a !== s.o); stato.sel = null; segna('muri'); }); return; }
+      if (s?.tipo === 'oggetto' && sc().livelli.oggetti?.bloccato) return;
       if (s?.tipo === 'oggetto') N.modifica(() => { sc().oggetti = sc().oggetti.filter(x => x !== s.o); stato.sel = null; });
       if (s?.tipo === 'pedina') N.modifica(() => { s.o.x = null; s.o.y = null; stato.sel = null; });
       if (s?.tipo === 'tracciato') N.modifica(() => { sc().tracciati = sc().tracciati.filter(x => x !== s.o); stato.sel = null; segna('tracciati'); });
@@ -548,7 +588,9 @@ const seleziona = {
     }
     if (s.tipo === 'tracciato' && s.punti) {
       add(etichetta('Punti del tracciato'));
-      if (s.vertice != null && s.o.punti.length > 2) add(bottone('Togli punto', false, togliPuntoTracciato));
+      if (s.vertice != null && s.o.punti.length > 2) add(bottone('Togli punto', false, togliPuntoTracciato, 'Toglie solo il punto scelto (tasto Canc)'));
+      if (s.seg != null) add(bottone('Togli tratto', false, togliTrattoTracciato, 'Toglie solo il tratto scelto: il tracciato si divide in due (tasto Canc)'));
+      if (s.vertice == null && s.seg == null) add(etichetta('Tocca un punto o un tratto.'));
       add(bottone('Fine', true, () => { s.punti = false; N.opzioni(); N.ridisegna(); }));
       return;
     }
@@ -558,14 +600,26 @@ const seleziona = {
         ...bottoniStrato(s.o, s.tipo, s.tipo === 'muro' ? 'il muro' : 'il tracciato'), elimina());
       return;
     }
-    const ob = s.o;
+    if (s.tipo === 'apertura') {
+      const ap = s.o, info = infoAp(ap.tipo);
+      add(etichetta(info.nome));
+      if (info.apribile) add(bottone(ap.aperta ? 'Chiudi' : 'Apri', true, () => { apriChiudi(ap); N.opzioni(); N.ridisegna(); }, 'Oppure tocca di nuovo la porta'));
+      if (!sc().livelli.strutture?.bloccato) add(bottone('Gira', false, () => N.modifica(() => { ap.verso = -(ap.verso || 1); segna('muri'); }), 'Cambia il verso in cui si apre'), elimina());
+      return;
+    }
+    const ob = s.o, iob = infoOgg(ob.tipo), fisso = !!sc().livelli.oggetti?.bloccato;
+    // luci: accesa o spenta; scale e botole: si va al piano collegato
+    const speciali = [];
+    if (iob?.intensa) speciali.push(bottone(ob.spenta ? 'Spenta' : 'Accesa', !ob.spenta, () => N.modifica(() => { if (ob.spenta) delete ob.spenta; else ob.spenta = true; }), 'Accendi o spegni questa luce'));
+    if (iob?.passaggio) speciali.push(bottone((ob.verso ?? iob.passaggio) > 0 ? 'Sali' : 'Scendi', false, () => passaggioSotto({ x: ob.x, y: ob.y }), 'Vai al piano collegato'));
+    if (fisso) { add(etichetta(iob?.nome || ob.tipo), ...speciali); return; }
     if (!tutto) {
-      add(etichetta(infoOgg(ob.tipo)?.nome || ob.tipo),
+      add(etichetta(iob?.nome || ob.tipo), ...speciali,
         bottone('Ruota', false, () => N.modifica(() => { ob.rot = ((ob.rot || 0) + 45) % 360; }), 'Ruota di 45°'),
         bottone('Duplica', false, () => N.modifica(() => duplica(ob))), elimina(), altro());
       return;
     }
-    add(etichetta(`${infoOgg(ob.tipo)?.nome || ob.tipo} · ${Math.round((ob.scala || 1) * 100)}% · ${ob.rot || 0}°`),
+    add(etichetta(`${iob?.nome || ob.tipo} · ${Math.round((ob.scala || 1) * 100)}% · ${ob.rot || 0}°`), ...speciali,
       bottone('Ruota 45°', false, () => N.modifica(() => { ob.rot = ((ob.rot || 0) + 45) % 360; })),
       bottone('−', false, () => N.modifica(() => { ob.scala = +Math.max(.2, (ob.scala || 1) / 1.15).toFixed(2); }), 'Più piccolo'),
       bottone('+', false, () => N.modifica(() => { ob.scala = +Math.min(6, (ob.scala || 1) * 1.15).toFixed(2); }), 'Più grande'),
@@ -580,6 +634,25 @@ const seleziona = {
   },
 };
 function duplica(ob) { const c = { ...nuovoOggetto(ob.tipo, ob.x + .6, ob.y + .4), ...(opz.variazioni ? {} : { rot: ob.rot, scala: ob.scala }) }; sc().oggetti.push(c); stato.sel = { tipo: 'oggetto', o: c }; }
+function apriChiudi(ap) { N.modifica(() => { ap.aperta = !ap.aperta; segna('muri'); }); }
+// luci anche a mappa fissata (in gioco gli oggetti sono bloccati, ma le luci si accendono e spengono)
+const fonteSotto = p => [...sc().oggetti].reverse().find(o => infoOgg(o.tipo)?.intensa && Math.hypot(o.x - p.x, o.y - p.y) < .5) || null;
+function trattoVicino(t, p) {
+  let best = null;
+  for (let i = 0; i < t.punti.length - 1; i++) { const q = suSegmento(p, { x: t.punti[i][0], y: t.punti[i][1] }, { x: t.punti[i + 1][0], y: t.punti[i + 1][1] }); if (!best || q.d < best.d) best = { i, d: q.d }; }
+  return best?.i ?? null;
+}
+// Toglie un solo tratto: il tracciato si divide in due pezzi (quelli di un punto solo spariscono).
+function togliTrattoTracciato() {
+  const s = stato.sel, t = s?.o, i = s?.seg; if (i == null) return;
+  N.modifica(() => {
+    const pezzi = [t.punti.slice(0, i + 1), t.punti.slice(i + 1)].filter(x => x.length >= 2);
+    const nuovi = pezzi.map((pts, j) => j === 0 ? Object.assign(t, { punti: pts }) : { ...structuredClone(t), id: uid(), punti: pts });
+    const l = sc().tracciati; l.splice(l.indexOf(t), 1, ...nuovi);
+    stato.sel = nuovi.length ? { tipo: 'tracciato', o: nuovi[0], punti: true, vertice: null, seg: null } : null;
+    segna('tracciati');
+  });
+}
 function togliPuntoTracciato() {
   const s = stato.sel; if (s?.vertice == null || s.o.punti.length <= 2) return;
   N.modifica(() => { s.o.punti.splice(s.vertice, 1); s.vertice = null; segna('tracciati'); });

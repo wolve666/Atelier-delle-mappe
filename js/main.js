@@ -219,8 +219,8 @@ const barraOpzioni = rendiScorrevole($('opzioni'));
 rendiScorrevole($('strumenti')); rendiScorrevole($('cassetto-griglia'));
 // Su PC le opzioni sono una scheda laterale (come il cassetto), tutte visibili; sul telefono restano una barra sopra la mappa.
 const suPC = matchMedia('(min-width: 721px)');
-// Seleziona usa una barretta compatta che galleggia sulla mappa (anche su PC); "Altro…" o il doppio tocco aprono la scheda intera.
-const compatta = () => A.strumento === 'seleziona' && !stato.completa;
+// Seleziona usa sempre una finestrina piccola che galleggia sulla mappa (anche su PC): "Altro…" o il doppio tocco la allargano un po'.
+const compatta = () => A.strumento === 'seleziona';
 function collocaOpzioni() {
   const o = $('opzioni');
   o.classList.toggle('compatta', compatta());

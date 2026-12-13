@@ -7,6 +7,8 @@ senza installazione, oppure installato come app. Le scene si salvano sul disposi
 - **Seleziona** (la freccia, unico strumento per muoversi): trascina sul vuoto per spostarti, rotella o due dita per lo zoom,
   tocca una porta per aprirla. Un tocco sceglie oggetti, pedine, muri e tracciati (barretta compatta); il doppio tocco apre
   tutto: punti del tracciato, Muri → Modifica per i muri, tutte le opzioni per oggetti e pedine.
+  Porte: il primo tocco le sceglie, i tocchi dopo le aprono e chiudono (in gioco subito). Luci: Accesa/Spenta.
+  Nei punti del tracciato e in Muri → Modifica si toglie un solo punto o un solo tratto (anche col tasto Canc).
 - **Zoom** in basso a destra, come nelle mappe: + e −, in mezzo Centra.
 - **Piani** (sotto Seleziona): finestrina per aggiungere un piano sopra o un sotterraneo, cambiare piano o eliminarlo.
 - **Suolo**: acqua, prato, terra, sabbia, pavimento, legno, roccia e gomma. I bordi naturali si raccordano da soli.
