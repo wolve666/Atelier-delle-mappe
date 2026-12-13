@@ -31964,5 +31964,15 @@
     "arenaria": "muretti/arenaria.webp",
     "basalto": "muretti/basalto.webp",
     "neve": "muretti/neve.webp"
+  },
+  "siepi": {
+    "bosso": "siepi/bosso.webp",
+    "selvatica": "siepi/selvatica.webp",
+    "rovi": "siepi/rovi.webp",
+    "fiorita": "siepi/fiorita.webp",
+    "spine": "siepi/spine.webp",
+    "alloro": "siepi/alloro.webp",
+    "autunno": "siepi/autunno.webp",
+    "neve": "siepi/neve.webp"
   }
 }
