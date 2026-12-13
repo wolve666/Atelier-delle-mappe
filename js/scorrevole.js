@@ -7,6 +7,7 @@ import { ICONE } from './icone.js';
 
 const tutte = new Set();
 let pianificato = false;
+export function aggiornaFrecceOra() { for (const f of tutte) f(); }
 export function aggiornaFrecce() {
   if (pianificato) return; pianificato = true;
   requestAnimationFrame(() => { pianificato = false; for (const f of tutte) f(); });
