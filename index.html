@@ -20,6 +20,7 @@
   <button id="b-menu" class="icona" aria-label="Scene e menu" title="Scene e menu"><i data-icona="menu"></i></button>
   <img class="stemma" src="img/icona-48.png" alt="">
   <div class="intestazione"><small>Atelier delle Mappe <button class="versione" data-versione title="Versione: tocca per cercare aggiornamenti"></button></small><h1 id="titolo">Atelier delle Mappe</h1></div>
+  <button id="b-stile" class="icona" aria-label="Come scegliere gli elementi" title="Come scegliere gli elementi: scheda, album o ambiente della scena"><i data-icona="album"></i></button>
   <button id="b-griglia" class="icona" aria-label="Griglia" title="Griglia: tocca per cambiare intensità (spenta, leggera, normale, forte)"><i data-icona="griglia"></i></button>
   <button id="b-centra" class="icona" aria-label="Centra la mappa" title="Centra la mappa"><i data-icona="centra"></i></button>
   <button id="b-livelli" class="icona" aria-label="Livelli" title="Livelli"><i data-icona="livelli"></i></button>
@@ -46,12 +47,12 @@
 </nav>
 
 <aside id="cassetto" class="carta" hidden>
+  <div id="cassetto-maniglia" class="maniglia-foglio" title="Trascina per alzare o abbassare (doppio tocco: tutto o metà)"></div>
   <div class="cassetto-testa">
     <h2 id="cassetto-titolo">Oggetti</h2>
   </div>
-  <label class="ricerca"><i data-icona="cerca"></i><input id="cassetto-cerca" type="search" placeholder="Cerca…" autocomplete="off"></label>
-  <div id="cassetto-gruppi" class="gruppi"></div>
-  <div id="cassetto-griglia" class="griglia-miniature"></div>
+  <div id="cassetto-alto" class="cassetto-alto"></div>
+  <div id="cassetto-griglia" class="cassetto-corpo"></div>
 </aside>
 
 <main>

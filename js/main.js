@@ -8,7 +8,7 @@ import { disegnaPittura, disegnaTracciati, disegnaMuri, svuotaMotivi } from './s
 import { STRUMENTI } from './strumenti.js';
 import { scenaEsempio } from './esempio.js';
 import { applicaIcone } from './icone.js';
-import { preparaCassetto, apriCassetto, aggiornaCassetto } from './cassetto.js';
+import { preparaCassetto, apriCassetto, STILI, stileScelta, scegliStile, chiudiAlbum } from './cassetto.js';
 import { aggiornaPiani } from './piani.js';
 import { rendiScorrevole, aggiornaFrecceOra } from './scorrevole.js';
 
@@ -206,10 +206,19 @@ function opzioni() {
     }
   });
   o.classList.toggle('chiusa', !!stato.schedeChiuse);
-  applicaIcone(o); aggiornaCassetto();
+  applicaIcone(o);
+  // il cassetto segue lo strumento e il suo modo (es. Suolo → terreni, Blocca caselle → niente)
+  apriCassetto(stato.schedeChiuse ? null : cassettoDi(A.strumento));
 }
 N.opzioni = opzioni;
-function cassettoDi(s) { return s === 'oggetti' || s === 'pedine' ? s : s === 'strutture' && opz.modoStrutture === 'apertura' ? 'porte' : null; }
+// Cosa si sceglie nel cassetto per ogni strumento.
+function cassettoDi(s) {
+  if (s === 'oggetti' || s === 'pedine') return s;
+  if (s === 'suolo') return opz.modoSuolo === 'blocca' ? null : 'terreni';
+  if (s === 'pittura') return !opz.gomma && opz.modoPittura === 'trama' ? 'trame' : null;
+  if (s === 'strutture') return opz.modoStrutture === 'apertura' ? 'porte' : opz.modoStrutture === 'modifica' ? (stato.sel?.tipo === 'muro' ? 'materiali' : null) : 'materiali';
+  return null;
+}
 function scegliStrumento(s, modo, forza = false) {
   // Ripremere lo strumento già attivo chiude (o riapre) scheda opzioni e cassetto: lo strumento resta in mano.
   const stesso = !forza && s === A.strumento && (s !== 'strutture' || (modo === 'apertura') === (opz.modoStrutture === 'apertura'));
@@ -219,7 +228,7 @@ function scegliStrumento(s, modo, forza = false) {
     $('opzioni').classList.toggle('chiusa', stato.schedeChiuse);
     aggiornaFrecceOra(); ridimensionaTela(); return;
   }
-  stato.schedeChiuse = false; stato.ritrattoPer = null;
+  stato.schedeChiuse = false; stato.ritrattoPer = null; chiudiAlbum();
   strumento().esci?.();
   // Muri ricorda l'ultimo modo usato (a punti, col dito, stanza, modifica)
   if (s === 'strutture') opz.modoStrutture = modo === 'apertura' ? 'apertura' : modo === 'muro' ? (opz.ultimoModoMuro || 'muro') : opz.modoStrutture;
@@ -233,7 +242,7 @@ function segnaBarra() {
   const porte = A.strumento === 'strutture' && opz.modoStrutture === 'apertura';
   document.querySelectorAll('#strumenti button[data-s]').forEach(x => x.classList.toggle('on', x.dataset.s === A.strumento && (!x.dataset.modo || (x.dataset.modo === 'apertura') === porte)));
 }
-N.segnaBarra = () => { segnaBarra(); if (A.strumento === 'strutture' && !stato.schedeChiuse) apriCassetto(opz.modoStrutture === 'apertura' ? 'porte' : null); };
+N.segnaBarra = () => { segnaBarra(); if (!stato.schedeChiuse) apriCassetto(cassettoDi(A.strumento)); };
 document.querySelectorAll('#strumenti button[data-s]').forEach(b => { b.onclick = () => scegliStrumento(b.dataset.s, b.dataset.modo); b.title = 'Premi di nuovo per chiudere o riaprire le opzioni'; });
 
 // ---------- Livelli ----------
@@ -303,6 +312,25 @@ function griglia(n) {
 }
 document.querySelectorAll('[data-griglia]').forEach(b => b.onclick = () => griglia(+b.dataset.griglia));
 $('b-griglia').onclick = () => griglia(((stato.griglia ?? 2) + 1) % 4);
+// ---------- Stile del cassetto: scheda a gradini, album, ambiente della scena ----------
+const menuStile = el('div', null, { className: 'menu-stile carta', hidden: true });
+document.body.append(menuStile);
+function riempiMenuStile() {
+  menuStile.replaceChildren(el('h3', 'Come scegliere gli elementi'));
+  for (const [id, nome, desc] of STILI) {
+    const b = el('button', `<b>${nome}</b><small>${desc}</small>`, { type: 'button', className: id === stileScelta() ? 'on' : '' });
+    b.onclick = () => { scegliStile(id); menuStile.hidden = true; aggiornaStile(); if (!$('cassetto').hidden) ridimensionaTela(); };
+    menuStile.append(b);
+  }
+}
+function aggiornaStile() { $('b-stile').title = 'Come scegliere gli elementi: ' + STILI.find(s => s[0] === stileScelta())[1]; }
+$('b-stile').onclick = e => {
+  e.stopPropagation(); riempiMenuStile(); menuStile.hidden = !menuStile.hidden;
+  const r = $('b-stile').getBoundingClientRect();
+  menuStile.style.top = (r.bottom + 8) + 'px'; menuStile.style.right = Math.max(8, innerWidth - r.right - 60) + 'px';
+};
+document.addEventListener('pointerdown', e => { if (!menuStile.hidden && !menuStile.contains(e.target) && !e.target.closest('#b-stile')) menuStile.hidden = true; });
+aggiornaStile();
 { const g = localStorage.getItem(CHIAVE_GRIGLIA); griglia(g == null ? 2 : Math.max(0, Math.min(3, +g || 0))); }
 $('m-esempio').onclick = () => { cambiaScena(scenaEsempio()); riempiMenu(); nota('Scena di esempio creata.'); };
 $('m-nome').onchange = () => { A.sc.nome = $('m-nome').value.trim() || 'Senza nome'; $('titolo').textContent = A.sc.nome; salva(); riempiMenu(); };

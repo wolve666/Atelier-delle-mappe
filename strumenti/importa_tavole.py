@@ -64,22 +64,33 @@ def colore_medio(im):
     return f'#{r:02x}{g:02x}{b:02x}'
 
 
+def sezione(t):
+    """Sezione del cassetto: il nome della tavola dopo i due punti ("Casa: sedie e sgabelli" -> "Sedie e sgabelli")."""
+    g = (t.get('gruppo') or '').split(':', 1)[-1].strip()
+    g = re.sub(r'\s*\(.*?\)\s*$', '', g)
+    return g[:1].upper() + g[1:] if g else ''
+
+
 def scrivi_info(e, cat):
     """Informazioni per l'app: per ogni voce che ha già un'immagine. Il primo catalogo che la nomina vince."""
     info = e.setdefault('info', {})
     for k in ('terreni', 'materiali', 'oggetti'): info.setdefault(k, {})
+    visti = set()
     for t in cat.values():
         for v in t['voci']:
             n = v['nome']
             if t['tipo'] == 'oggetti':
                 if n in e['oggetti'] and n not in info['oggetti']: info['oggetti'][n] = info_oggetto(t, v)
+                # sezione e tavola (per raggruppare nel cassetto): sempre quelle del primo catalogo che la nomina
+                if n in info['oggetti'] and n not in visti:
+                    visti.add(n); info['oggetti'][n]['gruppo'] = sezione(t); info['oggetti'][n]['tavola'] = t['codice']
             elif t.get('terreno'):
-                if n in e['terreni']: info['terreni'][n] = info_terreno(t, v)
+                if n in e['terreni']: info['terreni'][n] = {**info_terreno(t, v), 'gruppo': sezione(t)}
             elif n.startswith(P.MATERIALI_MURO) and t.get('famiglia'):
                 m = n[len(P.MATERIALI_MURO):]
                 if m in e['materiali']:
                     vecchio = info['materiali'].get(m, {})
-                    info['materiali'][m] = {'famiglia': t['famiglia'], 'colore': vecchio.get('colore', '#8d857b')}
+                    info['materiali'][m] = {'famiglia': t['famiglia'], 'colore': vecchio.get('colore', '#8d857b'), 'gruppo': sezione(t)}
 
 
 def salva_variante(e, nome, im):
