@@ -130,6 +130,16 @@ export async function avviaAggiornamenti() {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   mostraVersione(await versioneInUso());
   const mi = $('m-installa'); if (mi) mi.onclick = async () => { if (!invitoInstalla) return; invitoInstalla.prompt(); await invitoInstalla.userChoice.catch(() => {}); invitoInstalla = null; aggiornaInstalla(); };
+  // Via d'uscita se l'app installata resta indietro: butta le copie dei file (non le scene) e riscarica tutto.
+  const mr = $('m-riscarica'); if (mr) mr.onclick = async () => {
+    if (!mr.dataset.conferma) { mr.dataset.conferma = '1'; mr.textContent = 'Tocca ancora per confermare'; return; }
+    mr.disabled = true; mr.textContent = 'Riscarico…';
+    try {
+      for (const r of await navigator.serviceWorker?.getRegistrations?.() ?? []) await r.unregister();
+      if (cacheOk()) for (const n of await caches.keys()) await caches.delete(n);
+    } catch (e) { /* si ricarica comunque */ }
+    location.replace(location.pathname + '?nuova=' + Date.now());
+  };
   const mc = $('m-controlla'); if (mc) mc.onclick = () => controllaAggiornamenti(true);
   document.querySelectorAll('[data-versione]').forEach(n => { if (n.tagName === 'BUTTON') n.onclick = () => controllaAggiornamenti(true); });
   aggiornaInstalla();
