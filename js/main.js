@@ -2,7 +2,7 @@
 import { LIVELLI, TERRENI, creaScena, valida, daGrimorio, ridimensiona, uid } from '../ponte/scena.js';
 import { apriCanale } from '../ponte/canale.js';
 import { A, N, sporco, segna, el, bottone, sep, etichetta } from './app.js';
-import { CELLA, disegna, disegnaTerreno, caricaRisorse, quandoArrivano, nitidezza } from './render.js';
+import { CELLA, disegna, disegnaTerreno, caricaRisorse, quandoArrivano, stratoDi, nitidezza } from './render.js';
 import { avviaAggiornamenti } from './aggiornamenti.js';
 import { disegnaPittura, disegnaTracciati, disegnaMuri, svuotaMotivi, impostaNitidezza } from './strati.js';
 import { STRUMENTI } from './strumenti.js';
@@ -69,6 +69,10 @@ function ridisegna() {
   if (inAttesa) return; inAttesa = true;
   requestAnimationFrame(() => { if (inAttesa) { inAttesa = false; disegnaOra(); } });
 }
+function perStrati(lista, tipo) {
+  const g = new Map(); for (const x of lista) { const s = stratoDi(x, tipo); if (!g.has(s)) g.set(s, []); g.get(s).push(x); }
+  return [...g];
+}
 function disegnaOra() {
   {
     const c = N.cache, sc = A.sc;
@@ -76,8 +80,10 @@ function disegnaOra() {
     if (impostaNitidezza(nitidezza(sc))) c.pittura = c.tracciati = c.muri = null;
     if (sporco.has('terreno') || !c.terreno) c.terreno = disegnaTerreno(sc, c.terreno);
     if (sporco.has('pittura') || !c.pittura) c.pittura = disegnaPittura(sc);
-    if (sporco.has('tracciati') || !c.tracciati) c.tracciati = disegnaTracciati(sc);
-    if (sporco.has('muri') || !c.muri) c.muri = disegnaMuri(sc);
+    // una tela per ogni strato usato da tracciati e muri (di solito uno solo): così oggetti, muri e
+    // tracciati si possono mettere uno sopra l'altro con "Porta avanti / Manda dietro"
+    if (sporco.has('tracciati') || !c.tracciati) c.tracciati = perStrati(sc.tracciati, 'tracciato').map(([s, l]) => ({ s, tela: disegnaTracciati({ ...sc, tracciati: l }) }));
+    if (sporco.has('muri') || !c.muri) c.muri = perStrati(sc.muri, 'muro').map(([s, l]) => { const ids = new Set(l.map(m => m.id)); return { s, ...disegnaMuri({ ...sc, muri: l, aperture: sc.aperture.filter(a => ids.has(a.muro)) }) }; });
     sporco.clear();
     disegna(ctx, sc, vista, c, stato);
   }
