@@ -24,6 +24,7 @@
   <button id="b-griglia" class="icona" aria-label="Griglia" title="Griglia: tocca per cambiare intensità (spenta, leggera, normale, forte)"><i data-icona="griglia"></i></button>
   <button id="b-centra" class="icona" aria-label="Centra la mappa" title="Centra la mappa"><i data-icona="centra"></i></button>
   <button id="b-livelli" class="icona" aria-label="Livelli" title="Livelli"><i data-icona="livelli"></i></button>
+  <button id="b-gioca" class="icona" aria-label="Fissa e gioca" title="Fissa la mappa e gioca: la mappa si blocca e la mostri ai giocatori sullo Schermo"><i data-icona="schermo"></i></button>
   <span class="divisore"></span>
   <button id="b-annulla" class="icona" aria-label="Annulla" title="Annulla"><i data-icona="annulla"></i></button>
   <button id="b-ripeti" class="icona" aria-label="Ripeti" title="Ripeti"><i data-icona="ripeti"></i></button>
@@ -41,7 +42,7 @@
   <button data-s="strutture" data-modo="apertura"><i data-icona="porta"></i><small>Porte</small></button>
   <span class="fase">Arredo</span>
   <button data-s="oggetti"><i data-icona="oggetti"></i><small>Oggetti</small></button>
-  <span class="fase">Gioco</span>
+  <span class="fase fase-gioco">Gioco</span>
   <button data-s="pedine"><i data-icona="pedine"></i><small>Pedine</small></button>
   <button data-s="luci"><i data-icona="luci"></i><small>Luci</small></button>
 </nav>
@@ -59,6 +60,20 @@
   <canvas id="tela"></canvas>
   <section id="opzioni" class="carta" aria-label="Opzioni dello strumento"></section>
   <div id="avviso" class="carta" hidden></div>
+  <div id="barra-gioco" class="carta" hidden>
+    <b class="in-gioco" title="Mappa fissata: terreno, muri e arredi sono bloccati. Restano vivi pedine, porte, luci e nebbia."><i data-icona="schermo"></i>In gioco</b>
+    <button type="button" id="g-schermo" title="Apre lo Schermo per i giocatori in una nuova finestra: trascinala sulla TV e fai doppio clic per il tutto schermo">Apri lo Schermo</button>
+    <button type="button" id="g-inquadra" title="Lo Schermo mostra la zona che vedi adesso">Inquadra qui</button>
+    <button type="button" id="g-tutta" title="Lo Schermo mostra tutta la mappa">Tutta la mappa</button>
+    <button type="button" id="g-aggiorna" title="Riprende la mappa dall’officina, tenendo pedine, porte, luci e nebbia">Aggiorna mappa</button>
+    <button type="button" id="g-officina" class="primario" title="Torna a costruire: la partita resta salvata e lo Schermo continua a mostrarla">Officina</button>
+  </div>
+  <div id="attesa" class="carta" hidden>
+    <img src="img/icona-48.png" alt="">
+    <h2>Schermo dei giocatori</h2>
+    <p>In attesa della mappa. Nell’officina premi <b>Fissa e gioca</b>.</p>
+  </div>
+  <div id="schermo-aiuto" hidden>Doppio clic: tutto schermo</div>
   <div id="aggiornamento" class="carta" role="status" hidden>
     <strong id="agg-titolo"></strong>
     <p id="agg-novita" hidden></p>

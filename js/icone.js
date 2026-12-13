@@ -28,6 +28,8 @@ export const ICONE = {
   giu: t(`<path d="M5.5 9.5 12 16l6.5-6.5"/>`),
   sinistra: t(`<path d="M14.5 5.5 8 12l6.5 6.5"/>`),
   destra: t(`<path d="M9.5 5.5 16 12l-6.5 6.5"/>`),
+  schermo: t(`<rect x="2.5" y="4" width="19" height="12.5" rx="1.6" ${f}/><path d="M8.5 20.5h7M12 16.5v4"/><path d="m10.2 8.2 4.2 2.1-4.2 2.1z" fill="currentColor"/>`),
+  officina: t(`<path ${f} d="M14.7 6.3a4 4 0 0 0-5.3 5.3L3.8 17.2a1.6 1.6 0 0 0 2.3 2.3l5.6-5.6a4 4 0 0 0 5.3-5.3l-2.4 2.4-2.2-.6-.6-2.2z"/>`),
   vista: t(`<path ${f} d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>`),
 };
 

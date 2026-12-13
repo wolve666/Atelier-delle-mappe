@@ -370,3 +370,27 @@ button.versione:focus-visible { outline: 2px solid var(--oro-vivo); }
 #aggiornamento button:disabled { opacity: .55; }
 /* linguette delle famiglie (terreni, materiali): più piccole e a pillola, per distinguerle dalle voci */
 #opzioni button.famiglia { border-radius: 999px; font-size: .82em; padding-left: .8em; padding-right: .8em; font-style: italic; }
+
+/* ---------- Tavolo di gioco (js/tavolo.js) ---------- */
+#barra-gioco { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 6; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; align-items: center; padding: 6px 10px; border-radius: var(--raggio); max-width: calc(100% - 20px); }
+#barra-gioco[hidden] { display: none; }
+#barra-gioco .in-gioco { display: flex; align-items: center; gap: 5px; margin-right: 4px; font: 700 17px Almendra, Georgia, serif; color: var(--oro); }
+#barra-gioco .in-gioco [data-icona] { width: 20px; height: 20px; }
+#barra-gioco button { padding: 6px 11px; border-radius: 10px; border: 1px solid var(--carta-bordo); background: var(--campo); color: var(--inchiostro); font: inherit; cursor: pointer; }
+#barra-gioco button.primario { background: linear-gradient(#a8771e, var(--oro)); border-color: #6b4a0e; color: #fff8e6; font-weight: 700; }
+[data-tema="notte"] #barra-gioco button.primario { background: linear-gradient(#f0c66a, #c9973a); color: #2a2320; }
+body.gioco #avviso { top: 64px; }
+body.gioco #b-gioca { display: none; }
+body.gioco #strumenti :is([data-s="suolo"], [data-s="pittura"], [data-s="tracciati"], [data-s="strutture"], [data-s="oggetti"]),
+body.gioco #strumenti .fase:not(.fase-gioco) { display: none; }
+/* Schermo dei giocatori: solo la mappa */
+body.schermo #app { grid-template: "tela" 1fr / minmax(0, 1fr); }
+body.schermo :is(header, #strumenti, #opzioni, #cassetto, #barra-gioco, #aggiornamento, #avviso, #piani) { display: none !important; }
+body.gioco #piani { display: none; }
+body.schermo #tela { cursor: none; }
+#attesa { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); border-radius: var(--raggio); padding: 22px 30px; text-align: center; max-width: min(440px, 90%); }
+#attesa[hidden] { display: none; }
+#attesa img { width: 48px; height: 48px; }
+#attesa h2 { margin: 6px 0; font: 700 24px Almendra, Georgia, serif; color: var(--oro); }
+#schermo-aiuto { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); padding: 6px 14px; border-radius: 999px; background: #000a; color: #f3e6c8; font-size: 15px; pointer-events: none; }
+#schermo-aiuto[hidden] { display: none; }
