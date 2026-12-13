@@ -261,8 +261,8 @@ function disegnaOggetto(g, o) {
   if (disegni) {
     const img = disegni[(o.var || 0) % disegni.length], rot = (o.rot || 0) * Math.PI / 180;
     // L'ombra non ruota con l'oggetto: la luce arriva sempre dall'alto a sinistra.
-    // (si può spegnere oggetto per oggetto: o.ombra === false, per esempio un accampamento sull'erba)
-    if (o.ombra !== false) {
+    // Spenta di base: si accende oggetto per oggetto (o.ombra === true) da Seleziona, o per i nuovi da Oggetti.
+    if (o.ombra === true) {
       const ombra = ombraDi(img), R = r * (LATO_OMBRA + 2 * BORDO_OMBRA) / LATO_OMBRA;
       g.save(); g.translate(o.x * CELLA + r * .12, o.y * CELLA + r * .16); g.rotate(rot); g.drawImage(ombra, -R, -R, 2 * R, 2 * R); g.restore();
     }

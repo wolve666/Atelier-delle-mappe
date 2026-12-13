@@ -8,6 +8,8 @@ Ogni file si chiama col codice della tavola (R1.png, B7.png, D42.png, anche .jpg
 - R… terreni, B… cime dei muri (materiali), D… oggetti, porte, finestre e tetti: tutti in strumenti/tavole.json.
 - Rifare una tavola: risalvarla con lo stesso nome; la nuova prende il posto della vecchia.
 - D42_bis.png (o D42-2.png): stessi oggetti, aggiunti come varianti.
+- Tavole con "sostituisce": true (es. K1-K5, tappeti in alta risoluzione): le loro immagini prendono il posto
+  di quelle vecchie degli stessi oggetti, anche se venivano da un'altra tavola. "lato" = misura massima del ritaglio.
 Scrive le immagini in img/terreni, img/materiali, img/oggetti e aggiorna img/risorse.json,
 compresa la parte "info" (famiglia, misura, id dei terreni, colore dei materiali) che l'app legge per
 mostrare le voci nuove nei menu senza toccare il codice. Le tavole già importate sono in strumenti/importate.json.
@@ -124,7 +126,10 @@ def importa(file, cat, e, reg):
     if gia and gia['impronta'] == impronta: return f'{file.name}: già importata'
     if gia and chiave == cod: togli_vecchie(e, gia['scritti'])  # stessa tavola rifatta: prende il posto della vecchia
     c, r = t['griglia']; im = Image.open(file)
-    pezzi = P.texture_da_tavola(im, c, r) if t['tipo'] == 'texture' else P.oggetti_da_tavola(im, c, r)
+    pezzi = P.texture_da_tavola(im, c, r) if t['tipo'] == 'texture' else P.oggetti_da_tavola(im, c, r, t.get('lato', 512))
+    if t.get('sostituisce') and t['tipo'] != 'texture' and chiave == cod:
+        # versione migliore degli stessi oggetti: le immagini vecchie (anche di altre tavole) se ne vanno
+        togli_vecchie(e, [rel for v in t['voci'] for rel in list(e['oggetti'].get(v['nome'], []))])
     scritti = []
     for v, p in zip(t['voci'], pezzi):
         if t['tipo'] == 'texture':
