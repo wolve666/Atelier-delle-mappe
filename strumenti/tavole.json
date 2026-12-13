@@ -19561,6 +19561,3720 @@
      "en": "tiger skin rug, head at the bottom with open mouth, legs spread"
     }
    ]
+  },
+  {
+   "codice": "V1",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: troni, seggi e banchi",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "coro-banchi",
+     "variante": 1,
+     "en": "choir stalls"
+    },
+    {
+     "nome": "banco-chiesa",
+     "variante": 1,
+     "en": "long wooden church pew"
+    },
+    {
+     "nome": "banco-chiesa-rotto",
+     "variante": 1,
+     "en": "broken pew"
+    },
+    {
+     "nome": "banco-nobile",
+     "variante": 1,
+     "en": "carved pew with cushions"
+    },
+    {
+     "nome": "trono-sacerdote",
+     "variante": 1,
+     "en": "high priest's throne"
+    },
+    {
+     "nome": "sedia-coro",
+     "variante": 1,
+     "en": "choir chair"
+    },
+    {
+     "nome": "trono-ossa",
+     "variante": 1,
+     "en": "throne of bones"
+    },
+    {
+     "nome": "trono-lich",
+     "variante": 1,
+     "en": "dark throne with skulls"
+    },
+    {
+     "nome": "trono-oro",
+     "variante": 1,
+     "en": "golden throne with red velvet"
+    },
+    {
+     "nome": "trono-pietra",
+     "variante": 1,
+     "en": "massive stone throne"
+    },
+    {
+     "nome": "trono-ferro",
+     "variante": 1,
+     "en": "iron throne of blades"
+    },
+    {
+     "nome": "trono-legno",
+     "variante": 1,
+     "en": "carved wooden high seat with furs"
+    },
+    {
+     "nome": "trono-elfico",
+     "variante": 1,
+     "en": "elegant white throne of branches"
+    },
+    {
+     "nome": "trono-nanico",
+     "variante": 1,
+     "en": "dwarven stone throne with runes"
+    },
+    {
+     "nome": "trono-regina",
+     "variante": 1,
+     "en": "smaller queen's throne"
+    },
+    {
+     "nome": "sedia-signore",
+     "variante": 1,
+     "en": "lord's carved chair"
+    }
+   ]
+  },
+  {
+   "codice": "V2",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: troni, seggi e banchi",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "sedia-tortura",
+     "variante": 1,
+     "en": "spiked chair"
+    },
+    {
+     "nome": "sedia-reale",
+     "variante": 1,
+     "en": "ornate chair"
+    },
+    {
+     "nome": "inginocchiatoio-reale",
+     "variante": 1,
+     "en": "private prayer stool"
+    },
+    {
+     "nome": "sedia-capitano",
+     "variante": 1,
+     "en": "captain's chair"
+    },
+    {
+     "nome": "trono-roccia",
+     "variante": 1,
+     "en": "dwarven rock throne with gems"
+    },
+    {
+     "nome": "panchina-ferro",
+     "variante": 1,
+     "en": "wrought iron park bench"
+    },
+    {
+     "nome": "trono-fiori",
+     "variante": 1,
+     "en": "throne of flowers"
+    },
+    {
+     "nome": "fungo-trono",
+     "variante": 1,
+     "en": "mushroom seat"
+    },
+    {
+     "nome": "trono-tesoro",
+     "variante": 1,
+     "en": "throne on treasure"
+    },
+    {
+     "nome": "trono-aboleth",
+     "variante": 1,
+     "en": "slimy throne"
+    },
+    {
+     "nome": "trono-infernale",
+     "variante": 1,
+     "en": "throne of black iron and fire"
+    },
+    {
+     "nome": "trono-ombra",
+     "variante": 1,
+     "en": "shadow throne"
+    },
+    {
+     "nome": "trono-celeste",
+     "variante": 1,
+     "en": "radiant throne"
+    },
+    {
+     "nome": "trono-fata",
+     "variante": 1,
+     "en": "fey throne"
+    },
+    {
+     "nome": "trono-astrale",
+     "variante": 1,
+     "en": "astral throne"
+    },
+    {
+     "nome": "trono-piccolo",
+     "variante": 1,
+     "en": "small throne"
+    }
+   ]
+  },
+  {
+   "codice": "V3",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: troni, seggi e banchi, mobili alti",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "trono-capobanda",
+     "variante": 1,
+     "en": "guildmaster chair"
+    },
+    {
+     "nome": "trono-capotribu",
+     "variante": 1,
+     "en": "chieftain throne of hides"
+    },
+    {
+     "nome": "banco-semplice",
+     "variante": 1,
+     "en": "simple pew"
+    },
+    {
+     "nome": "inginocchiatoio-semplice",
+     "variante": 1,
+     "en": "kneeler"
+    },
+    {
+     "nome": "poltrona-telo",
+     "variante": 1,
+     "en": "armchair under sheet"
+    },
+    {
+     "nome": "sedia-polvere",
+     "variante": 1,
+     "en": "dusty chair"
+    },
+    {
+     "nome": "trono",
+     "variante": 1,
+     "en": "carved wooden throne"
+    },
+    {
+     "nome": "armadio-aperto",
+     "variante": 1,
+     "en": "open wardrobe showing hanging clothes"
+    },
+    {
+     "nome": "credenza",
+     "variante": 1,
+     "en": "kitchen dresser with plates on the shelves"
+    },
+    {
+     "nome": "orologio-pendolo",
+     "variante": 1,
+     "en": "tall grandfather clock, seen from above"
+    },
+    {
+     "nome": "libreria-bassa",
+     "variante": 1,
+     "en": "low bookcase"
+    },
+    {
+     "nome": "pianoforte-taverna",
+     "variante": 1,
+     "en": "battered upright piano"
+    },
+    {
+     "nome": "organo",
+     "variante": 1,
+     "en": "pipe organ, top view"
+    },
+    {
+     "nome": "libreria-alta",
+     "variante": 1,
+     "en": "tall bookcase full of books, top view"
+    },
+    {
+     "nome": "libreria-vuota",
+     "variante": 1,
+     "en": "half-empty bookcase"
+    },
+    {
+     "nome": "cassetto-schede",
+     "variante": 1,
+     "en": "card catalogue cabinet"
+    }
+   ]
+  },
+  {
+   "codice": "V4",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: mobili alti",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "armadio-reale",
+     "variante": 1,
+     "en": "gilded wardrobe"
+    },
+    {
+     "nome": "armadio-scuola",
+     "variante": 1,
+     "en": "supply cabinet"
+    },
+    {
+     "nome": "dispensa-piena",
+     "variante": 1,
+     "en": "overflowing pantry"
+    },
+    {
+     "nome": "organetto",
+     "variante": 1,
+     "en": "small organ"
+    },
+    {
+     "nome": "dispensa-castello",
+     "variante": 1,
+     "en": "pantry shelves"
+    },
+    {
+     "nome": "armadio-medicine-2",
+     "variante": 1,
+     "en": "medicine cabinet"
+    },
+    {
+     "nome": "archivio",
+     "variante": 1,
+     "en": "file cabinet"
+    },
+    {
+     "nome": "armadio-prove",
+     "variante": 1,
+     "en": "evidence locker"
+    },
+    {
+     "nome": "scaffale-catene",
+     "variante": 1,
+     "en": "bookcase with chained books"
+    },
+    {
+     "nome": "mobile-telo",
+     "variante": 1,
+     "en": "furniture under dust sheet"
+    },
+    {
+     "nome": "pianoforte-telo",
+     "variante": 1,
+     "en": "piano under sheet"
+    },
+    {
+     "nome": "armadio-polvere",
+     "variante": 1,
+     "en": "dusty wardrobe"
+    },
+    {
+     "nome": "orologio-fermo",
+     "variante": 1,
+     "en": "stopped clock"
+    },
+    {
+     "nome": "armadio",
+     "variante": 1,
+     "en": "tall wooden wardrobe"
+    },
+    {
+     "nome": "cassettiera",
+     "variante": 1,
+     "en": "chest of drawers"
+    },
+    {
+     "nome": "libreria",
+     "variante": 1,
+     "en": "bookcase full of books"
+    }
+   ]
+  },
+  {
+   "codice": "V5",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: paraventi, scaffali, mensole e nicchie",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "paravento-bagno",
+     "variante": 1,
+     "en": "folding screen"
+    },
+    {
+     "nome": "paravento-dipinto",
+     "variante": 1,
+     "en": "painted folding screen"
+    },
+    {
+     "nome": "paravento-sacro",
+     "variante": 1,
+     "en": "carved screen"
+    },
+    {
+     "nome": "paravento-seta",
+     "variante": 1,
+     "en": "silk screen"
+    },
+    {
+     "nome": "paravento-infermeria",
+     "variante": 1,
+     "en": "screen"
+    },
+    {
+     "nome": "paravento",
+     "variante": 1,
+     "en": "folding screen"
+    },
+    {
+     "nome": "scaffale-vini",
+     "variante": 1,
+     "en": "wine rack full of bottles"
+    },
+    {
+     "nome": "mensola-piatti",
+     "variante": 1,
+     "en": "plate rack with painted plates"
+    },
+    {
+     "nome": "scaffale-erbe",
+     "variante": 1,
+     "en": "shelf with drying herbs and bottles"
+    },
+    {
+     "nome": "scaffale-giocattoli",
+     "variante": 1,
+     "en": "shelf with wooden toys"
+    },
+    {
+     "nome": "scaffale-scarpe",
+     "variante": 1,
+     "en": "shoe rack with boots"
+    },
+    {
+     "nome": "scaffale-ceramiche",
+     "variante": 1,
+     "en": "shelf with ceramic vases"
+    },
+    {
+     "nome": "mensola-libri",
+     "variante": 1,
+     "en": "short shelf with a few books"
+    },
+    {
+     "nome": "formaggi-scaffale",
+     "variante": 1,
+     "en": "rack of aging cheeses"
+    },
+    {
+     "nome": "rastrelliera-bottiglie",
+     "variante": 1,
+     "en": "diagonal wine rack"
+    },
+    {
+     "nome": "bancone-bottiglie",
+     "variante": 1,
+     "en": "back bar shelf with bottles"
+    }
+   ]
+  },
+  {
+   "codice": "V6",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: scaffali, mensole e nicchie, cose appese al muro",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "mensola-spezie",
+     "variante": 1,
+     "en": "spice rack"
+    },
+    {
+     "nome": "scolapiatti",
+     "variante": 1,
+     "en": "dish rack"
+    },
+    {
+     "nome": "scaffale-rotoli",
+     "variante": 1,
+     "en": "shelf of scroll cubbyholes"
+    },
+    {
+     "nome": "scaffale-ingredienti",
+     "variante": 1,
+     "en": "shelf of ingredient jars"
+    },
+    {
+     "nome": "ossario-parete",
+     "variante": 1,
+     "en": "niche full of skulls"
+    },
+    {
+     "nome": "nicchie-ossa",
+     "variante": 1,
+     "en": "burial niches with bones"
+    },
+    {
+     "nome": "urne-cinerarie",
+     "variante": 1,
+     "en": "shelves of funeral urns"
+    },
+    {
+     "nome": "scaffale",
+     "variante": 1,
+     "en": "shelf with jars and bottles"
+    },
+    {
+     "nome": "loculi",
+     "variante": 1,
+     "en": "wall of burial niches seen from above, as a thick wall strip with openings"
+    },
+    {
+     "nome": "corna-trofeo",
+     "variante": 1,
+     "en": "antler trophy"
+    },
+    {
+     "nome": "gancio-mantelli",
+     "variante": 1,
+     "en": "coat hooks with cloaks"
+    },
+    {
+     "nome": "acquasantiera",
+     "variante": 1,
+     "en": "holy water basin"
+    },
+    {
+     "nome": "ferri-cavallo",
+     "variante": 1,
+     "en": "horseshoes on a nail board"
+    },
+    {
+     "nome": "tenaglie",
+     "variante": 1,
+     "en": "tongs and hammers on a bench"
+    },
+    {
+     "nome": "attrezzi-parete",
+     "variante": 1,
+     "en": "tool rack with saws and chisels"
+    },
+    {
+     "nome": "mantelli-ganci",
+     "variante": 1,
+     "en": "cloaks on hooks"
+    }
+   ]
+  },
+  {
+   "codice": "V7",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: cose appese al muro",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "testa-drago-trofeo",
+     "variante": 1,
+     "en": "dragon head trophy"
+    },
+    {
+     "nome": "corna-alce",
+     "variante": 1,
+     "en": "moose antlers"
+    },
+    {
+     "nome": "trofeo-zanne",
+     "variante": 1,
+     "en": "tusks trophy"
+    },
+    {
+     "nome": "catene-muro",
+     "variante": 1,
+     "en": "wall chains and manacles"
+    },
+    {
+     "nome": "corno-caccia",
+     "variante": 1,
+     "en": "hunting horn on hooks"
+    },
+    {
+     "nome": "ceppi-muro",
+     "variante": 1,
+     "en": "shackles on the floor"
+    },
+    {
+     "nome": "rastrelliera-chiavi",
+     "variante": 1,
+     "en": "key rack"
+    },
+    {
+     "nome": "statua-trappola",
+     "variante": 1,
+     "en": "statue with dart mouth"
+    },
+    {
+     "nome": "tubo-fogna",
+     "variante": 1,
+     "en": "big sewer pipe outlet"
+    },
+    {
+     "nome": "torcia-muro",
+     "variante": 1,
+     "en": "wall torch in iron sconce"
+    },
+    {
+     "nome": "fontana-terme",
+     "variante": 1,
+     "en": "lion head fountain"
+    },
+    {
+     "nome": "trofeo-arena",
+     "variante": 1,
+     "en": "arena trophy"
+    },
+    {
+     "nome": "pugnali-parete",
+     "variante": 1,
+     "en": "dagger rack"
+    },
+    {
+     "nome": "rastrelliera-manette",
+     "variante": 1,
+     "en": "shackle rack"
+    },
+    {
+     "nome": "torcia-corridoio",
+     "variante": 1,
+     "en": "corridor torch"
+    },
+    {
+     "nome": "torcia",
+     "variante": 1,
+     "en": "wall torch in a sconce"
+    }
+   ]
+  },
+  {
+   "codice": "V8",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: cose appese al muro, rastrelliere, cose appese",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "attrezzi",
+     "variante": 1,
+     "en": "tool rack with hammers and tongs"
+    },
+    {
+     "nome": "attizzatoi",
+     "variante": 1,
+     "en": "fireplace tools set: poker, shovel, tongs"
+    },
+    {
+     "nome": "rastrelliera-spade",
+     "variante": 1,
+     "en": "rack of swords"
+    },
+    {
+     "nome": "rastrelliera-lance",
+     "variante": 1,
+     "en": "rack of spears and halberds"
+    },
+    {
+     "nome": "cappelli-esposti",
+     "variante": 1,
+     "en": "hats on stands"
+    },
+    {
+     "nome": "selle-supporto",
+     "variante": 1,
+     "en": "saddles on a rack"
+    },
+    {
+     "nome": "rastrelliera-armi",
+     "variante": 1,
+     "en": "weapon rack with swords, axes and maces"
+    },
+    {
+     "nome": "rastrelliera-archi",
+     "variante": 1,
+     "en": "rack of bows"
+    },
+    {
+     "nome": "rastrelliera-balestre",
+     "variante": 1,
+     "en": "rack of crossbows"
+    },
+    {
+     "nome": "armature-fila",
+     "variante": 1,
+     "en": "suits of armor on stands"
+    },
+    {
+     "nome": "armi-legno",
+     "variante": 1,
+     "en": "wooden practice weapons"
+    },
+    {
+     "nome": "rastrelliera-lance-caserma",
+     "variante": 1,
+     "en": "spear rack"
+    },
+    {
+     "nome": "rastrelliera-gladiatori",
+     "variante": 1,
+     "en": "gladiator weapons"
+    },
+    {
+     "nome": "rastrelliera-campo",
+     "variante": 1,
+     "en": "weapon rack"
+    },
+    {
+     "nome": "rastrelliera",
+     "variante": 1,
+     "en": "weapon rack with spears and swords"
+    },
+    {
+     "nome": "padelle-appese",
+     "variante": 1,
+     "en": "rack with hanging pans and ladles"
+    }
+   ]
+  },
+  {
+   "codice": "V9",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: cose appese",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "pesci",
+     "variante": 1,
+     "en": "string of fish"
+    },
+    {
+     "nome": "prosciutto-appeso",
+     "variante": 1,
+     "en": "cured ham hanging"
+    },
+    {
+     "nome": "trecce-aglio",
+     "variante": 1,
+     "en": "braids of garlic and onions"
+    },
+    {
+     "nome": "panni-stesi",
+     "variante": 1,
+     "en": "laundry on a line"
+    },
+    {
+     "nome": "boccali-appesi",
+     "variante": 1,
+     "en": "rack of hanging tankards"
+    },
+    {
+     "nome": "scheletro-appeso",
+     "variante": 1,
+     "en": "hanging skeleton"
+    },
+    {
+     "nome": "vestiti-appesi",
+     "variante": 1,
+     "en": "rack of hanging clothes"
+    },
+    {
+     "nome": "trappole-appese",
+     "variante": 1,
+     "en": "hanging traps"
+    },
+    {
+     "nome": "selvaggina",
+     "variante": 1,
+     "en": "hanging pheasants and hares"
+    },
+    {
+     "nome": "finimenti",
+     "variante": 1,
+     "en": "bridles and harness"
+    },
+    {
+     "nome": "erbe-appese",
+     "variante": 1,
+     "en": "herbs hanging to dry on a rack"
+    },
+    {
+     "nome": "carne-appesa",
+     "variante": 1,
+     "en": "hanging carcasses"
+    },
+    {
+     "nome": "salsicce-appese",
+     "variante": 1,
+     "en": "hanging sausages"
+    },
+    {
+     "nome": "pergamene-asciugare",
+     "variante": 1,
+     "en": "drying parchments on a line"
+    },
+    {
+     "nome": "paranco",
+     "variante": 1,
+     "en": "block and tackle"
+    },
+    {
+     "nome": "parabordi",
+     "variante": 1,
+     "en": "rope fenders"
+    }
+   ]
+  },
+  {
+   "codice": "V10",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: cose appese, forzieri, bauli e casseforti",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "amache-fila",
+     "variante": 1,
+     "en": "row of hammocks"
+    },
+    {
+     "nome": "reti-asciugare",
+     "variante": 1,
+     "en": "fishing nets on poles"
+    },
+    {
+     "nome": "carrucola",
+     "variante": 1,
+     "en": "pulley with bucket"
+    },
+    {
+     "nome": "catene-pendenti",
+     "variante": 1,
+     "en": "hanging chains"
+    },
+    {
+     "nome": "uncini-carne",
+     "variante": 1,
+     "en": "meat hooks"
+    },
+    {
+     "nome": "rete-appesa",
+     "variante": 1,
+     "en": "net hung on a frame"
+    },
+    {
+     "nome": "pesce-essiccato",
+     "variante": 1,
+     "en": "drying fish rack"
+    },
+    {
+     "nome": "costumi",
+     "variante": 1,
+     "en": "costume rack"
+    },
+    {
+     "nome": "carni-appese-castello",
+     "variante": 1,
+     "en": "hanging game"
+    },
+    {
+     "nome": "pentole-appese-castello",
+     "variante": 1,
+     "en": "hanging pans"
+    },
+    {
+     "nome": "corda-forca",
+     "variante": 1,
+     "en": "noose"
+    },
+    {
+     "nome": "sete-appese",
+     "variante": 1,
+     "en": "hanging silks"
+    },
+    {
+     "nome": "pelli-stese",
+     "variante": 1,
+     "en": "drying furs"
+    },
+    {
+     "nome": "cassaforte",
+     "variante": 1,
+     "en": "iron strongbox"
+    },
+    {
+     "nome": "baule-reale",
+     "variante": 1,
+     "en": "royal chest with crest"
+    },
+    {
+     "nome": "forzieri-pila",
+     "variante": 1,
+     "en": "stack of locked chests"
+    }
+   ]
+  },
+  {
+   "codice": "V11",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: forzieri, bauli e casseforti, tavoli e banconi",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "baule-capitano",
+     "variante": 1,
+     "en": "captain's sea chest"
+    },
+    {
+     "nome": "cassetta-lettere",
+     "variante": 1,
+     "en": "messenger box"
+    },
+    {
+     "nome": "cassetta-posta",
+     "variante": 1,
+     "en": "post box"
+    },
+    {
+     "nome": "cassone-araldico",
+     "variante": 1,
+     "en": "heraldic chest"
+    },
+    {
+     "nome": "forziere-traboccante",
+     "variante": 1,
+     "en": "overflowing treasure chest"
+    },
+    {
+     "nome": "cassaforte-aperta",
+     "variante": 1,
+     "en": "open safe"
+    },
+    {
+     "nome": "mimic-morto",
+     "variante": 1,
+     "en": "dead mimic chest"
+    },
+    {
+     "nome": "orologio-tavolo",
+     "variante": 1,
+     "en": "table clock"
+    },
+    {
+     "nome": "orologio-camino",
+     "variante": 1,
+     "en": "mantel clock"
+    },
+    {
+     "nome": "cassetta-elemosine",
+     "variante": 1,
+     "en": "alms box"
+    },
+    {
+     "nome": "scrigno-segreti",
+     "variante": 1,
+     "en": "secrets box"
+    },
+    {
+     "nome": "baule-polvere",
+     "variante": 1,
+     "en": "dusty chest"
+    },
+    {
+     "nome": "forziere",
+     "variante": 1,
+     "en": "closed iron-bound chest"
+    },
+    {
+     "nome": "forziere",
+     "variante": 2,
+     "en": "open treasure chest full of gold"
+    },
+    {
+     "nome": "specchio-toletta",
+     "variante": 1,
+     "en": "dressing table with mirror and perfumes"
+    },
+    {
+     "nome": "panca-pietra",
+     "variante": 1,
+     "en": "stone bench"
+    }
+   ]
+  },
+  {
+   "codice": "V12",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: tavoli e banconi, leggii, camini",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "carrello-libri",
+     "variante": 1,
+     "en": "book cart"
+    },
+    {
+     "nome": "leggio-sacro",
+     "variante": 1,
+     "en": "brass eagle lectern with holy book"
+    },
+    {
+     "nome": "leggio-doppio",
+     "variante": 1,
+     "en": "double lectern"
+    },
+    {
+     "nome": "leggio-libro",
+     "variante": 1,
+     "en": "reading stand with book"
+    },
+    {
+     "nome": "leggio-oro",
+     "variante": 1,
+     "en": "golden lectern with radiant book"
+    },
+    {
+     "nome": "leggio-araldo",
+     "variante": 1,
+     "en": "herald's lectern"
+    },
+    {
+     "nome": "leggio-musica",
+     "variante": 1,
+     "en": "music stand"
+    },
+    {
+     "nome": "leggio-legno",
+     "variante": 1,
+     "en": "wooden lectern"
+    },
+    {
+     "nome": "leggio-ossa",
+     "variante": 1,
+     "en": "bone lectern"
+    },
+    {
+     "nome": "leggio",
+     "variante": 1,
+     "en": "reading lectern with open book"
+    },
+    {
+     "nome": "camino-pietra",
+     "variante": 1,
+     "en": "stone fireplace with burning logs, seen from above"
+    },
+    {
+     "nome": "camino-spento",
+     "variante": 1,
+     "en": "cold fireplace with ashes"
+    },
+    {
+     "nome": "camino-marmo",
+     "variante": 1,
+     "en": "elegant marble fireplace with fire"
+    },
+    {
+     "nome": "focolare-pentola",
+     "variante": 1,
+     "en": "hearth with a cooking pot on a hook"
+    },
+    {
+     "nome": "legna-camino",
+     "variante": 1,
+     "en": "stack of firewood beside a hearth"
+    },
+    {
+     "nome": "spiedo",
+     "variante": 1,
+     "en": "roasting spit with a pig over fire"
+    }
+   ]
+  },
+  {
+   "codice": "V13",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: camini, forni e forge",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "camino-salotto",
+     "variante": 1,
+     "en": "decorative fireplace with fire and mantel"
+    },
+    {
+     "nome": "camino-reale",
+     "variante": 1,
+     "en": "grand fireplace"
+    },
+    {
+     "nome": "camino-gigante",
+     "variante": 1,
+     "en": "huge castle fireplace"
+    },
+    {
+     "nome": "camino-cappa",
+     "variante": 1,
+     "en": "hooded fireplace"
+    },
+    {
+     "nome": "camino-fumoso",
+     "variante": 1,
+     "en": "smoky sooty fireplace"
+    },
+    {
+     "nome": "camino-halfling",
+     "variante": 1,
+     "en": "cozy hearth"
+    },
+    {
+     "nome": "camino-cucina-gigante",
+     "variante": 1,
+     "en": "huge kitchen hearth with spits"
+    },
+    {
+     "nome": "spiedo-girarrosto",
+     "variante": 1,
+     "en": "turnspit with roasting meats"
+    },
+    {
+     "nome": "stufa-ghisa",
+     "variante": 1,
+     "en": "round cast iron stove"
+    },
+    {
+     "nome": "stufa-maiolica",
+     "variante": 1,
+     "en": "tiled ceramic stove"
+    },
+    {
+     "nome": "forno-pane",
+     "variante": 1,
+     "en": "domed brick bread oven"
+    },
+    {
+     "nome": "forno-locanda",
+     "variante": 1,
+     "en": "big brick oven"
+    },
+    {
+     "nome": "fornello",
+     "variante": 1,
+     "en": "small burner with flask"
+    },
+    {
+     "nome": "forgia-accesa",
+     "variante": 1,
+     "en": "blacksmith forge with glowing coals"
+    },
+    {
+     "nome": "forno-fornaio",
+     "variante": 1,
+     "en": "baker's oven with bread"
+    },
+    {
+     "nome": "maglio-vapore",
+     "variante": 1,
+     "en": "steam hammer"
+    }
+   ]
+  },
+  {
+   "codice": "V14",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: forni e forge, cataste di legna, botti in piedi",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "forno-castello",
+     "variante": 1,
+     "en": "big bread oven"
+    },
+    {
+     "nome": "forno",
+     "variante": 1,
+     "en": "clay bread oven"
+    },
+    {
+     "nome": "forgia",
+     "variante": 1,
+     "en": "forge with glowing coals"
+    },
+    {
+     "nome": "legnaia",
+     "variante": 1,
+     "en": "woodshed pile"
+    },
+    {
+     "nome": "legna-neve",
+     "variante": 1,
+     "en": "firewood under snow"
+    },
+    {
+     "nome": "legna-cucina",
+     "variante": 1,
+     "en": "firewood stack"
+    },
+    {
+     "nome": "legnaia-coperta",
+     "variante": 1,
+     "en": "covered woodpile"
+    },
+    {
+     "nome": "catasta-legna",
+     "variante": 1,
+     "en": "stacked firewood"
+    },
+    {
+     "nome": "botte-piccola",
+     "variante": 1,
+     "en": "small keg"
+    },
+    {
+     "nome": "spillatore",
+     "variante": 1,
+     "en": "barrel with brass tap"
+    },
+    {
+     "nome": "barile-idromele",
+     "variante": 1,
+     "en": "mead barrel"
+    },
+    {
+     "nome": "rum-botti",
+     "variante": 1,
+     "en": "rum casks"
+    },
+    {
+     "nome": "zangola-latte",
+     "variante": 1,
+     "en": "butter churn"
+    },
+    {
+     "nome": "barili-birra-nanica",
+     "variante": 1,
+     "en": "stacked ale barrels with runes"
+    },
+    {
+     "nome": "botte-festa",
+     "variante": 1,
+     "en": "festival keg"
+    },
+    {
+     "nome": "zangola-montagna",
+     "variante": 1,
+     "en": "butter churn"
+    }
+   ]
+  },
+  {
+   "codice": "V15",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: bottiglie, vasi, calici e candele",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "porta-ombrelli",
+     "variante": 1,
+     "en": "umbrella and walking stick stand"
+    },
+    {
+     "nome": "bottiglia-vino",
+     "variante": 1,
+     "en": "wine bottle"
+    },
+    {
+     "nome": "calice-vino",
+     "variante": 1,
+     "en": "wine glass, half full"
+    },
+    {
+     "nome": "anfora-vino",
+     "variante": 1,
+     "en": "tall wine amphora"
+    },
+    {
+     "nome": "secchio-straccio",
+     "variante": 1,
+     "en": "mop and bucket"
+    },
+    {
+     "nome": "orologio-sabbia",
+     "variante": 1,
+     "en": "hourglass"
+    },
+    {
+     "nome": "incensiere",
+     "variante": 1,
+     "en": "swinging censer with smoke"
+    },
+    {
+     "nome": "calice-sacro",
+     "variante": 1,
+     "en": "golden chalice and paten"
+    },
+    {
+     "nome": "candele-gruppo",
+     "variante": 1,
+     "en": "cluster of lit candles of many heights"
+    },
+    {
+     "nome": "clessidra-grande",
+     "variante": 1,
+     "en": "large hourglass"
+    },
+    {
+     "nome": "provette",
+     "variante": 1,
+     "en": "rack of test tubes"
+    },
+    {
+     "nome": "barattoli-organi",
+     "variante": 1,
+     "en": "jars with organs"
+    },
+    {
+     "nome": "anfore-fila",
+     "variante": 1,
+     "en": "row of amphorae"
+    },
+    {
+     "nome": "sigillo-mercante",
+     "variante": 1,
+     "en": "merchant seal"
+    },
+    {
+     "nome": "piume-calamaio",
+     "variante": 1,
+     "en": "quills in a jar"
+    },
+    {
+     "nome": "coppa-grande",
+     "variante": 1,
+     "en": "great ceremonial cup"
+    }
+   ]
+  },
+  {
+   "codice": "V16",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: bottiglie, vasi, calici e candele",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "calice-gemme",
+     "variante": 1,
+     "en": "jeweled chalice"
+    },
+    {
+     "nome": "secchio-spazzolone",
+     "variante": 1,
+     "en": "bucket and mop"
+    },
+    {
+     "nome": "anfore-dipinte",
+     "variante": 1,
+     "en": "painted amphorae"
+    },
+    {
+     "nome": "vaso-anfora-villa",
+     "variante": 1,
+     "en": "painted urn"
+    },
+    {
+     "nome": "vasi-oro",
+     "variante": 1,
+     "en": "golden urns"
+    },
+    {
+     "nome": "lucciole-vaso",
+     "variante": 1,
+     "en": "jar of fireflies"
+    },
+    {
+     "nome": "pozione-rossa",
+     "variante": 1,
+     "en": "red healing potion"
+    },
+    {
+     "nome": "pozione-blu",
+     "variante": 1,
+     "en": "blue mana potion"
+    },
+    {
+     "nome": "pozione-verde",
+     "variante": 1,
+     "en": "green poison flask"
+    },
+    {
+     "nome": "pozione-oro",
+     "variante": 1,
+     "en": "golden elixir"
+    },
+    {
+     "nome": "calice-oro",
+     "variante": 1,
+     "en": "gold chalice"
+    },
+    {
+     "nome": "bicchieri-sporchi",
+     "variante": 1,
+     "en": "dirty glasses in a row"
+    },
+    {
+     "nome": "bottiglie-polvere",
+     "variante": 1,
+     "en": "dusty bottles"
+    },
+    {
+     "nome": "boccale-ammaccato",
+     "variante": 1,
+     "en": "dented pewter tankard"
+    },
+    {
+     "nome": "candela-moccolo",
+     "variante": 1,
+     "en": "candle stub in a bottle"
+    },
+    {
+     "nome": "orologio-sabbia-scuola",
+     "variante": 1,
+     "en": "hourglass"
+    }
+   ]
+  },
+  {
+   "codice": "V17",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: bottiglie, vasi, calici e candele",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "profumi-terme",
+     "variante": 1,
+     "en": "perfume amphorae"
+    },
+    {
+     "nome": "veleni",
+     "variante": 1,
+     "en": "poison vials"
+    },
+    {
+     "nome": "miele-vasi",
+     "variante": 1,
+     "en": "honey jars"
+    },
+    {
+     "nome": "scacchi-pezzi",
+     "variante": 1,
+     "en": "chess pieces"
+    },
+    {
+     "nome": "candele-semplici",
+     "variante": 1,
+     "en": "simple candles"
+    },
+    {
+     "nome": "pozioni-cura",
+     "variante": 1,
+     "en": "healing potions"
+    },
+    {
+     "nome": "vasi-sanguisughe",
+     "variante": 1,
+     "en": "leech jars"
+    },
+    {
+     "nome": "narghilè",
+     "variante": 1,
+     "en": "hookah pipe"
+    },
+    {
+     "nome": "vasi-ceramica-blu",
+     "variante": 1,
+     "en": "blue ceramic jars"
+    },
+    {
+     "nome": "anfore-acqua",
+     "variante": 1,
+     "en": "water jars"
+    },
+    {
+     "nome": "incensieri",
+     "variante": 1,
+     "en": "incense burners"
+    },
+    {
+     "nome": "tubi-vetro",
+     "variante": 1,
+     "en": "glass tubes"
+    },
+    {
+     "nome": "candela-nera-alta",
+     "variante": 1,
+     "en": "tall black candle"
+    },
+    {
+     "nome": "brocca",
+     "variante": 1,
+     "en": "clay jug"
+    },
+    {
+     "nome": "calici",
+     "variante": 1,
+     "en": "golden goblets"
+    },
+    {
+     "nome": "urna",
+     "variante": 1,
+     "en": "funeral urn"
+    }
+   ]
+  },
+  {
+   "codice": "V18",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: lampioni e candelabri",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "candelabro-alto",
+     "variante": 1,
+     "en": "tall iron candelabra"
+    },
+    {
+     "nome": "candelabri-banchetto",
+     "variante": 1,
+     "en": "tall silver candelabra"
+    },
+    {
+     "nome": "candelabro-sette",
+     "variante": 1,
+     "en": "seven-branched golden candelabra"
+    },
+    {
+     "nome": "lampione-elegante",
+     "variante": 1,
+     "en": "elegant cast iron street lamp with glass lantern"
+    },
+    {
+     "nome": "lampione-magico",
+     "variante": 1,
+     "en": "street lamp with floating glowing crystal"
+    },
+    {
+     "nome": "lampione-triplo",
+     "variante": 1,
+     "en": "triple-headed lamp post"
+    },
+    {
+     "nome": "orologio-piazza",
+     "variante": 1,
+     "en": "clock post"
+    },
+    {
+     "nome": "vaso-lampione",
+     "variante": 1,
+     "en": "lamp with flower basket"
+    },
+    {
+     "nome": "lucerna",
+     "variante": 1,
+     "en": "bronze oil lamp stand"
+    },
+    {
+     "nome": "torcia-pavimento",
+     "variante": 1,
+     "en": "torch on a stand"
+    },
+    {
+     "nome": "braciere-tripode",
+     "variante": 1,
+     "en": "tripod brazier"
+    },
+    {
+     "nome": "lampione-gas",
+     "variante": 1,
+     "en": "street lamp"
+    },
+    {
+     "nome": "candelabro-argento",
+     "variante": 1,
+     "en": "silver candelabra"
+    },
+    {
+     "nome": "lampione-strada",
+     "variante": 1,
+     "en": "road lantern post"
+    },
+    {
+     "nome": "candelabro-ragnatele",
+     "variante": 1,
+     "en": "candelabra with cobwebs"
+    },
+    {
+     "nome": "lampione",
+     "variante": 1,
+     "en": "street lamp post"
+    }
+   ]
+  },
+  {
+   "codice": "V19",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: lampioni e candelabri, lanterne",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "treppiede",
+     "variante": 1,
+     "en": "cooking pot on a tripod over embers"
+    },
+    {
+     "nome": "lanterna-rotta",
+     "variante": 1,
+     "en": "broken lantern"
+    },
+    {
+     "nome": "lanterna-ingresso",
+     "variante": 1,
+     "en": "lantern on a post"
+    },
+    {
+     "nome": "lampada-olio-sacra",
+     "variante": 1,
+     "en": "hanging oil lamp"
+    },
+    {
+     "nome": "lanterna-stalla",
+     "variante": 1,
+     "en": "stable lantern"
+    },
+    {
+     "nome": "lanterna-nave",
+     "variante": 1,
+     "en": "ship lantern"
+    },
+    {
+     "nome": "lanterna-tomba",
+     "variante": 1,
+     "en": "grave lantern"
+    },
+    {
+     "nome": "lanterna-miniera",
+     "variante": 1,
+     "en": "miner lantern"
+    },
+    {
+     "nome": "lanterna-funghi",
+     "variante": 1,
+     "en": "fungus lantern"
+    },
+    {
+     "nome": "lanterna-fogna",
+     "variante": 1,
+     "en": "lantern on hook"
+    },
+    {
+     "nome": "lanterna-carta",
+     "variante": 1,
+     "en": "paper lantern"
+    },
+    {
+     "nome": "lanterna-vetri",
+     "variante": 1,
+     "en": "glass lantern"
+    },
+    {
+     "nome": "lanterna-appesa",
+     "variante": 1,
+     "en": "hanging lantern"
+    },
+    {
+     "nome": "lanterna-nave-2",
+     "variante": 1,
+     "en": "ship lantern"
+    },
+    {
+     "nome": "lanterna-anime",
+     "variante": 1,
+     "en": "soul lantern"
+    },
+    {
+     "nome": "lanterna-stellare",
+     "variante": 1,
+     "en": "star lantern"
+    }
+   ]
+  },
+  {
+   "codice": "V20",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: lanterne, campane e gong",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "lanterna-elfica",
+     "variante": 1,
+     "en": "elven lantern"
+    },
+    {
+     "nome": "lanterna-chiesa",
+     "variante": 1,
+     "en": "church lantern"
+    },
+    {
+     "nome": "lampade-ottone",
+     "variante": 1,
+     "en": "brass lamps"
+    },
+    {
+     "nome": "lanterne-traforate",
+     "variante": 1,
+     "en": "pierced lanterns"
+    },
+    {
+     "nome": "lanterna-baita",
+     "variante": 1,
+     "en": "lantern"
+    },
+    {
+     "nome": "campana",
+     "variante": 1,
+     "en": "bronze bell on the floor"
+    },
+    {
+     "nome": "gong",
+     "variante": 1,
+     "en": "large bronze gong on stand"
+    },
+    {
+     "nome": "gong-allarme",
+     "variante": 1,
+     "en": "alarm gong"
+    },
+    {
+     "nome": "campana-allarme",
+     "variante": 1,
+     "en": "alarm bell"
+    },
+    {
+     "nome": "campana-nave",
+     "variante": 1,
+     "en": "ship's bell"
+    },
+    {
+     "nome": "campana-argento",
+     "variante": 1,
+     "en": "silver bell"
+    },
+    {
+     "nome": "campana-porto",
+     "variante": 1,
+     "en": "harbor bell"
+    },
+    {
+     "nome": "campanella",
+     "variante": 1,
+     "en": "hand bell"
+    },
+    {
+     "nome": "campanelli",
+     "variante": 1,
+     "en": "bells"
+    },
+    {
+     "nome": "gong-piccolo",
+     "variante": 1,
+     "en": "small gong"
+    },
+    {
+     "nome": "campana-villaggio",
+     "variante": 1,
+     "en": "village bell"
+    }
+   ]
+  },
+  {
+   "codice": "V21",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: campane e gong, fiamme e luci, statue, armature e manichini",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "campanacci",
+     "variante": 1,
+     "en": "cow bells"
+    },
+    {
+     "nome": "fuoco-blu",
+     "variante": 1,
+     "en": "blue magic fire"
+    },
+    {
+     "nome": "fuoco-verde",
+     "variante": 1,
+     "en": "green magic fire"
+    },
+    {
+     "nome": "colonna-luce",
+     "variante": 1,
+     "en": "pillar of light (semi-transparent)"
+    },
+    {
+     "nome": "fuoco-colonna",
+     "variante": 1,
+     "en": "pillar of fire"
+    },
+    {
+     "nome": "abito-manichino",
+     "variante": 1,
+     "en": "gown on a dressmaker's dummy"
+    },
+    {
+     "nome": "statua-busto",
+     "variante": 1,
+     "en": "marble bust on a pedestal"
+    },
+    {
+     "nome": "soldatini",
+     "variante": 1,
+     "en": "tin soldiers"
+    },
+    {
+     "nome": "armatura-supporto",
+     "variante": 1,
+     "en": "plate armor on a stand"
+    },
+    {
+     "nome": "manichino-sarto",
+     "variante": 1,
+     "en": "tailor's dummy with jacket"
+    },
+    {
+     "nome": "statuina",
+     "variante": 1,
+     "en": "clay figurine"
+    },
+    {
+     "nome": "guardia-statua",
+     "variante": 1,
+     "en": "armored guard statue"
+    },
+    {
+     "nome": "manichino-allenamento",
+     "variante": 1,
+     "en": "training dummy"
+    },
+    {
+     "nome": "armatura-trofeo",
+     "variante": 1,
+     "en": "armor display"
+    },
+    {
+     "nome": "vergine-ferro",
+     "variante": 1,
+     "en": "iron maiden, open"
+    },
+    {
+     "nome": "armatura-oro",
+     "variante": 1,
+     "en": "golden armor"
+    }
+   ]
+  },
+  {
+   "codice": "V22",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: statue, armature e manichini",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "statua-oro-piccola",
+     "variante": 1,
+     "en": "small gold statue"
+    },
+    {
+     "nome": "polena",
+     "variante": 1,
+     "en": "figurehead, mermaid"
+    },
+    {
+     "nome": "armatura-nanica",
+     "variante": 1,
+     "en": "dwarven armor on stand"
+    },
+    {
+     "nome": "busto-villa",
+     "variante": 1,
+     "en": "marble bust on a column"
+    },
+    {
+     "nome": "erma",
+     "variante": 1,
+     "en": "herm pillar"
+    },
+    {
+     "nome": "armatura-cavaliere",
+     "variante": 1,
+     "en": "full plate armor on a stand with halberd"
+    },
+    {
+     "nome": "armatura-nera",
+     "variante": 1,
+     "en": "black spiked armor"
+    },
+    {
+     "nome": "armatura-dorata",
+     "variante": 1,
+     "en": "gilded parade armor"
+    },
+    {
+     "nome": "statua-re",
+     "variante": 1,
+     "en": "king statue"
+    },
+    {
+     "nome": "pupazzo-neve",
+     "variante": 1,
+     "en": "snowman"
+    },
+    {
+     "nome": "statua-ghiaccio",
+     "variante": 1,
+     "en": "ice statue"
+    },
+    {
+     "nome": "idolo-oro",
+     "variante": 1,
+     "en": "golden idol"
+    },
+    {
+     "nome": "scheletro-studio",
+     "variante": 1,
+     "en": "anatomy skeleton"
+    },
+    {
+     "nome": "bersaglio-incantesimi",
+     "variante": 1,
+     "en": "spell target dummy"
+    },
+    {
+     "nome": "manichino-tasche",
+     "variante": 1,
+     "en": "pickpocket dummy"
+    },
+    {
+     "nome": "armatura-decorativa",
+     "variante": 1,
+     "en": "decorative armor"
+    }
+   ]
+  },
+  {
+   "codice": "V23",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: statue, armature e manichini, animali e statue di animali",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "scultura-bronzo",
+     "variante": 1,
+     "en": "bronze sculpture"
+    },
+    {
+     "nome": "statua-santo-legno",
+     "variante": 1,
+     "en": "wooden saint statue"
+    },
+    {
+     "nome": "automa",
+     "variante": 1,
+     "en": "clockwork automaton"
+    },
+    {
+     "nome": "manichino",
+     "variante": 1,
+     "en": "armor stand with plate armor"
+    },
+    {
+     "nome": "idolo",
+     "variante": 1,
+     "en": "golden idol"
+    },
+    {
+     "nome": "cavallo-dondolo",
+     "variante": 1,
+     "en": "wooden rocking horse"
+    },
+    {
+     "nome": "gufo-trespolo",
+     "variante": 1,
+     "en": "owl on a perch"
+    },
+    {
+     "nome": "pappagallo-trespolo",
+     "variante": 1,
+     "en": "parrot on a perch"
+    },
+    {
+     "nome": "cavallo-legato",
+     "variante": 1,
+     "en": "tied horse"
+    },
+    {
+     "nome": "armatura-cavallo",
+     "variante": 1,
+     "en": "horse armor display"
+    },
+    {
+     "nome": "leone-pietra",
+     "variante": 1,
+     "en": "stone lion guardian"
+    },
+    {
+     "nome": "falco-trespolo",
+     "variante": 1,
+     "en": "falcon on a perch"
+    },
+    {
+     "nome": "statua-sfinge",
+     "variante": 1,
+     "en": "sphinx statue"
+    },
+    {
+     "nome": "cammello-sdraiato",
+     "variante": 1,
+     "en": "resting camel"
+    },
+    {
+     "nome": "mammut-scheletro",
+     "variante": 1,
+     "en": "mammoth skeleton"
+    },
+    {
+     "nome": "gufo-impagliato",
+     "variante": 1,
+     "en": "stuffed owl"
+    }
+   ]
+  },
+  {
+   "codice": "V24",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: animali e statue di animali, teschi",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "cavallo-ferito",
+     "variante": 1,
+     "en": "wounded horse"
+    },
+    {
+     "nome": "carcassa-lupo",
+     "variante": 1,
+     "en": "dead wolf"
+    },
+    {
+     "nome": "statuina-cavallo",
+     "variante": 1,
+     "en": "horse figurine"
+    },
+    {
+     "nome": "cammello-carico",
+     "variante": 1,
+     "en": "loaded camel"
+    },
+    {
+     "nome": "capre-montagna",
+     "variante": 1,
+     "en": "mountain goats"
+    },
+    {
+     "nome": "teschio-offerta",
+     "variante": 1,
+     "en": "skull offering with candles"
+    },
+    {
+     "nome": "candela-teschio",
+     "variante": 1,
+     "en": "candle on a skull"
+    },
+    {
+     "nome": "candele-ossa",
+     "variante": 1,
+     "en": "candles in skull holders"
+    },
+    {
+     "nome": "corvo",
+     "variante": 1,
+     "en": "raven on a skull"
+    },
+    {
+     "nome": "candele-teschi",
+     "variante": 1,
+     "en": "candles on a pile of skulls"
+    },
+    {
+     "nome": "cranio-bue",
+     "variante": 1,
+     "en": "cattle skull"
+    },
+    {
+     "nome": "candela-segreta",
+     "variante": 1,
+     "en": "candle in a skull"
+    },
+    {
+     "nome": "teschio-gigante",
+     "variante": 1,
+     "en": "giant skull"
+    },
+    {
+     "nome": "teschio-scrittura",
+     "variante": 1,
+     "en": "skull with quill"
+    },
+    {
+     "nome": "teschio-candela",
+     "variante": 1,
+     "en": "skull with candle"
+    },
+    {
+     "nome": "teschio",
+     "variante": 1,
+     "en": "single human skull"
+    }
+   ]
+  },
+  {
+   "codice": "V25",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: elmi, lapidi, croci e pietre erette",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "elmi",
+     "variante": 1,
+     "en": "helmets on a shelf"
+    },
+    {
+     "nome": "elmo-piumato",
+     "variante": 1,
+     "en": "plumed helmet"
+    },
+    {
+     "nome": "elmo-cavaliere",
+     "variante": 1,
+     "en": "knight helmet"
+    },
+    {
+     "nome": "elmo-corna",
+     "variante": 1,
+     "en": "horned helmet"
+    },
+    {
+     "nome": "elmo-nanico",
+     "variante": 1,
+     "en": "dwarven helmet"
+    },
+    {
+     "nome": "elmo-oro",
+     "variante": 1,
+     "en": "gold helmet"
+    },
+    {
+     "nome": "elmo-teschio",
+     "variante": 1,
+     "en": "skull helmet"
+    },
+    {
+     "nome": "elmo",
+     "variante": 1,
+     "en": "steel helmet"
+    },
+    {
+     "nome": "pietra-runica",
+     "variante": 1,
+     "en": "standing stone with carved runes"
+    },
+    {
+     "nome": "stele",
+     "variante": 1,
+     "en": "carved stone stele"
+    },
+    {
+     "nome": "lapide-incisa",
+     "variante": 1,
+     "en": "inscribed gravestone"
+    },
+    {
+     "nome": "lapide-angelo",
+     "variante": 1,
+     "en": "gravestone with angel"
+    },
+    {
+     "nome": "lapide-rotta",
+     "variante": 1,
+     "en": "broken gravestone"
+    },
+    {
+     "nome": "croce-celtica",
+     "variante": 1,
+     "en": "celtic cross gravestone"
+    },
+    {
+     "nome": "pietra-erta",
+     "variante": 1,
+     "en": "standing stone"
+    },
+    {
+     "nome": "lapide-ombra",
+     "variante": 1,
+     "en": "grey gravestone"
+    }
+   ]
+  },
+  {
+   "codice": "V26",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: lapidi, croci e pietre erette, colonne e totem",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "croce-strada",
+     "variante": 1,
+     "en": "wayside cross"
+    },
+    {
+     "nome": "lapide-semplice",
+     "variante": 1,
+     "en": "simple gravestone"
+    },
+    {
+     "nome": "lapide-arrotondata",
+     "variante": 1,
+     "en": "rounded headstone"
+    },
+    {
+     "nome": "lapide-muschio",
+     "variante": 1,
+     "en": "mossy gravestone"
+    },
+    {
+     "nome": "lapide-pendente",
+     "variante": 1,
+     "en": "leaning gravestone"
+    },
+    {
+     "nome": "lapide-croce",
+     "variante": 1,
+     "en": "cross gravestone"
+    },
+    {
+     "nome": "lapide-angelo-piangente",
+     "variante": 1,
+     "en": "weeping angel grave"
+    },
+    {
+     "nome": "corvo-lapide",
+     "variante": 1,
+     "en": "crow on gravestone"
+    },
+    {
+     "nome": "croce-vetta",
+     "variante": 1,
+     "en": "summit cross"
+    },
+    {
+     "nome": "lapide",
+     "variante": 1,
+     "en": "rounded headstone"
+    },
+    {
+     "nome": "lapide",
+     "variante": 2,
+     "en": "cracked headstone with moss"
+    },
+    {
+     "nome": "lapide",
+     "variante": 3,
+     "en": "stone cross grave marker"
+    },
+    {
+     "nome": "totem",
+     "variante": 1,
+     "en": "carved wooden totem pole top"
+    },
+    {
+     "nome": "colonna-sala",
+     "variante": 1,
+     "en": "great hall column with banners"
+    },
+    {
+     "nome": "colonna-villa",
+     "variante": 1,
+     "en": "painted column"
+    },
+    {
+     "nome": "totem-palude",
+     "variante": 1,
+     "en": "swamp totem"
+    }
+   ]
+  },
+  {
+   "codice": "V27",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: colonne e totem, archi, casette, edicole e capanne",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "obelisco-sabbia",
+     "variante": 1,
+     "en": "obelisk half in sand"
+    },
+    {
+     "nome": "colonna-teschi",
+     "variante": 1,
+     "en": "skull pillar"
+    },
+    {
+     "nome": "totem-orchi",
+     "variante": 1,
+     "en": "orc totem with skulls"
+    },
+    {
+     "nome": "pietra-miliare",
+     "variante": 1,
+     "en": "milestone"
+    },
+    {
+     "nome": "pietre-confine",
+     "variante": 1,
+     "en": "boundary stones"
+    },
+    {
+     "nome": "lapide-obelisco",
+     "variante": 1,
+     "en": "obelisk gravestone"
+    },
+    {
+     "nome": "arco-rovina",
+     "variante": 1,
+     "en": "ruined stone arch"
+    },
+    {
+     "nome": "frontone",
+     "variante": 1,
+     "en": "fallen pediment piece"
+    },
+    {
+     "nome": "pergola-villa",
+     "variante": 1,
+     "en": "vine pergola"
+    },
+    {
+     "nome": "grotta-ingresso",
+     "variante": 1,
+     "en": "small cave entrance in rock"
+    },
+    {
+     "nome": "arco-rami",
+     "variante": 1,
+     "en": "arch of branches"
+    },
+    {
+     "nome": "arco-arcobaleno",
+     "variante": 1,
+     "en": "rainbow arch"
+    },
+    {
+     "nome": "porta-tonda",
+     "variante": 1,
+     "en": "round green door"
+    },
+    {
+     "nome": "burattini",
+     "variante": 1,
+     "en": "puppet theater box"
+    },
+    {
+     "nome": "tabernacolo",
+     "variante": 1,
+     "en": "small golden tabernacle"
+    },
+    {
+     "nome": "conigliera",
+     "variante": 1,
+     "en": "rabbit hutches"
+    }
+   ]
+  },
+  {
+   "codice": "V28",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: casette, edicole e capanne, tende",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "alveare",
+     "variante": 1,
+     "en": "beehive"
+    },
+    {
+     "nome": "alveari-fila",
+     "variante": 1,
+     "en": "row of beehives"
+    },
+    {
+     "nome": "tomba-famiglia",
+     "variante": 1,
+     "en": "family crypt door top view"
+    },
+    {
+     "nome": "pensilina",
+     "variante": 1,
+     "en": "carriage stop shelter"
+    },
+    {
+     "nome": "guardia-casotto",
+     "variante": 1,
+     "en": "guard booth"
+    },
+    {
+     "nome": "casa-fungo",
+     "variante": 1,
+     "en": "mushroom house"
+    },
+    {
+     "nome": "casa-albero-porta",
+     "variante": 1,
+     "en": "tiny door in a tree root"
+    },
+    {
+     "nome": "tana-gnomo",
+     "variante": 1,
+     "en": "gnome burrow"
+    },
+    {
+     "nome": "capanna-strega",
+     "variante": 1,
+     "en": "witch hut with cauldron"
+    },
+    {
+     "nome": "igloo",
+     "variante": 1,
+     "en": "igloo"
+    },
+    {
+     "nome": "santuario-cura",
+     "variante": 1,
+     "en": "healing shrine"
+    },
+    {
+     "nome": "santuario-strada",
+     "variante": 1,
+     "en": "roadside shrine"
+    },
+    {
+     "nome": "pozzo-strada",
+     "variante": 1,
+     "en": "roadside well"
+    },
+    {
+     "nome": "casello",
+     "variante": 1,
+     "en": "toll booth"
+    },
+    {
+     "nome": "affumicatoio",
+     "variante": 1,
+     "en": "smokehouse"
+    },
+    {
+     "nome": "tenda-piccola",
+     "variante": 1,
+     "en": "small canvas tent"
+    }
+   ]
+  },
+  {
+   "codice": "V29",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: tende, bancarelle, cancelli",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "tenda-grande",
+     "variante": 1,
+     "en": "large canvas tent"
+    },
+    {
+     "nome": "tenda-seta",
+     "variante": 1,
+     "en": "silk tent stall with cushions"
+    },
+    {
+     "nome": "tenda-neve",
+     "variante": 1,
+     "en": "snow tent"
+    },
+    {
+     "nome": "tenda-terme",
+     "variante": 1,
+     "en": "curtain"
+    },
+    {
+     "nome": "tenda-soldati",
+     "variante": 1,
+     "en": "soldiers' tent"
+    },
+    {
+     "nome": "tenda-medico",
+     "variante": 1,
+     "en": "medic tent with red mark"
+    },
+    {
+     "nome": "tenda-seta-elfica",
+     "variante": 1,
+     "en": "silk canopy"
+    },
+    {
+     "nome": "tenda-bazar",
+     "variante": 1,
+     "en": "bazaar tent with rugs"
+    },
+    {
+     "nome": "banco-pesce",
+     "variante": 1,
+     "en": "fish market stall"
+    },
+    {
+     "nome": "bancarella-dolci",
+     "variante": 1,
+     "en": "sweets stall"
+    },
+    {
+     "nome": "tiro-segno",
+     "variante": 1,
+     "en": "target game stall"
+    },
+    {
+     "nome": "bancarella",
+     "variante": 1,
+     "en": "market stall with striped awning"
+    },
+    {
+     "nome": "cancello",
+     "variante": 1,
+     "en": "wooden farm gate with diagonal brace"
+    },
+    {
+     "nome": "cancello-ferro",
+     "variante": 1,
+     "en": "wrought iron gate with spikes"
+    },
+    {
+     "nome": "tenda-porta",
+     "variante": 1,
+     "en": "heavy cloth curtain hanging in a doorway"
+    },
+    {
+     "nome": "cancelletto",
+     "variante": 1,
+     "en": "low iron gate"
+    }
+   ]
+  },
+  {
+   "codice": "V30",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: cancelli, recinti e ringhiere",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "cancelletto-legno",
+     "variante": 1,
+     "en": "farm gate"
+    },
+    {
+     "nome": "cancello-cimitero",
+     "variante": 1,
+     "en": "cemetery gate piece"
+    },
+    {
+     "nome": "cancello-fogna",
+     "variante": 1,
+     "en": "sewer gate"
+    },
+    {
+     "nome": "cancello-campo",
+     "variante": 1,
+     "en": "field gate"
+    },
+    {
+     "nome": "cancello-inferi",
+     "variante": 1,
+     "en": "hell gate"
+    },
+    {
+     "nome": "cancello-arena",
+     "variante": 1,
+     "en": "arena gate"
+    },
+    {
+     "nome": "cancello-cimitero-3",
+     "variante": 1,
+     "en": "cemetery gate"
+    },
+    {
+     "nome": "steccato",
+     "variante": 1,
+     "en": "short segment of white picket fence"
+    },
+    {
+     "nome": "parafuoco",
+     "variante": 1,
+     "en": "iron fire screen"
+    },
+    {
+     "nome": "palo-legare",
+     "variante": 1,
+     "en": "hitching post"
+    },
+    {
+     "nome": "balaustra",
+     "variante": 1,
+     "en": "altar railing section"
+    },
+    {
+     "nome": "barricata",
+     "variante": 1,
+     "en": "wooden barricade"
+    },
+    {
+     "nome": "mantelletto",
+     "variante": 1,
+     "en": "wooden siege shield"
+    },
+    {
+     "nome": "paletti-appuntiti",
+     "variante": 1,
+     "en": "sharpened stakes"
+    },
+    {
+     "nome": "balconata",
+     "variante": 1,
+     "en": "balcony rail"
+    },
+    {
+     "nome": "teschio-palo",
+     "variante": 1,
+     "en": "skull on a stick"
+    }
+   ]
+  },
+  {
+   "codice": "V31",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: recinti e ringhiere, cavalletti, lavagne e attrezzi in piedi, macchine, strumenti e altro",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "puntelli",
+     "variante": 1,
+     "en": "timber supports"
+    },
+    {
+     "nome": "balaustra-pietra",
+     "variante": 1,
+     "en": "stone balustrade section"
+    },
+    {
+     "nome": "ringhiera-ferro",
+     "variante": 1,
+     "en": "iron railing section"
+    },
+    {
+     "nome": "palizzata-tratto",
+     "variante": 1,
+     "en": "palisade section"
+    },
+    {
+     "nome": "palizzata-orchi",
+     "variante": 1,
+     "en": "crude spiked palisade"
+    },
+    {
+     "nome": "teschi-picche",
+     "variante": 1,
+     "en": "skulls on pikes"
+    },
+    {
+     "nome": "stendino",
+     "variante": 1,
+     "en": "drying rack with clothes"
+    },
+    {
+     "nome": "ricamo",
+     "variante": 1,
+     "en": "embroidery hoop on a stand"
+    },
+    {
+     "nome": "lavagna-menu",
+     "variante": 1,
+     "en": "chalkboard on an easel"
+    },
+    {
+     "nome": "lavagna-strada",
+     "variante": 1,
+     "en": "sandwich board"
+    },
+    {
+     "nome": "calcoli",
+     "variante": 1,
+     "en": "chalkboard with calculations"
+    },
+    {
+     "nome": "bersaglio-paglia",
+     "variante": 1,
+     "en": "straw archery target"
+    },
+    {
+     "nome": "lavagna-grande",
+     "variante": 1,
+     "en": "big blackboard"
+    },
+    {
+     "nome": "cavalletto",
+     "variante": 1,
+     "en": "sawhorse"
+    },
+    {
+     "nome": "alambicco-grappa",
+     "variante": 1,
+     "en": "copper still"
+    },
+    {
+     "nome": "specchio-grande",
+     "variante": 1,
+     "en": "tall standing mirror"
+    }
+   ]
+  },
+  {
+   "codice": "V32",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: macchine, strumenti, specchi e orologi",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "arpa",
+     "variante": 1,
+     "en": "harp"
+    },
+    {
+     "nome": "alambicco-grande",
+     "variante": 1,
+     "en": "large glass alembic"
+    },
+    {
+     "nome": "bilancia-alchimia",
+     "variante": 1,
+     "en": "brass scales with powders"
+    },
+    {
+     "nome": "specchio-alchimia",
+     "variante": 1,
+     "en": "concave mirror"
+    },
+    {
+     "nome": "telescopio-grande",
+     "variante": 1,
+     "en": "large brass telescope on a tripod"
+    },
+    {
+     "nome": "sfera-armillare",
+     "variante": 1,
+     "en": "armillary sphere"
+    },
+    {
+     "nome": "lente-gigante",
+     "variante": 1,
+     "en": "giant lens on a frame"
+    },
+    {
+     "nome": "mola-pedale",
+     "variante": 1,
+     "en": "foot-powered grindstone"
+    },
+    {
+     "nome": "arcolaio-ruota",
+     "variante": 1,
+     "en": "spinning wheel"
+    },
+    {
+     "nome": "specchio-sarto",
+     "variante": 1,
+     "en": "tailor's mirror"
+    },
+    {
+     "nome": "bilancia-oro",
+     "variante": 1,
+     "en": "small gold scale"
+    },
+    {
+     "nome": "torchio-stampa",
+     "variante": 1,
+     "en": "printing press"
+    },
+    {
+     "nome": "rilegatura",
+     "variante": 1,
+     "en": "book binding press"
+    },
+    {
+     "nome": "mola-armi",
+     "variante": 1,
+     "en": "weapon grindstone"
+    },
+    {
+     "nome": "gogna",
+     "variante": 1,
+     "en": "pillory"
+    },
+    {
+     "nome": "ceppi-piedi",
+     "variante": 1,
+     "en": "stocks"
+    }
+   ]
+  },
+  {
+   "codice": "V33",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: macchine, strumenti, specchi e orologi",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "ruota-tortura",
+     "variante": 1,
+     "en": "torture wheel"
+    },
+    {
+     "nome": "forca",
+     "variante": 1,
+     "en": "gallows, top view"
+    },
+    {
+     "nome": "specchio-reale",
+     "variante": 1,
+     "en": "gilded mirror"
+    },
+    {
+     "nome": "tubi-angolo",
+     "variante": 1,
+     "en": "pipe elbow joint"
+    },
+    {
+     "nome": "crogiolo-colata",
+     "variante": 1,
+     "en": "crucible pouring molten metal"
+    },
+    {
+     "nome": "manometri",
+     "variante": 1,
+     "en": "pressure gauges panel"
+    },
+    {
+     "nome": "bilancia-grande",
+     "variante": 1,
+     "en": "big merchant scales"
+    },
+    {
+     "nome": "altalena-viti",
+     "variante": 1,
+     "en": "vine swing"
+    },
+    {
+     "nome": "arpa-celeste",
+     "variante": 1,
+     "en": "celestial harp"
+    },
+    {
+     "nome": "mappamondo-scuola",
+     "variante": 1,
+     "en": "classroom globe"
+    },
+    {
+     "nome": "arpa-elfica",
+     "variante": 1,
+     "en": "elven harp"
+    },
+    {
+     "nome": "telaio-elfico",
+     "variante": 1,
+     "en": "elven loom"
+    },
+    {
+     "nome": "globo-tavolo",
+     "variante": 1,
+     "en": "desk globe"
+    },
+    {
+     "nome": "telescopio-piccolo",
+     "variante": 1,
+     "en": "small telescope"
+    },
+    {
+     "nome": "forca-strada",
+     "variante": 1,
+     "en": "gibbet"
+    },
+    {
+     "nome": "bilancia-pesce",
+     "variante": 1,
+     "en": "fish scale"
+    }
+   ]
+  },
+  {
+   "codice": "V34",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: macchine, strumenti, specchi e orologi, gabbie",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "specchio-telo",
+     "variante": 1,
+     "en": "covered mirror"
+    },
+    {
+     "nome": "specchio",
+     "variante": 1,
+     "en": "standing mirror"
+    },
+    {
+     "nome": "mola",
+     "variante": 1,
+     "en": "grindstone"
+    },
+    {
+     "nome": "arcolaio",
+     "variante": 1,
+     "en": "spinning wheel"
+    },
+    {
+     "nome": "globo",
+     "variante": 1,
+     "en": "globe on a stand"
+    },
+    {
+     "nome": "telescopio",
+     "variante": 1,
+     "en": "brass telescope"
+    },
+    {
+     "nome": "bilancia",
+     "variante": 1,
+     "en": "merchant scale"
+    },
+    {
+     "nome": "ceppi",
+     "variante": 1,
+     "en": "stocks"
+    },
+    {
+     "nome": "gabbia-uccello",
+     "variante": 1,
+     "en": "birdcage with a songbird"
+    },
+    {
+     "nome": "gabbia-anime",
+     "variante": 1,
+     "en": "cage with ghostly lights"
+    },
+    {
+     "nome": "gabbia-appesa",
+     "variante": 1,
+     "en": "hanging cage with skeleton"
+    },
+    {
+     "nome": "gabbia-polli",
+     "variante": 1,
+     "en": "chicken coop"
+    },
+    {
+     "nome": "canarino",
+     "variante": 1,
+     "en": "canary cage"
+    },
+    {
+     "nome": "gabbia-appesa-inferno",
+     "variante": 1,
+     "en": "hanging cage"
+    },
+    {
+     "nome": "voliera-piccola",
+     "variante": 1,
+     "en": "small birdcage"
+    },
+    {
+     "nome": "gabbia-premio",
+     "variante": 1,
+     "en": "prize piglet"
+    }
+   ]
+  },
+  {
+   "codice": "V35",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: gabbie, oggetti da posare a terra, cristalli",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "gabbia-detenuti",
+     "variante": 1,
+     "en": "holding cage"
+    },
+    {
+     "nome": "gabbia-uccelli-ottone",
+     "variante": 1,
+     "en": "brass birdcage"
+    },
+    {
+     "nome": "gabbia-libro",
+     "variante": 1,
+     "en": "book in a cage"
+    },
+    {
+     "nome": "grattugia-formaggio",
+     "variante": 1,
+     "en": "grater with cheese"
+    },
+    {
+     "nome": "scopa-paletta",
+     "variante": 1,
+     "en": "broom and dustpan"
+    },
+    {
+     "nome": "corona-gioielli",
+     "variante": 1,
+     "en": "jeweled tiara"
+    },
+    {
+     "nome": "lira",
+     "variante": 1,
+     "en": "lyre"
+    },
+    {
+     "nome": "serrature-prova",
+     "variante": 1,
+     "en": "practice locks"
+    },
+    {
+     "nome": "spade-terra",
+     "variante": 1,
+     "en": "swords stuck in the ground"
+    },
+    {
+     "nome": "frecce-terra",
+     "variante": 1,
+     "en": "arrows stuck in the ground"
+    },
+    {
+     "nome": "arpa-piccola",
+     "variante": 1,
+     "en": "small harp"
+    },
+    {
+     "nome": "lira-2",
+     "variante": 1,
+     "en": "lyre"
+    },
+    {
+     "nome": "lucchetto",
+     "variante": 1,
+     "en": "padlock"
+    },
+    {
+     "nome": "cristallo-mana",
+     "variante": 1,
+     "en": "blue mana crystal"
+    },
+    {
+     "nome": "cristallo-nero",
+     "variante": 1,
+     "en": "floating black crystal"
+    },
+    {
+     "nome": "cristalli-ghiaccio",
+     "variante": 1,
+     "en": "ice crystals"
+    }
+   ]
+  },
+  {
+   "codice": "V36",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: cristalli",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "stalagmite-ghiaccio",
+     "variante": 1,
+     "en": "ice spike"
+    },
+    {
+     "nome": "cristallo-blu-grande",
+     "variante": 1,
+     "en": "big blue crystal spire"
+    },
+    {
+     "nome": "cristalli-verdi",
+     "variante": 1,
+     "en": "emerald crystal cluster"
+    },
+    {
+     "nome": "cristalli-rossi",
+     "variante": 1,
+     "en": "ruby crystal cluster"
+    },
+    {
+     "nome": "cristalli-bianchi",
+     "variante": 1,
+     "en": "clear quartz cluster"
+    },
+    {
+     "nome": "cristalli-gialli",
+     "variante": 1,
+     "en": "topaz cluster"
+    },
+    {
+     "nome": "cristallo-onice",
+     "variante": 1,
+     "en": "black onyx crystal"
+    },
+    {
+     "nome": "cristallo-luminoso",
+     "variante": 1,
+     "en": "brightly glowing crystal"
+    },
+    {
+     "nome": "colonna-cristallo",
+     "variante": 1,
+     "en": "crystal column"
+    },
+    {
+     "nome": "cristallo-fluttuante",
+     "variante": 1,
+     "en": "floating crystal shard"
+    },
+    {
+     "nome": "cristalli-ghiaccio-grotta",
+     "variante": 1,
+     "en": "frosty crystals"
+    },
+    {
+     "nome": "cristalli-fuoco",
+     "variante": 1,
+     "en": "fire crystals"
+    },
+    {
+     "nome": "spuntoni-ossidiana",
+     "variante": 1,
+     "en": "obsidian spikes"
+    },
+    {
+     "nome": "cristallo-luce",
+     "variante": 1,
+     "en": "glowing crystal on stand"
+    },
+    {
+     "nome": "cristallo-anima",
+     "variante": 1,
+     "en": "soul crystal"
+    },
+    {
+     "nome": "cristallo-ombra",
+     "variante": 1,
+     "en": "dark crystal"
+    }
+   ]
+  },
+  {
+   "codice": "V37",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: cristalli, stalagmiti, fiori",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "cristalli-cielo",
+     "variante": 1,
+     "en": "sky crystals"
+    },
+    {
+     "nome": "cristallo-terra",
+     "variante": 1,
+     "en": "earth crystal"
+    },
+    {
+     "nome": "cristallo-astrale",
+     "variante": 1,
+     "en": "astral crystal"
+    },
+    {
+     "nome": "cristallo-studio",
+     "variante": 1,
+     "en": "practice crystal"
+    },
+    {
+     "nome": "cristallo-memoria",
+     "variante": 1,
+     "en": "memory crystal"
+    },
+    {
+     "nome": "cristallo",
+     "variante": 1,
+     "en": "glowing magic crystal"
+    },
+    {
+     "nome": "colonna-basalto",
+     "variante": 1,
+     "en": "basalt column"
+    },
+    {
+     "nome": "stalagmite-grande",
+     "variante": 1,
+     "en": "big stalagmite"
+    },
+    {
+     "nome": "stalagmiti-gruppo",
+     "variante": 1,
+     "en": "cluster of stalagmites"
+    },
+    {
+     "nome": "vaso-fiori",
+     "variante": 1,
+     "en": "vase of roses"
+    },
+    {
+     "nome": "vaso-gigli",
+     "variante": 1,
+     "en": "vase of white lilies"
+    },
+    {
+     "nome": "campanule",
+     "variante": 1,
+     "en": "bluebells"
+    },
+    {
+     "nome": "lavanda-selvatica",
+     "variante": 1,
+     "en": "wild lavender"
+    },
+    {
+     "nome": "digitale",
+     "variante": 1,
+     "en": "foxgloves"
+    },
+    {
+     "nome": "narcisi",
+     "variante": 1,
+     "en": "daffodils"
+    },
+    {
+     "nome": "tulipani",
+     "variante": 1,
+     "en": "tulips"
+    }
+   ]
+  },
+  {
+   "codice": "V38",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: fiori, piante alte, vari",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "mughetti",
+     "variante": 1,
+     "en": "lilies of the valley"
+    },
+    {
+     "nome": "vaso-fiori-piccolo",
+     "variante": 1,
+     "en": "small vase with flowers"
+    },
+    {
+     "nome": "fiori-campo-vaso",
+     "variante": 1,
+     "en": "wildflowers in jar"
+    },
+    {
+     "nome": "vaso-secco-polvere",
+     "variante": 1,
+     "en": "dried flowers"
+    },
+    {
+     "nome": "fiore",
+     "variante": 5,
+     "en": "purple lavender sprig"
+    },
+    {
+     "nome": "fiore",
+     "variante": 9,
+     "en": "bluebells"
+    },
+    {
+     "nome": "fiore",
+     "variante": 13,
+     "en": "foxglove spike, purple"
+    },
+    {
+     "nome": "covone",
+     "variante": 1,
+     "en": "sheaf of wheat"
+    },
+    {
+     "nome": "covoni-fila",
+     "variante": 1,
+     "en": "row of sheaves"
+    },
+    {
+     "nome": "filare-fagioli",
+     "variante": 1,
+     "en": "bean poles"
+    },
+    {
+     "nome": "vite",
+     "variante": 1,
+     "en": "grapevine on trellis"
+    },
+    {
+     "nome": "canne-palude",
+     "variante": 1,
+     "en": "cattails"
+    },
+    {
+     "nome": "giunchi",
+     "variante": 1,
+     "en": "rushes"
+    },
+    {
+     "nome": "attaccapanni",
+     "variante": 1,
+     "en": "coat stand with cloaks and a hat"
+    },
+    {
+     "nome": "lumini",
+     "variante": 1,
+     "en": "rows of votive candles"
+    },
+    {
+     "nome": "stendardo-reale",
+     "variante": 1,
+     "en": "royal standard on a pole"
+    }
+   ]
+  },
+  {
+   "codice": "V39",
+   "tipo": "oggetti",
+   "gruppo": "Rifatti dall'alto: vari",
+   "griglia": [
+    4,
+    4
+   ],
+   "formato": "1024x1024",
+   "nota": "Oggetti ridisegnati visti davvero dall'alto: ogni immagine prende il posto solo della variante sbagliata.",
+   "famiglia": "decori",
+   "dim": 1.0,
+   "sul_posto": true,
+   "voci": [
+    {
+     "nome": "stivali-fila",
+     "variante": 1,
+     "en": "boots in a row"
+    },
+    {
+     "nome": "palle-cannone",
+     "variante": 1,
+     "en": "pyramid of cannonballs"
+    },
+    {
+     "nome": "cartello-fattoria",
+     "variante": 1,
+     "en": "farm sign"
+    },
+    {
+     "nome": "fontanella-ottone",
+     "variante": 1,
+     "en": "brass drinking fountain"
+    },
+    {
+     "nome": "idrante-magico",
+     "variante": 1,
+     "en": "water rune pillar"
+    },
+    {
+     "nome": "cartello-indicazioni",
+     "variante": 1,
+     "en": "direction signpost with many arrows"
+    },
+    {
+     "nome": "mucchio-sassi",
+     "variante": 1,
+     "en": "cairn"
+    },
+    {
+     "nome": "canna-fumaria",
+     "variante": 1,
+     "en": "metal stovepipe"
+    },
+    {
+     "nome": "lanterna-zucca",
+     "variante": 1,
+     "en": "carved pumpkin lantern"
+    },
+    {
+     "nome": "cera-colata",
+     "variante": 1,
+     "en": "wax drips"
+    }
+   ]
   }
  ],
  "singoli": {

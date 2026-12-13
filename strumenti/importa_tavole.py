@@ -10,6 +10,8 @@ Ogni file si chiama col codice della tavola (R1.png, B7.png, D42.png, anche .jpg
 - D42_bis.png (o D42-2.png): stessi oggetti, aggiunti come varianti.
 - Tavole con "sostituisce": true (es. K1-K5, tappeti in alta risoluzione): le loro immagini prendono il posto
   di quelle vecchie degli stessi oggetti, anche se venivano da un'altra tavola. "lato" = misura massima del ritaglio.
+- Tavole con "sul_posto": true (V1… oggetti rifatti dall'alto): ogni voce ha "variante" (1 = prima immagine dell'oggetto)
+  e la sua immagine nuova sovrascrive SOLO quel file; le altre varianti e l'ordine restano, le mappe si aggiornano da sole.
 Scrive le immagini in img/terreni, img/materiali, img/oggetti e aggiorna img/risorse.json,
 compresa la parte "info" (famiglia, misura, id dei terreni, colore dei materiali) che l'app legge per
 mostrare le voci nuove nei menu senza toccare il codice. Le tavole già importate sono in strumenti/importate.json.
@@ -105,6 +107,15 @@ def salva_variante(e, nome, im):
     varianti.append(rel); return rel
 
 
+def salva_sul_posto(e, nome, variante, im):
+    """Sovrascrive l'immagine numero `variante` dell'oggetto (stesso file, stesso posto nell'elenco)."""
+    lista = e['oggetti'].get(nome, [])
+    if not 1 <= variante <= len(lista): return salva_variante(e, nome, im)
+    rel = lista[variante - 1]
+    (P.RADICE / rel).parent.mkdir(parents=True, exist_ok=True); im.save(P.RADICE / rel, 'WEBP', quality=88)
+    return rel
+
+
 def togli_vecchie(e, scritti):
     for rel in scritti:
         if not rel.startswith('oggetti/'): continue  # terreni e materiali si sovrascrivono da soli
@@ -124,7 +135,7 @@ def importa(file, cat, e, reg):
     chiave = file.stem.upper().replace('-', '_').replace(' ', '_')
     gia = reg.get(chiave)
     if gia and gia['impronta'] == impronta: return f'{file.name}: già importata'
-    if gia and chiave == cod: togli_vecchie(e, gia['scritti'])  # stessa tavola rifatta: prende il posto della vecchia
+    if gia and chiave == cod and not t.get('sul_posto'): togli_vecchie(e, gia['scritti'])  # stessa tavola rifatta: prende il posto della vecchia
     c, r = t['griglia']; im = Image.open(file)
     pezzi = P.texture_da_tavola(im, c, r) if t['tipo'] == 'texture' else P.oggetti_da_tavola(im, c, r, t.get('lato', 512))
     if t.get('sostituisce') and t['tipo'] != 'texture' and chiave == cod:
@@ -137,6 +148,8 @@ def importa(file, cat, e, reg):
             if v['nome'].startswith(P.MATERIALI_MURO):
                 mat = v['nome'][len(P.MATERIALI_MURO):]
                 e.setdefault('info', {}).setdefault('materiali', {})[mat] = {'famiglia': t.get('famiglia', 'pietra'), 'colore': colore_medio(p)}
+        elif t.get('sul_posto') and chiave == cod:
+            scritti.append(salva_sul_posto(e, v['nome'], v.get('variante', 1), p))
         else:
             scritti.append(salva_variante(e, v['nome'], p))
     reg[chiave] = {'impronta': impronta, 'scritti': scritti}
