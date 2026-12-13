@@ -404,7 +404,7 @@ const agganciaOgg = p => opz.agganciaOgg ? { x: Math.round(p.x * 2) / 2, y: Math
 function nuovoOggetto(tipo, x, y) {
   const R = Math.random, v = opz.variazioni;
   const o = { id: uid(), tipo, x: arrot(x), y: arrot(y), rot: v ? Math.round(R() * 360) : 0, scala: v ? +(.8 + R() * .4).toFixed(2) : 1, var: Math.floor(R() * 1e6) };
-  if (opz.ombraOgg === false) o.ombra = false;
+  if (opz.ombraOgg === true) o.ombra = true;
   return o;
 }
 export function spargi(p, raggio, tipo, quanti) {
@@ -436,7 +436,7 @@ const oggetti = {
     add(etichetta(infoOgg(opz.oggetto)?.nome || opz.oggetto));
     add(sep(), bottone('Singolo', opz.modoOgg === 'singolo', scegli('modoOgg', 'singolo')), bottone('Spargi', opz.modoOgg === 'spargi', scegli('modoOgg', 'spargi')), bottone('Cancella', opz.modoOgg === 'cancella', scegli('modoOgg', 'cancella')));
     add(sep(), bottone('Variazioni', opz.variazioni, () => { opz.variazioni = !opz.variazioni; N.opzioni(); }),
-      bottone('Ombra', opz.ombraOgg !== false, () => { opz.ombraOgg = opz.ombraOgg === false; N.opzioni(); }, 'Gli oggetti nuovi gettano ombra sul terreno (si cambia anche dopo, oggetto per oggetto, in Seleziona)'));
+      bottone('Ombra', opz.ombraOgg === true, () => { opz.ombraOgg = opz.ombraOgg !== true; N.opzioni(); }, 'Gli oggetti nuovi gettano ombra sul terreno (spenta di base; si cambia anche dopo, oggetto per oggetto, in Seleziona)'));
     if (opz.modoOgg === 'singolo') add(bottone('<i data-icona="magnete" class="mini"></i> Aggancia alla griglia', opz.agganciaOgg, () => { opz.agganciaOgg = !opz.agganciaOgg; N.opzioni(); }, 'Posa gli oggetti a mezze caselle e dritti'));
     if (opz.modoOgg !== 'singolo') { add(sep(), etichetta('Area')); [1, 2, 3].forEach(n => add(bottone(['Piccola', 'Media', 'Grande'][n - 1], opz.pennello === n, scegli('pennello', n)))); }
     if (opz.modoOgg === 'spargi') { add(sep(), etichetta('Densità')); [[.6, 'Rada'], [1, 'Normale'], [1.6, 'Fitta']].forEach(([v, n]) => add(bottone(n, opz.densita === v, scegli('densita', v)))); }
@@ -636,7 +636,7 @@ const seleziona = {
       bottone('Copia sparsa ×5', false, () => N.modifica(() => { const n = spargi(ob, 2.2, ob.tipo, 5); N.avviso(n ? `Aggiunte ${n} copie intorno.` : 'Non c’è spazio libero intorno.'); })),
       elimina(),
       sep(),
-      bottone('Ombra', ob.ombra !== false, () => N.modifica(() => { if (ob.ombra === false) delete ob.ombra; else ob.ombra = false; }), 'Accende o spegne l’ombra di questo oggetto sul terreno'),
+      bottone('Ombra', ob.ombra === true, () => N.modifica(() => { if (ob.ombra === true) delete ob.ombra; else ob.ombra = true; }), 'Accende o spegne l’ombra di questo oggetto sul terreno (spenta di base)'),
       ...bottoniStrato(ob, 'oggetto', 'l’oggetto'));
     add(etichetta('Trascina il quadratino per scalare, il pallino per ruotare.'));
   },

@@ -19368,6 +19368,199 @@
      "en": "portrait with eyes"
     }
    ]
+  },
+  {
+   "codice": "K1",
+   "tipo": "oggetti",
+   "gruppo": "Tappeti in alta risoluzione: tappeti lunghi",
+   "griglia": [
+    3,
+    1
+   ],
+   "formato": "1536x1024",
+   "nota": "Sostituisce le immagini piccole degli stessi tappeti.",
+   "famiglia": "casa",
+   "dim": 2.0,
+   "sostituisce": true,
+   "lato": 1024,
+   "voci": [
+    {
+     "nome": "tappeto-trono",
+     "en": "long royal throne-room carpet, about 2.4 times longer than wide, lying vertically, long side from top to bottom: deep crimson velvet field with a large gold floral medallion in the center, gold ornamental border of scrolling leaves, thick gold fringe at both short ends"
+    },
+    {
+     "nome": "tappeto-navata",
+     "en": "very long narrow church aisle runner, about 2.5 times longer than wide, lying vertically, long side from top to bottom: red field with repeating small gold fleur-de-lis, gold border, no fringe"
+    },
+    {
+     "nome": "tappeto-lungo",
+     "en": "long narrow hallway runner rug, about 3 times longer than wide, lying vertically, long side from top to bottom: cream field with red and orange flowers on a green vine, rust red floral border"
+    }
+   ]
+  },
+  {
+   "codice": "K2",
+   "tipo": "oggetti",
+   "gruppo": "Tappeti in alta risoluzione 1",
+   "griglia": [
+    3,
+    2
+   ],
+   "formato": "1536x1024",
+   "nota": "Sostituisce le immagini piccole degli stessi tappeti.",
+   "famiglia": "casa",
+   "dim": 2.0,
+   "sostituisce": true,
+   "lato": 512,
+   "voci": [
+    {
+     "nome": "tappeto-rosso-oro",
+     "en": "rectangular rug lying horizontally, long side from left to right, 3:2: rich red field with fine gold floral pattern and a gold star medallion, gold patterned border"
+    },
+    {
+     "nome": "tappeto-blu",
+     "en": "rectangular rug lying horizontally, long side from left to right, 3:2: deep blue field with a large cream eight-pointed medallion, cream and red border"
+    },
+    {
+     "nome": "tappeto-verde",
+     "en": "rectangular rug lying horizontally, long side from left to right, 3:2: green field covered in golden-green leaves and vines, thin dark green border"
+    },
+    {
+     "nome": "tappeto-rotondo",
+     "en": "round braided rag rug: concentric braided rings in red, blue, cream and mustard"
+    },
+    {
+     "nome": "tappeto-ovale",
+     "en": "oval woven jute rug lying horizontally, long side from left to right: concentric braided bands in natural straw tones with a thin dark red stripe"
+    },
+    {
+     "nome": "tappeto-bordeaux",
+     "en": "rectangular rug lying horizontally, long side from left to right, 4:3: burgundy field with a gold central medallion and gold corner scrolls, cream fringe on the two short ends"
+    }
+   ]
+  },
+  {
+   "codice": "K3",
+   "tipo": "oggetti",
+   "gruppo": "Tappeti in alta risoluzione 2",
+   "griglia": [
+    3,
+    2
+   ],
+   "formato": "1536x1024",
+   "nota": "Sostituisce le immagini piccole degli stessi tappeti.",
+   "famiglia": "casa",
+   "dim": 2.0,
+   "sostituisce": true,
+   "lato": 512,
+   "voci": [
+    {
+     "nome": "tappeto-geometrico",
+     "en": "rectangular kilim rug lying horizontally, long side from left to right, 4:3: bold red, orange, cream and dark blue diamond and zigzag patterns"
+    },
+    {
+     "nome": "tappeto-consumato",
+     "en": "old worn faded rug lying horizontally, long side from left to right, 4:3: washed-out blue-grey and pink pattern, frayed ragged edges and two holes"
+    },
+    {
+     "nome": "tappeto-paglia",
+     "en": "square straw mat: tightly woven golden straw with a thick braided straw edge"
+    },
+    {
+     "nome": "tappeto-nobile",
+     "en": "large noble rug lying horizontally, long side from left to right, 3:2: dark blue field with a red heraldic shield with gold lion between two gold griffins, red patterned border"
+    },
+    {
+     "nome": "tappeto-esagonale",
+     "en": "hexagonal rug: cream center with a red and blue floral star, red border with small flowers"
+    },
+    {
+     "nome": "tappeto-strisce",
+     "en": "square striped woven rug: horizontal stripes in red, mustard, cream, green and blue, cream fringe on the left and right sides"
+    }
+   ]
+  },
+  {
+   "codice": "K4",
+   "tipo": "oggetti",
+   "gruppo": "Tappeti in alta risoluzione 3",
+   "griglia": [
+    3,
+    2
+   ],
+   "formato": "1536x1024",
+   "nota": "Sostituisce le immagini piccole degli stessi tappeti.",
+   "famiglia": "casa",
+   "dim": 2.0,
+   "sostituisce": true,
+   "lato": 512,
+   "voci": [
+    {
+     "nome": "tappeto-stellato",
+     "en": "rectangular rug lying horizontally, long side from left to right, 3:2: dark navy blue field with silver stars of different sizes and a large silver eight-pointed star in the center, thin silver scroll corners"
+    },
+    {
+     "nome": "tappeto-reale",
+     "en": "nearly square royal rug: red field with a gold crowned lion crest inside a laurel wreath, gold patterned border, gold fringe on the top and bottom sides"
+    },
+    {
+     "nome": "tappeto-venditore",
+     "en": "merchant's rug lying horizontally, long side from left to right, 4:3: red patterned rug with goods laid on it, scrolls, books, a compass, a dagger, a small chest and a pile of gold coins"
+    },
+    {
+     "nome": "tappeto-oro",
+     "en": "temple rug lying horizontally, long side from left to right, 3:2: ivory field with a large smiling golden sun, gold laurel border, gold fringe on the two short ends"
+    },
+    {
+     "nome": "mosaico-tappeto",
+     "en": "Roman floor mosaic panel lying horizontally, long side from left to right, 3:2: two blue dolphins and a trident on cream tesserae, blue Greek key border"
+    },
+    {
+     "nome": "tappeto-sala",
+     "en": "long hall rug lying horizontally, long side from left to right, about 2 times wider than tall: red field with a gold rampant lion in the center and gold fleur-de-lis, gold border"
+    }
+   ]
+  },
+  {
+   "codice": "K5",
+   "tipo": "oggetti",
+   "gruppo": "Tappeti in alta risoluzione 4",
+   "griglia": [
+    3,
+    2
+   ],
+   "formato": "1536x1024",
+   "nota": "Sostituisce le immagini piccole degli stessi tappeti.",
+   "famiglia": "casa",
+   "dim": 2.0,
+   "sostituisce": true,
+   "lato": 512,
+   "voci": [
+    {
+     "nome": "tappeto-tarlato",
+     "en": "moth-eaten dusty antique rug lying horizontally, long side from left to right, 4:3: faded red and brown pattern, several holes and frayed edges"
+    },
+    {
+     "nome": "arazzo-pavimento",
+     "en": "floor tapestry rug lying horizontally, long side from left to right, 3:2: cream oval center with pink roses, red field with flowers, cream fringe on the two short ends"
+    },
+    {
+     "nome": "tappeto-preghiera",
+     "en": "small prayer rug, 2:3, lying vertically, long side from top to bottom: blue arch niche with a white domed temple silhouette, gold and red border, cream fringe at top"
+    },
+    {
+     "nome": "tappeto-pelle-orso",
+     "en": "brown bear skin rug, head at the bottom, legs spread"
+    },
+    {
+     "nome": "tappeto-pelle-lupo",
+     "en": "grey wolf pelt rug, head at the bottom, legs spread"
+    },
+    {
+     "nome": "tappeto-tigre",
+     "en": "tiger skin rug, head at the bottom with open mouth, legs spread"
+    }
+   ]
   }
  ],
  "singoli": {

@@ -66,7 +66,7 @@ def macchie(alfa, scala):
                 out.append((x1 * scala, y1 * scala, (x2 + 1) * scala, (y2 + 1) * scala, n))
     return out
 
-def oggetti_da_tavola(im, colonne, righe):
+def oggetti_da_tavola(im, colonne, righe, lato=512):
     """Divide la tavola nella griglia; un oggetto che sconfina appartiene alla cella del suo centro."""
     im = togli_sfondo(im); w, h = im.size; cw, ch = w / colonne, h / righe
     celle = [[None] * colonne for _ in range(righe)]
@@ -85,7 +85,7 @@ def oggetti_da_tavola(im, colonne, righe):
                 for cc in range(colonne):
                     o = celle[rr][cc]
                     if (rr, cc) != (r, c) and o: pezzo.paste((0, 0, 0, 0), o)
-            pezzi.append(ritaglia(pezzo.crop(b)))
+            pezzi.append(ritaglia(pezzo.crop(b), lato))
     return pezzi
 
 def texture_da_tavola(im, colonne, righe, margine=.04):
