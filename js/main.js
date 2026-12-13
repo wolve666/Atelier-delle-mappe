@@ -2,9 +2,9 @@
 import { LIVELLI, TERRENI, creaScena, valida, daGrimorio, ridimensiona, uid } from '../ponte/scena.js';
 import { apriCanale } from '../ponte/canale.js';
 import { A, N, sporco, segna, el, bottone, sep, etichetta } from './app.js';
-import { CELLA, disegna, disegnaTerreno, caricaRisorse, quandoArrivano } from './render.js';
+import { CELLA, disegna, disegnaTerreno, caricaRisorse, quandoArrivano, nitidezza } from './render.js';
 import { avviaAggiornamenti } from './aggiornamenti.js';
-import { disegnaPittura, disegnaTracciati, disegnaMuri, svuotaMotivi } from './strati.js';
+import { disegnaPittura, disegnaTracciati, disegnaMuri, svuotaMotivi, impostaNitidezza } from './strati.js';
 import { STRUMENTI } from './strumenti.js';
 import { scenaEsempio } from './esempio.js';
 import { applicaIcone } from './icone.js';
@@ -72,6 +72,8 @@ function ridisegna() {
 function disegnaOra() {
   {
     const c = N.cache, sc = A.sc;
+    // la nitidezza dipende dalla misura della mappa: se cambia, pittura, tracciati e muri si rifanno
+    if (impostaNitidezza(nitidezza(sc))) c.pittura = c.tracciati = c.muri = null;
     if (sporco.has('terreno') || !c.terreno) c.terreno = disegnaTerreno(sc, c.terreno);
     if (sporco.has('pittura') || !c.pittura) c.pittura = disegnaPittura(sc);
     if (sporco.has('tracciati') || !c.tracciati) c.tracciati = disegnaTracciati(sc);
