@@ -362,9 +362,9 @@ export function disegna(ctx, sc, vista, cache, stato) {
   // una pedina nascosta ai giocatori, nella vista del master, si vede in trasparenza
   // le pedine piccine (la mosca) seguono la loro pedina e si disegnano sopra, senza riquadro né nome
   allineaSeguaci(sc);
-  if (visibile(sc, 'pedine')) for (const mini of [false, true]) for (const p of sc.pedine) if (!!p.mini === mini && p.x != null && pedinaDaDisegnare(sc, p)) { ctx.save(); if (p.nascosta) ctx.globalAlpha = .45; (mini ? disegnaMini : disegnaPedina)(ctx, p, S); ctx.restore(); }
+  if (visibile(sc, 'pedine')) for (const mini of [false, true]) for (const p of sc.pedine) if (!!p.mini === mini && p.x != null && !pedinaFiltrata(p, stato) && pedinaDaDisegnare(sc, p)) { ctx.save(); if (p.nascosta) ctx.globalAlpha = .45; (mini ? disegnaMini : disegnaPedina)(ctx, p, S); ctx.restore(); }
 
-  if (visibile(sc, 'pedine')) for (const p of sc.pedine) segnoNascosta(ctx, sc, p, S, vista);
+  if (visibile(sc, 'pedine')) for (const p of sc.pedine) if (!pedinaFiltrata(p, stato)) segnoNascosta(ctx, sc, p, S, vista);
   fotogrammaLuce(false);
 
   // Guide dello strumento (selezioni, maniglie, anteprime CAD)
@@ -451,8 +451,20 @@ export function ritratto(p) {
   const n = (p.nome || '').toLowerCase().replace(/\s*\d+$/, '').trim();
   return immagini.creature[ALIAS[n] || n.replace(/\s+/g, '-')];
 }
-// Colore della pedina: scelto, oppure blu per i giocatori e rosso per le creature.
-export const colorePedina = p => p.colore || (p.tipo === 'giocatore' ? '#3d8bff' : '#e0443a');
+// Categoria della pedina: PG (giocatori), PNG, Mostro. Si sceglie per ogni pedina (FEDERICO 13/12).
+// p.tipo resta 'giocatore' per i PG e 'creatura' per gli altri: lo usano luci, nebbia, Schermo e Grimorio.
+export const CATEGORIE = [['pg', 'PG', '#3d8bff'], ['png', 'PNG', '#f4f0e6'], ['mostro', 'Mostro', '#e0443a']];
+// PNG fatti apposta per la campagna: sono PNG finché in gioco non si cambia la loro categoria.
+export const PNG_SPECIALI = ['orvandolo', 'orvandolo-in-alto', 'orvandolo-asceso', 'mosca-di-orvandolo', 'dragopollo'];
+export const categoriaDi = p => CATEGORIE.some(c => c[0] === p.categoria) ? p.categoria : PNG_SPECIALI.includes(p.ritratto) ? 'png' : p.tipo === 'giocatore' ? 'pg' : 'mostro';
+export function cambiaCategoria(p, c) { p.categoria = c; p.tipo = c === 'pg' ? 'giocatore' : 'creatura'; delete p.colore; }
+// Filtro dell'officina: quali categorie di pedine si vedono (non vale per lo Schermo dei giocatori).
+const CHIAVE_FILTRO = 'atelier.filtroPedine';
+export const filtroPedine = (() => { try { return { pg: true, png: true, mostro: true, ...JSON.parse(localStorage.getItem(CHIAVE_FILTRO) || '{}') }; } catch (e) { return { pg: true, png: true, mostro: true }; } })();
+export function cambiaFiltroPedine(c, si) { filtroPedine[c] = si; try { localStorage.setItem(CHIAVE_FILTRO, JSON.stringify(filtroPedine)); } catch (e) {} }
+export const pedinaFiltrata = (p, stato) => !stato?.schermo && filtroPedine[categoriaDi(p)] === false;
+// Colore della pedina: scelto, oppure quello della categoria (PG blu, PNG bianco, Mostro rosso).
+export const colorePedina = p => p.colore || CATEGORIE.find(c => c[0] === categoriaDi(p))[2];
 // Pedine piccine che seguono un'altra pedina (la mosca di Orvandolo): p.mini, p.segue = id della pedina seguita.
 // Stanno nella casella in alto a destra della pedina seguita; se quella esce dalla mappa, escono anche loro.
 export function allineaSeguaci(sc) {

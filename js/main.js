@@ -2,7 +2,7 @@
 import { LIVELLI, TERRENI, creaScena, valida, daGrimorio, ridimensiona, uid } from '../ponte/scena.js';
 import { apriCanale } from '../ponte/canale.js';
 import { A, N, sporco, segna, el, bottone, sep, etichetta } from './app.js';
-import { CELLA, disegna, disegnaTerreno, caricaRisorse, quandoArrivano, stratoDi, nitidezza } from './render.js';
+import { CELLA, disegna, disegnaTerreno, caricaRisorse, quandoArrivano, stratoDi, nitidezza, CATEGORIE, filtroPedine, cambiaFiltroPedine } from './render.js';
 import { avviaAggiornamenti } from './aggiornamenti.js';
 import { disegnaPittura, disegnaTracciati, disegnaMuri, svuotaMotivi, impostaNitidezza } from './strati.js';
 import { STRUMENTI } from './strumenti.js';
@@ -292,6 +292,10 @@ function riempiLivelli() {
     r.append(el('b', '', { textContent: L.nome }), giro('visibile', 'Visibile', 'Nascosto', 'Mostra o nascondi nell’officina'), giro('bloccato', 'Bloccato', 'Libero', 'Blocca le modifiche'), giro('giocatori', 'Ai giocatori', 'Solo master', 'Mostra o no nella vista di gioco'));
     l.append(r);
   });
+  // filtro delle pedine per categoria (solo nell'officina)
+  const f = el('div', null, { className: 'livello' });
+  f.append(el('b', '', { textContent: 'Pedine da vedere' }), ...CATEGORIE.map(([c, nome]) => bottone(c === 'mostro' ? 'Mostri' : nome, filtroPedine[c] !== false, () => { cambiaFiltroPedine(c, filtroPedine[c] === false); riempiLivelli(); opzioni(); ridisegna(); }, 'Mostra o nascondi queste pedine mentre lavori (lo Schermo dei giocatori non cambia)')));
+  l.append(f);
 }
 $('b-livelli').onclick = () => { riempiLivelli(); pannelloLivelli.showModal(); };
 

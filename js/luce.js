@@ -341,7 +341,7 @@ export function disegnaLuciENebbia(ctx, sc, vista, CELLA) {
     const px = 1 / vista.z;
     for (const c of ris.campi) {
       ctx.beginPath(); c.punti.forEach(([x, y], i) => i ? ctx.lineTo(x * CELLA, y * CELLA) : ctx.moveTo(x * CELLA, y * CELLA)); ctx.closePath();
-      ctx.fillStyle = 'rgba(108,196,242,.07)'; ctx.fill();
+      // niente riempimento: tanti campi uno sopra l'altro velavano di azzurro tutta la mappa (FEDERICO 13/12)
       ctx.strokeStyle = 'rgba(108,196,242,.75)'; ctx.lineWidth = 2 * px; ctx.setLineDash([7 * px, 5 * px]); ctx.stroke(); ctx.setLineDash([]);
     }
   }
