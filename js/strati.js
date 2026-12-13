@@ -58,9 +58,8 @@ export function disegnaPittura(sc) {
 
 // ---------- Tracciati ----------
 // Tutto illustrato: i sentieri sono strisce del loro rivestimento con i bordi sfumati,
-// muretti, staccionate e siepi sono pezzi disegnati posati uno dopo l'altro lungo la linea.
+// muretti, staccionate e siepi sono illustrazioni "srotolate" lungo la linea (vedi più sotto).
 const INFO_TR = Object.fromEntries(TRACCIATI.map(t => [t.tipo, t]));
-const PEZZI = { muretto: 'pietra-muretto', siepe: 'cespuglio-siepe', staccionata: 'asse-staccionata' };
 
 function striscia(g, t, img, L) {
   // riquadro del tracciato, in pixel del mondo
@@ -96,28 +95,6 @@ function striscia(g, t, img, L) {
   g.drawImage(c, bx, by);
 }
 
-function pezzi(g, t, img, L, tipo) {
-  const r = ritaglio(img), R = rng(t.seme || 1);
-  const lungo = r.ruota ? r.h : r.w, largo = r.ruota ? r.w : r.h;
-  // misura dei pezzi: la larghezza del tracciato decide quanto sono spessi
-  const spess = tipo === 'staccionata' ? Math.max(L, S * .3) : L * 1.05, lung = spess * lungo / largo;
-  const passo = tipo === 'muretto' ? lung * .62 : lung * .9;
-  g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = spess * .25; g.shadowOffsetX = spess * .1; g.shadowOffsetY = spess * .15;
-  const disegna = (x, y, ang, k = 1, flip = 1) => {
-    g.save(); g.translate(x, y); g.rotate(ang + (r.ruota ? Math.PI / 2 : 0)); g.scale(flip, 1);
-    const W = (r.ruota ? spess : lung) * k, H = (r.ruota ? lung : spess) * k;
-    g.drawImage(img, r.x, r.y, r.w, r.h, -W / 2, -H / 2, W, H); g.restore();
-  };
-  for (const p of campiona(t.punti, passo / S)) {
-    if (tipo === 'muretto') disegna(p.x * S, p.y * S, p.ang + (R() - .5) * .35, .85 + R() * .3, R() < .5 ? -1 : 1);
-    else disegna(p.x * S + Math.cos(p.ang) * passo / 2, p.y * S + Math.sin(p.ang) * passo / 2, p.ang, 1, R() < .5 ? -1 : 1);
-  }
-  // staccionata: un paletto a ogni giunto
-  const pal = tipo === 'staccionata' && immagini.oggetti.paletto?.[0];
-  if (pal) for (const p of campiona(t.punti, passo / S)) { const d = spess * 1.05; g.drawImage(pal, p.x * S - d / 2, p.y * S - d / 2, d, d); }
-  g.restore();
-}
-
 // Muretti e staccionate continui: un'illustrazione viene "srotolata" lungo la linea, una fettina
 // sottile dopo l'altra, così pietre e assi seguono le curve senza giunte.
 // Tavole W/F (immagini/prompt-muretti-staccionate.txt) → img/muretti/<id>.webp e img/staccionate/<id>.webp
@@ -136,16 +113,24 @@ export const TIPI_STACCIONATA = [
   ['bianca', 'Steccato bianco', null], ['vimini', 'Graticcio', null], ['canne', 'Canne', null],
   ['ferro', 'Ringhiera di ferro', null], ['corda', 'Corda e pali', null], ['pali', 'Pali appuntiti', null], ['croce', 'Steccato a croce', null],
 ];
-const DIPINTI = { muretto: 'muretti', staccionata: 'staccionate' };
+// Siepi: tavole H1, H2 (immagini/prompt-siepi.txt) → img/siepi/<id>.webp. Finché non arrivano, la siepe usa
+// il rivestimento dipinto indicato qui sotto (materiali), srotolato lungo la linea con i bordi frastagliati.
+// H1 bosso, selvatica, rovi, fiorita · H2 spine, alloro, autunno, neve
+export const TIPI_SIEPE = [
+  ['bosso', 'Bosso potato', 'siepe'], ['selvatica', 'Siepe selvatica', 'edera'], ['rovi', 'Rovi e more', 'rovi'],
+  ['fiorita', 'Siepe fiorita', 'fiori'], ['spine', 'Spine', 'spine'],
+  ['alloro', 'Alloro scuro', null], ['autunno', 'Foglie d\'autunno', null], ['neve', 'Sotto la neve', null],
+];
+export const DIPINTI = { muretto: 'muretti', staccionata: 'staccionate', siepe: 'siepi' };
 // Seconde versioni dipinte ("bianca-2", "bianca-3"...): ogni tracciato ne prende una, sempre la stessa (dal suo seme).
 function versione(gruppo, id, seme) {
   const g = immagini[gruppo], v = [id];
   for (let n = 2; g[`${id}-${n}`]; n++) v.push(`${id}-${n}`);
   return g[v[(seme || 1) % v.length]] || g[id];
 }
-const tipiDi = tipo => tipo === 'muretto' ? TIPI_MURETTO : TIPI_STACCIONATA;
+export const tipiDi = tipo => ({ muretto: TIPI_MURETTO, staccionata: TIPI_STACCIONATA, siepe: TIPI_SIEPE })[tipo] || [];
 export const tipiDisponibili = tipo => tipiDi(tipo).filter(([id, , rip]) => immagini[DIPINTI[tipo]]?.[id] || rip);
-const PREDEFINITO = { muretto: 'secco', staccionata: 'rustica' };
+export const PREDEFINITO = { muretto: 'secco', staccionata: 'rustica', siepe: 'bosso' };
 const SCALA_TRAMA = .2;  // pixel del mondo per pixel della trama (512 px ≈ 1,6 caselle)
 const PASSO_PALETTI = 2; // caselle tra un paletto e l'altro
 
@@ -213,6 +198,36 @@ function bordiIrregolari(q, t, pts, L, bx, by, linea) {
   q.filter = 'none'; q.globalCompositeOperation = 'source-over';
 }
 
+// Siepe: una fascia continua di foglie lungo la linea. Con la striscia dipinta (tavole H) si srotola quella;
+// prima, il rivestimento dipinto steso lungo la linea, con i bordi mangiucchiati come foglie e un'ombra più alta.
+function siepeContinua(g, t, L) {
+  const id = t.materiale || 'bosso', dip = versione('siepi', id, t.seme);
+  const rip = TIPI_SIEPE.find(x => x[0] === id)?.[2] || 'siepe', img = dip || immagini.materiali[rip] || immagini.materiali.siepe;
+  if (!img) return;
+  const pts = puntiFitti(t, 2 * NIT), { c, q, bx, by } = tela4(pts, Math.ceil(L * 1.5)), seme = t.seme || 1;
+  const linea = () => { q.beginPath(); pts.forEach((p, i) => i ? q.lineTo(p.x - bx, p.y - by) : q.moveTo(p.x - bx, p.y - by)); };
+  if (dip) nastro(q, pts, img, { x: 0, w: img.width, y: 0, h: img.height }, L * 1.3, seme * 977 % img.width, bx, by);
+  else {
+    // la trama stesa a pennello largo, con le punte arrotondate: niente pezzi, niente spiragli nelle curve
+    q.lineCap = 'round'; q.lineJoin = 'round'; q.lineWidth = L;
+    const m = q.createPattern(img, 'repeat'); m.setTransform(new DOMMatrix().translate(-bx - seme * 37 % 512, -by).scale(SCALA_TRAMA * NIT * 1.4, SCALA_TRAMA * NIT * 1.4));
+    q.strokeStyle = m; linea(); q.stroke();
+    // bordo di foglie: morsi tondi tolti e ciuffi aggiunti, della stessa trama
+    const R = rng(seme);
+    for (let i = 0; i < pts.length; i += 2) {
+      const p = pts[i], lato = R() < .5 ? -1 : 1, fuori = R() < .5, o = lato * L * (fuori ? .5 : .52), r = L * (.06 + R() * .08);
+      q.globalCompositeOperation = fuori ? 'source-over' : 'destination-out'; q.fillStyle = fuori ? m : '#000';
+      q.beginPath(); q.arc(p.x - bx - Math.sin(p.ang) * o, p.y - by + Math.cos(p.ang) * o, r, 0, 7); q.fill();
+    }
+    // volume: più scura ai bordi, più chiara in cima
+    q.globalCompositeOperation = 'source-atop';
+    q.filter = `blur(${L * .14}px)`; q.strokeStyle = 'rgba(10,22,6,.5)'; q.lineWidth = L * 1.1; linea(); q.stroke();
+    q.strokeStyle = 'rgba(255,250,200,.12)'; q.lineWidth = L * .35; linea(); q.stroke();
+    q.filter = 'none'; q.globalCompositeOperation = 'source-over';
+  }
+  conOmbra(g, c, bx, by, L, 1.1);
+}
+
 // Staccionata: traverse continue lungo la linea, un paletto ogni due caselle (e a capi e spigoli).
 const girate = new Map();
 function girata(img) {
@@ -271,8 +286,7 @@ function tracciato(g, t) {
   if (info?.disegno) { const img = immagini.trame[info.disegno]; if (img) striscia(g, t, img, L); return; }
   if (t.tipo === 'muretto') return murettoContinuo(g, t, L);
   if (t.tipo === 'staccionata') return staccionataContinua(g, t, L);
-  const img = immagini.oggetti[PEZZI[t.tipo]]?.[0];
-  if (img) pezzi(g, t, img, L, t.tipo);
+  if (t.tipo === 'siepe') return siepeContinua(g, t, L);
 }
 export function disegnaTracciati(sc) {
   const c = tela(sc.griglia.w * S, sc.griglia.h * S), g = c.getContext('2d');
