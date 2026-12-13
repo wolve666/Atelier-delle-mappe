@@ -92,18 +92,57 @@ export async function controllaAggiornamenti(chiesto = false) {
   if (chiesto && nota) nota.textContent = 'Controllo…';
   let pubblicata;
   try { pubblicata = await leggi('version.json'); } catch (e) { if (chiesto && nota) nota.textContent = 'Non riesco a controllare: sei senza rete?'; return; }
-  const vecchio = await elencoInstallato();
-  // App non installata (o nel browser senza cache): la pagina è già quella pubblicata.
-  if (!vecchio) { if (chiesto && nota) nota.textContent = `Hai l’ultima versione (v${pubblicata.version}).`; return; }
-  if (!nuova(vecchio.version, pubblicata.version)) { if (chiesto && nota) nota.textContent = `Hai già l’ultima versione (v${vecchio.version}).`; return; }
+  let vecchio = await elencoInstallato();
+  if (!vecchio) {
+    // L'app ha già file salvati ma nessun elenco (installazione rimasta a metà): prima mostrava il numero
+    // pubblicato e diceva "Hai l'ultima versione" servendo per sempre i file vecchi. Ora si riscarica tutto.
+    if (await daRiparare()) vecchio = { version: '0', file: {} };
+    // App non installata (o nel browser senza cache): la pagina è già quella pubblicata.
+    else { if (chiesto && nota) nota.textContent = `Hai l’ultima versione (v${pubblicata.version}).`; return; }
+  }
+  if (!nuova(vecchio.version, pubblicata.version)) {
+    // Stessa versione: si controlla che il codice salvato sia davvero quello della versione (una volta per avvio).
+    const guasti = await codiceGuasto(vecchio);
+    if (guasti.length) {
+      const finto = { ...vecchio, file: { ...vecchio.file } };
+      for (const p of guasti) delete finto.file[p];
+      if (nota) nota.textContent = `Sistemo ${guasti.length} file rimasti indietro…`;
+      mostraRiquadro(vecchio, finto, pubblicata, guasti.map(p => [p, vecchio.file[p]]), guasti.reduce((t, p) => t + vecchio.file[p][1], 0));
+      return aggiorna(vecchio, finto);
+    }
+    if (chiesto && nota) nota.textContent = `Hai già l’ultima versione (v${vecchio.version}).`;
+    return;
+  }
   let nuovo;
   try { nuovo = await leggi('file.json'); } catch (e) { if (chiesto && nota) nota.textContent = 'Non riesco a leggere la nuova versione. Riprova tra poco.'; return; }
   if (nuovo.version !== pubblicata.version) { if (chiesto && nota) nota.textContent = 'Il sito sta ancora pubblicando la nuova versione: riprova tra qualche minuto.'; return; }
   const { lista, byte } = await daScaricare(nuovo, vecchio);
   if (nota) nota.textContent = `È disponibile la v${nuovo.version}.`;
   mostraRiquadro(nuovo, vecchio, pubblicata, lista, byte);
-  // Chiesto a mano ("Cerca aggiornamenti" o tocco sulla versione): si installa subito e si riavvia.
-  if (chiesto) aggiorna(nuovo, vecchio);
+  // Chiesto a mano ("Cerca aggiornamenti" o tocco sulla versione), o app da riparare: si installa subito e si riavvia.
+  if (chiesto || vecchio.version === '0') aggiorna(nuovo, vecchio);
+}
+
+// App con file salvati ma senza elenco, e nessuna installazione in corso: va riscaricata.
+async function daRiparare() {
+  if (!cacheOk() || !navigator.serviceWorker?.controller) return false;
+  const reg = await navigator.serviceWorker.getRegistration().catch(() => null);
+  if (reg?.installing || reg?.waiting) return false; // il service worker sta ancora scaricando: ci pensa lui
+  return (await (await caches.open(FILE)).keys()).length > 0;
+}
+
+// Pagina, codice e stili salvati: l'impronta corrisponde a quella dell'elenco? Pochi file, si fa in un attimo.
+let codiceVerificato = false;
+async function codiceGuasto(elenco) {
+  if (codiceVerificato || !cacheOk() || !crypto.subtle) return [];
+  codiceVerificato = true;
+  const cache = await caches.open(FILE), guasti = [];
+  for (const [p, [h]] of Object.entries(elenco.file)) {
+    if (!/^(index\.html|sw\.js|manifest\.json|js\/.*|css\/.*)$/.test(p)) continue;
+    const m = await cache.match(chiave(p));
+    if (m && await impronta(await m.arrayBuffer()) !== h) guasti.push(p);
+  }
+  return guasti;
 }
 
 function mostraRiquadro(nuovo, vecchio, pubblicata, lista, byte) {

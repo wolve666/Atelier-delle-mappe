@@ -17,20 +17,41 @@ const SEMPRE_RETE = new Set(['version.json', 'file.json']);
 const relativo = url => { const p = new URL(url).pathname; if (!p.startsWith(SCOPE.pathname)) return null; const r = decodeURIComponent(p.slice(SCOPE.pathname.length)); return r === '' || r.endsWith('/') ? r + 'index.html' : r; };
 const chiave = rel => new URL(rel, SCOPE).href;
 
+// Impronta come in strumenti/versione.py: i primi 16 caratteri dello SHA-256.
+const impronta = async buf => [...new Uint8Array(await crypto.subtle.digest('SHA-256', buf))].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 16);
+
+// Scarica un file e controlla che sia proprio quello di file.json. "?agg=impronta" fa saltare la copia
+// vecchia che il sito (GitHub Pages) tiene fino a 10 minuti: senza, un telefono poteva salvare il file
+// vecchio sotto la versione nuova e restare indietro per sempre mostrando il numero giusto.
+async function prendi(p, h) {
+  for (let prova = 0; prova < 3; prova++) {
+    const r = await fetch(chiave(p) + '?agg=' + h, { cache: 'reload' }).catch(() => null);
+    if (!r || !r.ok) continue;
+    const buf = await r.arrayBuffer().catch(() => null);
+    if (buf && await impronta(buf) === h) return new Response(buf, { headers: { 'content-type': r.headers.get('content-type') || '' } });
+  }
+  return null;
+}
+
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     try {
-      const elenco = await (await fetch(chiave('file.json'), { cache: 'no-store' })).json();
+      const elenco = await (await fetch(chiave('file.json') + '?c=' + Date.now(), { cache: 'no-store' })).json();
       const cache = await caches.open(FILE), meta = await caches.open(META);
       const prima = await (await meta.match('elenco'))?.json().catch(() => null);
       // Nucleo: quello che manca o è cambiato. Il resto arriverà quando serve.
-      const daPrendere = Object.entries(elenco.file).filter(([p, [h]]) => !PIGRI.test(p) && prima?.file?.[p]?.[0] !== h);
-      const presi = await Promise.all(daPrendere.map(async ([p]) => {
-        const r = await fetch(chiave(p), { cache: 'reload' }).catch(() => null);
-        if (r && r.ok) { await cache.put(chiave(p), r); return true; } return false;
+      const coda = Object.entries(elenco.file).filter(([p, [h]]) => !PIGRI.test(p) && prima?.file?.[p]?.[0] !== h);
+      let tutti = true;
+      // Sei alla volta: centinaia di download insieme facevano fallire l'installazione sui telefoni.
+      await Promise.all(Array.from({ length: 6 }, async () => {
+        for (let x; (x = coda.shift());) {
+          const [p, [h]] = x, r = await prendi(p, h);
+          if (r) await cache.put(chiave(p), r); else tutti = false;
+        }
       }));
-      // Solo se il nucleo è completo l'elenco diventa quello installato; altrimenti resta il precedente.
-      if (presi.every(Boolean)) await meta.put('elenco', new Response(JSON.stringify(elenco), { headers: { 'content-type': 'application/json' } }));
+      // Solo se il nucleo è completo l'elenco diventa quello installato; altrimenti ci pensa la pagina
+      // (js/aggiornamenti.js), che vede l'app senza elenco e la ripara.
+      if (tutti) await meta.put('elenco', new Response(JSON.stringify(elenco), { headers: { 'content-type': 'application/json' } }));
     } catch (err) { /* senza rete: si riproverà alla prossima apertura */ }
     self.skipWaiting();
   })());
