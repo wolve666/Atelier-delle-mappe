@@ -6,6 +6,9 @@
 import { ICONE } from './icone.js';
 
 const tutte = new Set();
+// Sui telefoni e tablet si scorre col dito: le frecce servono solo con mouse o touchpad.
+const soloTocco = matchMedia('(hover: none) and (pointer: coarse)');
+soloTocco.addEventListener?.('change', () => aggiornaFrecce());
 let pianificato = false;
 export function aggiornaFrecceOra() { for (const f of tutte) f(); }
 export function aggiornaFrecce() {
@@ -36,7 +39,7 @@ export function rendiScorrevole(barra) {
   const orizzontale = () => scorre('x') && barra.scrollWidth > barra.clientWidth + 2;
   const metti = (b, vis, x, y) => { b.hidden = !vis; if (vis) { b.style.left = x + 'px'; b.style.top = y + 'px'; } };
   const aggiorna = () => {
-    const r = barra.getBoundingClientRect(), visibile = barra.getClientRects().length && r.width > 40 && r.height > 30 && !barra.closest('[hidden]');
+    const r = barra.getBoundingClientRect(), visibile = !soloTocco.matches && barra.getClientRects().length && r.width > 40 && r.height > 30 && !barra.closest('[hidden]');
     const restoX = barra.scrollWidth - barra.clientWidth, restoY = barra.scrollHeight - barra.clientHeight;
     const vx = visibile && scorre('x') && restoX > 2, vy = visibile && !vx && scorre('y') && restoY > 2;
     const D = 15; // metà della freccia

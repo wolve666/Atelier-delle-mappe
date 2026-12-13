@@ -208,8 +208,9 @@ dialog {
   box-shadow: 0 0 0 1px var(--carta-bordo), 0 0 0 6px var(--cuoio), 0 0 0 7px var(--cucitura), 0 20px 60px #000c;
 }
 [data-tema="notte"] dialog { background: var(--grana), linear-gradient(var(--carta-2), var(--carta)); }
-dialog form { position: relative; }
-.chiudi-angolo { position: absolute; top: 4px; right: -8px; }
+/* Testata delle finestre: titolo a sinistra, Chiudi a destra sulla stessa riga */
+.testa-finestra { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 16px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--carta-bordo); }
+.testa-finestra h2 { margin: 0; padding: 0; border: 0; }
 dialog::backdrop { background: #0009; backdrop-filter: blur(2px); }
 dialog h2 { font: 700 20px Almendra, Georgia, serif; color: var(--oro); margin: 16px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--carta-bordo); }
 dialog label { display: block; color: var(--muto); font-size: 14px; flex: 1; }
