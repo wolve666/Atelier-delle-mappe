@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Importa le tavole dei muretti e delle staccionate (W1-W3, F1-F3) e le loro varianti.
+"""Importa le tavole dei muretti e delle staccionate (W1-W3, F1-F3) e delle siepi (H1-H2) e le loro varianti.
 
 Uso:  python3 strumenti/importa_strisce.py cartella_o_file ...
 
@@ -20,11 +20,13 @@ STRISCE = {
     'W3': ('muretti', ['edera', 'arenaria', 'basalto', 'neve']),
     'F1': ('staccionate', ['rustica', 'bianca', 'vimini', 'canne']),
     'F2': ('staccionate', ['ferro', 'corda', 'pali', 'croce']),
+    'H1': ('siepi', ['bosso', 'selvatica', 'rovi', 'fiorita']),
+    'H2': ('siepi', ['spine', 'alloro', 'autunno', 'neve']),
 }
 PALETTI = ('F3', ['rustica', 'bianca', 'vimini', 'canne', 'ferro', 'corda', 'croce', 'pietra'])
 # Tavole bis uscite con strisce diverse da quelle chieste (dall'alto in basso)
 VARIANTI = {'F1_BIS': ['bianca', 'bianca', 'canne', 'canne']}
-NOME = re.compile(r'^([WF]\d+)(_bis|_\d+)?\.(png|webp|jpe?g)$', re.I)
+NOME = re.compile(r'^([WFH]\d+)(_bis|_\d+)?\.(png|webp|jpe?g)$', re.I)
 
 
 def fasce(im, n):
