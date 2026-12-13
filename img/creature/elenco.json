@@ -4786,5 +4786,75 @@
   "gruppo": "personaggi",
   "taglia": 1,
   "en": "illusionist wizard, elf man, mirror images"
+ },
+ "grifone": {
+  "nome": "Grifone",
+  "codice": "G6#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "griffon, wings spread"
+ },
+ "ippogrifo": {
+  "nome": "Ippogrifo",
+  "codice": "G6#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "hippogriff, wings spread"
+ },
+ "manticora": {
+  "nome": "Manticora",
+  "codice": "G6#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "manticore, wings spread"
+ },
+ "viverna": {
+  "nome": "Viverna",
+  "codice": "G6#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "wyvern, wings spread"
+ },
+ "scheletro-di-minotauro": {
+  "nome": "Scheletro di minotauro",
+  "codice": "G30#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "minotaur skeleton with a greataxe"
+ },
+ "scheletro-di-cavallo-da-guerra": {
+  "nome": "Scheletro di cavallo da guerra",
+  "codice": "G30#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "warhorse skeleton"
+ },
+ "ogre-zombi": {
+  "nome": "Ogre zombi",
+  "codice": "G30#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "ogre zombie"
+ },
+ "pentadrone": {
+  "nome": "Pentadrone",
+  "codice": "G30#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "pentadrone"
+ },
+ "drago-nero-adulto": {
+  "nome": "Drago nero adulto",
+  "codice": "E3#1",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "adult black dragon, wings spread"
+ },
+ "drago-d-oro-adulto": {
+  "nome": "Drago d'oro adulto",
+  "codice": "E3#2",
+  "gruppo": "mostri",
+  "taglia": 3,
+  "en": "adult gold dragon, wings spread"
  }
 }
