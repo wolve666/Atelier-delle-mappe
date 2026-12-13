@@ -1,7 +1,7 @@
 // Atelier · strumenti dell'officina. Ogni strumento riceve il punto in caselle e il gesto in corso.
 import { TERRENI, OGGETTI, MATERIALI, APERTURE, TRACCIATI, FAMIGLIE_TERRENI, FAMIGLIE_MATERIALI, uid } from '../ponte/scena.js';
 import { A, N, segna, dentro, passoAggancio, lungo, arrot, bottone, sep, etichetta, sceltaColore, el } from './app.js';
-import { CELLA, immagini, miniaturaTerreno, raggioOggetto, maniglie, manigliaPedina, colorePedina, stratoDi } from './render.js';
+import { CELLA, immagini, miniaturaTerreno, raggioOggetto, maniglie, manigliaPedina, colorePedina, stratoDi, posMini, allineaSeguaci } from './render.js';
 import { SENTIERI } from './cassetto.js';
 import { tracciaPittura, disegnaTracciato, tipiDi, tipiDisponibili, DIPINTI, PREDEFINITO } from './strati.js';
 import { dist, suSegmento, segmenti, muroVicino, verticeVicino, posaApertura, riposiziona, centriAperture, aggancia, semplifica } from './geometria.js';
@@ -453,7 +453,7 @@ const vicinoAlCentro = (d, p) => { const t = d.taglia || 1; return Math.hypot(p.
 // Maniglia di rotazione della pedina selezionata (Seleziona e Pedine): se il tocco la prende, il trascinamento gira la pedina.
 function presaRotazionePedina(p, g) {
   const s = stato.sel;
-  if (s?.tipo !== 'pedina' || s.o.x == null || stato.ruota === s.o) return false;
+  if (s?.tipo !== 'pedina' || s.o.x == null || s.o.mini || stato.ruota === s.o) return false;
   if (dist(p, manigliaPedina(s.o, A.vista)) >= 18 / A.vista.z / CELLA) return false;
   g.maniglia = 'dir'; return true;
 }
@@ -462,7 +462,13 @@ const bottoniRotazione = d => [
   bottone('⟲', false, () => N.modifica(() => { d.dir = ((d.dir || 0) + 315) % 360; }), 'Gira a sinistra di 45°'),
   bottone('⟳', false, () => N.modifica(() => { d.dir = ((d.dir || 0) + 45) % 360; }), 'Gira a destra di 45°'),
 ];
-const pedinaSotto = p => sc().livelli.pedine?.bloccato ? null : [...sc().pedine].reverse().find(d => d.x != null && p.x >= d.x && p.y >= d.y && p.x < d.x + (d.taglia || 1) && p.y < d.y + (d.taglia || 1));
+// Prima le pedine piccine (la mosca) se si tocca proprio lei, poi le pedine normali.
+const pedinaNormaleSotto = p => [...sc().pedine].reverse().find(d => !d.mini && d.x != null && p.x >= d.x && p.y >= d.y && p.x < d.x + (d.taglia || 1) && p.y < d.y + (d.taglia || 1));
+const pedinaSotto = p => {
+  if (sc().livelli.pedine?.bloccato) return null;
+  const m = [...sc().pedine].reverse().find(d => d.mini && d.x != null && (c => Math.hypot(p.x - c.x, p.y - c.y) < Math.max(c.r * 1.6, 16 / A.vista.z / CELLA))(posMini(d)));
+  return m || pedinaNormaleSotto(p);
+};
 // Seleziona è l'unico strumento per muoversi, scegliere e manipolare:
 // - trascinando sul vuoto si sposta la mappa (zoom: rotella, due dita o i tasti + e − in basso a destra);
 // - un tocco sceglie oggetto, pedina, muro o tracciato e apre una barretta con le azioni principali;
@@ -539,7 +545,8 @@ const seleziona = {
     if (g.maniglia === 'ruota') { o.rot = (Math.round((Math.atan2(p.y - o.y, p.x - o.x) * 180 / Math.PI + 90) / 5) * 5 + 360) % 360; return; }
     if (!g.presa) return;
     if (stato.sel.tipo === 'oggetto') { const q = agganciaOgg({ x: p.x + g.presa.dx, y: p.y + g.presa.dy }); o.x = q.x; o.y = q.y; }
-    else { const t = o.taglia || 1, x = Math.round(p.x + g.presa.dx), y = Math.round(p.y + g.presa.dy); if (dentro(x, y) && dentro(x + t - 1, y + t - 1)) { o.x = x; o.y = y; } }
+    else if (o.mini && o.segue) { const t = pedinaNormaleSotto(p); if (t && t.id !== o.segue) { o.segue = t.id; allineaSeguaci(sc()); } } // la mosca si sposta solo da una pedina all'altra
+    else { const t = o.taglia || 1, x = Math.round(p.x + g.presa.dx), y = Math.round(p.y + g.presa.dy); if (dentro(x, y) && dentro(x + t - 1, y + t - 1)) { o.x = x; o.y = y; allineaSeguaci(sc()); } }
   },
   fine(g) {
     if (g.maniglia) { N.opzioni(); return; }
@@ -723,6 +730,26 @@ function campoNome(d) {
   if (stato.nomina === d) { stato.nomina = null; requestAnimationFrame(() => { i.focus(); i.select(); }); }
   return i;
 }
+// La mosca di Orvandolo: piccina, si attacca alla pedina toccata (o al personaggio più vicino) e la segue sempre.
+function posaSeguace(c, p, g) {
+  const vicine = sc().pedine.filter(q => !q.mini && q.x != null), dist2 = q => (q.x + (q.taglia || 1) / 2 - p.x) ** 2 + (q.y + (q.taglia || 1) / 2 - p.y) ** 2;
+  const t = pedinaNormaleSotto(p) || vicine.filter(q => q.tipo === 'giocatore').sort((a, b) => dist2(a) - dist2(b))[0] || null;
+  const x = Math.floor(p.x), y = Math.floor(p.y);
+  if (!t && !dentro(x, y)) return;
+  const nuova = { id: uid(), nome: c.nome, tipo: 'creatura', ritratto: c.tipo, x, y, taglia: 1, dir: 0, mini: true, segue: t ? t.id : null };
+  sc().pedine.push(nuova); allineaSeguaci(sc());
+  stato.sel = { tipo: 'pedina', o: nuova }; stato.creatura = null; g.presa = null; g.pan = true; N.opzioni();
+  if (t) N.avviso(`${c.nome} segue ${t.nome}. Trascinala su un'altra pedina per cambiare chi segue.`);
+}
+// Opzioni della pedina piccina: chi segue, oppure libera.
+function opzioniMini(add, d) {
+  add(campoNome(d), sep(), etichetta('Segue:'));
+  const altre = sc().pedine.filter(q => !q.mini && q.x != null).sort((a, b) => (b.tipo === 'giocatore') - (a.tipo === 'giocatore'));
+  altre.forEach(q => add(bottone(q.nome || '?', d.segue === q.id, () => N.modifica(() => { d.segue = q.id; allineaSeguaci(sc()); }))));
+  add(bottone('Nessuno (libera)', !d.segue, () => N.modifica(() => { d.segue = null; }), 'La mosca resta ferma dove si trova e si sposta a mano'), sep(),
+    bottone('Togli', false, () => N.modifica(() => { d.x = null; d.y = null; d.segue = null; stato.sel = null; }), 'Togli dalla mappa (resta tra le pedine fuori mappa)'),
+    bottone('Elimina', false, () => pedine.tasti.Delete()));
+}
 const TAVOLOZZA_PEDINE = ['#3d8bff', '#e0443a', '#3fbf6a', '#f0c040', '#a66bff', '#ff8a3d', '#34d0d8', '#f4f0e6'];
 const pedine = {
   nome: 'Pedine', livello: 'pedine',
@@ -730,14 +757,16 @@ const pedine = {
     if (stato.ruota) { g.ruota = stato.ruota; if (!vicinoAlCentro(g.ruota, p)) g.ruota.dir = dirVerso(g.ruota, p); return; }
     if (presaRotazionePedina(p, g)) return;
     const d = pedinaSotto(p);
+    if (d && !d.mini && stato.creatura?.segue && !stato.ritrattoPer) { posaSeguace(stato.creatura, p, g); return; }
     if (d) { g.giaScelta = stato.sel?.o === d; stato.sel = { tipo: 'pedina', o: d }; g.presa = { dx: d.x - p.x, dy: d.y - p.y }; N.opzioni(); return; }
     if (stato.piazza) { seleziona.inizio(p, g); g.presa = null; return; }
     const c = stato.creatura;
     if (!c) { g.pan = true; stato.sel = null; N.opzioni(); return; }
+    if (c.segue) { posaSeguace(c, p, g); return; }
     const t = c.taglia || 1, x = Math.floor(p.x - (t - 1) / 2), y = Math.floor(p.y - (t - 1) / 2);
     if (!dentro(x, y) || !dentro(x + t - 1, y + t - 1)) return;
-    const stessi = sc().pedine.filter(q => (q.ritratto || '') === c.tipo && q.nome.startsWith(c.nome)).length;
-    const nuova = { id: uid(), nome: stessi ? `${c.nome} ${stessi + 1}` : c.nome, tipo: c.giocatore ? 'giocatore' : 'creatura', x, y, taglia: t, dir: 0 };
+    const stessi = sc().pedine.filter(q => (q.ritratto || '') === c.tipo && q.nome.startsWith(c.nome.replace(/\s*\(.*\)$/, ''))).length;
+    const nomeBreve = c.nome.replace(/\s*\(.*\)$/, ''), nuova = { id: uid(), nome: stessi ? `${nomeBreve} ${stessi + 1}` : nomeBreve, tipo: c.giocatore ? 'giocatore' : 'creatura', x, y, taglia: t, dir: 0 };
     if (c.tipo) nuova.ritratto = c.tipo; else stato.nomina = nuova; // personaggio: si scrive subito il nome
     sc().pedine.push(nuova); stato.sel = { tipo: 'pedina', o: nuova }; g.presa = { dx: x - p.x, dy: y - p.y }; N.opzioni();
   },
@@ -765,6 +794,7 @@ const pedine = {
       add(etichetta(`Gira ${stato.ruota.nome}: tocca la direzione in cui guarda.`), bottone('Fissa', true, () => { stato.ruota = null; N.opzioni(); N.ridisegna(); }));
       return;
     }
+    if (s?.tipo === 'pedina' && s.o.mini) { opzioniMini(add, s.o); return; }
     if (s?.tipo === 'pedina') {
       const d = s.o;
       add(campoNome(d), bottone(stato.ritrattoPer === d ? 'Scegli nel cassetto…' : 'Cambia ritratto', stato.ritrattoPer === d, () => { stato.ritrattoPer = stato.ritrattoPer === d ? null : d; N.opzioni(); }, 'Scegli un eroe o una creatura nel cassetto per questa pedina'),

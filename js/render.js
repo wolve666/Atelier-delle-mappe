@@ -360,7 +360,9 @@ export function disegna(ctx, sc, vista, cache, stato) {
 
   // Pedine: ritratto dall'alto (o iniziali su pergamena), anello blu giocatori / rosso creature, taglia in caselle
   // una pedina nascosta ai giocatori, nella vista del master, si vede in trasparenza
-  if (visibile(sc, 'pedine')) for (const p of sc.pedine) if (p.x != null && pedinaDaDisegnare(sc, p)) { ctx.save(); if (p.nascosta) ctx.globalAlpha = .45; disegnaPedina(ctx, p, S); ctx.restore(); }
+  // le pedine piccine (la mosca) seguono la loro pedina e si disegnano sopra, senza riquadro né nome
+  allineaSeguaci(sc);
+  if (visibile(sc, 'pedine')) for (const mini of [false, true]) for (const p of sc.pedine) if (!!p.mini === mini && p.x != null && pedinaDaDisegnare(sc, p)) { ctx.save(); if (p.nascosta) ctx.globalAlpha = .45; (mini ? disegnaMini : disegnaPedina)(ctx, p, S); ctx.restore(); }
 
   if (visibile(sc, 'pedine')) for (const p of sc.pedine) segnoNascosta(ctx, sc, p, S, vista);
   fotogrammaLuce(false);
@@ -380,7 +382,8 @@ export function disegna(ctx, sc, vista, cache, stato) {
       ctx.beginPath(); ctx.arc(m.ruota.x * S, m.ruota.y * S, 9 * px, 0, 7); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(s.o.x * S, s.o.y * S - r); ctx.lineTo(m.ruota.x * S, m.ruota.y * S + 9 * px); ctx.strokeStyle = oro; ctx.stroke();
     }
-    if (s.tipo === 'pedina' && s.o.x != null) {
+    if (s.tipo === 'pedina' && s.o.x != null && s.o.mini) { const c = posMini(s.o); ctx.beginPath(); ctx.arc(c.x * S, c.y * S, c.r * S + 4 * px, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+    else if (s.tipo === 'pedina' && s.o.x != null) {
       const t = s.o.taglia || 1; ctx.beginPath(); ctx.roundRect(s.o.x * S + 2 * px, s.o.y * S + 2 * px, t * S - 4 * px, t * S - 4 * px, S * .16); ctx.stroke(); ctx.setLineDash([]);
       // maniglia di rotazione: un pallino d'oro nella direzione in cui guarda, da trascinare tutto intorno (360°)
       if (stato.ruota !== s.o) {
@@ -450,6 +453,26 @@ export function ritratto(p) {
 }
 // Colore della pedina: scelto, oppure blu per i giocatori e rosso per le creature.
 export const colorePedina = p => p.colore || (p.tipo === 'giocatore' ? '#3d8bff' : '#e0443a');
+// Pedine piccine che seguono un'altra pedina (la mosca di Orvandolo): p.mini, p.segue = id della pedina seguita.
+// Stanno nella casella in alto a destra della pedina seguita; se quella esce dalla mappa, escono anche loro.
+export function allineaSeguaci(sc) {
+  for (const p of sc.pedine) {
+    if (!p.segue) continue;
+    const t = sc.pedine.find(q => q.id === p.segue && !q.mini);
+    if (!t) { p.segue = null; continue; }
+    if (t.x == null) { p.x = null; p.y = null; continue; }
+    p.x = t.x + (t.taglia || 1) - 1; p.y = t.y; p.taglia = 1;
+  }
+}
+// Centro e raggio (in caselle) di una pedina piccina: nell'angolo in alto a destra se segue, al centro se è libera.
+export const posMini = p => p.segue ? { x: p.x + .8, y: p.y + .2, r: .17 } : { x: p.x + .5, y: p.y + .5, r: .17 };
+function disegnaMini(ctx, p, S) {
+  const c = posMini(p), k = c.r * 2 * S, img = ritratto(p);
+  ctx.translate(c.x * S, c.y * S); ctx.rotate((p.dir || 0) * Math.PI / 180);
+  ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 3 * SO; ctx.shadowOffsetX = 1 * SO; ctx.shadowOffsetY = 2 * SO;
+  if (img) ctx.drawImage(img, -k / 2, -k / 2, k, k);
+  else { ctx.fillStyle = '#2a2320'; ctx.beginPath(); ctx.arc(0, 0, k * .2, 0, 7); ctx.fill(); }
+}
 const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 // Pedina: contorno del riquadro d'ingombro nel suo colore, figura trasparente girata verso p.dir (gradi, 0 = su),
 // tacca della direzione sul bordo, cartiglio col nome sotto.

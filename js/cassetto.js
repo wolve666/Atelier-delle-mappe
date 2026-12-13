@@ -72,7 +72,16 @@ const APERTURA_DI = {
   finestra: 'finestra', 'finestra-sbarre': 'finestra', feritoia: 'finestra', vetrata: 'finestra', 'finestra-rotta': 'finestra',
 };
 const TAGLIA = { orco: 2, 'lupo-crudele': 2 };
-const NOMI_CREATURE = { orco: 'Orco', 'lupo-crudele': 'Lupo crudele', zombi: 'Zombi' };
+const NOMI_CREATURE = { orco: 'Orco', 'lupo-crudele': 'Lupo crudele', zombi: 'Zombi', 'orvandolo-in-alto': 'Orvandolo (guarda in alto)', 'orvandolo-asceso': 'Orvandolo Asceso', 'mosca-di-orvandolo': 'Mosca di Orvandolo',
+  'piccione-di-citta': 'Piccione di città', 'piccione-bianco': 'Piccione bianco', 'piccione-rosso': 'Piccione rosso', 'piccione-nero': 'Piccione nero',
+  'piccione-maculato': 'Piccione maculato', 'piccione-pavone': 'Piccione a coda di pavone', 'piccione-aviatore': 'Piccione aviatore', 'piccione-postino': 'Piccione postino',
+  'piccione-riccio': 'Piccione riccio', 'piccione-soldato': 'Piccione soldato', 'piccione-pirata': 'Piccione pirata', 'piccione-bardo': 'Piccione bardo',
+  'piccione-turista': 'Piccione turista', 'piccione-mercante': 'Piccione mercante', 'piccione-mago': 'Piccione mago', 'piccione-re': 'Piccione re' };
+// PNG fatti apposta per la campagna: in cima alle creature. La mosca è piccina e segue sempre una pedina.
+const PNG_SPECIALI = ['orvandolo', 'orvandolo-in-alto', 'orvandolo-asceso', 'mosca-di-orvandolo', 'dragopollo'];
+const SEGUACI = new Set(['mosca-di-orvandolo']);
+const ANIMALI = /^(piccion|cavallo|cane|gatto|corvo|orso|lupo|ragno|aquila|ratto|pipistrell|sciame|gufo|cinghial|serpente|squalo|coccodrillo|capra|mulo|asino|pony|falco|civetta|rana|rospo|scorpion|alce|cervo|tigre|leone|pantera|iena|scimmia|mucca|pecora|maiale|gallina|polpo|granchio|elefante|mammut|rinoceronte|struzzo|avvoltoio|tasso|volpe|lucertola|tartaruga|toro|bue|alligatore|anguilla|piovra)/;
+const gruppoCreatura = k => PNG_SPECIALI.includes(k) ? 'PNG speciali' : ANIMALI.test(k) && !/mannar|tartaruga-drago|della-fase|della-morte|intermittente/.test(k) ? 'Animali' : 'Creature';
 
 export async function preparaCassetto(base = 'img/') {
   let risorse = {};
@@ -91,8 +100,9 @@ export async function preparaCassetto(base = 'img/') {
   for (const [k, o] of Object.entries(infoNuovi.oggetti)) if (risorse.oggetti?.[k]) aggiungi(k, o.nome || bello(k), o.famiglia || 'decori', o);
   for (const o of OGGETTI) aggiungi(o.tipo, o.nome, FAMIGLIA_VECCHIA[o.gruppo] || 'decori');
   for (const a of APERTURE) if (!voci.porte.some(v => v.tipo === a.tipo)) voci.porte.push({ tipo: a.tipo, disegno: null, nome: a.nome, gruppo: 'Semplici, senza disegno', img: null });
-  voci.creature = Object.entries(risorse.creature || {}).map(([k, f]) => ({ tipo: k, nome: NOMI_CREATURE[k] || bello(k), img: base + f, taglia: TAGLIA[k] || 1, giocatore: EROI.has(k) }));
-  voci.creature.sort((a, b) => b.giocatore - a.giocatore);
+  voci.creature = Object.entries(risorse.creature || {}).map(([k, f]) => ({ tipo: k, nome: NOMI_CREATURE[k] || bello(k), img: base + f, taglia: TAGLIA[k] || 1, giocatore: EROI.has(k), gruppo: gruppoCreatura(k), ...(SEGUACI.has(k) ? { segue: true } : {}) }));
+  const primo = v => v.giocatore ? 0 : v.gruppo === 'PNG speciali' ? 1 : 2;
+  voci.creature.sort((a, b) => primo(a) - primo(b) || (a.gruppo === 'PNG speciali' ? PNG_SPECIALI.indexOf(a.tipo) - PNG_SPECIALI.indexOf(b.tipo) : 0));
   voci.creature.unshift({ tipo: '', nome: 'Personaggio', giocatore: true, img: null });
   immaginiMateriali = Object.fromEntries(Object.entries(risorse.materiali || {}).map(([k, f]) => [k, base + f]));
   for (const m of MATERIALI) { const g = infoNuovi.materiali?.[m.id]?.gruppo; if (g && !m.gruppo) m.gruppo = g; }
@@ -117,8 +127,8 @@ const FONTI = {
     scegli: v => { opz.apertura = v.d.tipo; opz.disegnoAp = v.d.disegno; },
   },
   pedine: {
-    titolo: 'Pedine', cerca: () => 'Cerca una creatura…', forma: 'tonda', famiglie: [['eroi', 'Eroi'], ['creature', 'Creature']],
-    voci: () => voci.creature.filter(v => !(A.stato.ritrattoPer && !v.tipo)).map(v => ({ k: v.tipo || '_personaggio', nome: v.nome, fam: v.giocatore ? 'eroi' : 'creature', grp: v.giocatore ? 'Eroi e personaggi' : 'Creature', img: v.img || segnaposto(v), d: v, giocatore: v.giocatore })),
+    titolo: 'Pedine', cerca: () => 'Cerca una creatura…', forma: 'tonda', famiglie: [['eroi', 'Eroi'], ['png', 'PNG speciali'], ['creature', 'Creature'], ['animali', 'Animali']],
+    voci: () => voci.creature.filter(v => !(A.stato.ritrattoPer && !v.tipo)).map(v => ({ k: v.tipo || '_personaggio', nome: v.nome, fam: v.giocatore ? 'eroi' : ({ 'PNG speciali': 'png', Animali: 'animali' })[v.gruppo] || 'creature', grp: v.giocatore ? 'Eroi e personaggi' : v.gruppo || 'Creature', img: v.img || segnaposto(v), d: v, giocatore: v.giocatore })),
     attivo: () => { const per = A.stato.ritrattoPer; return per ? (per.ritratto || '_personaggio') : A.stato.creatura ? (A.stato.creatura.tipo || '_personaggio') : null; },
     scegli: v => {
       const per = A.stato.ritrattoPer;
