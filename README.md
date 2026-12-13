@@ -16,6 +16,11 @@ senza installazione, oppure installato come app. Le scene si salvano sul disposi
 - **Tracciati**: muretti, staccionate, siepi, sentieri e ciottolato, col dito o a punti.
 - **Strutture**: muri tipo CAD a punti, stanze a rettangolo, porte e finestre sui muri, modifica di vertici e tratti
   (materiale e colore per tutto il muro o per un solo tratto), aggancio a griglia, mezza casella e angoli di 15°.
+- **Stanze** (stanze pronte): scegli l'ambiente (taverna, camera, biblioteca, laboratorio, cucina, magazzino, cantina,
+  fucina, cappella, tempio oscuro, cripta, prigione, sala del trono, caserma, casa povera, grotta, radura) o "A caso",
+  la misura X × Y e quanti arredi; tocca la mappa (o trascina un rettangolo) e nasce la stanza intera: pavimento, muri,
+  porta, finestre, mobili contro i muri, tavoli con sedie, luci e piccole cose sparse, tutto dalle tavole dipinte.
+  "Un'altra" la rifà nello stesso posto. Poi ogni pezzo si modifica come sempre. Il generatore è in `js/stanze.js`.
 - **Oggetti**: per gruppi (natura, interni, strutture, luci), singolo, spargi col dito, cancella.
 - **Livelli** (◫): mostra o nascondi, blocca, decidi cosa vedranno i giocatori.
 - Annulla e ripeti, più scene, import dal Grimorio (file di backup), export e import di file.
@@ -37,6 +42,7 @@ senza installazione, oppure installato come app. Le scene si salvano sul disposi
 - `js/strumenti.js` — gli strumenti
 - `js/geometria.js` — aggancio, segmenti, vertici, campionamento delle linee
 - `js/render.js` e `js/strati.js` — disegno su canvas (terreni, pittura, tracciati, muri, oggetti, luci, pedine)
+- `js/stanze.js` — ambienti e generatore delle stanze pronte
 - `js/esempio.js` — la scena d'esempio
 - `ponte/` — formato Scena e messaggi, condivisi con Grimorio e Pergamena del giocatore (vedi `ponte/README.md`).
 

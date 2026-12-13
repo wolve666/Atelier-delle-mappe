@@ -3,6 +3,7 @@ import { TERRENI, OGGETTI, MATERIALI, APERTURE, TRACCIATI, FAMIGLIE_TERRENI, FAM
 import { A, N, segna, dentro, passoAggancio, lungo, arrot, bottone, sep, etichetta, sceltaColore, el } from './app.js';
 import { CELLA, immagini, miniaturaTerreno, raggioOggetto, maniglie, manigliaPedina, colorePedina, stratoDi } from './render.js';
 import { SENTIERI } from './cassetto.js';
+import { AMBIENTI_STANZA, generaStanza, togliStanza } from './stanze.js';
 import { tracciaPittura, disegnaTracciato, tipiDi, tipiDisponibili, DIPINTI, PREDEFINITO } from './strati.js';
 import { dist, suSegmento, segmenti, muroVicino, verticeVicino, posaApertura, riposiziona, centriAperture, aggancia, semplifica } from './geometria.js';
 
@@ -783,6 +784,55 @@ const pedine = {
   },
 };
 
+// ---------- Stanze pronte ----------
+// Tocca la mappa (o trascina un rettangolo): nasce una stanza intera dell'ambiente scelto, a caso ma sensata.
+// "Un'altra" la rifà nello stesso posto con un altro tiro di dadi. Poi è tutta modificabile come sempre.
+const rettPronta = (p, g) => {
+  if (g?.a && g.mosso) {
+    const a = g.a, b = { x: Math.floor(p.x), y: Math.floor(p.y) };
+    return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x) + 1, h: Math.abs(b.y - a.y) + 1 };
+  }
+  const w = opz.stanzaW, h = opz.stanzaH, W = sc().griglia.w, H = sc().griglia.h;
+  return { x: Math.max(0, Math.min(W - w, Math.round(p.x - w / 2))), y: Math.max(0, Math.min(H - h, Math.round(p.y - h / 2))), w: Math.min(w, W), h: Math.min(h, H) };
+};
+function creaPronta(r) {
+  if (r.w < 3 || r.h < 3) { N.avviso('La stanza deve essere almeno 3 × 3 caselle.'); return; }
+  stato.pronta = generaStanza(sc(), r, opz.ambienteStanza, opz.arrediStanza);
+  segna(); stato.sel = null;
+}
+const stanze = {
+  nome: 'Stanze pronte', livello: 'strutture',
+  inizio(p, g) { g.a = { x: Math.floor(p.x), y: Math.floor(p.y) }; stato.cad = { punti: [], rett: rettPronta(p) }; },
+  muovi(p, g) { stato.cad = { punti: [], rett: rettPronta(p, g) }; },
+  fine(g) {
+    const r = rettPronta(g.ultimo, g); stato.cad = null;
+    if (g.mosso) { opz.stanzaW = r.w; opz.stanzaH = r.h; }
+    creaPronta(r);
+  },
+  cursore(p) { stato.cad = { punti: [], rett: rettPronta(p) }; },
+  esci() { stato.cad = null; stato.pronta = null; },
+  opzioni(add, scegli) {
+    const f = stato.pronta;
+    if (f) {
+      add(bottone('Un’altra', true, () => N.modifica(() => { togliStanza(sc(), f); stato.pronta = generaStanza(sc(), f.rett, opz.ambienteStanza === 'caso' ? 'caso' : f.ambiente, opz.arrediStanza); segna(); }), 'Rifà la stanza nello stesso posto, con un altro tiro di dadi'),
+        bottone('Togli', false, () => N.modifica(() => { togliStanza(sc(), f); stato.pronta = null; segna(); }), 'Toglie la stanza appena creata'),
+        bottone('Tienila', false, () => { stato.pronta = null; N.opzioni(); }, 'Va bene così: tocca la mappa per farne un’altra'), sep());
+    }
+    add(etichetta('Ambiente'), bottone('A caso', opz.ambienteStanza === 'caso', scegli('ambienteStanza', 'caso')));
+    AMBIENTI_STANZA.forEach(a => add(bottone(a.nome, opz.ambienteStanza === a.id, scegli('ambienteStanza', a.id))));
+    add(sep(), etichetta('Misura'));
+    const passo = (k, d) => () => { opz[k] = Math.max(3, Math.min(40, opz[k] + d)); N.opzioni(); N.ridisegna(); };
+    const m = sc().griglia.metri, metri = n => `${(n * m).toFixed(1).replace('.0', '')} m`;
+    const riga = (nome, k, meno, piu) => { const r = el('span', null, { className: 'misura-stanza' });
+      r.append(el('i', nome), bottone('−', false, passo(k, -1), meno), el('b', `${opz[k]} (${metri(opz[k])})`), bottone('+', false, passo(k, 1), piu)); return r; };
+    add(riga('Larghezza', 'stanzaW', 'Più stretta', 'Più larga'), riga('Profondità', 'stanzaH', 'Meno profonda', 'Più profonda'));
+    [[4, 4], [6, 6], [8, 6], [10, 8], [14, 10]].forEach(([w, h]) => add(bottone(`${w}×${h}`, opz.stanzaW === w && opz.stanzaH === h, () => { opz.stanzaW = w; opz.stanzaH = h; N.opzioni(); N.ridisegna(); })));
+    add(sep(), etichetta('Arredi'));
+    [[.5, 'Pochi'], [1, 'Giusti'], [1.6, 'Tanti']].forEach(([v, n]) => add(bottone(n, opz.arrediStanza === v, scegli('arrediStanza', v))));
+    add(sep(), etichetta(f ? 'Tocca la mappa per un’altra stanza.' : 'Tocca la mappa dove vuoi la stanza, oppure trascina per disegnarne la misura.'));
+  },
+};
+
 import { luci } from './strumento-luci.js';
 import { passaggioSotto } from './piani.js';
-export const STRUMENTI = { suolo, pittura, tracciati, strutture, oggetti, pedine, seleziona, luci };
+export const STRUMENTI = { suolo, pittura, tracciati, strutture, stanze, oggetti, pedine, seleziona, luci };

@@ -275,6 +275,9 @@ main {
   #app:has(> #opzioni:not(.vuota):not(.chiusa)) .cassetto-alto { padding-top: 12px; }
 }
 #opzioni .campo-nome { flex: 1 1 160px; min-width: 140px; width: auto; padding: 6px 10px; border-radius: 10px; font: 700 17px "Cormorant Garamond", Georgia, serif; }
+#opzioni .misura-stanza { display: inline-flex; align-items: center; gap: 6px; flex: none; white-space: nowrap; }
+#opzioni .misura-stanza i { color: var(--muto); font: italic 600 15px "Cormorant Garamond", Georgia, serif; min-width: 70px; }
+@media (min-width: 721px) { #app > #opzioni .misura-stanza { flex-basis: 100%; } }
 #opzioni .etichetta { color: var(--muto); font: italic 600 15px "Cormorant Garamond", Georgia, serif; flex: none; }
 .camp { display: inline-block; width: 18px; height: 18px; border-radius: 4px; vertical-align: -2px; margin-right: 4px; border: 1px solid #0006; }
 .colori { display: inline-flex; gap: 4px; align-items: center; flex: none; }
