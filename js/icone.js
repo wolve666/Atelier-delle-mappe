@@ -9,6 +9,7 @@ export const ICONE = {
   pittura: t(`<path ${f} d="M14.5 4.5l5 5-7.2 7.2-5-5z"/><path d="M14.5 4.5 16.6 2.4a1.4 1.4 0 0 1 2 0l3 3a1.4 1.4 0 0 1 0 2L19.5 9.5"/><path d="M7.3 11.7c-2.4.2-3.6 1.8-3.8 4-.2 2-1 3.1-2 3.8 3.4.9 7.2.4 8.6-2.1.7-1.2.6-2.3.2-3.2"/>`),
   tracciati: t(`<path d="M4 20c2.5-2.5 6-1.5 7.5-4S9 11 11.5 8.5 18 8 20 4"/><path stroke-dasharray="0.1 3.2" stroke-width="2.4" d="M3 15.5c1.5-1.2 3-1.2 4.5-.6M16.5 13c1.4-.2 2.6.3 3.8 1.4"/><circle cx="20" cy="4" r="1.3" fill="currentColor"/>`),
   strutture: t(`<path ${f} d="M4 21V9l2-1.2V5h3v1.5L12 5l3 1.5V5h3v2.8L20 9v12z"/><path d="M4 13h16M4 17h16M8 13v4M12 17v4M16 13v4M12 9v4M8 9h8"/><path d="M10 21v-2.5a2 2 0 0 1 4 0V21"/>`),
+  stanze: t(`<path ${f} d="M3 3h18v18H3z"/><path d="M3 3h18v18H14M10 21H3V3" stroke-width="2.2"/><rect x="6.5" y="6.5" width="6" height="6" rx="1.2"/><circle cx="8.3" cy="8.3" r=".7" fill="currentColor"/><circle cx="10.7" cy="10.7" r=".7" fill="currentColor"/><path d="M15 15h3v3"/>`),
   oggetti: t(`<path ${f} d="M12 2.8 6.5 10h2.6L5 15.5h4.2L6 20h12l-3.2-4.5H19L14.9 10h2.6z"/><path d="M12 20v2.2"/>`),
   pedine: t(`<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="6.3" ${f}/><circle cx="12" cy="10" r="2.1"/><path d="M8.4 16.2c.7-2 2-3 3.6-3s2.9 1 3.6 3"/>`),
   seleziona: t(`<path ${f} d="M7 2.8v16.4l4.1-3.9 2.6 5.9 2.7-1.2-2.6-5.8h5.6z"/>`),
