@@ -10,7 +10,7 @@ import { scenaEsempio } from './esempio.js';
 import { applicaIcone } from './icone.js';
 import { preparaCassetto, apriCassetto, aggiornaCassetto } from './cassetto.js';
 import { aggiornaPiani } from './piani.js';
-import { rendiScorrevole } from './scorrevole.js';
+import { rendiScorrevole, aggiornaFrecceOra } from './scorrevole.js';
 
 const $ = id => document.getElementById(id);
 const CHIAVE = 'atelier.v1', CHIAVE_GRIMORIO = 'grimorio-master-v1';
@@ -55,7 +55,11 @@ N.modifica = f => { const prima = istantanea(); f(); registra(prima); opzioni();
 let inAttesa = false;
 function ridimensionaTela() {
   vista.dpr = Math.min(window.devicePixelRatio || 1, 2);
-  tela.width = tela.clientWidth * vista.dpr; tela.height = tela.clientHeight * vista.dpr; ridisegna();
+  const w = Math.round(tela.clientWidth * vista.dpr), h = Math.round(tela.clientHeight * vista.dpr);
+  // cambiare width/height svuota la tela anche se il valore è uguale: si fa solo se serve, e si ridisegna
+  // subito (non al fotogramma dopo), così aprendo e chiudendo le schede la mappa non lampeggia.
+  if (tela.width === w && tela.height === h) return;
+  tela.width = w; tela.height = h; inAttesa = false; disegnaOra();
 }
 function centra() {
   const W = tela.clientWidth, H = tela.clientHeight, mw = A.sc.griglia.w * CELLA, mh = A.sc.griglia.h * CELLA;
@@ -63,8 +67,10 @@ function centra() {
 }
 function ridisegna() {
   if (inAttesa) return; inAttesa = true;
-  requestAnimationFrame(() => {
-    inAttesa = false;
+  requestAnimationFrame(() => { if (inAttesa) { inAttesa = false; disegnaOra(); } });
+}
+function disegnaOra() {
+  {
     const c = N.cache, sc = A.sc;
     if (sporco.has('terreno') || !c.terreno) c.terreno = disegnaTerreno(sc, c.terreno);
     if (sporco.has('pittura') || !c.pittura) c.pittura = disegnaPittura(sc);
@@ -72,7 +78,7 @@ function ridisegna() {
     if (sporco.has('muri') || !c.muri) c.muri = disegnaMuri(sc);
     sporco.clear();
     disegna(ctx, sc, vista, c, stato);
-  });
+  }
 }
 N.ridisegna = ridisegna; N.centra = centra;
 N.zoomA = (x, y, z) => zoomA(x, y, z);
@@ -211,7 +217,7 @@ function scegliStrumento(s, modo, forza = false) {
     stato.schedeChiuse = !stato.schedeChiuse;
     apriCassetto(stato.schedeChiuse ? null : cassettoDi(s));
     $('opzioni').classList.toggle('chiusa', stato.schedeChiuse);
-    requestAnimationFrame(ridimensionaTela); return;
+    aggiornaFrecceOra(); ridimensionaTela(); return;
   }
   stato.schedeChiuse = false; stato.ritrattoPer = null;
   strumento().esci?.();
@@ -219,7 +225,7 @@ function scegliStrumento(s, modo, forza = false) {
   if (s === 'strutture') opz.modoStrutture = modo === 'apertura' ? 'apertura' : modo === 'muro' ? (opz.ultimoModoMuro || 'muro') : opz.modoStrutture;
   A.strumento = s; stato.sel = null; stato.cursore = null; stato.piazza = null; stato.cad = null; stato.ruota = null;
   segnaBarra();
-  apriCassetto(cassettoDi(s)); requestAnimationFrame(ridimensionaTela);
+  apriCassetto(cassettoDi(s)); ridimensionaTela();
   opzioni(); ridisegna();
 }
 // "Muri" e "Porte" sono lo stesso strumento Strutture in due modi.
