@@ -225,8 +225,17 @@ export function disegnaTerreno(sc, prec) {
 
 // ---------- Oggetti ----------
 const DIM = Object.fromEntries(OGGETTI.map(o => [o.tipo, o])), INFO = DIM;
-// Sotto i muri o sopra: lo decide il tipo (tappeti sotto), ma "Porta avanti / Manda dietro" può cambiarlo (o.piano).
-export const staSotto = o => o.piano ? o.piano === 'sotto' : !!INFO[o.tipo]?.sotto;
+// Strati: sopra il suolo (strato 0, fisso) tracciati, muri e oggetti stanno in un unico ordine.
+// Ognuno ha uno strato (numero); senza strato proprio vale quello del suo tipo. "Porta avanti / Manda dietro"
+// gli dà uno strato tra quello dell'elemento scavalcato e il successivo. A pari strato: tracciati, muri, oggetti.
+export const STRATO = { tracciato: 10, sotto: 20, muro: 30, oggetto: 40 };
+export function stratoDi(o, tipo) {
+  if (typeof o.strato === 'number') return o.strato;
+  if (tipo === 'tracciato') return STRATO.tracciato;
+  if (tipo === 'muro') return STRATO.muro;
+  const sotto = o.piano ? o.piano === 'sotto' : !!INFO[o.tipo]?.sotto; // o.piano: scene della versione 1.1
+  return sotto ? STRATO.sotto : STRATO.oggetto;
+}
 // Oggetti nuovi arrivati dalle tavole disegnate e non ancora nel catalogo.
 export function registraOggetto(o) { if (DIM[o.tipo]) return; OGGETTI.push(o); DIM[o.tipo] = o; }
 let SO = 1; // scala delle ombre: shadowBlur non segue lo zoom
@@ -316,19 +325,20 @@ export function disegna(ctx, sc, vista, cache, stato) {
     for (const k of sc.ostacoli) { const [x, y] = k.split(',').map(Number); ctx.fillStyle = 'rgba(156,51,40,.25)'; ctx.fillRect(x * S, y * S, S, S); ctx.beginPath(); ctx.moveTo(x * S + 10, y * S + 10); ctx.lineTo(x * S + S - 10, y * S + S - 10); ctx.moveTo(x * S + S - 10, y * S + 10); ctx.lineTo(x * S + 10, y * S + S - 10); ctx.stroke(); }
   }
 
-  if (visibile(sc, 'tracciati') && cache.tracciati) ctx.drawImage(cache.tracciati, 0, 0, w * S, h * S);
-  if (stato.tracciatoInCorso) stato.tracciatoInCorso(ctx);
-
-  const ogg = visibile(sc, 'oggetti');
-  if (ogg) for (const o of sc.oggetti) if (staSotto(o)) disegnaOggetto(ctx, o);
-
-  // Strutture, con ombra morbida sul pavimento
-  if (visibile(sc, 'strutture') && cache.muri) {
-    const m = cache.muri.margine * S;
-    ctx.drawImage(muriConOmbra(cache.muri), -m, -m, w * S + 2 * m, h * S + 2 * m);
+  // Tracciati, muri (con ombra morbida sul pavimento) e oggetti, strato per strato.
+  // cache.tracciati e cache.muri: una tela per ogni strato usato (di solito una sola).
+  const ogg = visibile(sc, 'oggetti'), vT = visibile(sc, 'tracciati'), vM = visibile(sc, 'strutture');
+  const perStrato = new Map(), aggiungi = s => { if (!perStrato.has(s)) perStrato.set(s, []); return perStrato.get(s); };
+  aggiungi(STRATO.tracciato);
+  for (const t of cache.tracciati || []) aggiungi(t.s);
+  for (const m of cache.muri || []) aggiungi(m.s);
+  if (ogg) for (const o of sc.oggetti) aggiungi(stratoDi(o, 'oggetto')).push(o);
+  for (const s of [...perStrato.keys()].sort((a, b) => a - b)) {
+    if (vT) for (const t of cache.tracciati || []) if (t.s === s) ctx.drawImage(t.tela, 0, 0, w * S, h * S);
+    if (s === STRATO.tracciato && stato.tracciatoInCorso) stato.tracciatoInCorso(ctx);
+    if (vM) for (const m of cache.muri || []) if (m.s === s) { const mg = m.margine * S; ctx.drawImage(muriConOmbra(m), -mg, -mg, w * S + 2 * mg, h * S + 2 * mg); }
+    for (const o of perStrato.get(s)) disegnaOggetto(ctx, o);
   }
-
-  if (ogg) for (const o of sc.oggetti) if (!staSotto(o)) disegnaOggetto(ctx, o);
 
   // Luci calde
   if (ogg) {
@@ -384,6 +394,11 @@ export function disegna(ctx, sc, vista, cache, stato) {
       ctx.beginPath(); s.muro.punti.forEach((v, i) => i ? ctx.lineTo(v[0] * S, v[1] * S) : ctx.moveTo(v[0] * S, v[1] * S)); if (s.muro.chiuso) ctx.closePath(); ctx.stroke();
       if (s.seg != null) { const n = s.muro.punti.length, a = s.muro.punti[s.seg], b = s.muro.punti[(s.seg + 1) % n]; ctx.strokeStyle = oro; ctx.lineWidth = 5 * px; ctx.beginPath(); ctx.moveTo(a[0] * S, a[1] * S); ctx.lineTo(b[0] * S, b[1] * S); ctx.stroke(); }
       for (const [i, v] of s.muro.punti.entries()) { ctx.fillStyle = i === s.vertice ? oro : '#f1e8d4'; ctx.strokeStyle = '#2a2320'; ctx.lineWidth = 2 * px; ctx.beginPath(); ctx.arc(v[0] * S, v[1] * S, 8 * px, 0, 7); ctx.fill(); ctx.stroke(); }
+    }
+    if (s.tipo === 'tracciato' && s.o) {
+      ctx.setLineDash([]); ctx.strokeStyle = 'rgba(224,180,90,.7)'; ctx.lineWidth = ((s.o.larghezza || 1) * S) + 8 * px; ctx.lineCap = ctx.lineJoin = 'round'; ctx.globalAlpha = .35;
+      ctx.beginPath(); s.o.punti.forEach((v, i) => i ? ctx.lineTo(v[0] * S, v[1] * S) : ctx.moveTo(v[0] * S, v[1] * S)); ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.strokeStyle = oro; ctx.lineWidth = 3 * px; ctx.setLineDash([8 * px, 6 * px]); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = 'butt';
     }
     if (s.tipo === 'apertura' && s.pos) {
       ctx.setLineDash([]); ctx.strokeStyle = oro; ctx.lineWidth = 3 * px;

@@ -1,7 +1,7 @@
 // Atelier · strumenti dell'officina. Ogni strumento riceve il punto in caselle e il gesto in corso.
 import { TERRENI, OGGETTI, MATERIALI, APERTURE, TRACCIATI, FAMIGLIE_TERRENI, FAMIGLIE_MATERIALI, uid } from '../ponte/scena.js';
 import { A, N, segna, dentro, passoAggancio, lungo, arrot, bottone, sep, etichetta, sceltaColore, el } from './app.js';
-import { CELLA, immagini, miniaturaTerreno, raggioOggetto, maniglie, manigliaPedina, colorePedina, staSotto } from './render.js';
+import { CELLA, immagini, miniaturaTerreno, raggioOggetto, maniglie, manigliaPedina, colorePedina, stratoDi } from './render.js';
 import { SENTIERI } from './cassetto.js';
 import { tracciaPittura, disegnaTracciato, TIPI_MURETTO, TIPI_STACCIONATA, tipiDisponibili } from './strati.js';
 import { dist, suSegmento, segmenti, muroVicino, verticeVicino, posaApertura, riposiziona, centriAperture, aggancia, semplifica } from './geometria.js';
@@ -357,7 +357,7 @@ const strutture = {
         m.punti.splice(s.vertice, 1); spostaTratti(m, s.vertice, -1); if (m.punti.length < 3) m.chiuso = false; stato.sel = { tipo: 'muro', muro: m, seg: null, vertice: null };
       }))));
       if (m.punti.length >= 3) add(bottone(m.chiuso ? 'Apri contorno' : 'Chiudi contorno', false, () => N.modifica(() => cambiaVertici(m, () => { m.chiuso = !m.chiuso; }))));
-      add(bottone('Elimina muro', false, () => strutture.elimina()));
+      add(bottone('Elimina muro', false, () => strutture.elimina()), sep(), ...bottoniStrato(m, 'muro', 'il muro'));
       return;
     }
     // muro e stanza: proprietà dei muri nuovi
@@ -456,7 +456,15 @@ const seleziona = {
     if (presaRotazionePedina(p, g)) return;
     const d = pedinaSotto(p), o = d ? null : oggettoSotto(p);
     stato.sel = d ? { tipo: 'pedina', o: d } : o ? { tipo: 'oggetto', o } : null;
-    g.presa = stato.sel ? { dx: stato.sel.o.x - p.x, dy: stato.sel.o.y - p.y } : null;
+    // niente oggetti né pedine: un muro o un tracciato (per metterlo avanti o dietro, o eliminarlo)
+    if (!stato.sel) {
+      const m = sc().livelli.strutture?.bloccato ? null : muroVicino(sc().muri, p, .15);
+      const t = m || sc().livelli.tracciati?.bloccato ? null : tracciatoVicino(p);
+      if (m) stato.sel = { tipo: 'muro', muro: m.muro, o: m.muro, seg: null, vertice: null };
+      else if (t) stato.sel = { tipo: 'tracciato', o: t };
+    }
+    g.presa = stato.sel && (stato.sel.tipo === 'oggetto' || stato.sel.tipo === 'pedina') ? { dx: stato.sel.o.x - p.x, dy: stato.sel.o.y - p.y } : null;
+    if (stato.sel && !g.presa) g.pan = true;
     if (!stato.sel) g.pan = true;
     N.opzioni();
   },
@@ -470,7 +478,12 @@ const seleziona = {
     else { const t = o.taglia || 1, x = Math.round(p.x + g.presa.dx), y = Math.round(p.y + g.presa.dy); if (dentro(x, y) && dentro(x + t - 1, y + t - 1)) { o.x = x; o.y = y; } }
   },
   fine(g) { if (g.maniglia) N.opzioni(); if (!g.mosso && !stato.sel) mano.fine(g); },
-  tasti: { Delete: () => { const s = stato.sel; if (s?.tipo === 'oggetto') N.modifica(() => { sc().oggetti = sc().oggetti.filter(x => x !== s.o); stato.sel = null; }); } },
+  tasti: { Delete: () => {
+    const s = stato.sel;
+    if (s?.tipo === 'oggetto') N.modifica(() => { sc().oggetti = sc().oggetti.filter(x => x !== s.o); stato.sel = null; });
+    if (s?.tipo === 'tracciato') N.modifica(() => { sc().tracciati = sc().tracciati.filter(x => x !== s.o); stato.sel = null; segna('tracciati'); });
+    if (s?.tipo === 'muro') N.modifica(() => { sc().muri = sc().muri.filter(x => x !== s.muro); sc().aperture = sc().aperture.filter(a => a.muro !== s.muro.id); stato.sel = null; segna('muri'); });
+  } },
   opzioni(add) {
     const s = stato.sel;
     if (!s) {
@@ -488,6 +501,12 @@ const seleziona = {
       add(etichetta('Trascina il pallino d’oro per girarla a 360°.'));
       return;
     }
+    if (s.tipo === 'muro' || s.tipo === 'tracciato') {
+      const nome = s.tipo === 'muro' ? `Muro di ${(MATERIALI.find(x => x.id === s.muro.materiale)?.nome || 'pietra').toLowerCase()}` : (TRACCIATI.find(x => x.tipo === s.o.tipo)?.nome || 'Tracciato');
+      add(etichetta(nome), ...bottoniStrato(s.o, s.tipo, s.tipo === 'muro' ? 'il muro' : 'il tracciato'), bottone('Elimina', false, () => seleziona.tasti.Delete()));
+      add(etichetta(s.tipo === 'muro' ? 'Per spostarlo o cambiarlo: Muri → Modifica.' : 'Per disegnarne altri: Tracciati.'));
+      return;
+    }
     const ob = s.o;
     add(etichetta(`${infoOgg(ob.tipo)?.nome || ob.tipo} · ${Math.round((ob.scala || 1) * 100)}% · ${ob.rot || 0}°`),
       bottone('Ruota 45°', false, () => N.modifica(() => { ob.rot = ((ob.rot || 0) + 45) % 360; })),
@@ -499,29 +518,62 @@ const seleziona = {
       bottone('Elimina', false, () => seleziona.tasti.Delete()),
       sep(),
       bottone('Ombra', ob.ombra !== false, () => N.modifica(() => { if (ob.ombra === false) delete ob.ombra; else ob.ombra = false; }), 'Accende o spegne l’ombra di questo oggetto sul terreno'),
-      bottone('Porta avanti', false, () => { if (!scavalca(ob, 1)) N.avviso('Non c’è niente sopra da scavalcare: è già davanti.'); }, 'Mette l’oggetto sopra quello che tocca (es. il vaso sopra il tappeto)'),
-      bottone('Manda dietro', false, () => { if (!scavalca(ob, -1)) N.avviso('Non c’è niente sotto: è già dietro a tutto.'); }, 'Mette l’oggetto sotto quello che tocca (es. il tappeto sotto il vaso)'));
+      ...bottoniStrato(ob, 'oggetto', 'l’oggetto'));
     add(etichetta('Trascina il quadratino per scalare, il pallino per ruotare.'));
   },
 };
 
-// Porta avanti (verso = 1) o manda dietro (verso = -1): scavalca il primo oggetto che si sovrappone, nell'ordine
-// in cui si disegnano (prima quelli sotto i muri, come i tappeti, poi gli altri).
-function scavalca(ob, verso) {
-  const tutti = sc().oggetti, ordine = [...tutti.filter(staSotto), ...tutti.filter(o => !staSotto(o))];
-  const tocca = o => o !== ob && Math.hypot(o.x - ob.x, o.y - ob.y) * CELLA < (raggioOggetto(o) + raggioOggetto(ob)) * .9;
-  let j = ordine.indexOf(ob) + verso;
-  while (j >= 0 && j < ordine.length && !tocca(ordine[j])) j += verso;
+// ---------- Strati: porta avanti / manda dietro ----------
+// Oggetti, muri e tracciati (sentieri, muretti, staccionate) stanno in un unico ordine sopra il suolo.
+// Porta avanti (verso = 1) o manda dietro (verso = -1) scavalca il primo elemento che si sovrappone:
+// l'elemento prende uno strato a metà tra quello scavalcato e il successivo.
+const RANGO = { tracciato: 0, muro: 1, oggetto: 2 };
+function elementiInOrdine() {
+  const l = [];
+  sc().tracciati.forEach((o, i) => l.push({ tipo: 'tracciato', o, i }));
+  sc().muri.forEach((o, i) => l.push({ tipo: 'muro', o, i }));
+  sc().oggetti.forEach((o, i) => l.push({ tipo: 'oggetto', o, i }));
+  for (const e of l) e.s = stratoDi(e.o, e.tipo);
+  return l.sort((a, b) => a.s - b.s || RANGO[a.tipo] - RANGO[b.tipo] || a.i - b.i);
+}
+// forma in caselle: cerchio (oggetti) o tratti con mezza larghezza (muri, tracciati)
+function forma(e) {
+  if (e.tipo === 'oggetto') return { c: { x: e.o.x, y: e.o.y }, r: raggioOggetto(e.o) / CELLA * .9 };
+  const pts = e.o.punti.map(v => ({ x: v[0], y: v[1] })), seg = [];
+  for (let i = 0; i < pts.length - 1; i++) seg.push([pts[i], pts[i + 1]]);
+  if (e.tipo === 'muro' && e.o.chiuso && pts.length > 2) seg.push([pts.at(-1), pts[0]]);
+  return { seg, r: (e.tipo === 'muro' ? (e.o.spessore || .25) : (e.o.larghezza || 1)) / 2 };
+}
+const incrocia = (a, b, c, d) => { const x = (p, q, r) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x); return x(a, b, c) * x(a, b, d) < 0 && x(c, d, a) * x(c, d, b) < 0; };
+const traSegmenti = ([a, b], [c, d]) => incrocia(a, b, c, d) ? 0 : Math.min(suSegmento(a, c, d).d, suSegmento(b, c, d).d, suSegmento(c, a, b).d, suSegmento(d, a, b).d);
+function siToccano(e1, e2) {
+  const A1 = forma(e1), B = forma(e2);
+  let d;
+  if (A1.c && B.c) d = dist(A1.c, B.c);
+  else if (A1.c || B.c) { const c = A1.c || B.c, s = A1.seg || B.seg; d = Math.min(...s.map(([a, b]) => suSegmento(c, a, b).d)); }
+  else { d = Infinity; for (const s1 of A1.seg) for (const s2 of B.seg) { d = Math.min(d, traSegmenti(s1, s2)); if (!d) break; } }
+  return d < A1.r + B.r;
+}
+function scavalca(ob, verso, tipo = 'oggetto') {
+  const ordine = elementiInOrdine(), io = ordine.find(e => e.o === ob);
+  let j = ordine.indexOf(io) + verso;
+  while (j >= 0 && j < ordine.length && !siToccano(io, ordine[j])) j += verso;
   if (j < 0 || j >= ordine.length) return false;
-  const altro = ordine[j];
-  N.modifica(() => {
-    // prende il piano dell'altro, a meno che il suo piano naturale basti già (es. un vaso è sempre sopra i tappeti)
-    const piano = staSotto(altro) ? 'sotto' : 'sopra', naturale = infoOgg(ob.tipo)?.sotto ? 'sotto' : 'sopra';
-    const basta = verso > 0 ? (naturale === 'sopra' && piano === 'sotto') : (naturale === 'sotto' && piano === 'sopra');
-    if (basta || piano === naturale) delete ob.piano; else ob.piano = piano;
-    tutti.splice(tutti.indexOf(ob), 1); const k = tutti.indexOf(altro); tutti.splice(verso > 0 ? k + 1 : k, 0, ob);
-  });
+  const sA = ordine[j].s, oltre = ordine.filter(e => e !== io && (verso > 0 ? e.s > sA : e.s < sA)).map(e => e.s);
+  const limite = oltre.length ? (verso > 0 ? Math.min(...oltre) : Math.max(...oltre)) : (verso > 0 ? sA + 20 : 0);
+  N.modifica(() => { ob.strato = Math.round((sA + limite) / 2 * 1e4) / 1e4; delete ob.piano; if (tipo !== 'oggetto') segna(tipo === 'muro' ? 'muri' : 'tracciati'); });
+  const e = ordine[j], chi = e.tipo === 'muro' ? 'il muro' : e.tipo === 'tracciato' ? (TRACCIATI.find(x => x.tipo === e.o.tipo)?.nome || 'il tracciato').toLowerCase() : (infoOgg(e.o.tipo)?.nome || e.o.tipo).toLowerCase();
+  N.avviso(`${verso > 0 ? 'Ora sta sopra' : 'Ora sta sotto'}: ${chi}. Premi ancora per scavalcare il successivo.`);
   return true;
+}
+const bottoniStrato = (o, tipo, nome) => [
+  bottone('Porta avanti', false, () => { if (!scavalca(o, 1, tipo)) N.avviso('Non c’è niente sopra da scavalcare: è già davanti.'); }, `Mette ${nome} sopra quello che tocca`),
+  bottone('Manda dietro', false, () => { if (!scavalca(o, -1, tipo)) N.avviso('Non c’è niente sotto: è già dietro a tutto (il suolo resta sempre sotto).'); }, `Mette ${nome} sotto quello che tocca`),
+];
+function tracciatoVicino(p) {
+  let best = null;
+  for (const t of sc().tracciati) for (let i = 0; i < t.punti.length - 1; i++) { const q = suSegmento(p, { x: t.punti[i][0], y: t.punti[i][1] }, { x: t.punti[i + 1][0], y: t.punti[i + 1][1] }); if (q.d < (t.larghezza || 1) / 2 + .15 && (!best || q.d < best.d)) best = { t, d: q.d }; }
+  return best?.t || null;
 }
 
 // ---------- Pedine ----------
