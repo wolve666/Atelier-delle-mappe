@@ -47,7 +47,10 @@ const impronta = async buf => [...new Uint8Array(await crypto.subtle.digest('SHA
 
 async function aggiorna(nuovo, vecchio) {
   if (inCorso) return; inCorso = true;
-  const stato = $('agg-testo'), b = $('agg-si');
+  // Lo stato si scrive sia nel riquadro sia sotto "Cerca aggiornamenti" nel menu: se il menu è aperto
+  // copre il riquadro, e prima la persona vedeva "È disponibile" senza poter toccare "Aggiorna".
+  const testo = $('agg-testo'), nota = $('m-versione-nota'), b = $('agg-si');
+  const stato = { set textContent(t) { testo.textContent = t; if (nota) nota.textContent = t; } };
   b.disabled = true; $('agg-no').disabled = true;
   try {
     const { lista, via } = await daScaricare(nuovo, vecchio);
@@ -98,6 +101,12 @@ export async function controllaAggiornamenti(chiesto = false) {
   if (nuovo.version !== pubblicata.version) { if (chiesto && nota) nota.textContent = 'Il sito sta ancora pubblicando la nuova versione: riprova tra qualche minuto.'; return; }
   const { lista, byte } = await daScaricare(nuovo, vecchio);
   if (nota) nota.textContent = `È disponibile la v${nuovo.version}.`;
+  mostraRiquadro(nuovo, vecchio, pubblicata, lista, byte);
+  // Chiesto a mano ("Cerca aggiornamenti" o tocco sulla versione): si installa subito e si riavvia.
+  if (chiesto) aggiorna(nuovo, vecchio);
+}
+
+function mostraRiquadro(nuovo, vecchio, pubblicata, lista, byte) {
   const box = $('aggiornamento');
   $('agg-titolo').textContent = `Aggiornamento disponibile: v${nuovo.version}`;
   $('agg-novita').textContent = pubblicata.novita || '';
