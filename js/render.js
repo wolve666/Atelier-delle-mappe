@@ -400,6 +400,7 @@ export function disegna(ctx, sc, vista, cache, stato) {
       ctx.beginPath(); s.o.punti.forEach((v, i) => i ? ctx.lineTo(v[0] * S, v[1] * S) : ctx.moveTo(v[0] * S, v[1] * S)); ctx.stroke(); ctx.globalAlpha = 1;
       ctx.strokeStyle = oro; ctx.lineWidth = 3 * px; ctx.setLineDash([8 * px, 6 * px]); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = 'butt';
       // modifica dei punti (doppio tocco con Seleziona): un pallino per ogni punto, d'oro quello scelto
+      if (s.punti && s.seg != null && s.o.punti[s.seg + 1]) { const a = s.o.punti[s.seg], b = s.o.punti[s.seg + 1]; ctx.strokeStyle = oro; ctx.lineWidth = 6 * px; ctx.beginPath(); ctx.moveTo(a[0] * S, a[1] * S); ctx.lineTo(b[0] * S, b[1] * S); ctx.stroke(); }
       if (s.punti) for (const [i, v] of s.o.punti.entries()) { ctx.fillStyle = i === s.vertice ? oro : '#f1e8d4'; ctx.strokeStyle = '#2a2320'; ctx.lineWidth = 2 * px; ctx.beginPath(); ctx.arc(v[0] * S, v[1] * S, 8 * px, 0, 7); ctx.fill(); ctx.stroke(); }
     }
     if (s.tipo === 'apertura' && s.pos) {

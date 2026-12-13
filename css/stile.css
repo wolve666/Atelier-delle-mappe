@@ -59,6 +59,11 @@ header { grid-area: testa; }
 #cassetto { grid-area: cassetto; }
 #app:has(#opzioni.vuota) #cassetto, #app:has(#opzioni.chiusa) #cassetto { grid-row: 2 / 4; }
 main { grid-area: tela; }
+/* PC: scheda opzioni e cassetto si aprono SOPRA la mappa (la mappa resta ferma, non si stringe né si sposta). */
+@media (min-width: 721px) {
+  main { grid-column: 2 / 4; grid-row: 2 / 4; }
+  #opzioni, #cassetto { box-shadow: 6px 0 18px #0006; }
+}
 
 /* ---------- Testata ---------- */
 header {
