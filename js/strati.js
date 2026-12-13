@@ -348,14 +348,20 @@ export function disegnaMuri(sc, vistaMaster = true) {
     }
     g.globalCompositeOperation = 'destination-out'; g.fillRect(-hw, -sp / 2 - 3 * NIT, 2 * hw, sp + 6 * NIT);
     g.globalCompositeOperation = 'source-over';
-    const dis = immagini.oggetti[ap.disegno]?.[0] || immagini.oggetti[DISEGNO_APERTURA[ap.tipo]]?.[0];
-    if (dis) { disegnaApertura(g, dis, ap, hw, sp); stipite0(g, m, sp, -hw); stipite0(g, m, sp, hw); }
+    const chiave = immagini.oggetti[ap.disegno]?.[0] ? ap.disegno : DISEGNO_APERTURA[ap.tipo], dis = immagini.oggetti[chiave]?.[0];
+    if (dis) { disegnaApertura(g, dis, ap, hw, sp, chiave); stipite0(g, m, sp, -hw); stipite0(g, m, sp, hw); }
     g.restore();
   }
   return { tela: c, margine: MARGINE, nit: NIT };
 }
 
 // Porta o finestra disegnata: l'illustrazione (ritagliata dai margini trasparenti) riempie il varco.
+// Molte tavole hanno i pilastri dipinti ai due capi: restano fermi nel muro e si muove solo il battente.
+// Porte doppie e cancelli a due ante si aprono in due metà, ognuna sul proprio cardine.
+const DUE_BATTENTI = new Set(['porta-doppia', 'porta-doppia-intagliata', 'porta-doppia-castello', 'porta-oro', 'porta-stalla', 'porta-chiesa',
+  'cancello-ferro', 'cancello-giardino', 'cancello-cimitero-2']);
+const SI_ALZA = new Set(['saracinesca', 'saracinesca-legno']); // saracinesche: aperte salgono dentro il muro
+const SPARISCE = new Set(['barriera-energia']);                // barriere magiche: aperte si spengono
 const ritagli = new WeakMap();
 function ritaglio(img) {
   if (ritagli.has(img)) return ritagli.get(img);
@@ -363,18 +369,51 @@ function ritaglio(img) {
   const g = c.getContext('2d'); g.drawImage(img, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data;
   let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
   for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-  let r = x1 > x0 ? { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 } : { x: 0, y: 0, w: img.width, h: img.height };
-  if (r.h > r.w) r = { ...r, ruota: true }; // disegnata in verticale: la giriamo lungo il muro
-  ritagli.set(img, r); return r;
+  const r = x1 > x0 ? { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 } : { x: 0, y: 0, w: img.width, h: img.height };
+  // sempre in orizzontale, lungo il muro (le tavole disegnate in verticale si girano)
+  const ruota = r.h > r.w, W = ruota ? r.h : r.w, H = ruota ? r.w : r.h, o = document.createElement('canvas'); o.width = W; o.height = H;
+  const q = o.getContext('2d');
+  if (ruota) { q.translate(W, 0); q.rotate(Math.PI / 2); }
+  q.drawImage(img, r.x, r.y, r.w, r.h, 0, 0, r.w, r.h);
+  const out = { tela: o, w: W, h: H, ...pilastri(q.getImageData(0, 0, W, H).data, W, H) };
+  ritagli.set(img, out); return out;
 }
-function disegnaApertura(g, img, ap, hw, sp) {
-  const r = ritaglio(img), lung = 2 * hw, lato = r.ruota ? r.w : r.h, base = r.ruota ? r.h : r.w, spess = Math.max(sp * 1.1, Math.min(lung * lato / base, sp * 2.2));
+// Larghezza dei pilastri dipinti ai capi: colonne più alte del battente, che finiscono con un gradino netto.
+function pilastri(d, W, H) {
+  const alt = new Array(W);
+  for (let x = 0; x < W; x++) { let t = -1, b = -1; for (let y = 0; y < H; y++) if (d[(y * W + x) * 4 + 3] > 40) { if (t < 0) t = y; b = y; } alt[x] = t < 0 ? 0 : b - t + 1; }
+  const capo = col => {
+    let rif = 0;
+    for (let i = Math.round(W * .02); i < Math.round(W * .22); i++) {
+      const v = alt[col(i)];
+      if (i < W * .07) { rif = Math.max(rif, v); continue; }
+      if (v < rif * .93) return i;
+    }
+    return 0;
+  };
+  return { jL: capo(i => i), jR: capo(i => W - 1 - i) };
+}
+function disegnaApertura(g, img, ap, hw, sp, chiave) {
+  const r = ritaglio(img), lung = 2 * hw, spess = Math.max(sp * 1.1, Math.min(lung * r.h / r.w, sp * 2.2));
+  const k = lung / r.w, aperta = ap.aperta && !/finestra|arco/.test(ap.tipo), v = ap.verso || 1;
   g.save();
-  if (ap.aperta && !/finestra|arco/.test(ap.tipo)) { g.translate(-hw, 0); g.rotate(-1.2 * (ap.verso || 1)); g.translate(hw, 0); }
-  if (r.ruota) g.rotate(Math.PI / 2);
-  const W = r.ruota ? spess : lung, H = r.ruota ? lung : spess;
   g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 6 * NIT; g.shadowOffsetY = 2 * NIT;
-  g.drawImage(img, r.x, r.y, r.w, r.h, -W / 2, -H / 2, W, H);
+  // pezzo dell'illustrazione da sx a dx (pixel della tavola), messo in x (mondo) lungo il muro
+  const pezzo = (sx, sw, x) => { if (sw > 0) g.drawImage(r.tela, sx, 0, sw, r.h, x, -spess / 2, sw * k, spess); };
+  if (!aperta) { pezzo(0, r.w, -hw); g.restore(); return; }
+  const { jL, jR } = r, xL = -hw + jL * k, xR = hw - jR * k, luce = xR - xL;
+  pezzo(0, jL, -hw); pezzo(r.w - jR, jR, xR); // i pilastri restano al loro posto
+  if (SPARISCE.has(chiave)) { g.restore(); return; }
+  if (SI_ALZA.has(chiave)) { // salita nel muro: se ne vede solo il bordo inferiore, schiacciato contro la parete
+    g.drawImage(r.tela, jL, r.h * .78, r.w - jL - jR, r.h * .22, xL, -spess / 2, luce, spess * .22); g.restore(); return;
+  }
+  const anta = (sx, sw, cardine, verso) => { // l'anta gira sul suo cardine, verso l'esterno del varco
+    g.save(); g.translate(cardine, 0); g.rotate(verso * 1.35 * v);
+    g.drawImage(r.tela, sx, 0, sw, r.h, cardine === xL ? 0 : -sw * k, -spess / 2, sw * k, spess); g.restore();
+  };
+  const largo = r.w - jL - jR;
+  if (DUE_BATTENTI.has(chiave) || ap.tipo === 'doppia') { const m = largo / 2; anta(jL, m, xL, -1); anta(jL + m, largo - m, xR, 1); }
+  else anta(jL, largo, xL, -1);
   g.restore();
 }
 function stipite0(g, m, sp, x0) { const n = NIT; g.fillStyle = '#1c140e'; g.fillRect(x0 - 3 * n, -sp / 2 - 2 * n, 6 * n, sp + 4 * n); g.fillStyle = mescola(m.colore || '#8d857b', .1); g.fillRect(x0 - 1.5 * n, -sp / 2, 3 * n, sp); }
