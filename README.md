@@ -4,14 +4,17 @@ Editor di mappe di gioco per il **Grimorio del Master**. Funziona nel browser, d
 senza installazione, oppure installato come app. Le scene si salvano sul dispositivo (localStorage) e si esportano come file.
 
 ## Strumenti
-- **Muovi**: trascina per spostarti, due dita o rotella per lo zoom, tocca una porta per aprirla.
+- **Seleziona** (la freccia, unico strumento per muoversi): trascina sul vuoto per spostarti, rotella o due dita per lo zoom,
+  tocca una porta per aprirla. Un tocco sceglie oggetti, pedine, muri e tracciati (barretta compatta); il doppio tocco apre
+  tutto: punti del tracciato, Muri → Modifica per i muri, tutte le opzioni per oggetti e pedine.
+- **Zoom** in basso a destra, come nelle mappe: + e −, in mezzo Centra.
+- **Piani** (sotto Seleziona): finestrina per aggiungere un piano sopra o un sotterraneo, cambiare piano o eliminarlo.
 - **Suolo**: acqua, prato, terra, sabbia, pavimento, legno, roccia e gomma. I bordi naturali si raccordano da soli.
 - **Pittura**: aerografo per sfumare aree di verde, marrone o altri colori, con dimensione, intensità e bordo.
 - **Tracciati**: muretti, staccionate, siepi, sentieri e ciottolato, col dito o a punti.
 - **Strutture**: muri tipo CAD a punti, stanze a rettangolo, porte e finestre sui muri, modifica di vertici e tratti
   (materiale e colore per tutto il muro o per un solo tratto), aggancio a griglia, mezza casella e angoli di 15°.
 - **Oggetti**: per gruppi (natura, interni, strutture, luci), singolo, spargi col dito, cancella.
-- **Seleziona**: sposta, scala e ruota con le maniglie, duplica, copia sparsa ×5, elimina. Piazza le pedine fuori mappa.
 - **Livelli** (◫): mostra o nascondi, blocca, decidi cosa vedranno i giocatori.
 - Annulla e ripeti, più scene, import dal Grimorio (file di backup), export e import di file.
 

@@ -3,7 +3,7 @@
 // il guizzo dell'icona e l'anello d'oro. Molti pannelli si ridisegnano al tocco, quindi il tasto
 // da animare si cerca dopo il clic, sotto il dito, e non per forza è lo stesso elemento toccato.
 const TASTI = 'button, .stella, .miniatura, select';
-const DOVE = '#app, dialog, .menu-stile, .album, .freccia-scorri';
+const DOVE = '#app, dialog, .menu-stile, #piani, .album, .freccia-scorri';
 const DURATA = 900;
 
 function guizza(b) {

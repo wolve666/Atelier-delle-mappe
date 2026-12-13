@@ -4,7 +4,7 @@ export const A = {
   sc: null,
   vista: { ox: 0, oy: 0, z: 1, dpr: 1 },
   stato: { sel: null, cursore: null, cad: null, piazza: null, tracciatoInCorso: null, creatura: null, ruota: null },
-  strumento: 'mano',
+  strumento: 'seleziona',
   opz: {
     // suolo
     terreno: 2, pennello: 1, modoSuolo: 'dipingi',
