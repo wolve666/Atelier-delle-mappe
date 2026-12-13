@@ -33,6 +33,16 @@ async function prendi(p, h) {
   return null;
 }
 
+// Elenco installato (versione e impronte), riletto al massimo ogni 20 secondi.
+let elencoLetto = null, elencoQuando = 0;
+async function elencoInstallato() {
+  if (Date.now() - elencoQuando > 20000) {
+    elencoQuando = Date.now();
+    elencoLetto = await (await (await caches.open(META)).match('elenco'))?.json().catch(() => null) ?? null;
+  }
+  return elencoLetto;
+}
+
 self.addEventListener('install', e => {
   e.waitUntil((async () => {
     try {
@@ -83,8 +93,15 @@ self.addEventListener('fetch', e => {
     const m = await cache.match(chiave(rel));
     if (m) return m;
     // Non ancora in cache (ritratto o oggetto usato la prima volta, o nucleo non completo): dalla rete, e lo si tiene.
+    // Se l'elenco installato ne conosce l'impronta, si scarica la copia giusta e controllata: subito dopo una
+    // pubblicazione il sito può dare ancora quella vecchia, che poi sarebbe rimasta per sempre.
+    const h = (await elencoInstallato())?.file?.[rel]?.[0];
+    if (h) {
+      const giusta = await prendi(rel, h);
+      if (giusta) { await cache.put(chiave(rel), giusta.clone()); return giusta; }
+    }
     const res = await fetch(chiave(rel), { cache: 'no-cache' });
-    if (res.ok) await cache.put(chiave(rel), res.clone());
+    if (res.ok && !h) await cache.put(chiave(rel), res.clone()); // impronta diversa: si mostra ma non si tiene
     return res;
   })());
 });
