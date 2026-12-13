@@ -7,7 +7,7 @@ import { ICONE } from './icone.js';
 
 const tutte = new Set();
 // Sui telefoni e tablet si scorre col dito: le frecce servono solo con mouse o touchpad.
-const soloTocco = matchMedia('(hover: none) and (pointer: coarse)');
+const soloTocco = matchMedia('(max-width: 720px), (hover: none), (pointer: coarse)');
 soloTocco.addEventListener?.('change', () => aggiornaFrecce());
 let pianificato = false;
 export function aggiornaFrecceOra() { for (const f of tutte) f(); }
