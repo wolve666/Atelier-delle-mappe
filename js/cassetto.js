@@ -72,7 +72,11 @@ const APERTURA_DI = {
   finestra: 'finestra', 'finestra-sbarre': 'finestra', feritoia: 'finestra', vetrata: 'finestra', 'finestra-rotta': 'finestra',
 };
 const TAGLIA = { orco: 2, 'lupo-crudele': 2 };
-const NOMI_CREATURE = { orco: 'Orco', 'lupo-crudele': 'Lupo crudele', zombi: 'Zombi', 'orvandolo-in-alto': 'Orvandolo (guarda in alto)', 'orvandolo-asceso': 'Orvandolo Asceso', 'mosca-di-orvandolo': 'Mosca di Orvandolo' };
+const NOMI_CREATURE = { orco: 'Orco', 'lupo-crudele': 'Lupo crudele', zombi: 'Zombi', 'orvandolo-in-alto': 'Orvandolo (guarda in alto)', 'orvandolo-asceso': 'Orvandolo Asceso', 'mosca-di-orvandolo': 'Mosca di Orvandolo',
+  'piccione-di-citta': 'Piccione di città', 'piccione-bianco': 'Piccione bianco', 'piccione-rosso': 'Piccione rosso', 'piccione-nero': 'Piccione nero',
+  'piccione-maculato': 'Piccione maculato', 'piccione-pavone': 'Piccione a coda di pavone', 'piccione-aviatore': 'Piccione aviatore', 'piccione-postino': 'Piccione postino',
+  'piccione-riccio': 'Piccione riccio', 'piccione-soldato': 'Piccione soldato', 'piccione-pirata': 'Piccione pirata', 'piccione-bardo': 'Piccione bardo',
+  'piccione-turista': 'Piccione turista', 'piccione-mercante': 'Piccione mercante', 'piccione-mago': 'Piccione mago', 'piccione-re': 'Piccione re' };
 // PNG fatti apposta per la campagna: in cima alle creature. La mosca è piccina e segue sempre una pedina.
 const PNG_SPECIALI = ['orvandolo', 'orvandolo-in-alto', 'orvandolo-asceso', 'mosca-di-orvandolo', 'dragopollo'];
 const SEGUACI = new Set(['mosca-di-orvandolo']);
