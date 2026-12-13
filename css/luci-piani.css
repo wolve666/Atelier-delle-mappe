@@ -1,4 +1,37 @@
 /* Atelier · selettore dei piani sopra la mappa (js/piani.js) */
-#piani { position: absolute; left: 10px; top: 10px; display: flex; flex-direction: column; gap: 4px; z-index: 2; padding: 6px; }
-#piani button { padding: 5px 10px; font-size: 14px; text-align: left; border-radius: 8px; border: 1px solid var(--carta-bordo, #b59f7f); background: var(--carta, #f3e6c8); color: var(--inchiostro, #2a2320); }
-#piani button.on { background: var(--oro, #8a5f12); border-color: var(--oro, #8a5f12); color: var(--carta, #f3e6c8); font-weight: 700; }
+/* Finestrina dei piani: si apre dal tasto "Piani" sotto Seleziona, accanto alla barra (sul telefono sopra). */
+#piani { position: fixed; z-index: 45; display: flex; flex-direction: column; gap: 4px; padding: 8px; border-radius: 14px; width: max-content; min-width: 168px; max-width: calc(100vw - 16px); box-shadow: 0 6px 18px #0006; }
+#piani[hidden] { display: none; }
+#piani h3 { margin: 0 4px 2px; font: 700 17px Almendra, Georgia, serif; color: var(--oro); }
+#piani button { padding: 6px 10px; font-size: 14.5px; text-align: left; border-radius: 9px; border: 1px solid var(--carta-bordo, #b59f7f); background: var(--campo, #f3e6c8); color: var(--inchiostro, #2a2320); cursor: pointer; }
+#piani button:hover { border-color: var(--oro); }
+#piani button.aggiungi { font-style: italic; color: var(--muto); }
+#piani button.on { background: linear-gradient(#a8771e, var(--oro, #8a5f12)); border-color: #6b4a0e; color: #fff8e6; font-weight: 700; }
+[data-tema="notte"] #piani button.on { background: linear-gradient(#f0c66a, #c9973a); color: #2a2320; }
+#piani button.elimina { margin-top: 4px; color: #8a2a1e; border-color: #c9a08a; }
+#piani button.elimina.pieno { background: linear-gradient(#b0402c, #8a2a1e); border-color: #5e1a10; color: #fff4ea; font-weight: 700; text-align: center; }
+[data-tema="notte"] #piani button.elimina:not(.pieno) { color: #f08a72; }
+#piani .avverti { margin: 4px 2px 0; max-width: 200px; font-size: 13.5px; line-height: 1.3; color: var(--muto); }
+#piani .riga-conferma { display: flex; gap: 6px; }
+#piani .riga-conferma button { flex: 1; text-align: center; }
+body.gioco #b-piani { display: none; }
+
+/* Zoom come nelle mappe: + e − in basso a destra, Centra in mezzo. */
+#zoom { position: absolute; right: 12px; bottom: max(14px, env(safe-area-inset-bottom)); z-index: 3; display: flex; flex-direction: column; padding: 4px; gap: 2px; border-radius: 14px; }
+#zoom button { width: 40px; height: 40px; padding: 8px; border: 0; border-radius: 10px; background: transparent; color: var(--inchiostro); cursor: pointer; }
+#zoom button + button { border-top: 1px solid var(--carta-bordo); border-radius: 0 0 10px 10px; }
+#zoom #z-centra { border-radius: 0; }
+#zoom button:hover { background: var(--campo); color: var(--oro); }
+#zoom button i, #zoom button svg { display: block; width: 100%; height: 100%; }
+#zoom #z-piu svg, #zoom #z-meno svg { stroke-width: 2.2; }
+/* la barretta di Seleziona galleggia in basso al centro: lo zoom resta a destra, e sul telefono sale sopra la barretta */
+@media (max-width: 720px) {
+  #zoom button { width: 38px; height: 38px; }
+  main:has(> #opzioni:not(.vuota):not(.chiusa)) #zoom { bottom: calc(max(14px, env(safe-area-inset-bottom)) + 70px); }
+  #cassetto:not([hidden]) ~ main #zoom { display: none; }
+}
+body.schermo #zoom { display: none; }
+/* Seleziona su PC: barretta compatta sulla mappa invece della scheda laterale (la scheda intera solo con "Altro…") */
+@media (min-width: 721px) {
+  main > #opzioni.compatta { max-width: calc(100% - 100px); flex-wrap: wrap; justify-content: center; overflow: visible; }
+}

@@ -10,7 +10,7 @@ import { scenaEsempio } from './esempio.js';
 import { applicaIcone } from './icone.js';
 import { avviaAnimazioni } from './animazioni.js';
 import { preparaCassetto, apriCassetto, STILI, stileScelta, scegliStile, chiudiAlbum } from './cassetto.js';
-import { aggiornaPiani } from './piani.js';
+import { aggiornaPiani, apriPiani } from './piani.js';
 import { rendiScorrevole, aggiornaFrecceOra } from './scorrevole.js';
 import { vistaLuce } from './luce.js';
 import { SCHERMO, CHIAVE_IN_GIOCO, CHIAVE_INQUADRA, leggiTavolo, scriviTavolo, fissa, perSchermo, inquadraturaDi, applicaInquadratura } from './tavolo.js';
@@ -219,15 +219,19 @@ const barraOpzioni = rendiScorrevole($('opzioni'));
 rendiScorrevole($('strumenti')); rendiScorrevole($('cassetto-griglia'));
 // Su PC le opzioni sono una scheda laterale (come il cassetto), tutte visibili; sul telefono restano una barra sopra la mappa.
 const suPC = matchMedia('(min-width: 721px)');
+// Seleziona usa una barretta compatta che galleggia sulla mappa (anche su PC); "Altro…" o il doppio tocco aprono la scheda intera.
+const compatta = () => A.strumento === 'seleziona' && !stato.completa;
 function collocaOpzioni() {
   const o = $('opzioni');
-  if (suPC.matches) { if (o.previousElementSibling !== $('cassetto')) $('cassetto').after(o); }
+  o.classList.toggle('compatta', compatta());
+  if (suPC.matches && !compatta()) { if (o.previousElementSibling !== $('cassetto')) $('cassetto').after(o); }
   else if (o.parentNode !== document.querySelector('main')) $('tela').after(o);
   barraOpzioni.aggiorna();
 }
 suPC.addEventListener('change', collocaOpzioni); collocaOpzioni();
 function opzioni() {
   const o = $('opzioni');
+  if (o.classList.contains('compatta') !== compatta()) collocaOpzioni();
   barraOpzioni.ricostruisci(() => {
     const add = (...n) => o.append(...n), scegli = (k, v) => () => { opz[k] = v; opzioni(); ridisegna(); };
     strumento().opzioni?.(add, scegli);
@@ -263,6 +267,7 @@ function scegliStrumento(s, modo, forza = false) {
   strumento().esci?.();
   // Muri ricorda l'ultimo modo usato (a punti, col dito, stanza, modifica)
   if (s === 'strutture') opz.modoStrutture = modo === 'apertura' ? 'apertura' : modo === 'muro' ? (opz.ultimoModoMuro || 'muro') : opz.modoStrutture;
+  stato.completa = false; stato.tornaSeleziona = false;
   A.strumento = s; stato.sel = null; stato.cursore = null; stato.piazza = null; stato.cad = null; stato.ruota = null;
   segnaBarra();
   apriCassetto(cassettoDi(s)); ridimensionaTela();
@@ -273,6 +278,7 @@ function segnaBarra() {
   const porte = A.strumento === 'strutture' && opz.modoStrutture === 'apertura';
   document.querySelectorAll('#strumenti button[data-s]').forEach(x => x.classList.toggle('on', x.dataset.s === A.strumento && (!x.dataset.modo || (x.dataset.modo === 'apertura') === porte)));
 }
+N.scegliStrumento = (s, modo) => scegliStrumento(s, modo, true);
 N.segnaBarra = () => { segnaBarra(); if (!stato.schedeChiuse) apriCassetto(cassettoDi(A.strumento)); };
 document.querySelectorAll('#strumenti button[data-s]').forEach(b => { b.onclick = () => scegliStrumento(b.dataset.s, b.dataset.modo); b.title = 'Premi di nuovo per chiudere o riaprire le opzioni'; });
 
@@ -316,7 +322,8 @@ function cambiaScena(s) {
   pila = []; rifai = []; aggiornaStoria(); stato.sel = null; stato.cad = null; stato.ruota = null; segna();
   $('titolo').textContent = A.sc.nome; salva(); opzioni(); centra(); aggiornaPiani();
 }
-Object.assign(N, { scene: () => archivio.scene, cambiaScena, salva });
+Object.assign(N, { scene: () => archivio.scene, cambiaScena, salva, eliminaScena: id => { delete archivio.scene[id]; } });
+$('b-piani').onclick = () => apriPiani();
 $('b-menu').onclick = () => { nota(''); daConfermare = null; riempiMenu(); menu.showModal(); };
 // ---------- Pavimento di base ----------
 const CHIAVE_BASE = 'atelier.pavimentoBase';
@@ -395,7 +402,10 @@ const TEMI = ['pergamena', 'notte'];
 function tema(t) { if (!TEMI.includes(t)) t = 'pergamena'; document.body.dataset.tema = t; localStorage.setItem('atelier.tema', t); document.querySelector('meta[name=theme-color]').content = t === 'notte' ? '#2a2228' : '#2f4a2a'; }
 tema(new URLSearchParams(location.search).get('tema') || localStorage.getItem('atelier.tema'));
 document.querySelectorAll('[data-tema-scegli]').forEach(b => b.onclick = () => tema(b.dataset.temaScegli));
-$('b-centra').onclick = () => centra();
+// Tasti dello zoom in basso a destra (come nelle mappe): + avvicina, − allontana, in mezzo Centra.
+$('z-piu').onclick = () => N.zoomPasso(1.25);
+$('z-meno').onclick = () => N.zoomPasso(1 / 1.25);
+$('z-centra').onclick = () => centra();
 applicaIcone();
 avviaAnimazioni();
 new ResizeObserver(() => ridimensionaTela()).observe(tela);
@@ -405,7 +415,7 @@ function aggiornaBarraGioco() { $('barra-gioco').hidden = !A.inGioco; document.b
 function entraGioco(t) {
   A.inGioco = true; localStorage.setItem(CHIAVE_IN_GIOCO, '1'); A.sc = t;
   pila = []; rifai = []; aggiornaStoria(); stato.sel = null; stato.cad = null; stato.ruota = null; segna();
-  $('titolo').textContent = t.nome; aggiornaBarraGioco(); scegliStrumento('mano', undefined, true); salva(); aggiornaPiani(); ridisegna();
+  $('titolo').textContent = t.nome; aggiornaBarraGioco(); scegliStrumento('seleziona', undefined, true); salva(); aggiornaPiani(); ridisegna();
 }
 function esciGioco() { A.inGioco = false; localStorage.removeItem(CHIAVE_IN_GIOCO); aggiornaBarraGioco(); }
 function apriSchermo() {
@@ -437,7 +447,7 @@ function tuttoSchermo() { if (document.fullscreenElement) document.exitFullscree
 
 // ---------- Avvio ----------
 $('titolo').textContent = A.sc.nome;
-scegliStrumento('mano', undefined, true); // all'avvio la scheda è aperta
+scegliStrumento('seleziona', undefined, true); // all'avvio la scheda è aperta
 aggiornaStoria(); ridimensionaTela(); centra(); salva(); aggiornaPiani(); aggiornaBarraGioco();
 // Ritratti e oggetti arrivano quando servono: appena un'immagine è pronta si ridisegna.
 // (una trama del suolo arrivata dopo: il suolo si rifà tutto, non solo la zona che si sta dipingendo)

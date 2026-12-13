@@ -23,7 +23,6 @@
   <div class="intestazione"><small>Atelier delle Mappe <button class="versione" data-versione title="Versione: tocca per cercare aggiornamenti"></button></small><h1 id="titolo">Atelier delle Mappe</h1></div>
   <button id="b-stile" class="icona" aria-label="Come scegliere gli elementi" title="Come scegliere gli elementi: scheda, album o ambiente della scena"><i data-icona="album"></i></button>
   <button id="b-griglia" class="icona" aria-label="Griglia" title="Griglia: tocca per cambiare intensità (spenta, leggera, normale, forte)"><i data-icona="griglia"></i></button>
-  <button id="b-centra" class="icona" aria-label="Centra la mappa" title="Centra la mappa"><i data-icona="centra"></i></button>
   <button id="b-livelli" class="icona" aria-label="Livelli" title="Livelli"><i data-icona="livelli"></i></button>
   <button id="b-gioca" class="icona" aria-label="Fissa e gioca" title="Fissa la mappa e gioca: la mappa si blocca e la mostri ai giocatori sullo Schermo"><i data-icona="schermo"></i></button>
   <span class="divisore"></span>
@@ -32,8 +31,8 @@
 </header>
 
 <nav id="strumenti" class="cuoio" aria-label="Strumenti">
-  <button data-s="mano"><i data-icona="mano"></i><small>Muovi</small></button>
-  <button data-s="seleziona"><i data-icona="seleziona"></i><small>Seleziona</small></button>
+  <button data-s="seleziona" title="Trascina per spostarti, tocca per scegliere, doppio tocco per modificare"><i data-icona="seleziona"></i><small>Seleziona</small></button>
+  <button id="b-piani" type="button" aria-haspopup="true" title="Piani: aggiungi un piano sopra o un sotterraneo, cambia piano o eliminalo"><i data-icona="piani"></i><small>Piani</small></button>
   <span class="fase">Terreno</span>
   <button data-s="suolo"><i data-icona="suolo"></i><small>Suolo</small></button>
   <button data-s="pittura"><i data-icona="pittura"></i><small>Pittura</small></button>
@@ -61,6 +60,11 @@
   <canvas id="tela"></canvas>
   <section id="opzioni" class="carta" aria-label="Opzioni dello strumento"></section>
   <div id="avviso" class="carta" hidden></div>
+  <div id="zoom" class="carta" role="group" aria-label="Zoom">
+    <button type="button" id="z-piu" aria-label="Avvicina" title="Avvicina"><i data-icona="piu"></i></button>
+    <button type="button" id="z-centra" aria-label="Centra la mappa" title="Centra la mappa"><i data-icona="centra"></i></button>
+    <button type="button" id="z-meno" aria-label="Allontana" title="Allontana"><i data-icona="meno"></i></button>
+  </div>
   <div id="barra-gioco" class="carta" hidden>
     <b class="in-gioco" title="Mappa fissata: terreno, muri e arredi sono bloccati. Restano vivi pedine, porte, luci e nebbia."><i data-icona="schermo"></i>In gioco</b>
     <button type="button" id="g-schermo" title="Apre lo Schermo per i giocatori in una nuova finestra: trascinala sulla TV e fai doppio clic per il tutto schermo">Apri lo Schermo</button>

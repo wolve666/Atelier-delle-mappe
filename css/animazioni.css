@@ -5,7 +5,7 @@
 
 /* ---------- Pressione: il tasto si "schiaccia" come cuoio sotto il dito ---------- */
 button, .miniatura, .chip, .tessera { transition: transform .12s ease-out, border-color .2s, background-color .2s, box-shadow .2s, color .2s; }
-:is(dialog, #opzioni, #barra-gioco, #aggiornamento, .menu-stile, .cassetto-alto, .album) button:not(:disabled):active,
+:is(dialog, #opzioni, #barra-gioco, #zoom, #piani, #aggiornamento, .menu-stile, .cassetto-alto, .album) button:not(:disabled):active,
 .miniatura:active, .tessera:active, .chip:active { transform: scale(.94); }
 button.icona:not(:disabled):active { transform: scale(.88); }
 #strumenti button:active i { transform: scale(.86); }
@@ -22,7 +22,7 @@ button.icona:not(:disabled):active { transform: scale(.88); }
 /* ---------- Anello d'oro che si allarga dal tasto toccato ---------- */
 @keyframes anello { 0% { box-shadow: 0 0 0 0 #d9b35eaa; } 100% { box-shadow: 0 0 0 10px #d9b35e00; } }
 @keyframes anello-on { 0% { box-shadow: 0 0 0 3px #0003, 0 0 0 0 #f0c66acc, 0 0 14px #d9b35e88; } 100% { box-shadow: 0 0 0 3px #0003, 0 0 0 14px #f0c66a00, 0 0 14px #d9b35e88; } }
-button.icona.anim, #opzioni button.anim, #barra-gioco button.anim, dialog button.anim, #aggiornamento button.anim,
+button.icona.anim, #zoom button.anim, #piani button.anim, #opzioni button.anim, #barra-gioco button.anim, dialog button.anim, #aggiornamento button.anim,
 .chip.anim, .menu-stile button.anim, .album-voce.anim, .grande-oro.anim, .indietro.anim, .freccia-scorri.anim { animation: anello .55s ease-out; }
 #strumenti button.anim i { animation: anello .55s ease-out; }
 #strumenti button.on.anim i { animation: conio .5s var(--rimbalzo), anello-on .6s ease-out; }
@@ -92,6 +92,10 @@ button.icona.anim, #opzioni button.anim, #barra-gioco button.anim, dialog button
 .anim [data-icona="annulla"] svg { animation: indietro .45s var(--morbido); }
 .anim [data-icona="ripeti"] svg { animation: avanti .45s var(--morbido); }
 .anim [data-icona="griglia"] svg { animation: quarto .45s var(--morbido); }
+.anim [data-icona="piu"] svg { animation: pulsa .4s var(--rimbalzo); }
+.anim [data-icona="meno"] svg { animation: mira .4s ease-out; }
+.anim [data-icona="piani"] svg > :nth-child(1) { animation: salto .6s var(--morbido); transform-origin: 50% 100%; }
+.anim [data-icona="piani"] svg > :nth-child(3) { animation: strato-su .6s .08s var(--morbido); }
 .anim [data-icona="centra"] svg > :nth-child(1) { animation: mira .6s ease-in-out; }
 .anim [data-icona="centra"] svg > :nth-child(2) { animation: pulsa .6s ease-out; }
 .anim [data-icona="schermo"] svg > :nth-child(3) { animation: pulsa .5s var(--rimbalzo); }
@@ -132,6 +136,8 @@ button.icona.anim, #opzioni button.anim, #barra-gioco button.anim, dialog button
 dialog[open] { animation: finestra .3s var(--morbido); }
 dialog[open]::backdrop { animation: appare .3s ease-out; }
 .menu-stile:not([hidden]) { animation: cala .22s var(--morbido); transform-origin: top right; }
+#piani:not([hidden]) { animation: entra-sx .25s var(--morbido); }
+@media (max-width: 720px) { #piani:not([hidden]) { animation: entra-su .25s var(--morbido); } }
 .album:not([hidden]) { animation: appare .25s ease-out; }
 #avviso:not([hidden]) { animation: avviso .3s var(--morbido); }
 #barra-gioco:not([hidden]) { animation: avviso .35s var(--morbido); }

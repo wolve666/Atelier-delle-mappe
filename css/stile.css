@@ -354,7 +354,7 @@ input { font: inherit; color: var(--inchiostro); background: var(--campo); borde
 }
 @media (max-width: 720px) {
   .intestazione small { display: none; }
-  header .divisore, #b-centra { display: none; }
+  header .divisore { display: none; }
 }
 #opzioni .mini, .mini { width: 17px; height: 17px; vertical-align: -3px; margin-right: 2px; }
 

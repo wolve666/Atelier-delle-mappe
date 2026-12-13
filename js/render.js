@@ -399,6 +399,8 @@ export function disegna(ctx, sc, vista, cache, stato) {
       ctx.setLineDash([]); ctx.strokeStyle = 'rgba(224,180,90,.7)'; ctx.lineWidth = ((s.o.larghezza || 1) * S) + 8 * px; ctx.lineCap = ctx.lineJoin = 'round'; ctx.globalAlpha = .35;
       ctx.beginPath(); s.o.punti.forEach((v, i) => i ? ctx.lineTo(v[0] * S, v[1] * S) : ctx.moveTo(v[0] * S, v[1] * S)); ctx.stroke(); ctx.globalAlpha = 1;
       ctx.strokeStyle = oro; ctx.lineWidth = 3 * px; ctx.setLineDash([8 * px, 6 * px]); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = 'butt';
+      // modifica dei punti (doppio tocco con Seleziona): un pallino per ogni punto, d'oro quello scelto
+      if (s.punti) for (const [i, v] of s.o.punti.entries()) { ctx.fillStyle = i === s.vertice ? oro : '#f1e8d4'; ctx.strokeStyle = '#2a2320'; ctx.lineWidth = 2 * px; ctx.beginPath(); ctx.arc(v[0] * S, v[1] * S, 8 * px, 0, 7); ctx.fill(); ctx.stroke(); }
     }
     if (s.tipo === 'apertura' && s.pos) {
       ctx.setLineDash([]); ctx.strokeStyle = oro; ctx.lineWidth = 3 * px;
