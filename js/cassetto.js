@@ -6,7 +6,7 @@
 // In tutti: ricerca, preferiti ★, usati di recente, miniature più grandi o più piccole.
 import { OGGETTI, APERTURE, TERRENI, MATERIALI, FAMIGLIE_TERRENI, FAMIGLIE_MATERIALI } from '../ponte/scena.js';
 import { A, N, el } from './app.js';
-import { registraOggetto, infoNuovi, bello, miniaturaTerreno } from './render.js';
+import { registraOggetto, infoNuovi, bello, miniaturaTerreno, PNG_SPECIALI } from './render.js';
 import { rendiScorrevole } from './scorrevole.js';
 import { EROI } from './eroi.js';
 import { ICONE } from './icone.js';
@@ -78,7 +78,6 @@ const NOMI_CREATURE = { orco: 'Orco', 'lupo-crudele': 'Lupo crudele', zombi: 'Zo
   'piccione-riccio': 'Piccione riccio', 'piccione-soldato': 'Piccione soldato', 'piccione-pirata': 'Piccione pirata', 'piccione-bardo': 'Piccione bardo',
   'piccione-turista': 'Piccione turista', 'piccione-mercante': 'Piccione mercante', 'piccione-mago': 'Piccione mago', 'piccione-re': 'Piccione re' };
 // PNG fatti apposta per la campagna: in cima alle creature. La mosca è piccina e segue sempre una pedina.
-const PNG_SPECIALI = ['orvandolo', 'orvandolo-in-alto', 'orvandolo-asceso', 'mosca-di-orvandolo', 'dragopollo'];
 const SEGUACI = new Set(['mosca-di-orvandolo']);
 const ANIMALI = /^(piccion|cavallo|cane|gatto|corvo|orso|lupo|ragno|aquila|ratto|pipistrell|sciame|gufo|cinghial|serpente|squalo|coccodrillo|capra|mulo|asino|pony|falco|civetta|rana|rospo|scorpion|alce|cervo|tigre|leone|pantera|iena|scimmia|mucca|pecora|maiale|gallina|polpo|granchio|elefante|mammut|rinoceronte|struzzo|avvoltoio|tasso|volpe|lucertola|tartaruga|toro|bue|alligatore|anguilla|piovra)/;
 const gruppoCreatura = k => PNG_SPECIALI.includes(k) ? 'PNG speciali' : ANIMALI.test(k) && !/mannar|tartaruga-drago|della-fase|della-morte|intermittente/.test(k) ? 'Animali' : 'Creature';
@@ -128,7 +127,7 @@ const FONTI = {
   },
   pedine: {
     titolo: 'Pedine', cerca: () => 'Cerca una creatura…', forma: 'tonda', famiglie: [['eroi', 'Eroi'], ['png', 'PNG speciali'], ['creature', 'Creature'], ['animali', 'Animali']],
-    voci: () => voci.creature.filter(v => !(A.stato.ritrattoPer && !v.tipo)).map(v => ({ k: v.tipo || '_personaggio', nome: v.nome, fam: v.giocatore ? 'eroi' : ({ 'PNG speciali': 'png', Animali: 'animali' })[v.gruppo] || 'creature', grp: v.giocatore ? 'Eroi e personaggi' : v.gruppo || 'Creature', img: v.img || segnaposto(v), d: v, giocatore: v.giocatore })),
+    voci: () => voci.creature.filter(v => !(A.stato.ritrattoPer && !v.tipo)).map(v => ({ k: v.tipo || '_personaggio', nome: v.nome, fam: v.giocatore ? 'eroi' : ({ 'PNG speciali': 'png', Animali: 'animali' })[v.gruppo] || 'creature', grp: v.giocatore ? 'Eroi e personaggi' : v.gruppo || 'Creature', img: v.img || segnaposto(v), d: v, giocatore: v.giocatore, png: v.gruppo === 'PNG speciali' })),
     attivo: () => { const per = A.stato.ritrattoPer; return per ? (per.ritratto || '_personaggio') : A.stato.creatura ? (A.stato.creatura.tipo || '_personaggio') : null; },
     scegli: v => {
       const per = A.stato.ritrattoPer;
@@ -199,7 +198,7 @@ const maiusc = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 
 function miniatura(m, fonte, v, dopo) {
   const forma = fonte.forma || 'figura';
-  const b = t('button', null, 'miniatura' + (forma === 'campione' ? ' campione' : forma === 'tonda' ? ' tonda' : '') + (v.giocatore ? ' giocatore' : ''));
+  const b = t('button', null, 'miniatura' + (forma === 'campione' ? ' campione' : forma === 'tonda' ? ' tonda' : '') + (v.giocatore ? ' giocatore' : v.png ? ' png' : ''));
   b.type = 'button'; b.title = v.nome; b.dataset.k = String(v.k);
   if (forma === 'campione') { const i = t('i', null, 'campione-img'); if (v.img) i.style.backgroundImage = `url("${v.img}")`; b.append(i); }
   else { const i = t('img'); i.src = v.img || segnaposto(v); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; b.append(i); }
