@@ -3664,9 +3664,6 @@
     "pianta-vaso": [
       "oggetti/pianta-vaso-1.webp"
     ],
-    "arazzo-pavimento": [
-      "oggetti/arazzo-pavimento-1.webp"
-    ],
     "statua-busto": [
       "oggetti/statua-busto-1.webp"
     ],
@@ -4630,9 +4627,6 @@
     "specchio-ovale": [
       "oggetti/specchio-ovale-1.webp"
     ],
-    "tappeto-tigre": [
-      "oggetti/tappeto-tigre-1.webp"
-    ],
     "armatura-decorativa": [
       "oggetti/armatura-decorativa-1.webp"
     ],
@@ -5254,9 +5248,6 @@
     "cesti-datteri": [
       "oggetti/cesti-datteri-1.webp"
     ],
-    "tappeto-preghiera": [
-      "oggetti/tappeto-preghiera-1.webp"
-    ],
     "cammello-carico": [
       "oggetti/cammello-carico-1.webp"
     ],
@@ -5575,9 +5566,6 @@
     "candelabro-ragnatele": [
       "oggetti/candelabro-ragnatele-1.webp"
     ],
-    "tappeto-tarlato": [
-      "oggetti/tappeto-tarlato-1.webp"
-    ],
     "carillon-rotto": [
       "oggetti/carillon-rotto-1.webp"
     ],
@@ -5637,54 +5625,6 @@
     ],
     "borsa-tela": [
       "oggetti/borsa-tela-1.webp"
-    ],
-    "tappeto-rosso-oro": [
-      "oggetti/tappeto-rosso-oro-1.webp"
-    ],
-    "tappeto-blu": [
-      "oggetti/tappeto-blu-1.webp"
-    ],
-    "tappeto-verde": [
-      "oggetti/tappeto-verde-1.webp"
-    ],
-    "tappeto-rotondo": [
-      "oggetti/tappeto-rotondo-1.webp"
-    ],
-    "tappeto-ovale": [
-      "oggetti/tappeto-ovale-1.webp"
-    ],
-    "tappeto-pelle-orso": [
-      "oggetti/tappeto-pelle-orso-1.webp"
-    ],
-    "tappeto-pelle-lupo": [
-      "oggetti/tappeto-pelle-lupo-1.webp"
-    ],
-    "tappeto-lungo": [
-      "oggetti/tappeto-lungo-1.webp"
-    ],
-    "tappeto-geometrico": [
-      "oggetti/tappeto-geometrico-1.webp"
-    ],
-    "tappeto-consumato": [
-      "oggetti/tappeto-consumato-1.webp"
-    ],
-    "tappeto-bordeaux": [
-      "oggetti/tappeto-bordeaux-1.webp"
-    ],
-    "tappeto-paglia": [
-      "oggetti/tappeto-paglia-1.webp"
-    ],
-    "tappeto-nobile": [
-      "oggetti/tappeto-nobile-1.webp"
-    ],
-    "tappeto-esagonale": [
-      "oggetti/tappeto-esagonale-1.webp"
-    ],
-    "tappeto-strisce": [
-      "oggetti/tappeto-strisce-1.webp"
-    ],
-    "tappeto-stellato": [
-      "oggetti/tappeto-stellato-1.webp"
     ],
     "vaso-terracotta": [
       "oggetti/vaso-terracotta-1.webp"
@@ -6387,9 +6327,6 @@
     ],
     "balaustra": [
       "oggetti/balaustra-1.webp"
-    ],
-    "tappeto-navata": [
-      "oggetti/tappeto-navata-1.webp"
     ],
     "gradini-altare": [
       "oggetti/gradini-altare-1.webp"
@@ -7582,9 +7519,6 @@
     "pedana-trono": [
       "oggetti/pedana-trono-1.webp"
     ],
-    "tappeto-trono": [
-      "oggetti/tappeto-trono-1.webp"
-    ],
     "colonna-sala": [
       "oggetti/colonna-sala-1.webp"
     ],
@@ -7966,9 +7900,6 @@
     "vasca-reale": [
       "oggetti/vasca-reale-1.webp"
     ],
-    "tappeto-reale": [
-      "oggetti/tappeto-reale-1.webp"
-    ],
     "paravento-seta": [
       "oggetti/paravento-seta-1.webp"
     ],
@@ -8307,9 +8238,6 @@
     ],
     "carretto-venditore": [
       "oggetti/carretto-venditore-1.webp"
-    ],
-    "tappeto-venditore": [
-      "oggetti/tappeto-venditore-1.webp"
     ],
     "ombrellone": [
       "oggetti/ombrellone-1.webp"
@@ -9073,9 +9001,6 @@
     "campana-argento": [
       "oggetti/campana-argento-1.webp"
     ],
-    "tappeto-oro": [
-      "oggetti/tappeto-oro-1.webp"
-    ],
     "banco-marmo": [
       "oggetti/banco-marmo-1.webp"
     ],
@@ -9691,9 +9616,6 @@
     "lucerna": [
       "oggetti/lucerna-1.webp"
     ],
-    "mosaico-tappeto": [
-      "oggetti/mosaico-tappeto-1.webp"
-    ],
     "cassa-bronzo": [
       "oggetti/cassa-bronzo-1.webp"
     ],
@@ -9753,9 +9675,6 @@
     ],
     "colonna-castello": [
       "oggetti/colonna-castello-1.webp"
-    ],
-    "tappeto-sala": [
-      "oggetti/tappeto-sala-1.webp"
     ],
     "cassone-araldico": [
       "oggetti/cassone-araldico-1.webp"
@@ -9819,6 +9738,87 @@
     ],
     "tasso": [
       "oggetti/tasso-1.webp"
+    ],
+    "tappeto-trono": [
+      "oggetti/tappeto-trono-1.webp"
+    ],
+    "tappeto-navata": [
+      "oggetti/tappeto-navata-1.webp"
+    ],
+    "tappeto-lungo": [
+      "oggetti/tappeto-lungo-1.webp"
+    ],
+    "tappeto-rosso-oro": [
+      "oggetti/tappeto-rosso-oro-1.webp"
+    ],
+    "tappeto-blu": [
+      "oggetti/tappeto-blu-1.webp"
+    ],
+    "tappeto-verde": [
+      "oggetti/tappeto-verde-1.webp"
+    ],
+    "tappeto-rotondo": [
+      "oggetti/tappeto-rotondo-1.webp"
+    ],
+    "tappeto-ovale": [
+      "oggetti/tappeto-ovale-1.webp"
+    ],
+    "tappeto-bordeaux": [
+      "oggetti/tappeto-bordeaux-1.webp"
+    ],
+    "tappeto-geometrico": [
+      "oggetti/tappeto-geometrico-1.webp"
+    ],
+    "tappeto-consumato": [
+      "oggetti/tappeto-consumato-1.webp"
+    ],
+    "tappeto-paglia": [
+      "oggetti/tappeto-paglia-1.webp"
+    ],
+    "tappeto-nobile": [
+      "oggetti/tappeto-nobile-1.webp"
+    ],
+    "tappeto-esagonale": [
+      "oggetti/tappeto-esagonale-1.webp"
+    ],
+    "tappeto-strisce": [
+      "oggetti/tappeto-strisce-1.webp"
+    ],
+    "tappeto-stellato": [
+      "oggetti/tappeto-stellato-1.webp"
+    ],
+    "tappeto-reale": [
+      "oggetti/tappeto-reale-1.webp"
+    ],
+    "tappeto-venditore": [
+      "oggetti/tappeto-venditore-1.webp"
+    ],
+    "tappeto-oro": [
+      "oggetti/tappeto-oro-1.webp"
+    ],
+    "mosaico-tappeto": [
+      "oggetti/mosaico-tappeto-1.webp"
+    ],
+    "tappeto-sala": [
+      "oggetti/tappeto-sala-1.webp"
+    ],
+    "tappeto-tarlato": [
+      "oggetti/tappeto-tarlato-1.webp"
+    ],
+    "arazzo-pavimento": [
+      "oggetti/arazzo-pavimento-1.webp"
+    ],
+    "tappeto-preghiera": [
+      "oggetti/tappeto-preghiera-1.webp"
+    ],
+    "tappeto-pelle-orso": [
+      "oggetti/tappeto-pelle-orso-1.webp"
+    ],
+    "tappeto-pelle-lupo": [
+      "oggetti/tappeto-pelle-lupo-1.webp"
+    ],
+    "tappeto-tigre": [
+      "oggetti/tappeto-tigre-1.webp"
     ]
   },
   "materiali": {
