@@ -85,6 +85,14 @@ function registraNuovi(elenco) {
   for (const [k, o] of Object.entries(infoNuovi.oggetti)) if (elenco.oggetti?.[k] && !o.apertura) registraOggetto({ tipo: k, nome: o.nome || bello(k), dim: o.dim || 1, gruppo: o.famiglia || 'decori' });
 }
 const CELLE_TEXTURE = 4; // un'immagine di terreno copre 4×4 caselle
+// Nitidezza dei livelli preparati in anticipo (suolo, pittura, tracciati, muri): pixel della tela per pixel del mondo.
+// Le illustrazioni dei terreni sono 512 px per 4 caselle = 128 px a casella, il doppio di CELLA: con 2 si tiene
+// tutto il dettaglio dipinto. Sulle mappe molto grandi si scende un po', per non riempire la memoria del telefono.
+const PIXEL_MAX = 10e6; // pixel per livello
+export function nitidezza(sc) {
+  const a = sc.griglia.w * sc.griglia.h * CELLA * CELLA;
+  return Math.max(1, Math.min(2, Math.floor(Math.sqrt(PIXEL_MAX / a) * 4) / 4));
+}
 export function motivoTerreno(ctx, id) {
   if (texture[id]) return texture[id];
   const img = immagini.trame[terreno(id)?.chiave];
@@ -163,19 +171,20 @@ function sfuma(bordo, piena) {
 // Una sola tela d'appoggio riusata per tutti gli strati (prima se ne creava una grande come la mappa a ogni strato).
 let appoggio = null;
 // ox, oy = dove sta la finestra nel mondo: la trama resta agganciata alla mappa, non alla finestra.
-function riempi(dest, maschera, riempimento, ox, oy, dx = 0, dy = 0) {
+// n = nitidezza della tela di destinazione (la trama si ingrandisce con lei).
+function riempi(dest, maschera, riempimento, ox, oy, n, dx = 0, dy = 0) {
   const W = dest.canvas.width, H = dest.canvas.height;
   if (!appoggio) appoggio = document.createElement('canvas');
   if (appoggio.width !== W || appoggio.height !== H) { appoggio.width = W; appoggio.height = H; }
   const g = appoggio.getContext('2d');
-  g.setTransform(1, 0, 0, 1, -ox, -oy); g.globalCompositeOperation = 'copy'; g.fillStyle = riempimento; g.fillRect(ox, oy, W, H);
+  g.setTransform(n, 0, 0, n, -ox * n, -oy * n); g.globalCompositeOperation = 'copy'; g.fillStyle = riempimento; g.fillRect(ox, oy, W / n, H / n);
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.imageSmoothingEnabled = true; g.drawImage(maschera, 0, 0, W, H);
-  dest.drawImage(appoggio, dx, dy);
+  dest.drawImage(appoggio, dx * n, dy * n);
 }
 // Disegna il suolo di una finestra di caselle su una tela tutta sua.
-function disegnaFinestra(sc, fx, fy, fw, fh) {
+function disegnaFinestra(sc, fx, fy, fw, fh, n) {
   const { w, h } = sc.griglia, ox = fx * CELLA, oy = fy * CELLA;
-  const c = document.createElement('canvas'); c.width = fw * CELLA; c.height = fh * CELLA;
+  const c = document.createElement('canvas'); c.width = fw * CELLA * n; c.height = fh * CELLA * n;
   const g = c.getContext('2d');
   g.fillStyle = '#15121b'; g.fillRect(0, 0, c.width, c.height);
   // solo i terreni presenti (nella finestra e nel suo margine): uno strato assente avrebbe la stessa maschera del
@@ -185,19 +194,19 @@ function disegnaFinestra(sc, fx, fy, fw, fh) {
   const presenti = [...ci].filter(k => k && terreno(k)).sort((a, b) => rango(a) - rango(b));
   for (const k of presenti) {
     const { piena, bordo } = maschera(sc, k, fx, fy, fw, fh), acqua = terreno(k)?.chiave?.startsWith('acqua');
-    if (terreno(k)?.blocca) riempi(g, piena, 'rgba(0,0,0,.5)', ox, oy, 5, 7); // la roccia getta ombra
-    riempi(g, piena, motivoTerreno(g, k), ox, oy);
+    if (terreno(k)?.blocca) riempi(g, piena, 'rgba(0,0,0,.5)', ox, oy, n, 5, 7); // la roccia getta ombra
+    riempi(g, piena, motivoTerreno(g, k), ox, oy, n);
     // bordo appena accennato, sfumato: un velo d'ombra (o di riflesso sull'acqua), non una linea
-    riempi(g, bordo, acqua ? 'rgba(220,240,245,.22)' : 'rgba(20,14,8,.28)', ox, oy);
+    riempi(g, bordo, acqua ? 'rgba(220,240,245,.22)' : 'rgba(20,14,8,.28)', ox, oy, n);
   }
   return c;
 }
 // prec = il suolo già disegnato. Se sono cambiate solo alcune caselle (si sta dipingendo col Suolo) si ridisegna
 // solo quella zona, con un margine per i bordi sfumati; altrimenti tutto.
 export function disegnaTerreno(sc, prec) {
-  const { w, h } = sc.griglia, ter = sc.terreno;
+  const { w, h } = sc.griglia, ter = sc.terreno, n = nitidezza(sc);
   let x0 = w, y0 = h, x1 = -1, y1 = -1;
-  if (prec?.ter && prec.w === w && prec.h === h) {
+  if (prec?.ter && prec.w === w && prec.h === h && prec.n === n) {
     for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) if (prec.ter[i] !== ter[i]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   }
   // nessuna differenza = è arrivata un'immagine o è cambiato altro: si rifà tutto
@@ -208,10 +217,10 @@ export function disegnaTerreno(sc, prec) {
     // zona toccata dai bordi sfumati (2 caselle), e intorno una casella in più che si calcola ma non si copia
     const ax = Math.max(0, x0 - 2), ay = Math.max(0, y0 - 2), bx = Math.min(w, x1 + 3), by = Math.min(h, y1 + 3);
     const fx = Math.max(0, ax - 1), fy = Math.max(0, ay - 1), fw = Math.min(w, bx + 1) - fx, fh = Math.min(h, by + 1) - fy;
-    const f = disegnaFinestra(sc, fx, fy, fw, fh), g = c.getContext('2d'), S = CELLA;
+    const f = disegnaFinestra(sc, fx, fy, fw, fh, n), g = c.getContext('2d'), S = CELLA * n;
     g.drawImage(f, (ax - fx) * S, (ay - fy) * S, (bx - ax) * S, (by - ay) * S, ax * S, ay * S, (bx - ax) * S, (by - ay) * S);
-  } else c = disegnaFinestra(sc, 0, 0, w, h);
-  return { tela: c, ter: ter.slice(), w, h };
+  } else c = disegnaFinestra(sc, 0, 0, w, h, n);
+  return { tela: c, ter: ter.slice(), w, h, n };
 }
 
 // ---------- Oggetti ----------
@@ -272,7 +281,7 @@ function ombraMappa(w, h) {
 function muriConOmbra(muri) {
   if (muri.conOmbra) return muri.conOmbra;
   const t = muri.tela, c = document.createElement('canvas'); c.width = t.width; c.height = t.height;
-  const g = c.getContext('2d'); g.shadowColor = 'rgba(0,0,0,.65)'; g.shadowBlur = 18; g.shadowOffsetX = 3; g.shadowOffsetY = 4;
+  const n = muri.nit || 1, g = c.getContext('2d'); g.shadowColor = 'rgba(0,0,0,.65)'; g.shadowBlur = 18 * n; g.shadowOffsetX = 3 * n; g.shadowOffsetY = 4 * n;
   g.drawImage(t, 0, 0);
   muri.conOmbra = c; muri.tela = null; // la tela senza ombra non serve più
   return c;
@@ -286,7 +295,7 @@ export function disegna(ctx, sc, vista, cache, stato) {
   ctx.setTransform(vista.z * dpr, 0, 0, vista.z * dpr, vista.ox * dpr, vista.oy * dpr);
   SO = vista.z * dpr;
   const om = ombraMappa(w, h); ctx.drawImage(om.c, -om.m, -om.m, w * S + 2 * om.m, h * S + 2 * om.m);
-  if (visibile(sc, 'suolo')) ctx.drawImage(cache.terreno.tela, 0, 0); else { ctx.fillStyle = '#15121b'; ctx.fillRect(0, 0, w * S, h * S); }
+  if (visibile(sc, 'suolo')) ctx.drawImage(cache.terreno.tela, 0, 0, w * S, h * S); else { ctx.fillStyle = '#15121b'; ctx.fillRect(0, 0, w * S, h * S); }
   if (visibile(sc, 'pittura') && cache.pittura) ctx.drawImage(cache.pittura, 0, 0, w * S, h * S);
 
   // Griglia
@@ -307,7 +316,7 @@ export function disegna(ctx, sc, vista, cache, stato) {
     for (const k of sc.ostacoli) { const [x, y] = k.split(',').map(Number); ctx.fillStyle = 'rgba(156,51,40,.25)'; ctx.fillRect(x * S, y * S, S, S); ctx.beginPath(); ctx.moveTo(x * S + 10, y * S + 10); ctx.lineTo(x * S + S - 10, y * S + S - 10); ctx.moveTo(x * S + S - 10, y * S + 10); ctx.lineTo(x * S + 10, y * S + S - 10); ctx.stroke(); }
   }
 
-  if (visibile(sc, 'tracciati') && cache.tracciati) ctx.drawImage(cache.tracciati, 0, 0);
+  if (visibile(sc, 'tracciati') && cache.tracciati) ctx.drawImage(cache.tracciati, 0, 0, w * S, h * S);
   if (stato.tracciatoInCorso) stato.tracciatoInCorso(ctx);
 
   const ogg = visibile(sc, 'oggetti');
@@ -316,7 +325,7 @@ export function disegna(ctx, sc, vista, cache, stato) {
   // Strutture, con ombra morbida sul pavimento
   if (visibile(sc, 'strutture') && cache.muri) {
     const m = cache.muri.margine * S;
-    ctx.drawImage(muriConOmbra(cache.muri), -m, -m);
+    ctx.drawImage(muriConOmbra(cache.muri), -m, -m, w * S + 2 * m, h * S + 2 * m);
   }
 
   if (ogg) for (const o of sc.oggetti) if (!staSotto(o)) disegnaOggetto(ctx, o);

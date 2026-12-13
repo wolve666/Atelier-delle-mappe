@@ -3,7 +3,14 @@ import { MATERIALI, APERTURE, TRACCIATI } from '../ponte/scena.js';
 import { CELLA, rng, immagini, motivoTrama } from './render.js';
 import { campiona, segmenti, posaApertura } from './geometria.js';
 
-const S = CELLA;
+// Nitidezza: i livelli preparati in anticipo (pittura, tracciati, muri) si disegnano con NIT pixel per pixel del
+// mondo. Con 1 (64 px a casella) le illustrazioni, dipinte a 128 px a casella, perdevano metà del dettaglio e sullo
+// schermo sembravano sfocate accanto ad alberi e rocce, che si disegnano direttamente. S = pixel per casella sulla tela.
+let NIT = 1, S = CELLA;
+export function impostaNitidezza(n) {
+  if (n === NIT) return false;
+  NIT = n; S = CELLA * n; timbri.clear(); motivi.clear(); return true;
+}
 const tela = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
 
 // ---------- Colori ----------
@@ -16,7 +23,7 @@ const rgba = (c, a) => { const [r, g, b] = hex(c); return `rgba(${r},${g},${b},$
 
 // ---------- Pittura (aerografo) ----------
 // Piena risoluzione: i rivestimenti (sentieri, ciottoli…) devono restare nitidi.
-export const RP = 1;
+export const RP = 1; // (la pittura segue la nitidezza attraverso S)
 const timbri = new Map();
 function timbro(colore, raggio, morbidezza) {
   const k = `${colore}|${raggio}|${morbidezza}`; if (timbri.has(k)) return timbri.get(k);
@@ -39,7 +46,7 @@ export function tracciaPittura(g, t, da = 0) {
   const c = tela(x1 - x0 + 1, y1 - y0 + 1), q = c.getContext('2d');
   for (const p of pts) q.drawImage(tb, p.x * S * RP - r - x0, p.y * S * RP - r - y0);
   q.globalCompositeOperation = 'source-in';
-  q.fillStyle = motivoTrama(q, img, new DOMMatrix().translate(-x0, -y0).scale(RP, RP)); q.fillRect(0, 0, c.width, c.height);
+  q.fillStyle = motivoTrama(q, img, new DOMMatrix().translate(-x0, -y0).scale(NIT, NIT)); q.fillRect(0, 0, c.width, c.height);
   g.drawImage(c, x0, y0);
   g.restore();
 }
@@ -65,7 +72,7 @@ function striscia(g, t, img, L) {
   q.lineCap = 'round'; q.lineJoin = 'round';
   const netto = INFO_TR[t.tipo]?.netto;
   // maschera: bordo morbido e un po' irregolare
-  q.filter = `blur(${netto ? 1 : L * .08}px)`; linea(); q.strokeStyle = '#fff'; q.lineWidth = netto ? L : L * .9; q.stroke(); q.filter = 'none';
+  q.filter = `blur(${netto ? NIT : L * .08}px)`; linea(); q.strokeStyle = '#fff'; q.lineWidth = netto ? L : L * .9; q.stroke(); q.filter = 'none';
   if (!netto) { // sbavature sui bordi, come terra calpestata
     const R = rng(t.seme || 1); q.fillStyle = '#fff';
     for (const p of campiona(t.punti, .3)) { const o = (R() < .5 ? -1 : 1) * L * (.32 + R() * .14); q.filter = `blur(${L * .06}px)`; q.beginPath(); q.ellipse(p.x * S - Math.sin(p.ang) * o - bx, p.y * S + Math.cos(p.ang) * o - by, L * (.1 + R() * .12), L * (.07 + R() * .08), p.ang, 0, 7); q.fill(); }
@@ -77,11 +84,11 @@ function striscia(g, t, img, L) {
     const piena = tela(c.width, c.height), pq = piena.getContext('2d'); pq.lineCap = 'butt'; pq.lineJoin = 'round';
     for (const [a, b] of segs) {
       const ang = Math.atan2(b[1] - a[1], b[0] - a[0]) + Math.PI / 2;
-      pq.strokeStyle = motivoTrama(pq, img, new DOMMatrix().translate(-bx, -by).rotate(ang * 180 / Math.PI));
+      pq.strokeStyle = motivoTrama(pq, img, new DOMMatrix().translate(-bx, -by).rotate(ang * 180 / Math.PI).scale(NIT, NIT));
       pq.lineWidth = L; pq.beginPath(); pq.moveTo(a[0] * S - bx, a[1] * S - by); pq.lineTo(b[0] * S - bx, b[1] * S - by); pq.stroke();
     }
     q.drawImage(piena, 0, 0);
-  } else { q.fillStyle = motivoTrama(q, img, new DOMMatrix().translate(-bx, -by)); q.fillRect(0, 0, c.width, c.height); }
+  } else { q.fillStyle = motivoTrama(q, img, new DOMMatrix().translate(-bx, -by).scale(NIT, NIT)); q.fillRect(0, 0, c.width, c.height); }
   // velo d'ombra lungo i bordi: il sentiero sta "dentro" il terreno
   g.save(); g.globalAlpha = .35; g.filter = `blur(${L * .1}px)`; g.lineCap = 'round'; g.lineJoin = 'round';
   g.beginPath(); t.punti.forEach((p, i) => i ? g.lineTo(p[0] * S, p[1] * S) : g.moveTo(p[0] * S, p[1] * S));
@@ -157,7 +164,7 @@ function puntiFitti(t, ds) {
 }
 // Nastro: srotola la regione {x, w, y, h} dell'illustrazione (ripetuta in orizzontale) lungo i punti, alta L.
 function nastro(q, pts, img, reg, L, ox0, bx, by) {
-  const ds = 2, k = L / reg.h, sw = Math.max(1, Math.min(reg.w, ds * 1.8 / k));
+  const ds = 2 * NIT, k = L / reg.h, sw = Math.max(1, Math.min(reg.w, ds * 1.8 / k));
   for (const p of pts) {
     const sx = reg.x + Math.min(reg.w - sw, (ox0 + p.s / k) % reg.w);
     q.save(); q.translate(p.x - bx, p.y - by); q.rotate(p.ang);
@@ -179,14 +186,14 @@ function murettoContinuo(g, t, L) {
   const id = t.materiale || 'secco', dip = versione('muretti', id, t.seme);
   const rip = TIPI_MURETTO.find(x => x[0] === id)?.[2] || 'secco', img = dip || immagini.materiali[rip] || immagini.materiali.secco;
   if (!img) return;
-  const pts = puntiFitti(t, 2), { c, q, bx, by } = tela4(pts, Math.ceil(L * 1.5)), seme = t.seme || 1;
+  const pts = puntiFitti(t, 2 * NIT), { c, q, bx, by } = tela4(pts, Math.ceil(L * 1.5)), seme = t.seme || 1;
   const linea = () => { q.beginPath(); pts.forEach((p, i) => i ? q.lineTo(p.x - bx, p.y - by) : q.moveTo(p.x - bx, p.y - by)); };
   if (dip) nastro(q, pts, img, { x: 0, w: img.width, y: 0, h: img.height }, L * 1.35, seme * 977 % img.width, bx, by);
   else {
-    const sh = Math.min(img.height, L / SCALA_TRAMA), sy = seme * 131 % Math.max(1, img.height - sh);
+    const sh = Math.min(img.height, L / (SCALA_TRAMA * NIT)), sy = seme * 131 % Math.max(1, img.height - sh);
     // sotto: la stessa trama stesa, chiude gli spiragli nelle curve strette
     q.lineCap = 'butt'; q.lineJoin = 'round'; q.lineWidth = L * .96;
-    const sotto = q.createPattern(img, 'repeat'); sotto.setTransform(new DOMMatrix().translate(-bx, -by).scale(SCALA_TRAMA, SCALA_TRAMA));
+    const sotto = q.createPattern(img, 'repeat'); sotto.setTransform(new DOMMatrix().translate(-bx, -by).scale(SCALA_TRAMA * NIT, SCALA_TRAMA * NIT));
     q.strokeStyle = sotto; linea(); q.stroke();
     nastro(q, pts, img, { x: 0, w: img.width, y: sy, h: sh }, L, seme * 977 % img.width, bx, by);
     bordiIrregolari(q, t, pts, L, bx, by, linea);
@@ -226,7 +233,7 @@ function staccionataContinua(g, t, L) {
     if (rip === 'palizzata') H = L * 1.4;
     reg = { x: 0, w: img.width, y: (t.seme || 1) * 131 % (img.height * .7), h: img.height * (rip === 'palizzata' ? .19 : .1) };
   }
-  const pts = puntiFitti(t, 2), { c, q, bx, by } = tela4(pts, Math.ceil(L * 3)), seme = t.seme || 1;
+  const pts = puntiFitti(t, 2 * NIT), { c, q, bx, by } = tela4(pts, Math.ceil(L * 3)), seme = t.seme || 1;
   if (!dip && paletti) {
     // due traverse parallele, sottili, come una staccionata vera vista dall'alto
     const sposta = o => pts.map(p => ({ ...p, x: p.x - Math.sin(p.ang) * o, y: p.y + Math.cos(p.ang) * o }));
@@ -257,7 +264,9 @@ function staccionataContinua(g, t, L) {
   g.restore();
 }
 
-export function disegnaTracciato(g, t) {
+// Anteprima mentre si traccia: si disegna direttamente sullo schermo, in pixel del mondo.
+export function disegnaTracciato(g, t) { g.save(); g.scale(1 / NIT, 1 / NIT); tracciato(g, t); g.restore(); }
+function tracciato(g, t) {
   const L = (t.larghezza || 1) * S, info = INFO_TR[t.tipo];
   if (info?.disegno) { const img = immagini.trame[info.disegno]; if (img) striscia(g, t, img, L); return; }
   if (t.tipo === 'muretto') return murettoContinuo(g, t, L);
@@ -267,7 +276,7 @@ export function disegnaTracciato(g, t) {
 }
 export function disegnaTracciati(sc) {
   const c = tela(sc.griglia.w * S, sc.griglia.h * S), g = c.getContext('2d');
-  for (const t of sc.tracciati) if (t.punti.length > 1) disegnaTracciato(g, t);
+  for (const t of sc.tracciati) if (t.punti.length > 1) tracciato(g, t);
   return c;
 }
 
@@ -279,11 +288,11 @@ function motivoMuro(g, materiale, colore) {
   const k = materiale + colore; if (motivi.has(k)) return motivi.get(k);
   const info = MATERIALI.find(m => m.id === materiale), img = immagini.materiali?.[info?.disegno || materiale] || immagini.materiali?.pietra;
   if (!img) return colore; // immagine non ancora caricata
-  const N = 256, c = tela(N, N), x = c.getContext('2d');
+  const N = 512, c = tela(N, N), x = c.getContext('2d');
   x.drawImage(img, 0, 0, N, N);
   // tinta scelta dal master: si colora l'illustrazione, senza ridisegnarla
   if (colore && colore !== info?.colore && !VECCHI_COLORI.has(colore)) { x.globalCompositeOperation = 'color'; x.globalAlpha = .7; x.fillStyle = colore; x.fillRect(0, 0, N, N); }
-  const m = g.createPattern(c, 'repeat'); m.setTransform(new DOMMatrix().scale(.25, .25));
+  const m = g.createPattern(c, 'repeat'); m.setTransform(new DOMMatrix().scale(CELLA / N * NIT, CELLA / N * NIT)); // un'illustrazione = una casella
   motivi.set(k, m); return m;
 }
 export const svuotaMotivi = () => motivi.clear();
@@ -303,7 +312,7 @@ export function disegnaMuri(sc, vistaMaster = true) {
     if (m.punti.length < 2) continue;
     const sp = (m.spessore || .25) * S, p = tracciaMuro(m);
     g.lineCap = m.chiuso ? 'butt' : 'square';
-    g.strokeStyle = '#1c140e'; g.lineWidth = sp + 4; g.stroke(p);
+    g.strokeStyle = '#1c140e'; g.lineWidth = sp + 4 * NIT; g.stroke(p);
     g.strokeStyle = motivoMuro(g, m.materiale || 'pietra', m.colore || '#8d857b'); g.lineWidth = sp; g.stroke(p);
     // tratti con materiale o colore propri
     segmenti(m).forEach(([a, b], i) => {
@@ -320,16 +329,16 @@ export function disegnaMuri(sc, vistaMaster = true) {
     const sp = (m.spessore || .25) * S, hw = (ap.larghezza || 1) * S / 2, info = perApertura(ap.tipo);
     g.save(); g.translate(pos.x * S, pos.y * S); g.rotate(pos.ang);
     if (info.segreta && !ap.aperta) {
-      if (vistaMaster) { g.setLineDash([6, 5]); g.strokeStyle = 'rgba(224,180,90,.9)'; g.lineWidth = 2; g.strokeRect(-hw, -sp / 2 - 3, 2 * hw, sp + 6); }
+      if (vistaMaster) { g.setLineDash([6 * NIT, 5 * NIT]); g.strokeStyle = 'rgba(224,180,90,.9)'; g.lineWidth = 2 * NIT; g.strokeRect(-hw, -sp / 2 - 3 * NIT, 2 * hw, sp + 6 * NIT); }
       g.restore(); continue;
     }
-    g.globalCompositeOperation = 'destination-out'; g.fillRect(-hw, -sp / 2 - 3, 2 * hw, sp + 6);
+    g.globalCompositeOperation = 'destination-out'; g.fillRect(-hw, -sp / 2 - 3 * NIT, 2 * hw, sp + 6 * NIT);
     g.globalCompositeOperation = 'source-over';
     const dis = immagini.oggetti[ap.disegno]?.[0] || immagini.oggetti[DISEGNO_APERTURA[ap.tipo]]?.[0];
     if (dis) { disegnaApertura(g, dis, ap, hw, sp); stipite0(g, m, sp, -hw); stipite0(g, m, sp, hw); }
     g.restore();
   }
-  return { tela: c, margine: MARGINE };
+  return { tela: c, margine: MARGINE, nit: NIT };
 }
 
 // Porta o finestra disegnata: l'illustrazione (ritagliata dai margini trasparenti) riempie il varco.
@@ -350,8 +359,8 @@ function disegnaApertura(g, img, ap, hw, sp) {
   if (ap.aperta && !/finestra|arco/.test(ap.tipo)) { g.translate(-hw, 0); g.rotate(-1.2 * (ap.verso || 1)); g.translate(hw, 0); }
   if (r.ruota) g.rotate(Math.PI / 2);
   const W = r.ruota ? spess : lung, H = r.ruota ? lung : spess;
-  g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 6; g.shadowOffsetY = 2;
+  g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 6 * NIT; g.shadowOffsetY = 2 * NIT;
   g.drawImage(img, r.x, r.y, r.w, r.h, -W / 2, -H / 2, W, H);
   g.restore();
 }
-function stipite0(g, m, sp, x0) { g.fillStyle = '#1c140e'; g.fillRect(x0 - 3, -sp / 2 - 2, 6, sp + 4); g.fillStyle = mescola(m.colore || '#8d857b', .1); g.fillRect(x0 - 1.5, -sp / 2, 3, sp); }
+function stipite0(g, m, sp, x0) { const n = NIT; g.fillStyle = '#1c140e'; g.fillRect(x0 - 3 * n, -sp / 2 - 2 * n, 6 * n, sp + 4 * n); g.fillStyle = mescola(m.colore || '#8d857b', .1); g.fillRect(x0 - 1.5 * n, -sp / 2, 3 * n, sp); }
