@@ -319,6 +319,7 @@ export function disegnaLuciENebbia(ctx, sc, vista, CELLA) {
 
 // Da chiamare per ogni pedina: false = non disegnarla (anteprima giocatori, creatura non vista).
 export function pedinaDaDisegnare(sc, p) {
+  if (p.nascosta && vistaLuce.modo === 'giocatori') return false;
   return vistaLuce.modo !== 'giocatori' || pedinaVista(sc, p);
 }
 // Nella vista master: segno sulle creature che i giocatori non vedono ancora.

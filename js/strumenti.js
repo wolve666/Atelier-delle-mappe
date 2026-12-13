@@ -483,6 +483,8 @@ const seleziona = {
     if (s.tipo === 'pedina') {
       add(campoNome(s.o), etichetta(`${s.o.dir || 0}°`), ...bottoniRotazione(s.o), sep()); [[1, 'Media'], [2, 'Grande'], [3, 'Enorme'], [4, 'Mastodontica']].forEach(([t, n]) => add(bottone(n, (s.o.taglia || 1) === t, () => N.modifica(() => { s.o.taglia = t; }))));
       add(bottone('Alleato/nemico', false, () => N.modifica(() => { s.o.tipo = s.o.tipo === 'giocatore' ? 'creatura' : 'giocatore'; })), bottone('Togli dalla mappa', false, () => N.modifica(() => { s.o.x = null; s.o.y = null; stato.sel = null; })));
+      // Nascosta: non compare sullo Schermo dei giocatori (mostri invisibili, agguati); il master la vede in trasparenza.
+      add(sep(), etichetta('Ai giocatori'), bottone('Visibile', !s.o.nascosta, () => N.modifica(() => { delete s.o.nascosta; })), bottone('Nascosta', !!s.o.nascosta, () => N.modifica(() => { s.o.nascosta = true; }), 'Non compare sullo Schermo: per mostri invisibili o in agguato'));
       add(etichetta('Trascina il pallino d’oro per girarla a 360°.'));
       return;
     }

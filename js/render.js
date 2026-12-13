@@ -311,7 +311,7 @@ export function disegna(ctx, sc, vista, cache, stato) {
   }
 
   // Caselle bloccate (solo per il master)
-  if (visibile(sc, 'suolo')) {
+  if (visibile(sc, 'suolo') && !stato.schermo) {
     ctx.strokeStyle = 'rgba(212,96,79,.8)'; ctx.lineWidth = 3;
     for (const k of sc.ostacoli) { const [x, y] = k.split(',').map(Number); ctx.fillStyle = 'rgba(156,51,40,.25)'; ctx.fillRect(x * S, y * S, S, S); ctx.beginPath(); ctx.moveTo(x * S + 10, y * S + 10); ctx.lineTo(x * S + S - 10, y * S + S - 10); ctx.moveTo(x * S + S - 10, y * S + 10); ctx.lineTo(x * S + 10, y * S + S - 10); ctx.stroke(); }
   }
@@ -349,7 +349,8 @@ export function disegna(ctx, sc, vista, cache, stato) {
   disegnaPianoVicino(ctx, sc, vista, S);
 
   // Pedine: ritratto dall'alto (o iniziali su pergamena), anello blu giocatori / rosso creature, taglia in caselle
-  if (visibile(sc, 'pedine')) for (const p of sc.pedine) if (p.x != null && pedinaDaDisegnare(sc, p)) disegnaPedina(ctx, p, S);
+  // una pedina nascosta ai giocatori, nella vista del master, si vede in trasparenza
+  if (visibile(sc, 'pedine')) for (const p of sc.pedine) if (p.x != null && pedinaDaDisegnare(sc, p)) { ctx.save(); if (p.nascosta) ctx.globalAlpha = .45; disegnaPedina(ctx, p, S); ctx.restore(); }
 
   if (visibile(sc, 'pedine')) for (const p of sc.pedine) segnoNascosta(ctx, sc, p, S, vista);
   fotogrammaLuce(false);
