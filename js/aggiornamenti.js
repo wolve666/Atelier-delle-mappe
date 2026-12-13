@@ -102,7 +102,7 @@ export async function controllaAggiornamenti(chiesto = false) {
   }
   if (!nuova(vecchio.version, pubblicata.version)) {
     // Stessa versione: si controlla che il codice salvato sia davvero quello della versione (una volta per avvio).
-    const guasti = await codiceGuasto(vecchio);
+    const guasti = [...await codiceGuasto(vecchio), ...await immaginiGuaste(vecchio)];
     if (guasti.length) {
       const finto = { ...vecchio, file: { ...vecchio.file } };
       for (const p of guasti) delete finto.file[p];
@@ -142,6 +142,23 @@ async function codiceGuasto(elenco) {
     const m = await cache.match(chiave(p));
     if (m && await impronta(await m.arrayBuffer()) !== h) guasti.push(p);
   }
+  return guasti;
+}
+
+// Ritratti e oggetti salvati: fino alla 1.2.12 il service worker li prendeva dalla rete senza controllarli,
+// e subito dopo una pubblicazione il sito poteva dare ancora la copia vecchia (es. i tappeti nitidi della
+// 1.2.12 rimasti sgranati). Si controllano una volta per versione, in sottofondo.
+async function immaginiGuaste(elenco) {
+  const chiaveLS = 'atelier.immaginiVerificate';
+  if (!cacheOk() || !crypto.subtle || localStorage.getItem(chiaveLS) === elenco.version) return [];
+  const cache = await caches.open(FILE), guasti = [];
+  for (const r of await cache.keys()) {
+    const p = rel(r.url), h = elenco.file[p]?.[0];
+    if (!h || !PIGRI.test(p)) continue;
+    const m = await cache.match(r);
+    if (m && await impronta(await m.arrayBuffer()) !== h) guasti.push(p);
+  }
+  localStorage.setItem(chiaveLS, elenco.version);
   return guasti;
 }
 
