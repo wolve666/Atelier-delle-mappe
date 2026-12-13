@@ -168,10 +168,13 @@ const P = {
   preferiti: leggiLS('atelier.preferiti', {}),
   recenti: leggiLS('atelier.recenti', {}),
   altezza: leggiLS('atelier.altezzaCassetto', null),
+  mostraRecenti: leggiLS('atelier.mostraRecenti', true) !== false,
 };
 if (!STILI.some(s => s[0] === P.stile)) P.stile = 'scheda';
 let versione = 0; // cresce quando cambiano preferiti o recenti
 export const stileScelta = () => P.stile;
+export const recentiVisibili = () => P.mostraRecenti;
+export function mostraRecenti(si) { P.mostraRecenti = !!si; salvaLS('atelier.mostraRecenti', P.mostraRecenti); ridisegnaTutto(); }
 export function scegliStile(s) { P.stile = s; salvaLS('atelier.stileScelta', s); chiudiAlbum(); sincronizza(true); }
 const preferito = (m, k) => (P.preferiti[m] || []).includes(k);
 function cambiaPreferito(m, k) {
@@ -349,7 +352,7 @@ function vistaScheda(m, fonte, tutte, n) {
   if (n.q) { risultati(corpo, m, fonte, tutte, n.q); return; }
   const scelto = macro.find(x => x[0] === n.macro);
   if (!scelto) { // primo gradino: le tessere degli ambienti
-    rigaPersonale(corpo, m, fonte, tutte, 'recenti', 'Usati di recente');
+    if (P.mostraRecenti) rigaPersonale(corpo, m, fonte, tutte, 'recenti', 'Usati di recente');
     rigaPersonale(corpo, m, fonte, tutte, 'preferiti', '★ Preferiti');
     corpo.append(t('h3', 'Scegli l’ambiente', 'sezione'));
     const g = t('div', null, 'tessere');
@@ -391,7 +394,7 @@ function vistaCompatta(m, fonte, tutte, n) {
   alto.append(bott('Apri l’album', 'grande-oro', () => apriAlbum(m)));
   alto.append(rigaCerca(m, fonte, tutte, n));
   if (n.q) { risultati(corpo, m, fonte, tutte, n.q); return; }
-  const r = rigaPersonale(corpo, m, fonte, tutte, 'recenti', 'Usati di recente');
+  const r = P.mostraRecenti && rigaPersonale(corpo, m, fonte, tutte, 'recenti', 'Usati di recente');
   const p = rigaPersonale(corpo, m, fonte, tutte, 'preferiti', '★ Preferiti');
   if (!r && !p) corpo.append(t('p', 'Apri l’album e scegli: qui resteranno gli ultimi usati e i preferiti (tocca la ★ su una miniatura).', 'cassetto-vuoto'));
 }
@@ -471,6 +474,7 @@ function riempiAlbum() {
   const indice = albumEl.querySelector('.album-indice'), testa = albumEl.querySelector('.album-testa'), alt = albumEl.querySelector('.album-alto');
   indice.replaceChildren(); testa.replaceChildren(); alt.replaceChildren(); g.replaceChildren();
   const nf = nomiFam(fonte.famiglie);
+  if (n.speciale === 'recenti' && !P.mostraRecenti) n.speciale = null;
   if (!n.fam && !n.speciale) n.fam = tutte.find(v => String(v.k) === String(fonte.attivo()))?.fam || tutte[0]?.fam;
   // indice: preferiti, recenti, poi gli ambienti con le loro famiglie
   indice.append(t('h2', 'Album', 'album-titolo'));
@@ -481,7 +485,7 @@ function riempiAlbum() {
     b.append(t('span', nome), t('small', String(conta))); return b;
   };
   indice.append(voce(null, 'Preferiti', (P.preferiti[m] || []).length, n.speciale === 'preferiti', () => { n.speciale = 'preferiti'; n.q = ''; riempiAlbum(); }, '★'));
-  indice.append(voce(null, 'Usati di recente', (P.recenti[m] || []).length, n.speciale === 'recenti', () => { n.speciale = 'recenti'; n.q = ''; riempiAlbum(); }, '⟲'));
+  if (P.mostraRecenti) indice.append(voce(null, 'Usati di recente', (P.recenti[m] || []).length, n.speciale === 'recenti', () => { n.speciale = 'recenti'; n.q = ''; riempiAlbum(); }, '⟲'));
   for (const [, nome, fams] of famiglieDi(fonte)) {
     const presenti = fams.filter(f => tutte.some(v => v.fam === f)); if (!presenti.length) continue;
     if (fonte.macro) indice.append(t('div', nome, 'album-macro'));

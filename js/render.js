@@ -474,17 +474,17 @@ function disegnaMini(ctx, p, S) {
   else { ctx.fillStyle = '#2a2320'; ctx.beginPath(); ctx.arc(0, 0, k * .2, 0, 7); ctx.fill(); }
 }
 const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
-// Pedina: riquadro d'ingombro illuminato del suo colore, figura trasparente girata verso p.dir (gradi, 0 = su),
+// Pedina: contorno del riquadro d'ingombro nel suo colore, figura trasparente girata verso p.dir (gradi, 0 = su),
 // tacca della direzione sul bordo, cartiglio col nome sotto.
 function disegnaPedina(ctx, p, S) {
   const t = p.taglia || 1, x = p.x * S, y = p.y * S, L = t * S, cx = x + L / 2, cy = y + L / 2, col = colorePedina(p), img = ritratto(p);
   const m = S * .06, r = S * .14, dir = (p.dir || 0) * Math.PI / 180;
-  // alone e riquadro
+  // solo il contorno del riquadro nel suo colore: niente riempimento né alone colorato (FEDERICO 13/12),
+  // così la mappa sotto resta com'è. Un filo d'ombra scura lo stacca dal suolo.
   ctx.save();
-  ctx.shadowColor = rgba(col, .9); ctx.shadowBlur = 14 * SO;
-  const f = ctx.createRadialGradient(cx, cy, L * .15, cx, cy, L * .75); f.addColorStop(0, rgba(col, .10)); f.addColorStop(1, rgba(col, .34));
-  ctx.fillStyle = f; ctx.beginPath(); ctx.roundRect(x + m, y + m, L - 2 * m, L - 2 * m, r); ctx.fill();
-  ctx.shadowBlur = 8 * SO; ctx.strokeStyle = rgba(col, .95); ctx.lineWidth = Math.max(2, S * .045); ctx.stroke();
+  ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 3 * SO;
+  ctx.beginPath(); ctx.roundRect(x + m, y + m, L - 2 * m, L - 2 * m, r);
+  ctx.strokeStyle = rgba(col, .95); ctx.lineWidth = Math.max(2, S * .045); ctx.stroke();
   ctx.restore();
   ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(x + m + 2, y + m + 2, L - 2 * m - 4, L - 2 * m - 4, r * .8); ctx.stroke();
   // figura girata attorno al centro, senza ritaglio: la creatura resta sempre intera anche se esce dal riquadro

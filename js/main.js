@@ -9,7 +9,7 @@ import { STRUMENTI } from './strumenti.js';
 import { scenaEsempio } from './esempio.js';
 import { applicaIcone } from './icone.js';
 import { avviaAnimazioni } from './animazioni.js';
-import { preparaCassetto, apriCassetto, STILI, stileScelta, scegliStile, chiudiAlbum } from './cassetto.js';
+import { preparaCassetto, apriCassetto, STILI, stileScelta, scegliStile, chiudiAlbum, recentiVisibili, mostraRecenti } from './cassetto.js';
 import { aggiornaPiani, apriPiani } from './piani.js';
 import { rendiScorrevole, aggiornaFrecceOra } from './scorrevole.js';
 import { vistaLuce } from './luce.js';
@@ -361,7 +361,18 @@ function riempiMenuStile() {
     b.onclick = () => { scegliStile(id); menuStile.hidden = true; aggiornaStile(); if (!$('cassetto').hidden) ridimensionaTela(); };
     menuStile.append(b);
   }
+  menuStile.append(spuntaRecenti());
 }
+// Spunta "Mostra gli usati di recente": nel menu dello stile e nel Menu principale (attiva di base).
+function spuntaRecenti(id) {
+  const l = el('label', null, { className: 'spunta' });
+  const c = el('input', null, { type: 'checkbox', checked: recentiVisibili() });
+  if (id) c.id = id;
+  c.onchange = () => { mostraRecenti(c.checked); const altra = $('m-recenti'); if (altra && altra !== c) altra.checked = c.checked; };
+  l.append(c, el('span', 'Mostra gli usati di recente'));
+  return l;
+}
+$('m-recenti-posto')?.replaceWith(spuntaRecenti('m-recenti'));
 function aggiornaStile() { $('b-stile').title = 'Come scegliere gli elementi: ' + STILI.find(s => s[0] === stileScelta())[1]; }
 $('b-stile').onclick = e => {
   e.stopPropagation(); riempiMenuStile(); menuStile.hidden = !menuStile.hidden;
