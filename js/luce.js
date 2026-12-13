@@ -254,10 +254,41 @@ export function calcola(sc) {
       if (!visto[(y * passo + (passo >> 1)) * W + x * passo + (passo >> 1)]) continue;
       const i = y * WN + x; if (!(bit[i >> 3] & (1 << (i & 7)))) { bit[i >> 3] |= 1 << (i & 7); nuovo = true; }
     }
+    if (scopriAlti(sc, bit)) nuovo = true;
     if (nuovo) salvaEsplorato(sc, bit);
   }
   ultimo = { chiave, ris: { W, H, luce, visto, campi, fonti, velo: {} } };
   return ultimo.ris;
+}
+
+// ---------- Cose alte (alberi, massi, colonne, statue) ----------
+// Una chioma si vede da lontano: se i giocatori hanno scoperto anche solo un pezzo di una cosa alta, la scoprono
+// tutta, con il suolo che ci sta sotto. Così un albero non resta tagliato a metà dalla nebbia e non spunta
+// nemmeno una cima sopra il nero: o si vede intero sul suo prato, o (mai visto) resta nascosto.
+const NOMI_ALTI = /alber|pino|abete|quercia|salice|palma|palme|cipress|betulla|castagno|faggio|olmo|tiglio|olivo|larice|tasso|acero|baobab|banano|mangrovia|ciliegio|felce-arborea|statua|obelisco|colonna|menhir|pietra-erta|stalagmite|masso|totem|torre/;
+// il catalogo cresce dopo l'avvio (tavole nuove): la tabella delle misure si rifà quando serve
+let MISURE = {}, nMisure = -1;
+const misura = tipo => { if (nMisure !== OGGETTI.length) { MISURE = Object.fromEntries(OGGETTI.map(o => [o.tipo, o.dim || 1])); nMisure = OGGETTI.length; } return MISURE[tipo] || 1; };
+export const alto = o => !!INFO_OGG[o.tipo]?.opaco || NOMI_ALTI.test(o.tipo);
+function scopriAlti(sc, bit) {
+  const WN = sc.griglia.w * RES_N, HN = sc.griglia.h * RES_N, scoperto = i => bit[i >> 3] & (1 << (i & 7));
+  let cambiato = false;
+  for (const o of sc.oggetti) {
+    if (!alto(o)) continue;
+    const r = misura(o.tipo) * (o.scala || 1) / 2, celle = [];
+    const x0 = Math.max(0, Math.floor((o.x - r) * RES_N)), x1 = Math.min(WN - 1, Math.floor((o.x + r) * RES_N));
+    const y0 = Math.max(0, Math.floor((o.y - r) * RES_N)), y1 = Math.min(HN - 1, Math.floor((o.y + r) * RES_N));
+    let visto = false, tutto = true;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const d = Math.hypot((x + .5) / RES_N - o.x, (y + .5) / RES_N - o.y); if (d > r) continue;
+      const i = y * WN + x; celle.push(i);
+      if (scoperto(i)) { if (d < r * .8) visto = true; } else tutto = false; // il bordo trasparente dell'illustrazione non conta
+    }
+    if (!visto || tutto) continue;
+    for (const i of celle) bit[i >> 3] |= 1 << (i & 7);
+    cambiato = true;
+  }
+  return cambiato;
 }
 
 // Valore (0..255) di una griglia W×H nel punto p in caselle.
