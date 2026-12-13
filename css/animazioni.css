@@ -1,0 +1,143 @@
+/* Atelier · animazioni dei tasti.
+   Solo l'interfaccia si muove: la mappa (canvas) resta ferma. Movimenti brevi, solo transform e opacità.
+   La classe .anim la mette js/animazioni.js per un attimo a ogni tocco. */
+:root { --rimbalzo: cubic-bezier(.3, 1.5, .5, 1); --morbido: cubic-bezier(.2, .8, .2, 1); }
+
+/* ---------- Pressione: il tasto si "schiaccia" come cuoio sotto il dito ---------- */
+button, .miniatura, .chip, .tessera { transition: transform .12s ease-out, border-color .2s, background-color .2s, box-shadow .2s, color .2s; }
+:is(dialog, #opzioni, #barra-gioco, #aggiornamento, .menu-stile, .cassetto-alto, .album) button:not(:disabled):active,
+.miniatura:active, .tessera:active, .chip:active { transform: scale(.94); }
+button.icona:not(:disabled):active { transform: scale(.88); }
+#strumenti button:active i { transform: scale(.86); }
+.freccia-scorri:active { transform: scale(.85); }
+
+/* Al passaggio del mouse: l'icona si solleva appena */
+@media (hover: hover) {
+  #strumenti button:not(.on):hover i { transform: translateY(-2px); box-shadow: 0 4px 8px #0004; }
+  button.icona:not(:disabled):hover { box-shadow: 0 0 10px #d9b35e55; }
+  .miniatura:hover img { transform: translateY(-2px) scale(1.04); }
+}
+.miniatura img, .tessera-imm img { transition: transform .2s var(--morbido); }
+
+/* ---------- Anello d'oro che si allarga dal tasto toccato ---------- */
+@keyframes anello { 0% { box-shadow: 0 0 0 0 #d9b35eaa; } 100% { box-shadow: 0 0 0 10px #d9b35e00; } }
+@keyframes anello-on { 0% { box-shadow: 0 0 0 3px #0003, 0 0 0 0 #f0c66acc, 0 0 14px #d9b35e88; } 100% { box-shadow: 0 0 0 3px #0003, 0 0 0 14px #f0c66a00, 0 0 14px #d9b35e88; } }
+button.icona.anim, #opzioni button.anim, #barra-gioco button.anim, dialog button.anim, #aggiornamento button.anim,
+.chip.anim, .menu-stile button.anim, .album-voce.anim, .grande-oro.anim, .indietro.anim, .freccia-scorri.anim { animation: anello .55s ease-out; }
+#strumenti button.anim i { animation: anello .55s ease-out; }
+#strumenti button.on.anim i { animation: conio .5s var(--rimbalzo), anello-on .6s ease-out; }
+
+/* ---------- Strumento scelto: il medaglione d'oro viene "coniato" e un lampo lo attraversa ---------- */
+@keyframes conio { 0% { transform: scale(.7) rotate(-25deg); } 60% { transform: scale(1.12) rotate(4deg); } 100% { transform: none; } }
+@keyframes lampo { 0% { transform: translateX(-120%) rotate(25deg); opacity: 0; } 25% { opacity: .9; } 100% { transform: translateX(120%) rotate(25deg); opacity: 0; } }
+#strumenti button i { position: relative; overflow: hidden; }
+#strumenti button.on i { animation: conio .5s var(--rimbalzo); }
+#strumenti button.on i::after {
+  content: ""; position: absolute; inset: -20% -40%; pointer-events: none;
+  background: linear-gradient(90deg, transparent 35%, #fffbe9cc 50%, transparent 65%);
+  animation: lampo .8s .12s ease-out both;
+}
+#strumenti button small { transition: color .25s, letter-spacing .25s; }
+#strumenti button.on small { letter-spacing: .8px; }
+
+/* ---------- Ogni icona ha il suo piccolo gesto ---------- */
+[data-icona] svg, [data-icona] svg * { transform-box: fill-box; transform-origin: center; }
+@keyframes salto { 0% { transform: none; } 30% { transform: translateY(-4px) scale(1.06, .94); } 55% { transform: translateY(0) scale(.94, 1.06); } 75% { transform: translateY(-1px); } 100% { transform: none; } }
+@keyframes saluto { 20% { transform: rotate(-14deg); } 45% { transform: rotate(10deg); } 70% { transform: rotate(-5deg); } 100% { transform: none; } }
+@keyframes clic { 30% { transform: translate(1.5px, 2px) scale(.88); } 65% { transform: translate(-.5px, -1px) scale(1.04); } 100% { transform: none; } }
+@keyframes strato-su { 35% { transform: translateY(-4px); } 70% { transform: translateY(1px); } 100% { transform: none; } }
+@keyframes strato-giu { 35% { transform: translateY(2px); } 100% { transform: none; } }
+@keyframes pennellata { 30% { transform: rotate(-22deg) translate(-1px, 1px); } 65% { transform: rotate(8deg); } 100% { transform: none; } }
+@keyframes goccia { 0%, 30% { transform: none; } 55% { transform: scale(1.15, .85); } 100% { transform: none; } }
+@keyframes traccia { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
+@keyframes compare { 0%, 40% { transform: scale(0); } 75% { transform: scale(1.4); } 100% { transform: none; } }
+@keyframes oscilla { 25% { transform: rotate(-9deg); } 55% { transform: rotate(6deg); } 80% { transform: rotate(-2deg); } 100% { transform: none; } }
+@keyframes moneta { from { transform: rotateY(0); } to { transform: rotateY(360deg); } }
+@keyframes apriporta { 35%, 55% { transform: scaleX(.55) skewY(-8deg); } 100% { transform: none; } }
+@keyframes maniglia { 35%, 55% { transform: translateX(-3px) scale(.7); } 100% { transform: none; } }
+@keyframes fiamma { 0% { filter: none; transform: none; } 20% { filter: drop-shadow(0 0 4px #ffd36a); transform: scale(1.1); } 35% { filter: drop-shadow(0 0 1px #ffd36a); } 50% { filter: drop-shadow(0 0 6px #ffd36a); transform: scale(1.05); } 100% { filter: none; transform: none; } }
+@keyframes sfoglia { 0% { transform: none; } 45% { transform: scaleX(-.15); } 100% { transform: none; } }
+@keyframes indietro { 40% { transform: rotate(-35deg) translateX(-2px); } 100% { transform: none; } }
+@keyframes avanti { 40% { transform: rotate(35deg) translateX(2px); } 100% { transform: none; } }
+@keyframes quarto { from { transform: rotate(-90deg) scale(.85); } to { transform: none; } }
+@keyframes mira { 30% { transform: scale(.78); } 60% { transform: scale(1.06); } 100% { transform: none; } }
+@keyframes pulsa { 35% { transform: scale(1.35); } 100% { transform: none; } }
+@keyframes calamita { 20% { transform: translateX(-2px); } 40% { transform: translateX(2px); } 60% { transform: translateX(-1px); } 100% { transform: none; } }
+@keyframes lente { 40% { transform: rotate(-14deg) scale(1.08); } 100% { transform: none; } }
+@keyframes spingi-su { 40% { transform: translateY(-3px); } 100% { transform: none; } }
+@keyframes spingi-giu { 40% { transform: translateY(3px); } 100% { transform: none; } }
+@keyframes spingi-sx { 40% { transform: translateX(-3px); } 100% { transform: none; } }
+@keyframes spingi-dx { 40% { transform: translateX(3px); } 100% { transform: none; } }
+@keyframes stella { 0% { transform: none; } 40% { transform: scale(1.6) rotate(72deg); } 100% { transform: none; } }
+
+.anim [data-icona="mano"] svg { animation: saluto .7s ease-in-out; transform-origin: 50% 90%; }
+.anim [data-icona="seleziona"] svg { animation: clic .45s ease-out; }
+.anim [data-icona="suolo"] svg > :nth-child(1) { animation: strato-su .6s var(--morbido); }
+.anim [data-icona="suolo"] svg > :nth-child(2) { animation: strato-giu .6s var(--morbido); }
+.anim [data-icona="suolo"] svg > :nth-child(3) { animation: strato-su .6s .05s var(--morbido); }
+.anim [data-icona="pittura"] svg > :is(:nth-child(1), :nth-child(2)) { animation: pennellata .65s ease-in-out; transform-origin: 0% 100%; }
+.anim [data-icona="pittura"] svg > :nth-child(3) { animation: goccia .65s ease-out; transform-origin: 50% 100%; }
+[data-icona="tracciati"] svg > :nth-child(1) { stroke-dasharray: 40; stroke-dashoffset: 0; }
+.anim [data-icona="tracciati"] svg > :nth-child(1) { animation: traccia .6s ease-out both; }
+.anim [data-icona="tracciati"] svg > :nth-child(3) { animation: compare .6s var(--rimbalzo) both; }
+.anim [data-icona="strutture"] svg { animation: salto .6s var(--morbido); transform-origin: 50% 100%; }
+.anim [data-icona="porta"] svg > :nth-child(2) { animation: apriporta .75s ease-in-out; transform-origin: 0% 50%; }
+.anim [data-icona="porta"] svg > :nth-child(4) { animation: maniglia .75s ease-in-out; }
+.anim [data-icona="oggetti"] svg { animation: oscilla .8s ease-in-out; transform-origin: 50% 100%; }
+.anim [data-icona="pedine"] svg { animation: moneta .6s var(--morbido); }
+.anim [data-icona="luci"] svg { animation: fiamma .8s ease-out; }
+.anim [data-icona="menu"] svg { animation: sfoglia .5s ease-in-out; }
+.anim [data-icona="album"] svg { animation: sfoglia .5s ease-in-out; }
+.anim [data-icona="livelli"] svg > :nth-child(1) { animation: strato-su .6s var(--morbido); }
+.anim [data-icona="annulla"] svg { animation: indietro .45s var(--morbido); }
+.anim [data-icona="ripeti"] svg { animation: avanti .45s var(--morbido); }
+.anim [data-icona="griglia"] svg { animation: quarto .45s var(--morbido); }
+.anim [data-icona="centra"] svg > :nth-child(1) { animation: mira .6s ease-in-out; }
+.anim [data-icona="centra"] svg > :nth-child(2) { animation: pulsa .6s ease-out; }
+.anim [data-icona="schermo"] svg > :nth-child(3) { animation: pulsa .5s var(--rimbalzo); }
+.anim [data-icona="schermo"] svg { animation: salto .6s var(--morbido); }
+.anim [data-icona="magnete"] svg { animation: calamita .45s ease-in-out; }
+.anim [data-icona="cerca"] svg { animation: lente .6s ease-in-out; }
+.anim [data-icona="chiudi"] svg { animation: quarto .35s var(--morbido); }
+.anim [data-icona="officina"] svg { animation: oscilla .6s ease-in-out; }
+.anim [data-icona="vista"] svg { animation: mira .5s ease-in-out; }
+.freccia-scorri.anim svg, .anim [data-icona="su"] svg { animation: spingi-su .35s ease-out; }
+.anim [data-icona="giu"] svg { animation: spingi-giu .35s ease-out; }
+.anim [data-icona="sinistra"] svg { animation: spingi-sx .35s ease-out; }
+.anim [data-icona="destra"] svg { animation: spingi-dx .35s ease-out; }
+.stella.anim { animation: stella .5s var(--rimbalzo); }
+
+/* ---------- Miniature, tessere e voci: la scelta "salta" e si accende ---------- */
+@keyframes scelta { 0% { transform: scale(1); } 40% { transform: scale(1.06); box-shadow: 0 0 0 4px #f0c66a99, 0 4px 12px #0005; } 100% { transform: scale(1); } }
+@keyframes figura { 0% { transform: none; } 35% { transform: translateY(-5px) scale(1.1); } 70% { transform: translateY(1px) scale(.98); } 100% { transform: none; } }
+.miniatura.anim, .tessera.anim, .luogo-scena .chip.anim { animation: scelta .45s var(--morbido); }
+.miniatura.anim img, .tessera.anim .tessera-imm img { animation: figura .5s var(--morbido); }
+.chip.on.anim, #opzioni button.on.anim, dialog button.on.anim { animation: scelta .4s var(--morbido), anello .55s ease-out; }
+
+/* ---------- Pannelli che si aprono ---------- */
+@keyframes entra-sx { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+@keyframes entra-su { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+@keyframes appare { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cala { from { opacity: 0; transform: translateY(-10px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes finestra { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes avviso { from { opacity: 0; transform: translate(-50%, -14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+#cassetto:not([hidden]) { animation: entra-sx .3s var(--morbido); }
+#cassetto:not([hidden]) .cassetto-corpo { animation: appare .35s .08s ease-out both; }
+@media (min-width: 721px) { #app > #opzioni { animation: entra-sx .28s var(--morbido); } }
+@media (max-width: 720px) {
+  #cassetto:not([hidden]) { animation: entra-su .32s var(--morbido); }
+  #opzioni { animation: cala .25s var(--morbido); }
+}
+dialog[open] { animation: finestra .3s var(--morbido); }
+dialog[open]::backdrop { animation: appare .3s ease-out; }
+.menu-stile:not([hidden]) { animation: cala .22s var(--morbido); transform-origin: top right; }
+.album:not([hidden]) { animation: appare .25s ease-out; }
+#avviso:not([hidden]) { animation: avviso .3s var(--morbido); }
+#barra-gioco:not([hidden]) { animation: avviso .35s var(--morbido); }
+#aggiornamento:not([hidden]) { animation: cala .35s var(--morbido); }
+
+/* ---------- Chi preferisce niente movimento: tutto fermo ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

@@ -8,6 +8,7 @@ import { disegnaPittura, disegnaTracciati, disegnaMuri, svuotaMotivi, impostaNit
 import { STRUMENTI } from './strumenti.js';
 import { scenaEsempio } from './esempio.js';
 import { applicaIcone } from './icone.js';
+import { avviaAnimazioni } from './animazioni.js';
 import { preparaCassetto, apriCassetto, STILI, stileScelta, scegliStile, chiudiAlbum } from './cassetto.js';
 import { aggiornaPiani } from './piani.js';
 import { rendiScorrevole, aggiornaFrecceOra } from './scorrevole.js';
@@ -396,6 +397,7 @@ tema(new URLSearchParams(location.search).get('tema') || localStorage.getItem('a
 document.querySelectorAll('[data-tema-scegli]').forEach(b => b.onclick = () => tema(b.dataset.temaScegli));
 $('b-centra').onclick = () => centra();
 applicaIcone();
+avviaAnimazioni();
 new ResizeObserver(() => ridimensionaTela()).observe(tela);
 
 // ---------- Tavolo di gioco: comandi del master ----------
