@@ -2,7 +2,7 @@
 import { LIVELLI, TERRENI, creaScena, valida, daGrimorio, ridimensiona, uid } from '../ponte/scena.js';
 import { apriCanale } from '../ponte/canale.js';
 import { A, N, sporco, segna, el, bottone, sep, etichetta } from './app.js';
-import { CELLA, disegna, disegnaTerreno, caricaRisorse, quandoArrivano, nitidezza } from './render.js';
+import { CELLA, disegna, disegnaTerreno, caricaRisorse, quandoArrivano, stratoDi, nitidezza } from './render.js';
 import { avviaAggiornamenti } from './aggiornamenti.js';
 import { disegnaPittura, disegnaTracciati, disegnaMuri, svuotaMotivi, impostaNitidezza } from './strati.js';
 import { STRUMENTI } from './strumenti.js';
@@ -11,11 +11,13 @@ import { applicaIcone } from './icone.js';
 import { preparaCassetto, apriCassetto, STILI, stileScelta, scegliStile, chiudiAlbum } from './cassetto.js';
 import { aggiornaPiani } from './piani.js';
 import { rendiScorrevole, aggiornaFrecceOra } from './scorrevole.js';
+import { vistaLuce } from './luce.js';
+import { SCHERMO, CHIAVE_IN_GIOCO, CHIAVE_INQUADRA, leggiTavolo, scriviTavolo, fissa, perSchermo, inquadraturaDi, applicaInquadratura } from './tavolo.js';
 
 const $ = id => document.getElementById(id);
 const CHIAVE = 'atelier.v1', CHIAVE_GRIMORIO = 'grimorio-master-v1';
 const tela = $('tela'), ctx = tela.getContext('2d');
-const canale = apriCanale('atelier');
+const canale = apriCanale(SCHERMO ? 'atelier-schermo' : 'atelier'); // nome diverso: il canale ignora i messaggi della stessa app
 const { vista, stato, opz } = A;
 
 // ---------- Archivio ----------
@@ -26,11 +28,29 @@ for (const [id, s] of Object.entries(archivio.scene)) { try { archivio.scene[id]
 A.sc = archivio.scene[archivio.corrente];
 if (!A.sc) { A.sc = scenaEsempio(); archivio.scene[A.sc.id] = A.sc; archivio.corrente = A.sc.id; }
 
+// ---------- Tavolo di gioco (js/tavolo.js) ----------
+// In gioco A.sc è la versione di gioco (salvata a parte, mai nell'archivio delle scene).
+// Lo Schermo (?schermo) mostra la versione di gioco come la vedono i giocatori e non salva niente.
+A.inGioco = false; A.attesa = false;
+if (SCHERMO) {
+  stato.schermo = true; vistaLuce.modo = 'giocatori'; document.body.classList.add('schermo');
+  const t = leggiTavolo();
+  if (t) A.sc = perSchermo(t); else { A.sc = creaScena(20, 15, 'In attesa', 0); A.attesa = true; }
+} else if (localStorage.getItem(CHIAVE_IN_GIOCO) === '1') {
+  const t = leggiTavolo(); if (t) { A.sc = t; A.inGioco = true; document.body.classList.add('gioco'); }
+}
+const inArchivio = () => { if (!A.inGioco && !SCHERMO) archivio.scene[A.sc.id] = A.sc; };
+
 let timerSalva = null;
 function salva() {
+  if (SCHERMO) return;
   clearTimeout(timerSalva);
   timerSalva = setTimeout(() => {
     A.sc.aggiornata = new Date().toISOString();
+    if (A.inGioco) {
+      try { scriviTavolo(A.sc); } catch (e) { avviso('Spazio di salvataggio pieno: esporta e cancella qualche scena.'); }
+      canale.invia('tavolo-scena', A.sc); return;
+    }
     archivio.scene[A.sc.id] = A.sc; archivio.corrente = A.sc.id;
     try { localStorage.setItem(CHIAVE, JSON.stringify(archivio)); canale.invia('scena-aggiornata', { id: A.sc.id }); }
     catch (e) { avviso('Spazio di salvataggio pieno: esporta e cancella qualche scena.'); }
@@ -45,7 +65,7 @@ function registra(prima) {
   pila.push(prima); if (pila.length > 60) pila.shift(); rifai = [];
   salva(); aggiornaStoria();
 }
-function ripristina(json) { A.sc = JSON.parse(json); archivio.scene[A.sc.id] = A.sc; stato.sel = null; stato.cad = null; stato.ruota = null; segna(); salva(); opzioni(); ridisegna(); aggiornaPiani(); }
+function ripristina(json) { A.sc = JSON.parse(json); inArchivio(); stato.sel = null; stato.cad = null; stato.ruota = null; segna(); salva(); opzioni(); ridisegna(); aggiornaPiani(); }
 $('b-annulla').onclick = () => { if (!pila.length) return; rifai.push(istantanea()); ripristina(pila.pop()); aggiornaStoria(); };
 $('b-ripeti').onclick = () => { if (!rifai.length) return; pila.push(istantanea()); ripristina(rifai.pop()); aggiornaStoria(); };
 function aggiornaStoria() { $('b-annulla').disabled = !pila.length; $('b-ripeti').disabled = !rifai.length; }
@@ -69,6 +89,10 @@ function ridisegna() {
   if (inAttesa) return; inAttesa = true;
   requestAnimationFrame(() => { if (inAttesa) { inAttesa = false; disegnaOra(); } });
 }
+function perStrati(lista, tipo) {
+  const g = new Map(); for (const x of lista) { const s = stratoDi(x, tipo); if (!g.has(s)) g.set(s, []); g.get(s).push(x); }
+  return [...g];
+}
 function disegnaOra() {
   {
     const c = N.cache, sc = A.sc;
@@ -76,8 +100,10 @@ function disegnaOra() {
     if (impostaNitidezza(nitidezza(sc))) c.pittura = c.tracciati = c.muri = null;
     if (sporco.has('terreno') || !c.terreno) c.terreno = disegnaTerreno(sc, c.terreno);
     if (sporco.has('pittura') || !c.pittura) c.pittura = disegnaPittura(sc);
-    if (sporco.has('tracciati') || !c.tracciati) c.tracciati = disegnaTracciati(sc);
-    if (sporco.has('muri') || !c.muri) c.muri = disegnaMuri(sc);
+    // una tela per ogni strato usato da tracciati e muri (di solito uno solo): così oggetti, muri e
+    // tracciati si possono mettere uno sopra l'altro con "Porta avanti / Manda dietro"
+    if (sporco.has('tracciati') || !c.tracciati) c.tracciati = perStrati(sc.tracciati, 'tracciato').map(([s, l]) => ({ s, tela: disegnaTracciati({ ...sc, tracciati: l }) }));
+    if (sporco.has('muri') || !c.muri) c.muri = perStrati(sc.muri, 'muro').map(([s, l]) => { const ids = new Set(l.map(m => m.id)); return { s, ...disegnaMuri({ ...sc, muri: l, aperture: sc.aperture.filter(a => ids.has(a.muro)) }) }; });
     sporco.clear();
     disegna(ctx, sc, vista, c, stato);
   }
@@ -112,12 +138,13 @@ function avviaStrumento(g, p) {
 }
 
 tela.addEventListener('pointerdown', e => {
+  if (SCHERMO) return; // lo Schermo non si tocca: lo comanda il master
   tela.setPointerCapture(e.pointerId);
   dita.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (dita.size === 2) {
     // Il secondo dito trasforma il gesto in zoom: si annulla quanto fatto dal primo.
     if (gesto) {
-      if (gesto.avviato && gesto.prima !== istantanea()) { A.sc = JSON.parse(gesto.prima); archivio.scene[A.sc.id] = A.sc; segna(); }
+      if (gesto.avviato && gesto.prima !== istantanea()) { A.sc = JSON.parse(gesto.prima); inArchivio(); segna(); }
       stato.sel = null; stato.ruota = null; stato.tracciatoInCorso = null; gesto = null; opzioni();
     }
     avviaPinza(); return;
@@ -156,7 +183,7 @@ const su = e => {
 tela.addEventListener('pointerup', su);
 tela.addEventListener('pointercancel', su);
 tela.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !gesto) { stato.cursore = null; if (stato.cad) stato.cad.cursore = null; ridisegna(); } });
-tela.addEventListener('wheel', e => { e.preventDefault(); zoomA(e.clientX, e.clientY, vista.z * Math.exp(-e.deltaY * .0015)); }, { passive: false });
+tela.addEventListener('wheel', e => { e.preventDefault(); if (SCHERMO) return; zoomA(e.clientX, e.clientY, vista.z * Math.exp(-e.deltaY * .0015)); }, { passive: false });
 tela.addEventListener('contextmenu', e => e.preventDefault());
 
 function zoomA(cx, cy, z) {
@@ -178,6 +205,7 @@ function muoviPinza() {
 
 // Tastiera (sul PC): Invio per finire, Esc per annullare, Canc per eliminare, Ctrl+Z / Ctrl+Y.
 window.addEventListener('keydown', e => {
+  if (SCHERMO) { if (e.key === 'f' || e.key === 'F' || e.key === 'Enter') tuttoSchermo(); return; }
   if (e.target.closest('input, textarea, dialog[open]')) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); (e.shiftKey ? $('b-ripeti') : $('b-annulla')).click(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); $('b-ripeti').click(); return; }
@@ -282,6 +310,7 @@ function riempiMenu() {
   opzioniBase($('m-base'), localStorage.getItem(CHIAVE_BASE) ?? 4); opzioniBase($('m-base-scena'), A.sc.terrenoBase ?? 0);
 }
 function cambiaScena(s) {
+  if (A.inGioco) esciGioco();
   archivio.scene[s.id] = s; A.sc = s; archivio.corrente = s.id;
   pila = []; rifai = []; aggiornaStoria(); stato.sel = null; stato.cad = null; stato.ruota = null; segna();
   $('titolo').textContent = A.sc.nome; salva(); opzioni(); centra(); aggiornaPiani();
@@ -369,13 +398,66 @@ $('b-centra').onclick = () => centra();
 applicaIcone();
 new ResizeObserver(() => ridimensionaTela()).observe(tela);
 
+// ---------- Tavolo di gioco: comandi del master ----------
+function aggiornaBarraGioco() { $('barra-gioco').hidden = !A.inGioco; document.body.classList.toggle('gioco', A.inGioco); }
+function entraGioco(t) {
+  A.inGioco = true; localStorage.setItem(CHIAVE_IN_GIOCO, '1'); A.sc = t;
+  pila = []; rifai = []; aggiornaStoria(); stato.sel = null; stato.cad = null; stato.ruota = null; segna();
+  $('titolo').textContent = t.nome; aggiornaBarraGioco(); scegliStrumento('mano', undefined, true); salva(); aggiornaPiani(); ridisegna();
+}
+function esciGioco() { A.inGioco = false; localStorage.removeItem(CHIAVE_IN_GIOCO); aggiornaBarraGioco(); }
+function apriSchermo() {
+  const w = window.open(location.pathname + '?schermo', 'atelier-schermo', 'popup=yes,width=1280,height=760');
+  if (!w) avviso('Il browser ha bloccato la finestra: consenti i popup per questo sito.');
+}
+const inquadra = q => { localStorage.setItem(CHIAVE_INQUADRA, JSON.stringify(q)); canale.invia('tavolo-inquadra', q); };
+$('b-gioca').onclick = () => {
+  const t = fissa(A.sc, leggiTavolo());
+  try { scriviTavolo(t); } catch (e) { avviso('Spazio di salvataggio pieno: esporta e cancella qualche scena.'); return; }
+  entraGioco(t); apriSchermo();
+  avviso('Mappa fissata: terreno, muri e arredi sono bloccati. Muovi pedine, porte, luci e nebbia.');
+};
+$('g-schermo').onclick = apriSchermo;
+$('g-inquadra').onclick = () => { inquadra(inquadraturaDi(vista, tela, CELLA)); avviso('Lo Schermo mostra questa zona.'); };
+$('g-tutta').onclick = () => { inquadra({ tutta: true }); avviso('Lo Schermo mostra tutta la mappa.'); };
+$('g-aggiorna').onclick = () => {
+  let orig = null; try { orig = valida(JSON.parse(localStorage.getItem(CHIAVE)).scene[A.sc.origine]); } catch (e) { orig = archivio.scene[A.sc.origine]; }
+  if (!orig) { avviso('La scena originale non c’è più nell’officina.'); return; }
+  const t = fissa(orig, A.sc); A.sc = t; pila = []; rifai = []; aggiornaStoria(); stato.sel = null; segna(); salva(); ridisegna(); aggiornaPiani();
+  avviso('Mappa aggiornata dall’officina: pedine, porte, luci e nebbia sono rimaste.');
+};
+$('g-officina').onclick = () => {
+  const orig = archivio.scene[A.sc.origine] || Object.values(archivio.scene)[0] || creaScena();
+  esciGioco(); cambiaScena(orig); avviso('Sei in officina. La partita resta salvata: il tasto dello Schermo la riprende.');
+};
+// Rientrare in una partita salvata senza rifissarla: tasto Schermo con il tavolo della stessa scena già pronto.
+function tuttoSchermo() { if (document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.().catch(() => {}); }
+
 // ---------- Avvio ----------
 $('titolo').textContent = A.sc.nome;
 scegliStrumento('mano', undefined, true); // all'avvio la scheda è aperta
-aggiornaStoria(); ridimensionaTela(); centra(); salva(); aggiornaPiani();
+aggiornaStoria(); ridimensionaTela(); centra(); salva(); aggiornaPiani(); aggiornaBarraGioco();
 // Ritratti e oggetti arrivano quando servono: appena un'immagine è pronta si ridisegna.
 // (una trama del suolo arrivata dopo: il suolo si rifà tutto, non solo la zona che si sta dipingendo)
 quandoArrivano(l => { if (l.includes('terreno')) N.cache.terreno = null; segna('tracciati', 'muri', ...l); ridisegna(); });
 caricaRisorse().then(ok => { if (ok) { svuotaMotivi(); N.cache.terreno = null; segna(); ridisegna(); } return preparaCassetto(); });
-avviaAggiornamenti();
+if (!SCHERMO) avviaAggiornamenti();
+// ---------- Schermo dei giocatori ----------
+if (SCHERMO) {
+  document.title = 'Schermo · Atelier delle Mappe';
+  let inq = null; try { inq = JSON.parse(localStorage.getItem(CHIAVE_INQUADRA)); } catch (e) { inq = null; }
+  const adatta = () => { if (inq && !inq.tutta) { applicaInquadratura(inq, vista, tela, CELLA); ridisegna(); } else centra(); };
+  $('attesa').hidden = !A.attesa;
+  canale.su('tavolo-scena', s => {
+    let nuova; try { nuova = perSchermo(valida(s)); } catch (e) { return; }
+    const primo = A.attesa || nuova.id !== A.sc.id;
+    A.sc = nuova; A.attesa = false; $('attesa').hidden = true; $('titolo').textContent = A.sc.nome; segna();
+    if (primo) adatta(); else ridisegna();
+  });
+  canale.su('tavolo-inquadra', q => { inq = q; adatta(); });
+  window.addEventListener('resize', () => requestAnimationFrame(adatta));
+  tela.addEventListener('dblclick', tuttoSchermo);
+  adatta();
+  const aiuto = $('schermo-aiuto'); aiuto.hidden = false; setTimeout(() => aiuto.hidden = true, 6000);
+}
 window.__atelier = { get scena() { return A.sc; }, vista, opz, stato, scegliStrumento, rinfresca() { segna(); ridisegna(); } };
