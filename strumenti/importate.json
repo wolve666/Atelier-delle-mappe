@@ -4465,5 +4465,57 @@
    "terreni/foglie-secche-2.webp",
    "terreni/radici-affioranti-2.webp"
   ]
+ },
+ "K1": {
+  "impronta": "259fd18d375724a1",
+  "scritti": [
+   "oggetti/tappeto-trono-1.webp",
+   "oggetti/tappeto-navata-1.webp",
+   "oggetti/tappeto-lungo-1.webp"
+  ]
+ },
+ "K2": {
+  "impronta": "d3bfdbf00f083baa",
+  "scritti": [
+   "oggetti/tappeto-rosso-oro-1.webp",
+   "oggetti/tappeto-blu-1.webp",
+   "oggetti/tappeto-verde-1.webp",
+   "oggetti/tappeto-rotondo-1.webp",
+   "oggetti/tappeto-ovale-1.webp",
+   "oggetti/tappeto-bordeaux-1.webp"
+  ]
+ },
+ "K3": {
+  "impronta": "7024a55b31aff40e",
+  "scritti": [
+   "oggetti/tappeto-geometrico-1.webp",
+   "oggetti/tappeto-consumato-1.webp",
+   "oggetti/tappeto-paglia-1.webp",
+   "oggetti/tappeto-nobile-1.webp",
+   "oggetti/tappeto-esagonale-1.webp",
+   "oggetti/tappeto-strisce-1.webp"
+  ]
+ },
+ "K4": {
+  "impronta": "59618d8c34518d31",
+  "scritti": [
+   "oggetti/tappeto-stellato-1.webp",
+   "oggetti/tappeto-reale-1.webp",
+   "oggetti/tappeto-venditore-1.webp",
+   "oggetti/tappeto-oro-1.webp",
+   "oggetti/mosaico-tappeto-1.webp",
+   "oggetti/tappeto-sala-1.webp"
+  ]
+ },
+ "K5": {
+  "impronta": "6d609fb3154e4565",
+  "scritti": [
+   "oggetti/tappeto-tarlato-1.webp",
+   "oggetti/arazzo-pavimento-1.webp",
+   "oggetti/tappeto-preghiera-1.webp",
+   "oggetti/tappeto-pelle-orso-1.webp",
+   "oggetti/tappeto-pelle-lupo-1.webp",
+   "oggetti/tappeto-tigre-1.webp"
+  ]
  }
 }
