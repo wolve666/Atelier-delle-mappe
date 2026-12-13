@@ -1,7 +1,8 @@
 // Atelier · strumenti dell'officina. Ogni strumento riceve il punto in caselle e il gesto in corso.
 import { TERRENI, OGGETTI, MATERIALI, APERTURE, TRACCIATI, FAMIGLIE_TERRENI, FAMIGLIE_MATERIALI, uid } from '../ponte/scena.js';
-import { A, N, segna, dentro, passoAggancio, lungo, arrot, bottone, sep, etichetta, sceltaColore } from './app.js';
-import { CELLA, immagini, miniaturaTerreno, raggioOggetto, maniglie, manigliaPedina, colorePedina } from './render.js';
+import { A, N, segna, dentro, passoAggancio, lungo, arrot, bottone, sep, etichetta, sceltaColore, el } from './app.js';
+import { CELLA, immagini, miniaturaTerreno, raggioOggetto, maniglie, manigliaPedina, colorePedina, staSotto } from './render.js';
+import { SENTIERI } from './cassetto.js';
 import { tracciaPittura, disegnaTracciato, TIPI_MURETTO, TIPI_STACCIONATA, tipiDisponibili } from './strati.js';
 import { dist, suSegmento, segmenti, muroVicino, verticeVicino, posaApertura, riposiziona, centriAperture, aggancia, semplifica } from './geometria.js';
 
@@ -11,19 +12,10 @@ const infoAp = t => APERTURE.find(a => a.tipo === t) || APERTURE[0];
 const camp = id => { const t = TERRENI.find(x => x.id === id); return `<i class="camp" style="background:${id ? `#3a342e url(${miniaturaTerreno(t.chiave)}) center/300%` : '#15121b'}"></i>`; };
 const campTrama = k => `<i class="camp" style="background:#3a342e url(${miniaturaTerreno(k)}) center/300%"></i>`;
 const TAVOLOZZA_MURI = ['#8d857b', '#5a534c', '#cdbf9f', '#9a5a3c', '#7a5230', '#4a5a6a', '#6b7a4a', '#2e2a28'];
-// Rivestimenti dell'aerografo: sentieri prima, poi tutti i terreni illustrati
-const SENTIERI = [['sentiero-terra', 'Sentiero di terra'], ['sentiero-ciottoli', 'Ciottoli'], ['sentiero-ghiaia', 'Ghiaia'], ['sentiero-lastre', 'Lastre'], ['sentiero-sabbia', 'Sabbia battuta'], ['passerella', 'Assi']];
-// calcolate ogni volta: i terreni delle tavole nuove arrivano dopo l'avvio
-const trame = () => [...SENTIERI.map(([chiave, nome]) => ({ chiave, nome, famiglia: 'sentieri' })), ...TERRENI.filter(t => t.id)];
-// Con centinaia di terreni e materiali: prima le linguette delle famiglie, poi solo le voci della famiglia scelta.
-function perFamiglia(add, voci, famiglie, chiave, attuale) {
-  const presenti = new Set(voci.map(v => v.famiglia || famiglie[0][0]));
-  if (presenti.size < 2) return voci;
-  if (!presenti.has(opz[chiave])) opz[chiave] = attuale?.famiglia && presenti.has(attuale.famiglia) ? attuale.famiglia : famiglie.find(([id]) => presenti.has(id))?.[0];
-  for (const [id, nome] of famiglie) if (presenti.has(id)) { const b = bottone(nome, opz[chiave] === id, () => { opz[chiave] = id; N.opzioni(); }); b.classList.add('famiglia'); add(b); }
-  add(sep());
-  return voci.filter(v => (v.famiglia || famiglie[0][0]) === opz[chiave]);
-}
+// Terreni, rivestimenti e materiali si scelgono nel cassetto (campioni dipinti): qui resta il nome della scelta.
+const nomeTrama = k => SENTIERI.find(s => s[0] === k)?.[1] || TERRENI.find(t => t.chiave === k)?.nome || k;
+const campMat = id => { const m = MATERIALI.find(x => x.id === id), f = `img/materiali/${id}.webp`; return `<i class="camp" style="background:${m?.colore || '#888'} url(${f}) center/220%"></i>`; };
+const scelta = (camp, nome) => el('span', `${camp}<b>${nome}</b>`, { className: 'scelta-attuale', title: 'Scegli nel cassetto' });
 const TAVOLOZZA_PITTURA = ['#4f7a2e', '#2f5022', '#8aa84a', '#6b4a2b', '#4a3420', '#b89a6a', '#6e6a64', '#1e1a18', '#7a1a14', '#e8e2d0'];
 
 // ---------- Aperture: trovarle e aprirle ----------
@@ -81,8 +73,7 @@ const suolo = {
   opzioni(add, scegli) {
     add(bottone('Terreno', opz.modoSuolo === 'dipingi', scegli('modoSuolo', 'dipingi')), bottone('Blocca caselle', opz.modoSuolo === 'blocca', scegli('modoSuolo', 'blocca')), sep());
     if (opz.modoSuolo === 'blocca') { add(etichetta('Tocca o trascina per bloccare caselle intere, come nel Grimorio.')); return; }
-    const voci = perFamiglia(add, TERRENI.filter(t => t.id), FAMIGLIE_TERRENI, 'famTerreno', TERRENI.find(t => t.id === opz.terreno));
-    [TERRENI[0], ...voci].forEach(t => add(bottone(camp(t.id) + (t.id ? t.nome : 'Gomma'), opz.terreno === t.id, scegli('terreno', t.id))));
+    add(scelta(camp(opz.terreno), opz.terreno ? TERRENI.find(t => t.id === opz.terreno)?.nome : 'Gomma'), bottone('Gomma', opz.terreno === 0, () => { opz.terreno = opz.terreno === 0 ? (opz.terrenoPrima || 2) : (opz.terrenoPrima = opz.terreno, 0); N.opzioni(); }, 'Toglie il terreno dalle caselle'));
     add(sep(), etichetta('Pennello'));
     [1, 2, 3].forEach(n => add(bottone(n + '×' + n, opz.pennello === n, scegli('pennello', n))));
     add(sep(), bottone('Riempi tutto', false, () => N.modifica(() => { sc().terreno.fill(opz.terreno); segna('terreno'); })));
@@ -109,8 +100,7 @@ const pittura = {
     const modo = m => () => { opz.gomma = m === 'gomma'; if (m !== 'gomma') { opz.modoPittura = m; opz.opacita = m === 'trama' ? 1 : .35; } N.opzioni(); };
     add(bottone('Rivestimento', !opz.gomma && opz.modoPittura === 'trama', modo('trama')), bottone('Velatura di colore', !opz.gomma && opz.modoPittura !== 'trama', modo('colore')), bottone('Gomma', opz.gomma, modo('gomma')), sep());
     if (!opz.gomma && opz.modoPittura === 'trama') {
-      const tutte = trame(), voci = perFamiglia(add, tutte, [['sentieri', 'Sentieri'], ...FAMIGLIE_TERRENI], 'famTrama', tutte.find(t => t.chiave === opz.trama));
-      voci.forEach(({ chiave: k, nome: n }) => add(bottone(campTrama(k) + n, opz.trama === k, scegli('trama', k)))); add(sep());
+      add(scelta(campTrama(opz.trama), nomeTrama(opz.trama)), sep());
     }
     else if (!opz.gomma) add(sceltaColore(opz.colore, TAVOLOZZA_PITTURA, c => { opz.colore = c; N.opzioni(); }), sep());
     add(etichetta('Misura')); [[.5, 'S'], [1, 'M'], [2, 'L'], [3.5, 'XL']].forEach(([v, n]) => add(bottone(n, opz.raggio === v, scegli('raggio', v))));
@@ -222,6 +212,22 @@ function spostaTratti(m, da, delta) {
 }
 function cambiaVertici(m, f) { const c = centriAperture(sc(), m); f(); riposiziona(sc(), m, c); segna('muri'); }
 
+// Materiale scelto nel cassetto: va ai muri nuovi, oppure al muro (o al tratto) selezionato in Modifica.
+function materialeDelMuro() {
+  const s = stato.sel; if (opz.modoStrutture !== 'modifica' || s?.tipo !== 'muro') return null;
+  const m = s.muro, tratto = opz.soloTratto && s.seg != null;
+  return tratto ? { materiale: m.tratti?.[s.seg]?.materiale || m.materiale, colore: m.tratti?.[s.seg]?.colore || m.colore, tratto } : { materiale: m.materiale, colore: m.colore, tratto };
+}
+function applicaAlMuro(f) {
+  const s = stato.sel, m = s.muro, cur = materialeDelMuro();
+  N.modifica(() => { if (cur.tratto) { m.tratti = m.tratti || {}; m.tratti[s.seg] = { materiale: cur.materiale, colore: cur.colore, ...f }; } else Object.assign(m, f); segna('muri'); });
+}
+N.materialeAttivo = () => materialeDelMuro()?.materiale ?? opz.materiale;
+N.scegliMateriale = id => {
+  const x = MATERIALI.find(m => m.id === id); if (!x) return;
+  if (materialeDelMuro()) applicaAlMuro({ materiale: x.id, colore: x.colore });
+  else { opz.materiale = x.id; opz.coloreMuro = x.colore; }
+};
 const strutture = {
   nome: 'Strutture', livello: 'strutture',
   inizio(p, g) {
@@ -337,10 +343,9 @@ const strutture = {
     if (opz.modoStrutture === 'modifica') {
       if (s?.tipo !== 'muro') { add(etichetta('Tocca un muro per sceglierlo, trascina un vertice per spostarlo o un tratto per spostare tutto il muro.')); return; }
       const m = s.muro, tratto = opz.soloTratto && s.seg != null, cur = tratto ? { materiale: m.tratti?.[s.seg]?.materiale || m.materiale, colore: m.tratti?.[s.seg]?.colore || m.colore } : m;
-      const applica = f => N.modifica(() => { if (tratto) { m.tratti = m.tratti || {}; m.tratti[s.seg] = { materiale: cur.materiale, colore: cur.colore, ...f }; } else Object.assign(m, f); segna('muri'); });
+      const applica = f => applicaAlMuro(f);
       if (s.seg != null) add(bottone('Tutto il muro', !opz.soloTratto, scegli('soloTratto', false)), bottone('Solo questo tratto', opz.soloTratto, scegli('soloTratto', true)), sep());
-      perFamiglia(add, MATERIALI, FAMIGLIE_MATERIALI, 'famMateriale', MATERIALI.find(x => x.id === cur.materiale))
-        .forEach(x => add(bottone(x.nome, cur.materiale === x.id, () => applica({ materiale: x.id, colore: x.colore }))));
+      add(scelta(campMat(cur.materiale), MATERIALI.find(x => x.id === cur.materiale)?.nome || cur.materiale));
       add(sep(), sceltaColore(cur.colore, TAVOLOZZA_MURI, c => applica({ colore: c })));
       if (!tratto) { add(sep(), etichetta('Spessore')); [[.15, 'Sottile'], [.25, 'Normale'], [.5, 'Spesso'], [1, 'Mura']].forEach(([v, n]) => add(bottone(n, m.spessore === v, () => N.modifica(() => { m.spessore = v; segna('muri'); })))); }
       add(sep());
@@ -361,8 +366,7 @@ const strutture = {
       if (stato.cad.punti.length >= 3) add(bottone('Chiudi', false, () => finisciMuro(true)));
       add(bottone('Togli punto', false, () => { stato.cad.punti.pop(); N.opzioni(); N.ridisegna(); }), bottone('Annulla', false, () => { stato.cad = null; N.opzioni(); N.ridisegna(); }), sep());
     }
-    perFamiglia(add, MATERIALI, FAMIGLIE_MATERIALI, 'famMateriale', MATERIALI.find(x => x.id === opz.materiale))
-      .forEach(x => add(bottone(x.nome, opz.materiale === x.id, () => { opz.materiale = x.id; opz.coloreMuro = x.colore; N.opzioni(); })));
+    add(scelta(campMat(opz.materiale), MATERIALI.find(x => x.id === opz.materiale)?.nome || opz.materiale));
     add(sep(), sceltaColore(opz.coloreMuro, TAVOLOZZA_MURI, c => { opz.coloreMuro = c; N.opzioni(); }));
     add(sep(), etichetta('Spessore')); [[.15, 'Sottile'], [.25, 'Normale'], [.5, 'Spesso'], [1, 'Mura']].forEach(([v, n]) => add(bottone(n, opz.spessore === v, scegli('spessore', v))));
     add(sep(), etichetta('Aggancio')); [['griglia', 'Griglia'], ['mezza', 'Mezza casella'], ['libero', 'Libero']].forEach(([v, n]) => add(bottone(n, opz.aggancio === v, scegli('aggancio', v))));
@@ -378,7 +382,9 @@ const strutture = {
 const agganciaOgg = p => opz.agganciaOgg ? { x: Math.round(p.x * 2) / 2, y: Math.round(p.y * 2) / 2 } : { x: arrot(p.x), y: arrot(p.y) };
 function nuovoOggetto(tipo, x, y) {
   const R = Math.random, v = opz.variazioni;
-  return { id: uid(), tipo, x: arrot(x), y: arrot(y), rot: v ? Math.round(R() * 360) : 0, scala: v ? +(.8 + R() * .4).toFixed(2) : 1, var: Math.floor(R() * 1e6) };
+  const o = { id: uid(), tipo, x: arrot(x), y: arrot(y), rot: v ? Math.round(R() * 360) : 0, scala: v ? +(.8 + R() * .4).toFixed(2) : 1, var: Math.floor(R() * 1e6) };
+  if (opz.ombraOgg === false) o.ombra = false;
+  return o;
 }
 export function spargi(p, raggio, tipo, quanti) {
   const minimo = infoOgg(tipo).dim * .85 / opz.densita;
@@ -408,7 +414,8 @@ const oggetti = {
   opzioni(add, scegli) {
     add(etichetta(infoOgg(opz.oggetto)?.nome || opz.oggetto));
     add(sep(), bottone('Singolo', opz.modoOgg === 'singolo', scegli('modoOgg', 'singolo')), bottone('Spargi', opz.modoOgg === 'spargi', scegli('modoOgg', 'spargi')), bottone('Cancella', opz.modoOgg === 'cancella', scegli('modoOgg', 'cancella')));
-    add(sep(), bottone('Variazioni', opz.variazioni, () => { opz.variazioni = !opz.variazioni; N.opzioni(); }));
+    add(sep(), bottone('Variazioni', opz.variazioni, () => { opz.variazioni = !opz.variazioni; N.opzioni(); }),
+      bottone('Ombra', opz.ombraOgg !== false, () => { opz.ombraOgg = opz.ombraOgg === false; N.opzioni(); }, 'Gli oggetti nuovi gettano ombra sul terreno (si cambia anche dopo, oggetto per oggetto, in Seleziona)'));
     if (opz.modoOgg === 'singolo') add(bottone('<i data-icona="magnete" class="mini"></i> Aggancia alla griglia', opz.agganciaOgg, () => { opz.agganciaOgg = !opz.agganciaOgg; N.opzioni(); }, 'Posa gli oggetti a mezze caselle e dritti'));
     if (opz.modoOgg !== 'singolo') { add(sep(), etichetta('Area')); [1, 2, 3].forEach(n => add(bottone(['Piccola', 'Media', 'Grande'][n - 1], opz.pennello === n, scegli('pennello', n)))); }
     if (opz.modoOgg === 'spargi') { add(sep(), etichetta('Densità')); [[.6, 'Rada'], [1, 'Normale'], [1.6, 'Fitta']].forEach(([v, n]) => add(bottone(n, opz.densita === v, scegli('densita', v)))); }
@@ -487,10 +494,33 @@ const seleziona = {
       bottone('100%', false, () => N.modifica(() => { ob.scala = 1; })),
       bottone('Duplica', false, () => N.modifica(() => { const c = { ...nuovoOggetto(ob.tipo, ob.x + .6, ob.y + .4), ...(opz.variazioni ? {} : { rot: ob.rot, scala: ob.scala }) }; sc().oggetti.push(c); stato.sel = { tipo: 'oggetto', o: c }; })),
       bottone('Copia sparsa ×5', false, () => N.modifica(() => { const n = spargi(ob, 2.2, ob.tipo, 5); N.avviso(n ? `Aggiunte ${n} copie intorno.` : 'Non c’è spazio libero intorno.'); })),
-      bottone('Elimina', false, () => seleziona.tasti.Delete()));
+      bottone('Elimina', false, () => seleziona.tasti.Delete()),
+      sep(),
+      bottone('Ombra', ob.ombra !== false, () => N.modifica(() => { if (ob.ombra === false) delete ob.ombra; else ob.ombra = false; }), 'Accende o spegne l’ombra di questo oggetto sul terreno'),
+      bottone('Porta avanti', false, () => { if (!scavalca(ob, 1)) N.avviso('Non c’è niente sopra da scavalcare: è già davanti.'); }, 'Mette l’oggetto sopra quello che tocca (es. il vaso sopra il tappeto)'),
+      bottone('Manda dietro', false, () => { if (!scavalca(ob, -1)) N.avviso('Non c’è niente sotto: è già dietro a tutto.'); }, 'Mette l’oggetto sotto quello che tocca (es. il tappeto sotto il vaso)'));
     add(etichetta('Trascina il quadratino per scalare, il pallino per ruotare.'));
   },
 };
+
+// Porta avanti (verso = 1) o manda dietro (verso = -1): scavalca il primo oggetto che si sovrappone, nell'ordine
+// in cui si disegnano (prima quelli sotto i muri, come i tappeti, poi gli altri).
+function scavalca(ob, verso) {
+  const tutti = sc().oggetti, ordine = [...tutti.filter(staSotto), ...tutti.filter(o => !staSotto(o))];
+  const tocca = o => o !== ob && Math.hypot(o.x - ob.x, o.y - ob.y) * CELLA < (raggioOggetto(o) + raggioOggetto(ob)) * .9;
+  let j = ordine.indexOf(ob) + verso;
+  while (j >= 0 && j < ordine.length && !tocca(ordine[j])) j += verso;
+  if (j < 0 || j >= ordine.length) return false;
+  const altro = ordine[j];
+  N.modifica(() => {
+    // prende il piano dell'altro, a meno che il suo piano naturale basti già (es. un vaso è sempre sopra i tappeti)
+    const piano = staSotto(altro) ? 'sotto' : 'sopra', naturale = infoOgg(ob.tipo)?.sotto ? 'sotto' : 'sopra';
+    const basta = verso > 0 ? (naturale === 'sopra' && piano === 'sotto') : (naturale === 'sotto' && piano === 'sopra');
+    if (basta || piano === naturale) delete ob.piano; else ob.piano = piano;
+    tutti.splice(tutti.indexOf(ob), 1); const k = tutti.indexOf(altro); tutti.splice(verso > 0 ? k + 1 : k, 0, ob);
+  });
+  return true;
+}
 
 // ---------- Pedine ----------
 // Primo tocco: posa la pedina (o prende e trascina una già messa). Secondo tocco sulla pedina scelta:

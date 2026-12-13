@@ -119,19 +119,39 @@ button.icona.piccola { width: 34px; height: 34px; padding: 0; color: var(--muto)
 #strumenti button.on small { color: var(--cucitura); }
 
 /* ---------- Cassetto delle miniature ("sticker") ---------- */
-#cassetto { width: 300px; display: flex; flex-direction: column; min-height: 0; border-width: 0 1px 0 0; border-radius: 0; z-index: 1; }
+:root { --lato: 86px; }
+#cassetto { width: 360px; display: flex; flex-direction: column; min-height: 0; border-width: 0 1px 0 0; border-radius: 0; z-index: 1; }
 #cassetto[hidden] { display: none; }
+.maniglia-foglio { display: none; }
 .cassetto-testa { display: flex; align-items: center; justify-content: space-between; padding: 14px 14px 6px; }
 .cassetto-testa h2 { margin: 0; font: 700 21px Almendra, Georgia, serif; color: var(--oro); }
-.ricerca { display: flex; align-items: center; gap: 8px; margin: 4px 14px 8px; padding: 0 10px; border: 1px solid var(--carta-bordo); border-radius: 999px; background: var(--campo); color: var(--muto); }
+.cassetto-alto { display: flex; flex-direction: column; gap: 7px; padding: 4px 14px 8px; border-bottom: 1px solid var(--carta-bordo); }
+.cassetto-alto:empty { display: none; }
+.cassetto-corpo { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 14px 18px; scrollbar-width: thin; overscroll-behavior: contain; }
+.riga-cerca { display: flex; align-items: center; gap: 8px; }
+.ricerca { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; margin: 0; padding: 0 10px; border: 1px solid var(--carta-bordo); border-radius: 999px; background: var(--campo); color: var(--muto); }
 .ricerca i { width: 18px; height: 18px; }
 .ricerca input { flex: 1; min-width: 0; border: 0; background: none; padding: 8px 0; font: inherit; color: var(--inchiostro); outline: none; }
-.gruppi { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 14px 10px; border-bottom: 1px solid var(--carta-bordo); }
-.gruppi button { padding: 4px 11px; border-radius: 999px; border: 1px solid var(--carta-bordo); background: none; font: 600 14px "Cormorant Garamond", Georgia, serif; color: var(--muto); }
-.gruppi button.on { background: var(--oro); border-color: var(--oro); color: var(--carta); }
-.griglia-miniature { flex: 1; overflow-y: auto; padding: 12px 14px 18px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-content: start; scrollbar-width: thin; }
+.misura-miniature { display: flex; align-items: center; gap: 3px; color: var(--muto); flex: none; }
+.misura-miniature input { width: 70px; padding: 0; border: 0; background: none; accent-color: var(--oro); }
+.misura-miniature .piccolo { font-size: 11px; } .misura-miniature .grande { font-size: 17px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { padding: 4px 11px; border-radius: 999px; border: 1px solid var(--carta-bordo); background: none; font: 600 14px "Cormorant Garamond", Georgia, serif; color: var(--muto); white-space: nowrap; }
+.chip:hover { border-color: var(--oro); color: var(--oro); }
+.chip.on { background: var(--oro); border-color: var(--oro); color: var(--carta); }
+.chip.piccola { font-size: 13px; padding: 2px 9px; }
+.salta-sezione { width: 100%; padding: 6px 9px; border-radius: 999px; font: 600 15px "Cormorant Garamond", Georgia, serif; color: var(--oro); background: var(--campo); }
+.briciole { display: flex; align-items: center; gap: 8px; font: 600 16px "Cormorant Garamond", Georgia, serif; color: var(--oro); }
+.briciole .indietro { padding: 3px 10px; border-radius: 8px; border: 1px solid var(--carta-bordo); background: var(--campo); font: 600 14px "Alegreya Sans", sans-serif; color: var(--inchiostro); }
+.grande-oro { padding: 8px 14px; border-radius: 10px; border: 1px solid #6b4a0e; background: linear-gradient(#a8771e, var(--oro)); color: #fff8e6; font: 700 15px "Alegreya Sans", sans-serif; white-space: nowrap; }
+.grande-oro.in-fondo { display: block; width: 100%; margin-top: 16px; }
+[data-tema="notte"] .grande-oro, [data-tema="notte"] .chip.on { background: linear-gradient(#f0c66a, #c9973a); color: #2a2320; }
+h3.sezione { display: flex; align-items: baseline; gap: 8px; margin: 14px 0 7px; padding-bottom: 2px; border-bottom: 1px solid var(--carta-bordo); font: 700 16px "Cormorant Garamond", Georgia, serif; color: var(--oro); }
+h3.sezione small { font: 500 12px "Alegreya Sans", sans-serif; color: var(--muto); }
+.mosaico { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--lato), 1fr)); gap: 8px; }
+.mosaico.di-campioni { grid-template-columns: repeat(auto-fill, minmax(calc(var(--lato) * .8), 1fr)); gap: 7px; }
 .miniatura {
-  aspect-ratio: 1; padding: 6px; border-radius: 10px; position: relative;
+  aspect-ratio: 1; padding: 5px; border-radius: 10px; position: relative; min-width: 0;
   border: 1px solid var(--carta-bordo); background: radial-gradient(circle at 50% 45%, var(--campo), var(--carta-2));
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
 }
@@ -141,9 +161,65 @@ button.icona.piccola { width: 34px; height: 34px; padding: 0; color: var(--muto)
 .miniatura:hover { border-color: var(--oro); }
 .miniatura.on { border: 2px solid var(--oro); box-shadow: 0 0 0 3px #d9a94433, 0 4px 10px #0004; }
 .miniatura.on span { color: var(--oro); }
-.miniatura.tonda img { border-radius: 9px; aspect-ratio: 1; object-fit: contain; background: radial-gradient(circle, #e0443a22, #e0443a55); border: 2px solid #e0443a; box-shadow: 0 0 8px #e0443a88; }
+.miniatura .stella { position: absolute; top: 1px; right: 3px; font: 16px/1 serif; color: var(--carta-bordo); opacity: 0; transition: opacity .15s; padding: 2px; cursor: pointer; text-shadow: 0 1px 1px #fff8; }
+.miniatura:hover .stella, .miniatura.on .stella, .miniatura .stella.si { opacity: 1; }
+.miniatura .stella.si { color: var(--oro-vivo); text-shadow: 0 1px 2px #0007; }
+.miniatura .stella:hover { color: var(--oro-vivo); }
+.miniatura.campione { padding: 0; overflow: hidden; justify-content: flex-end; }
+.miniatura.campione .campione-img { position: absolute; inset: 0; background: #3a342e center / 170% no-repeat; }
+.miniatura.campione > span:not(.stella) { position: relative; width: 100%; max-width: none; padding: 9px 3px 3px; color: #fff6e0; background: linear-gradient(transparent, #000a); text-shadow: 0 1px 2px #000; }
+.miniatura.campione .stella { color: #fff8; text-shadow: 0 1px 2px #000; }
+.miniatura.campione.on { box-shadow: 0 0 0 3px var(--oro-vivo), 0 4px 10px #0006; }
+.miniatura.tonda img { flex: none; width: 80%; height: auto; aspect-ratio: 1; border-radius: 9px; object-fit: contain; background: radial-gradient(circle, #e0443a22, #e0443a55); border: 2px solid #e0443a; box-shadow: 0 0 8px #e0443a88; }
 .miniatura.tonda.giocatore img { border-color: #3d8bff; background: #3d8bff22; box-shadow: 0 0 8px #3d8bff88; }
 .cassetto-vuoto { grid-column: 1 / -1; text-align: center; color: var(--muto); font-style: italic; padding: 20px 0; }
+/* tessere degli ambienti (primo gradino) e dei luoghi della scena */
+.tessere { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.tessere.luoghi { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+.tessera { display: flex; flex-direction: column; gap: 3px; padding: 8px; text-align: left; border-radius: 12px; border: 1px solid var(--carta-bordo); background: radial-gradient(circle at 50% 35%, var(--campo), var(--carta-2)); color: var(--inchiostro); }
+.tessera:hover { border-color: var(--oro); } .tessera.on { border: 2px solid var(--oro); }
+.tessera-imm { display: flex; justify-content: center; gap: 2px; height: 54px; }
+.tessera-imm img { height: 100%; width: 33%; flex: 1; object-fit: contain; filter: drop-shadow(0 2px 2px #0005); }
+.tessera-imm img.tondo { border-radius: 8px; object-fit: cover; width: 30%; flex: none; filter: none; border: 1px solid #0003; }
+.tessere.luoghi .tessera-imm img { width: 100%; }
+.tessera b { font: 700 16px/1.1 "Cormorant Garamond", Georgia, serif; }
+.tessera small { font-size: 11.5px; line-height: 1.2; color: var(--muto); }
+.domanda-kit { margin: 4px 0 0; font: 700 17px "Cormorant Garamond", Georgia, serif; color: var(--oro); }
+.luogo-scena { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 12px; border: 1px solid var(--carta-bordo); background: radial-gradient(circle at 30% 40%, var(--campo), var(--carta-2)); }
+.luogo-scena img { width: 40px; height: 40px; object-fit: contain; filter: drop-shadow(0 2px 2px #0005); }
+.luogo-scena div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.luogo-scena small { color: var(--muto); font-size: 12px; } .luogo-scena b { font: 700 17px "Cormorant Garamond", Georgia, serif; }
+/* scelta attuale nella scheda opzioni (terreno, rivestimento, materiale) */
+.scelta-attuale { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px 4px 6px; border-radius: 10px; border: 1px dashed var(--oro); color: var(--inchiostro); white-space: nowrap; }
+.scelta-attuale .camp { width: 24px; height: 24px; }
+/* ---------- Album a tutto schermo ---------- */
+.album { position: fixed; inset: 0; z-index: 30; display: flex; border-radius: 0; border-width: 1px 0 0 1px; }
+.album[hidden] { display: none; }
+.album-indice { width: 260px; flex: none; overflow-y: auto; padding: 14px 10px; border-right: 1px solid var(--carta-bordo); scrollbar-width: thin; }
+.album-titolo { margin: 0 6px 6px; font: 700 24px Almendra, Georgia, serif; color: var(--oro); }
+.album-macro { margin: 12px 6px 3px; font: 700 11px "Alegreya Sans", sans-serif; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muto); }
+.album-voce { display: flex; align-items: center; gap: 8px; width: 100%; padding: 3px 6px; border: 0; border-radius: 8px; background: none; text-align: left; font: 600 15px/1.1 "Cormorant Garamond", Georgia, serif; color: var(--inchiostro); }
+.album-voce:hover { background: #8a5f1218; }
+.album-voce .figurina { width: 32px; height: 32px; flex: none; background: center / contain no-repeat; filter: drop-shadow(0 1px 1px #0005); }
+.album-voce .figurina.campione { background-size: 170%; border-radius: 6px; border: 1px solid #0003; filter: none; }
+.album-voce .simbolo { width: 32px; text-align: center; color: var(--oro); font-size: 17px; }
+.album-voce span { flex: 1; } .album-voce small { color: var(--muto); font: 12px "Alegreya Sans", sans-serif; }
+.album-voce.on { background: var(--oro); color: var(--carta); } .album-voce.on small, .album-voce.on .simbolo { color: var(--carta-2); }
+.album-pagina { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 14px 18px 0; }
+.album-testa { display: flex; align-items: center; gap: 10px; }
+.album-alto { display: flex; flex-direction: column; gap: 6px; padding: 10px 0 6px; border-bottom: 1px solid var(--carta-bordo); }
+.album-griglia { flex: 1; min-height: 0; overflow-y: auto; padding: 0 2px 24px; scrollbar-width: thin; overscroll-behavior: contain; }
+.album .mosaico { grid-template-columns: repeat(auto-fill, minmax(calc(var(--lato) * 1.3), 1fr)); gap: 10px; }
+.album .mosaico.di-campioni { grid-template-columns: repeat(auto-fill, minmax(calc(var(--lato) * 1.1), 1fr)); }
+/* ---------- Menu dello stile ---------- */
+.menu-stile { position: fixed; z-index: 50; width: min(340px, calc(100vw - 16px)); border-radius: 14px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.menu-stile[hidden] { display: none; }
+.menu-stile h3 { margin: 4px 6px 2px; font: 700 18px Almendra, Georgia, serif; color: var(--oro); }
+.menu-stile button { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--carta-bordo); background: var(--campo); color: var(--inchiostro); }
+.menu-stile button b { font: 700 16px "Cormorant Garamond", Georgia, serif; }
+.menu-stile button small { color: var(--muto); font-size: 13px; line-height: 1.25; }
+.menu-stile button.on { border: 2px solid var(--oro); background: radial-gradient(circle at 20% 30%, #fff6d8, var(--campo)); }
+[data-tema="notte"] .menu-stile button.on { background: var(--carta-2); }
 
 /* ---------- Tela e opzioni ---------- */
 main {
@@ -179,7 +255,7 @@ main {
 /* PC: le opzioni diventano una scheda laterale, sopra il cassetto se è aperto, altrimenti alta quanto la finestra. */
 @media (min-width: 721px) {
   #app > #opzioni {
-    grid-area: opzioni; position: static; width: 300px; max-width: none; margin: 0; transform: none;
+    grid-area: opzioni; position: static; width: 360px; max-width: none; margin: 0; transform: none;
     flex-wrap: wrap; align-content: flex-start; gap: 7px; padding: 6px 14px 16px; overflow: hidden auto; scrollbar-width: thin;
     border-radius: 0; border-width: 0 1px 1px 0; z-index: 1; max-height: 46dvh; touch-action: auto;
   }
@@ -191,7 +267,7 @@ main {
   #app > #opzioni .colori { flex: 1 1 100%; flex-wrap: wrap; }
   /* il titolo è già in cima alla scheda opzioni: niente doppione sul cassetto */
   #app:has(> #opzioni:not(.vuota):not(.chiusa)) .cassetto-testa { display: none; }
-  #app:has(> #opzioni:not(.vuota):not(.chiusa)) .ricerca { margin-top: 12px; }
+  #app:has(> #opzioni:not(.vuota):not(.chiusa)) .cassetto-alto { padding-top: 12px; }
 }
 #opzioni .campo-nome { flex: 1 1 160px; min-width: 140px; width: auto; padding: 6px 10px; border-radius: 10px; font: 700 17px "Cormorant Garamond", Georgia, serif; }
 #opzioni .etichetta { color: var(--muto); font: italic 600 15px "Cormorant Garamond", Georgia, serif; flex: none; }
@@ -230,7 +306,7 @@ input { font: inherit; color: var(--inchiostro); background: var(--campo); borde
 
 /* ---------- Telefono: barra in basso, cassetto a scomparsa sopra la barra ---------- */
 @media (max-width: 720px) {
-  #app { grid-template: "testa" auto "tela" 1fr "barra" auto / 1fr; }
+  #app { grid-template: "testa" auto "tela" 1fr "barra" auto / minmax(0, 1fr); }
   header { padding: 8px 10px; padding-top: max(8px, env(safe-area-inset-top)); gap: 4px; }
   .stemma { display: none; }
   header h1 { font-size: 19px; }
@@ -247,11 +323,35 @@ input { font: inherit; color: var(--inchiostro); background: var(--campo); borde
   #strumenti .fase { width: auto; writing-mode: vertical-rl; transform: rotate(180deg); margin: 0 2px; font-size: 9px; letter-spacing: 1.2px; }
   #strumenti .fase::before, #strumenti .fase::after { display: none; }
   #strumenti button i { width: 36px; height: 36px; }
-  #cassetto { grid-area: tela; align-self: end; width: auto; height: 52%; margin: 0 8px; border-width: 1px 1px 0; border-radius: 16px 16px 0 0; z-index: 2; }
-  .griglia-miniature { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
-  #cassetto:not([hidden]) ~ main #opzioni { bottom: calc(52% + 10px); }
+  #cassetto { grid-area: tela; align-self: end; width: auto; height: var(--alt-cassetto, 50%); max-height: calc(100% - 20px); margin: 0 6px; min-width: 0; overflow: hidden; border-width: 1px 1px 0; border-radius: 16px 16px 0 0; z-index: 2; }
+  #cassetto:not([hidden]) ~ main #opzioni { bottom: calc(min(var(--alt-cassetto, 50%), 100% - 20px) + 10px); }
+  .maniglia-foglio { display: block; flex: none; height: 22px; margin-bottom: -10px; cursor: ns-resize; touch-action: none; position: relative; }
+  .maniglia-foglio::before { content: ""; position: absolute; left: 50%; top: 8px; width: 48px; height: 5px; margin-left: -24px; border-radius: 3px; background: var(--carta-bordo); }
+  #cassetto .cassetto-testa { display: none; }
+  .cassetto-alto { padding: 6px 12px 6px; }
+  .cassetto-corpo { padding: 2px 12px 14px; }
+  .cassetto-alto .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .misura-miniature input { width: 54px; }
+  :root { --lato: 76px; }
+  .tessere { grid-template-columns: repeat(2, 1fr); }
+  .tessere.luoghi { grid-template-columns: repeat(3, 1fr); }
+  /* album: pagina intera, gli ambienti diventano una fila in alto */
+  .album { inset: 0 !important; flex-direction: column; z-index: 60; border: 0; padding-top: env(safe-area-inset-top); }
+  .album-indice { width: auto; display: flex; gap: 6px; overflow-x: auto; overflow-y: hidden; padding: 6px 10px 8px; border-right: 0; border-bottom: 1px solid var(--carta-bordo); order: 2; flex: none; scrollbar-width: none; }
+  .album-titolo, .album-macro { display: none; }
+  .album-voce { flex-direction: column; width: 74px; flex: none; padding: 5px 3px; gap: 2px; border: 1px solid var(--carta-bordo); border-radius: 10px; background: radial-gradient(circle at 50% 35%, var(--campo), var(--carta-2)); text-align: center; font-size: 12.5px; }
+  .album-voce .figurina { width: 38px; height: 38px; }
+  .album-voce span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .album-voce small { display: none; }
+  .album-pagina { display: contents; }
+  .album-testa { order: 1; padding: 10px 10px 4px; flex-wrap: wrap; }
+  .album-testa .ricerca { flex-basis: 100%; order: 3; }
+  .album-testa .grande-oro { margin-left: auto; }
+  .album-alto { order: 3; padding: 6px 10px; }
+  .album-alto .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .album-griglia { order: 4; padding: 0 10px 20px; }
+  .album .mosaico { grid-template-columns: repeat(auto-fill, minmax(var(--lato), 1fr)); }
 }
-.miniatura.tonda img { flex: none; width: 80%; height: auto; aspect-ratio: 1; }
 @media (max-width: 720px) {
   .intestazione small { display: none; }
   header .divisore, #b-centra { display: none; }

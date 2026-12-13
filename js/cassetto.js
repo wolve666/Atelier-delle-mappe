@@ -1,106 +1,272 @@
-// Atelier · cassetto delle miniature: griglia di oggetti o creature con ricerca, come un album di adesivi.
-import { OGGETTI, APERTURE } from '../ponte/scena.js';
+// Atelier · cassetto delle miniature: tutto ciò che si sceglie (oggetti, porte, pedine, terreni, rivestimenti,
+// materiali dei muri) in tre stili, scelti dal bottone in alto a destra:
+//   "scheda"  (predefinito): scheda a gradini accanto alla mappa, prima l'ambiente poi le sezioni del gruppo;
+//   "album":  album a tutto schermo sopra la mappa, si sceglie e si torna a posare;
+//   "kit":    la scena sa che posto è (taverna, cripta…) e propone solo ciò che serve, il resto nell'album.
+// In tutti: ricerca, preferiti ★, usati di recente, miniature più grandi o più piccole.
+import { OGGETTI, APERTURE, TERRENI, MATERIALI, FAMIGLIE_TERRENI, FAMIGLIE_MATERIALI } from '../ponte/scena.js';
 import { A, N, el } from './app.js';
-import { immagini, registraOggetto, infoNuovi, bello } from './render.js';
+import { registraOggetto, infoNuovi, bello, miniaturaTerreno } from './render.js';
+import { rendiScorrevole } from './scorrevole.js';
+import { EROI } from './eroi.js';
+import { ICONE } from './icone.js';
 
 const $ = id => document.getElementById(id);
 const opz = A.opz;
+const salvaLS = (k, v) => { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) {} };
+const leggiLS = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
 
-// Famiglie del cassetto. Ogni oggetto disegnato porta la sua in img/risorse.json (info.oggetti),
-// scritta da strumenti/importa_tavole.py: le linguette compaiono solo se la famiglia ha almeno un oggetto.
+// ---------- Famiglie e ambienti ----------
 const FAMIGLIE = [
-  ['tutti', 'Tutti'], ['natura', 'Natura'], ['bosco', 'Boschi'], ['palude', 'Paludi'], ['deserto', 'Deserti'], ['montagna', 'Montagne e neve'],
-  ['interni', 'Interni'], ['casa', 'Case'], ['taverna', 'Taverne e locande'], ['villa', 'Ville e terme'], ['castello', 'Castelli'],
-  ['tempio', 'Templi e santuari'], ['magia', 'Magia e biblioteche'], ['bottega', 'Botteghe'], ['nanico', 'Nani e macchine'],
-  ['citta', 'Città e mercati'], ['tetti', 'Tetti'], ['campagna', 'Campagna e viaggio'], ['nave', 'Navi e porti'],
-  ['strutture', 'Strutture'], ['luoghi', 'Luoghi'], ['rovine', 'Rovine e battaglie'], ['sotterranei', 'Sotterranei e cripte'],
-  ['grotte', 'Grotte'], ['planari', 'Altri mondi'], ['luci', 'Luci'], ['tesori', 'Tesori e segrete'], ['decori', 'Decori'],
+  ['natura', 'Natura'], ['bosco', 'Boschi'], ['palude', 'Paludi'], ['deserto', 'Deserti'], ['montagna', 'Montagne e neve'],
+  ['interni', 'Interni'], ['casa', 'Case'], ['taverna', 'Taverne e locande'], ['villa', 'Ville e terme'], ['tetti', 'Tetti'],
+  ['castello', 'Castelli'], ['tempio', 'Templi e santuari'], ['magia', 'Magia e biblioteche'],
+  ['bottega', 'Botteghe'], ['nanico', 'Nani e macchine'], ['citta', 'Città e mercati'], ['campagna', 'Campagna e viaggio'], ['nave', 'Navi e porti'],
+  ['sotterranei', 'Sotterranei e cripte'], ['grotte', 'Grotte'], ['rovine', 'Rovine e battaglie'],
+  ['planari', 'Altri mondi'], ['strutture', 'Strutture'], ['luoghi', 'Luoghi'], ['tesori', 'Tesori e segrete'], ['luci', 'Luci'], ['decori', 'Decori'],
 ];
+// Le 27 famiglie degli oggetti raccolte in 6 ambienti (le grandi tessere del primo gradino).
+const MACRO_OGGETTI = [
+  ['natura', 'Natura', ['natura', 'bosco', 'palude', 'deserto', 'montagna']],
+  ['case', 'Case e locande', ['casa', 'interni', 'taverna', 'villa', 'tetti']],
+  ['fortezze', 'Fortezze e sacro', ['castello', 'tempio', 'magia']],
+  ['lavoro', 'Lavoro e città', ['bottega', 'nanico', 'citta', 'campagna', 'nave']],
+  ['sottoterra', 'Sottoterra', ['sotterranei', 'grotte', 'rovine']],
+  ['altro', 'Altro', ['planari', 'strutture', 'luoghi', 'tesori', 'luci', 'decori']],
+];
+// Che posto è la scena: per lo stile "kit". ogg = famiglie di oggetti (la prima è la principale),
+// ter = famiglie di terreni, mat = famiglie di materiali dei muri.
+export const LUOGHI_SCENA = [
+  ['taverna', 'Taverna o locanda', { ogg: ['taverna', 'casa'], ter: ['pavimenti', 'strade'], mat: ['legno', 'intonaco', 'pietra'] }],
+  ['casa', 'Casa', { ogg: ['casa', 'interni'], ter: ['pavimenti'], mat: ['intonaco', 'legno', 'mattoni'] }],
+  ['villa', 'Villa o terme', { ogg: ['villa', 'casa'], ter: ['pavimenti'], mat: ['pregio', 'intonaco'] }],
+  ['castello', 'Castello', { ogg: ['castello', 'casa'], ter: ['pavimenti', 'strade'], mat: ['castello', 'pietra'] }],
+  ['tempio', 'Tempio o santuario', { ogg: ['tempio'], ter: ['pavimenti'], mat: ['pregio', 'pietra'] }],
+  ['magia', 'Torre del mago', { ogg: ['magia', 'casa'], ter: ['pavimenti'], mat: ['pregio', 'pietra'] }],
+  ['bottega', 'Bottega', { ogg: ['bottega', 'casa'], ter: ['pavimenti', 'strade'], mat: ['legno', 'intonaco', 'mattoni'] }],
+  ['nanico', 'Fortezza dei nani', { ogg: ['nanico', 'castello'], ter: ['pavimenti', 'rocce'], mat: ['pietra', 'natura'] }],
+  ['citta', 'Città e mercato', { ogg: ['citta', 'tetti', 'campagna'], ter: ['strade', 'pavimenti'], mat: ['mattoni', 'intonaco', 'pietra'] }],
+  ['nave', 'Porto e navi', { ogg: ['nave', 'citta'], ter: ['acque', 'pavimenti', 'strade'], mat: ['legno', 'pietra'] }],
+  ['campagna', 'Campagna e viaggio', { ogg: ['campagna', 'natura', 'bosco'], ter: ['natura', 'terre', 'strade'], mat: ['legno', 'pietra'] }],
+  ['bosco', 'Bosco', { ogg: ['bosco', 'natura'], ter: ['natura', 'terre', 'acque'], mat: ['natura', 'legno'] }],
+  ['palude', 'Palude', { ogg: ['palude', 'bosco', 'natura'], ter: ['acque', 'natura', 'terre'], mat: ['natura', 'legno'] }],
+  ['deserto', 'Deserto', { ogg: ['deserto', 'rovine'], ter: ['terre', 'rocce'], mat: ['natura', 'pietra'] }],
+  ['montagna', 'Montagna e neve', { ogg: ['montagna', 'natura'], ter: ['terre', 'rocce'], mat: ['natura', 'pietra'] }],
+  ['grotte', 'Grotta', { ogg: ['grotte', 'sotterranei'], ter: ['rocce', 'acque', 'terre'], mat: ['natura'] }],
+  ['sotterranei', 'Sotterraneo o cripta', { ogg: ['sotterranei', 'rovine'], ter: ['pavimenti', 'rocce'], mat: ['pietra', 'castello'] }],
+  ['rovine', 'Rovine e battaglia', { ogg: ['rovine', 'sotterranei', 'natura'], ter: ['terre', 'strade', 'natura'], mat: ['pietra', 'natura'] }],
+  ['planari', 'Altri mondi', { ogg: ['planari'], ter: ['planari', 'rocce'], mat: ['planari'] }],
+];
+const UTILI_OVUNQUE = ['luci', 'tesori', 'decori'];
+// Rivestimenti dell'aerografo: sentieri prima, poi tutti i terreni illustrati
+export const SENTIERI = [['sentiero-terra', 'Sentiero di terra'], ['sentiero-ciottoli', 'Ciottoli'], ['sentiero-ghiaia', 'Ghiaia'], ['sentiero-lastre', 'Lastre'], ['sentiero-sabbia', 'Sabbia battuta'], ['passerella', 'Assi']];
+
+// ---------- Voci caricate da img/risorse.json ----------
 const FAMIGLIA_VECCHIA = { natura: 'natura', interni: 'interni', strutture: 'strutture', luci: 'luci' };
 const voci = { oggetti: [], creature: [], porte: [] };
+let immaginiMateriali = {};
 // Porte e finestre disegnate: vanno nei muri (strumento Porte), non tra gli oggetti sparsi.
 const APERTURA_DI = {
   porta: 'porta', 'porta-ferro': 'porta', 'porta-rotta': 'porta', 'tenda-porta': 'porta', 'porta-cella': 'porta',
   'porta-doppia': 'doppia', saracinesca: 'cancello', cancello: 'cancello', 'cancello-ferro': 'cancello', arco: 'arco', 'porta-segreta': 'segreta',
   finestra: 'finestra', 'finestra-sbarre': 'finestra', feritoia: 'finestra', vetrata: 'finestra', 'finestra-rotta': 'finestra',
 };
-let modo = null, filtro = 'tutti';
-
-// Taglie note delle creature disegnate (in caselle).
 const TAGLIA = { orco: 2, 'lupo-crudele': 2 };
 const NOMI_CREATURE = { orco: 'Orco', 'lupo-crudele': 'Lupo crudele', zombi: 'Zombi' };
-
-import { EROI } from './eroi.js';
-let filtroPedine = 'tutti';
-const GRUPPI_PEDINE = [['tutti', 'Tutte'], ['eroi', 'Eroi'], ['creature', 'Creature']];
 
 export async function preparaCassetto(base = 'img/') {
   let risorse = {};
   try { risorse = await (await fetch(base + 'risorse.json', { cache: 'no-cache' })).json(); } catch (e) {}
+  voci.oggetti = []; voci.porte = [];
   const visti = new Set();
-  const aggiungi = (tipo, nome, famiglia, dim, apertura) => {
+  const aggiungi = (tipo, nome, famiglia, info = {}) => {
     if (visti.has(tipo)) return; visti.add(tipo);
-    const noto = OGGETTI.find(o => o.tipo === tipo), ap = apertura || APERTURA_DI[tipo];
-    if (!noto && !ap) registraOggetto({ tipo, nome, dim: dim || 1, gruppo: famiglia });
+    const noto = OGGETTI.find(o => o.tipo === tipo), ap = info.apertura || APERTURA_DI[tipo];
+    if (!noto && !ap) registraOggetto({ tipo, nome, dim: info.dim || 1, gruppo: famiglia });
     const img = [].concat(risorse.oggetti?.[tipo] || [])[0];
-    if (ap) { voci.porte.push({ tipo: ap, disegno: tipo, nome: noto?.nome || nome, img: img ? base + img : null }); return; }
-    voci.oggetti.push({ tipo, nome: noto?.nome || nome, famiglia, img: img ? base + img : null });
+    const v = { tipo, nome: noto?.nome || nome, famiglia, gruppo: info.gruppo || 'Altri', img: img ? base + img : null };
+    if (ap) { voci.porte.push({ ...v, tipo: ap, disegno: tipo }); return; }
+    voci.oggetti.push(v);
   };
-  for (const [k, o] of Object.entries(infoNuovi.oggetti)) if (risorse.oggetti?.[k]) aggiungi(k, o.nome || bello(k), o.famiglia || 'decori', o.dim, o.apertura);
+  for (const [k, o] of Object.entries(infoNuovi.oggetti)) if (risorse.oggetti?.[k]) aggiungi(k, o.nome || bello(k), o.famiglia || 'decori', o);
   for (const o of OGGETTI) aggiungi(o.tipo, o.nome, FAMIGLIA_VECCHIA[o.gruppo] || 'decori');
-  // tipi senza disegno: restano quelli tracciati a mano
-  for (const a of APERTURE) if (!voci.porte.some(v => v.tipo === a.tipo)) voci.porte.push({ tipo: a.tipo, disegno: null, nome: a.nome, img: null });
+  for (const a of APERTURE) if (!voci.porte.some(v => v.tipo === a.tipo)) voci.porte.push({ tipo: a.tipo, disegno: null, nome: a.nome, gruppo: 'Semplici, senza disegno', img: null });
   voci.creature = Object.entries(risorse.creature || {}).map(([k, f]) => ({ tipo: k, nome: NOMI_CREATURE[k] || bello(k), img: base + f, taglia: TAGLIA[k] || 1, giocatore: EROI.has(k) }));
-  voci.creature.sort((a, b) => b.giocatore - a.giocatore); // prima gli eroi
+  voci.creature.sort((a, b) => b.giocatore - a.giocatore);
   voci.creature.unshift({ tipo: '', nome: 'Personaggio', giocatore: true, img: null });
-  if (modo) riempi();
+  immaginiMateriali = Object.fromEntries(Object.entries(risorse.materiali || {}).map(([k, f]) => [k, base + f]));
+  for (const m of MATERIALI) { const g = infoNuovi.materiali?.[m.id]?.gruppo; if (g && !m.gruppo) m.gruppo = g; }
+  pronto++; sincronizza(true);
 }
+let pronto = 0;
 export const creature = () => voci.creature;
 
-export function apriCassetto(m) {
-  modo = m; const c = $('cassetto');
-  if (!m) { c.hidden = true; return; }
-  c.hidden = false; $('cassetto-titolo').textContent = { oggetti: 'Oggetti', pedine: 'Pedine', porte: 'Porte e finestre' }[m];
-  $('cassetto-cerca').value = ''; $('cassetto-cerca').placeholder = { oggetti: 'Cerca un oggetto…', pedine: 'Cerca una creatura…', porte: 'Cerca porta o finestra…' }[m];
-  riempi();
-}
+// ---------- Fonti: cosa si sceglie, e cosa succede quando lo si sceglie ----------
+const nomiFam = l => Object.fromEntries(l);
+const FONTI = {
+  oggetti: {
+    titolo: 'Oggetti', cerca: n => `Cerca tra ${n.toLocaleString('it')} oggetti…`, famiglie: FAMIGLIE, macro: MACRO_OGGETTI,
+    voci: () => voci.oggetti.map(v => ({ k: v.tipo, nome: v.nome, fam: v.famiglia, grp: v.gruppo, img: v.img })),
+    attivo: () => opz.oggetto,
+    scegli: v => { opz.oggetto = v.k; if (opz.modoOgg === 'cancella') opz.modoOgg = 'singolo'; },
+  },
+  porte: {
+    titolo: 'Porte e finestre', cerca: () => 'Cerca porta o finestra…', famiglie: [['strutture', 'Porte e finestre']],
+    voci: () => voci.porte.map(v => ({ k: v.tipo + '|' + (v.disegno || ''), nome: v.nome, fam: 'strutture', grp: v.gruppo, img: v.img || segnaposto({ disegno: v.disegno }), d: v })),
+    attivo: () => opz.apertura + '|' + (opz.disegnoAp || ''),
+    scegli: v => { opz.apertura = v.d.tipo; opz.disegnoAp = v.d.disegno; },
+  },
+  pedine: {
+    titolo: 'Pedine', cerca: () => 'Cerca una creatura…', forma: 'tonda', famiglie: [['eroi', 'Eroi'], ['creature', 'Creature']],
+    voci: () => voci.creature.filter(v => !(A.stato.ritrattoPer && !v.tipo)).map(v => ({ k: v.tipo || '_personaggio', nome: v.nome, fam: v.giocatore ? 'eroi' : 'creature', grp: v.giocatore ? 'Eroi e personaggi' : 'Creature', img: v.img || segnaposto(v), d: v, giocatore: v.giocatore })),
+    attivo: () => { const per = A.stato.ritrattoPer; return per ? (per.ritratto || '_personaggio') : A.stato.creatura ? (A.stato.creatura.tipo || '_personaggio') : null; },
+    scegli: v => {
+      const per = A.stato.ritrattoPer;
+      if (per) { N.modifica(() => { per.ritratto = v.d.tipo; }); A.stato.ritrattoPer = null; }
+      else A.stato.creatura = v.d;
+    },
+  },
+  terreni: {
+    titolo: 'Terreni', cerca: n => `Cerca tra ${n} terreni…`, forma: 'campione', famiglie: FAMIGLIE_TERRENI,
+    voci: () => TERRENI.filter(t => t.id).map(t => ({ k: t.id, nome: t.nome, fam: t.famiglia || 'natura', grp: t.gruppo || 'Di base', img: miniaturaTerreno(t.chiave) })),
+    attivo: () => opz.terreno, scegli: v => { opz.terreno = v.k; },
+  },
+  trame: {
+    titolo: 'Rivestimenti', cerca: n => `Cerca tra ${n} rivestimenti…`, forma: 'campione', famiglie: [['sentieri', 'Sentieri'], ...FAMIGLIE_TERRENI],
+    voci: () => [...SENTIERI.map(([k, nome]) => ({ k, nome, fam: 'sentieri', grp: 'Sentieri', img: miniaturaTerreno(k) })),
+      ...TERRENI.filter(t => t.id).map(t => ({ k: t.chiave, nome: t.nome, fam: t.famiglia || 'natura', grp: t.gruppo || 'Di base', img: miniaturaTerreno(t.chiave) }))],
+    attivo: () => opz.trama, scegli: v => { opz.trama = v.k; },
+  },
+  materiali: {
+    titolo: 'Materiali dei muri', cerca: n => `Cerca tra ${n} materiali…`, forma: 'campione', famiglie: FAMIGLIE_MATERIALI,
+    voci: () => MATERIALI.map(m => ({ k: m.id, nome: m.nome, fam: m.famiglia || 'pietra', grp: m.gruppo || 'Di base', img: immaginiMateriali[m.id] || (m.disegno ? immaginiMateriali[m.disegno] : null) || miniaturaTerreno(m.disegno || 'roccia') })),
+    attivo: () => N.materialeAttivo?.() ?? opz.materiale,
+    scegli: v => { if (N.scegliMateriale) N.scegliMateriale(v.k); else opz.materiale = v.k; },
+  },
+};
+const famiglieDi = fonte => fonte.macro ? fonte.macro : fonte.famiglie.map(([id, nome]) => [id, nome, [id]]);
 
-function riempi() {
-  const gruppi = $('cassetto-gruppi'), griglia = $('cassetto-griglia'), q = $('cassetto-cerca').value.trim().toLowerCase();
-  gruppi.replaceChildren(); griglia.replaceChildren();
-  if (modo === 'oggetti') {
-    const presenti = new Set(voci.oggetti.map(v => v.famiglia));
-    for (const [id, nome] of FAMIGLIE) if (id === 'tutti' || presenti.has(id)) {
-      const b = el('button', nome); b.classList.toggle('on', filtro === id); b.onclick = () => { filtro = id; riempi(); }; gruppi.append(b);
-    }
-    const lista = voci.oggetti.filter(v => (q ? v.nome.toLowerCase().includes(q) || v.tipo.includes(q) : filtro === 'tutti' || v.famiglia === filtro));
-    for (const v of lista) griglia.append(miniatura(v, opz.oggetto === v.tipo, () => { opz.oggetto = v.tipo; if (opz.modoOgg === 'cancella') opz.modoOgg = 'singolo'; riempi(); N.opzioni(); }));
-    if (!lista.length) griglia.append(el('p', 'Nessun oggetto con questo nome.', { className: 'cassetto-vuoto' }));
-  } else if (modo === 'porte') {
-    const lista = voci.porte.filter(v => !q || v.nome.toLowerCase().includes(q));
-    for (const v of lista) griglia.append(miniatura(v, opz.apertura === v.tipo && (opz.disegnoAp || null) === v.disegno, () => { opz.apertura = v.tipo; opz.disegnoAp = v.disegno; riempi(); N.opzioni(); }));
-  } else if (modo === 'pedine') {
-    for (const [id, nome] of GRUPPI_PEDINE) { const b = el('button', nome); b.classList.toggle('on', filtroPedine === id); b.onclick = () => { filtroPedine = id; riempi(); }; gruppi.append(b); }
-    const per = A.stato.ritrattoPer; // si sta scegliendo il ritratto di una pedina già sulla mappa
-    if (per) { const b = el('button', 'Annulla scelta ritratto'); b.onclick = () => { A.stato.ritrattoPer = null; riempi(); N.opzioni(); }; gruppi.append(b); }
-    const lista = voci.creature.filter(v => (q ? v.nome.toLowerCase().includes(q) : filtroPedine === 'tutti' || (filtroPedine === 'eroi') === !!v.giocatore) && !(per && !v.tipo));
-    for (const v of lista) {
-      const scegli = per
-        ? () => { N.modifica(() => { per.ritratto = v.tipo; }); A.stato.ritrattoPer = null; riempi(); N.opzioni(); }
-        : () => { A.stato.creatura = v; riempi(); N.opzioni(); };
-      const m = miniatura(v, per ? per.ritratto === v.tipo : A.stato.creatura === v, scegli);
-      m.classList.add('tonda'); if (v.giocatore) m.classList.add('giocatore'); griglia.append(m);
-    }
-    if (!lista.length) griglia.append(el('p', 'Nessuna creatura con questo nome.', { className: 'cassetto-vuoto' }));
+// ---------- Preferenze: stile, misura, preferiti, recenti ----------
+export const STILI = [
+  ['scheda', 'Scheda a gradini', 'Accanto alla mappa: prima l’ambiente, poi il gruppo diviso in sezioni.'],
+  ['album', 'Album a tutto schermo', 'Si apre sopra la mappa a pagina intera; scegli e torni a posare.'],
+  ['kit', 'Ambiente della scena', 'Dici che posto è la scena e vedi un kit adatto; il resto nell’album.'],
+];
+const P = {
+  stile: leggiLS('atelier.stileScelta', 'scheda'),
+  lato: leggiLS('atelier.miniature', 86),
+  preferiti: leggiLS('atelier.preferiti', {}),
+  recenti: leggiLS('atelier.recenti', {}),
+  altezza: leggiLS('atelier.altezzaCassetto', null),
+};
+if (!STILI.some(s => s[0] === P.stile)) P.stile = 'scheda';
+let versione = 0; // cresce quando cambiano preferiti o recenti
+export const stileScelta = () => P.stile;
+export function scegliStile(s) { P.stile = s; salvaLS('atelier.stileScelta', s); chiudiAlbum(); sincronizza(true); }
+const preferito = (m, k) => (P.preferiti[m] || []).includes(k);
+function cambiaPreferito(m, k) {
+  const l = P.preferiti[m] = P.preferiti[m] || [];
+  const i = l.indexOf(k); if (i >= 0) l.splice(i, 1); else l.unshift(k);
+  salvaLS('atelier.preferiti', P.preferiti); versione++; ridisegnaTutto();
+}
+function ricorda(m, k) {
+  const l = (P.recenti[m] || []).filter(x => x !== k); l.unshift(k); P.recenti[m] = l.slice(0, 12);
+  salvaLS('atelier.recenti', P.recenti); versione++;
+}
+function misura(v) {
+  P.lato = Math.max(56, Math.min(170, v)); salvaLS('atelier.miniature', P.lato);
+  document.documentElement.style.setProperty('--lato', P.lato + 'px');
+}
+misura(P.lato);
+
+// ---------- Elementi comuni ----------
+const t = (tag, testo, cls) => { const n = document.createElement(tag); if (testo != null) n.textContent = testo; if (cls) n.className = cls; return n; };
+const bott = (testo, cls, f, titolo) => { const b = t('button', testo, cls); b.type = 'button'; b.onclick = f; if (titolo) b.title = titolo; return b; };
+const maiusc = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+
+function miniatura(m, fonte, v, dopo) {
+  const forma = fonte.forma || 'figura';
+  const b = t('button', null, 'miniatura' + (forma === 'campione' ? ' campione' : forma === 'tonda' ? ' tonda' : '') + (v.giocatore ? ' giocatore' : ''));
+  b.type = 'button'; b.title = v.nome; b.dataset.k = String(v.k);
+  if (forma === 'campione') { const i = t('i', null, 'campione-img'); if (v.img) i.style.backgroundImage = `url("${v.img}")`; b.append(i); }
+  else { const i = t('img'); i.src = v.img || segnaposto(v); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; b.append(i); }
+  b.append(t('span', v.nome));
+  const st = t('span', '★', 'stella' + (preferito(m, v.k) ? ' si' : '')); st.title = preferito(m, v.k) ? 'Togli dai preferiti' : 'Aggiungi ai preferiti';
+  st.onclick = e => { e.stopPropagation(); cambiaPreferito(m, v.k); };
+  b.append(st);
+  b.onclick = () => {
+    fonte.scegli(v); ricorda(m, v.k); segnaAttivi();
+    N.opzioni(); N.ridisegna?.();
+    dopo?.();
+  };
+  return b;
+}
+function griglia(m, fonte, lista, dopo) {
+  const g = t('div', null, 'mosaico' + (fonte.forma === 'campione' ? ' di-campioni' : ''));
+  for (const v of lista) g.append(miniatura(m, fonte, v, dopo));
+  return g;
+}
+function sezioni(lista) { // raggruppa per sezione (gruppo), nell'ordine del catalogo
+  const mappa = new Map();
+  for (const v of lista) { const g = v.grp || 'Altri'; if (!mappa.has(g)) mappa.set(g, []); mappa.get(g).push(v); }
+  return [...mappa];
+}
+let numSez = 0;
+// Sezioni con il loro titolo. chips: dove mettere i "salti" alle sezioni (linguette, o un elenco a tendina se sono tante).
+function scriviSezioni(cont, m, fonte, gruppi, dopo, chips, tendinaOltre = 8) {
+  const salti = [];
+  for (const [nome, lista] of gruppi) {
+    const id = 'sez-' + (++numSez);
+    const h = t('h3', null, 'sezione'); h.id = id; h.append(t('span', maiusc(nome)), t('small', String(lista.length)));
+    cont.append(h, griglia(m, fonte, lista, dopo));
+    salti.push([id, maiusc(nome), lista.length]);
   }
+  if (!chips) return;
+  const vai = id => { const s = document.getElementById(id); s?.parentElement.scrollTo({ top: s.offsetTop - s.parentElement.offsetTop - 4, behavior: 'smooth' }); };
+  if (salti.length > tendinaOltre) {
+    const sel = t('select', null, 'salta-sezione'); sel.title = 'Vai a una sezione';
+    sel.append(new Option(`Vai a una sezione (${salti.length})…`, ''), ...salti.map(([id, nome, n]) => new Option(`${nome} · ${n}`, id)));
+    sel.onchange = () => { if (sel.value) vai(sel.value); sel.value = ''; };
+    chips.append(sel);
+  } else for (const [id, nome] of salti) chips.append(bott(nome, 'chip piccola', () => vai(id)));
 }
-
-function miniatura(v, on, f) {
-  const b = el('button', null, { className: 'miniatura' + (on ? ' on' : ''), title: v.nome });
-  if (v.img) b.append(el('img', null, { src: v.img, alt: '', loading: 'lazy', decoding: 'async' }));
-  else b.append(el('img', null, { src: segnaposto(v), alt: '' }));
-  b.append(el('span', '', { textContent: v.nome }));
-  b.onclick = f; return b;
+function cercaIn(lista, q) {
+  q = q.toLowerCase();
+  // prima per nome; se il nome non trova niente, per sezione (es. "sedie" trova tutta la sezione delle sedie)
+  const perNome = lista.filter(v => v.nome.toLowerCase().includes(q) || String(v.k).includes(q));
+  return perNome.length ? perNome : lista.filter(v => (v.grp || '').toLowerCase().includes(q));
+}
+function risultati(cont, m, fonte, tutte, q, dopo) {
+  const trovati = cercaIn(tutte, q), nf = nomiFam(fonte.famiglie);
+  if (!trovati.length) { cont.append(t('p', `Niente con “${q}”.`, 'cassetto-vuoto')); return; }
+  const perFam = new Map();
+  for (const v of trovati.slice(0, 400)) { const f = nf[v.fam] || 'Altro'; if (!perFam.has(f)) perFam.set(f, []); perFam.get(f).push(v); }
+  scriviSezioni(cont, m, fonte, [...perFam], dopo);
+  if (trovati.length > 400) cont.append(t('p', `…e altri ${trovati.length - 400}: scrivi qualcosa in più.`, 'cassetto-vuoto'));
+}
+function campoRicerca(valore, segnaposto, f) {
+  const l = t('label', null, 'ricerca'); const i = t('i'); i.dataset.icona = 'cerca';
+  const inp = t('input'); inp.type = 'search'; inp.placeholder = segnaposto; inp.autocomplete = 'off'; inp.value = valore || '';
+  inp.oninput = () => f(inp.value);
+  l.append(i, inp); return l;
+}
+function regolaMisura() {
+  const w = t('label', null, 'misura-miniature'); w.title = 'Grandezza delle miniature';
+  const r = t('input'); r.type = 'range'; r.min = 56; r.max = 170; r.step = 2; r.value = P.lato;
+  r.oninput = () => misura(+r.value);
+  w.append(t('span', '▫', 'piccolo'), r, t('span', '◻', 'grande')); return w;
+}
+function rigaPersonale(cont, m, fonte, tutte, quale, titolo, dopo) {
+  const chiavi = (quale === 'preferiti' ? P.preferiti[m] : P.recenti[m]) || [];
+  const per = new Map(tutte.map(v => [String(v.k), v]));
+  const lista = chiavi.map(k => per.get(String(k))).filter(Boolean);
+  if (!lista.length) return false;
+  const h = t('h3', null, 'sezione'); h.append(t('span', titolo), t('small', String(lista.length)));
+  cont.append(h, griglia(m, fonte, lista, dopo)); return true;
+}
+function immagineDi(tutte, fams) { // figurina di un ambiente: un oggetto bello della sua famiglia
+  const l = tutte.filter(v => fams.includes(v.fam) && v.img);
+  return l[Math.min(2, l.length - 1)]?.img || null;
 }
 // Disegno di riserva per chi non ha ancora un'illustrazione.
 function segnaposto(v) {
@@ -111,5 +277,239 @@ function segnaposto(v) {
   return 'data:image/svg+xml,' + s.replace(/\n/g, '');
 }
 
-$('cassetto-cerca').addEventListener('input', riempi);
-export const aggiornaCassetto = () => { if (modo && !$('cassetto').hidden) riempi(); };
+// ---------- Il cassetto (scheda accanto alla mappa / foglio sul telefono) ----------
+const cassetto = $('cassetto'), alto = $('cassetto-alto'), corpo = $('cassetto-griglia');
+let modo = null, firmaFatta = '';
+const nav = {};      // per modo: { macro, fam, q }
+const cambiaKit = { si: false };
+const statoNav = m => nav[m] = nav[m] || { macro: null, fam: null, q: '' };
+
+export function apriCassetto(m) {
+  if (m !== modo) { modo = m; firmaFatta = ''; }
+  if (!m) { cassetto.hidden = true; return; }
+  cassetto.hidden = false;
+  riempi(); if (albumModo) riempiAlbum();
+}
+// Chiamata dal nucleo dopo ogni cambio di opzioni: rifà il cassetto solo se serve, altrimenti segna la scelta.
+export function aggiornaCassetto() { if (modo && !cassetto.hidden) riempi(); if (albumModo) riempiAlbum(); }
+function sincronizza(forza) { if (forza) { firmaFatta = ''; firmaAlbum = ''; } aggiornaCassetto(); }
+function ridisegnaTutto() { firmaFatta = ''; firmaAlbum = ''; aggiornaCassetto(); }
+function segnaAttivi() {
+  for (const radice of [corpo, albumEl]) {
+    if (!radice) continue;
+    const m = radice === corpo ? modo : albumModo; if (!m) continue;
+    const a = String(FONTI[m].attivo());
+    radice.querySelectorAll('.miniatura').forEach(b => b.classList.toggle('on', b.dataset.k === a));
+  }
+}
+
+function riempi() {
+  const m = modo, fonte = FONTI[m], n = statoNav(m);
+  const stile = (P.stile === 'kit' && !['oggetti', 'terreni', 'trame', 'materiali'].includes(m)) ? 'scheda' : P.stile;
+  const firma = [m, stile, n.macro, n.fam, n.q, versione, pronto, A.sc?.kit, cambiaKit.si, A.stato.ritrattoPer ? 1 : 0, TERRENI.length, MATERIALI.length].join('§');
+  if (firma === firmaFatta) { segnaAttivi(); return; }
+  const stessaVista = firmaFatta.split('§').slice(0, 5).join('§') === firma.split('§').slice(0, 5).join('§');
+  const sopra = stessaVista ? corpo.scrollTop : 0;
+  firmaFatta = firma;
+  $('cassetto-titolo').textContent = fonte.titolo;
+  cassetto.dataset.stile = stile;
+  alto.replaceChildren(); corpo.replaceChildren();
+  const tutte = fonte.voci();
+  if (m === 'pedine' && A.stato.ritrattoPer) alto.append(bott('Annulla scelta ritratto', 'chip on', () => { A.stato.ritrattoPer = null; N.opzioni(); }));
+  if (stile === 'album') vistaCompatta(m, fonte, tutte, n);
+  else if (stile === 'kit') vistaKit(m, fonte, tutte, n);
+  else vistaScheda(m, fonte, tutte, n);
+  applicaIconeQui(alto); applicaIconeQui(corpo);
+  segnaAttivi();
+  corpo.scrollTop = sopra;
+}
+const applicaIconeQui = r => { r.querySelectorAll('[data-icona]').forEach(i => { if (!i.firstElementChild) i.innerHTML = ICONE[i.dataset.icona] || ''; }); };
+
+function rigaCerca(m, fonte, tutte, n) {
+  const r = t('div', null, 'riga-cerca');
+  r.append(campoRicerca(n.q, fonte.cerca(tutte.length), q => { n.q = q.trim(); riempi(); requestAnimationFrame(() => { const i = alto.querySelector('input[type=search]'); if (i && document.activeElement !== i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }); }), regolaMisura());
+  return r;
+}
+// Stile 2: scheda a gradini.
+function vistaScheda(m, fonte, tutte, n) {
+  const macro = famiglieDi(fonte).map(([id, nome, fams]) => [id, nome, fams.filter(f => tutte.some(v => v.fam === f))]).filter(x => x[2].length);
+  const conTessere = macro.length > 3;
+  if (!conTessere && !n.macro) { n.macro = macro.find(x => x[2].includes(tutte.find(v => String(v.k) === String(fonte.attivo()))?.fam))?.[0] || macro[0]?.[0]; }
+  alto.append(rigaCerca(m, fonte, tutte, n));
+  if (n.q) { risultati(corpo, m, fonte, tutte, n.q); return; }
+  const scelto = macro.find(x => x[0] === n.macro);
+  if (!scelto) { // primo gradino: le tessere degli ambienti
+    rigaPersonale(corpo, m, fonte, tutte, 'recenti', 'Usati di recente');
+    rigaPersonale(corpo, m, fonte, tutte, 'preferiti', '★ Preferiti');
+    corpo.append(t('h3', 'Scegli l’ambiente', 'sezione'));
+    const g = t('div', null, 'tessere');
+    for (const [id, nome, fams] of macro) {
+      const b = bott(null, 'tessera', () => { n.macro = id; n.fam = fams[0]; riempi(); });
+      const imm = t('span', null, 'tessera-imm');
+      const figure = fams.length > 1 ? fams.map(f => immagineDi(tutte, [f])).filter(Boolean).slice(0, 3)
+        : (s => s.length > 2 ? s.slice(0, 3).map(([, l]) => l[0].img) : s.flatMap(([, l]) => l).slice(0, 3).map(v => v.img))(sezioni(tutte.filter(v => v.fam === fams[0] && v.img))); // una figura per sezione
+      for (const f of figure) { const i = t('img'); i.src = f; i.alt = ''; i.loading = 'lazy'; if (fonte.forma === 'campione') i.className = 'tondo'; imm.append(i); }
+      const nf = nomiFam(fonte.famiglie);
+      b.append(imm, t('b', nome), t('small', fams.length > 1 ? fams.map(f => nf[f]).join(' · ') : `${tutte.filter(v => v.fam === id).length} voci`));
+      g.append(b);
+    }
+    corpo.append(g);
+    return;
+  }
+  // secondo gradino: le famiglie dell'ambiente e le sezioni della famiglia scelta
+  if (!scelto[2].includes(n.fam)) n.fam = scelto[2][0];
+  if (conTessere) {
+    const r = t('div', null, 'briciole');
+    r.append(bott('‹ Ambienti', 'indietro', () => { n.macro = null; riempi(); }), t('span', scelto[1]));
+    alto.prepend(r);
+  }
+  const nf = nomiFam(fonte.famiglie);
+  const fami = t('div', null, 'chips');
+  const altre = conTessere ? scelto[2] : macro.map(x => x[0]);
+  if (altre.length > 1) {
+    for (const f of altre) fami.append(bott(nf[f] || f, 'chip' + (f === (conTessere ? n.fam : n.macro) ? ' on' : ''), () => { if (conTessere) n.fam = f; else { n.macro = f; n.fam = f; } riempi(); }));
+    alto.append(fami);
+  }
+  const fam = conTessere ? n.fam : n.macro;
+  const gruppi = sezioni(tutte.filter(v => v.fam === fam));
+  const chips = t('div', null, 'chips salti');
+  scriviSezioni(corpo, m, fonte, gruppi, null, gruppi.length > 1 ? chips : null);
+  if (gruppi.length > 1) alto.append(chips);
+}
+// Stile 1, nel cassetto: preferiti e recenti a portata, l'album per tutto il resto.
+function vistaCompatta(m, fonte, tutte, n) {
+  alto.append(bott('Apri l’album', 'grande-oro', () => apriAlbum(m)));
+  alto.append(rigaCerca(m, fonte, tutte, n));
+  if (n.q) { risultati(corpo, m, fonte, tutte, n.q); return; }
+  const r = rigaPersonale(corpo, m, fonte, tutte, 'recenti', 'Usati di recente');
+  const p = rigaPersonale(corpo, m, fonte, tutte, 'preferiti', '★ Preferiti');
+  if (!r && !p) corpo.append(t('p', 'Apri l’album e scegli: qui resteranno gli ultimi usati e i preferiti (tocca la ★ su una miniatura).', 'cassetto-vuoto'));
+}
+// Stile 3: kit dell'ambiente della scena.
+function vistaKit(m, fonte, tutte, n) {
+  const luogo = LUOGHI_SCENA.find(l => l[0] === A.sc?.kit);
+  if (!luogo || cambiaKit.si) {
+    alto.append(t('p', 'Che posto è questa scena?', 'domanda-kit'));
+    const g = t('div', null, 'tessere luoghi');
+    const ogg = FONTI.oggetti.voci();
+    for (const [id, nome, l] of LUOGHI_SCENA) {
+      const b = bott(null, 'tessera' + (id === A.sc?.kit ? ' on' : ''), () => { cambiaKit.si = false; N.modifica(() => { A.sc.kit = id; }); sincronizza(true); });
+      const imm = t('span', null, 'tessera-imm'); const src = immagineDi(ogg, [l.ogg[0]]); if (src) { const i = t('img'); i.src = src; i.alt = ''; i.loading = 'lazy'; imm.append(i); }
+      b.append(imm, t('b', nome)); g.append(b);
+    }
+    corpo.append(g);
+    if (luogo) alto.append(bott('Lascia com’era', 'chip', () => { cambiaKit.si = false; riempi(); }));
+    return;
+  }
+  const testa = t('div', null, 'luogo-scena');
+  const src = immagineDi(FONTI.oggetti.voci(), [luogo[2].ogg[0]]); if (src) { const i = t('img'); i.src = src; i.alt = ''; testa.append(i); }
+  const tx = t('div'); tx.append(t('small', 'Ambiente di questa scena'), t('b', luogo[1])); testa.append(tx, bott('Cambia', 'chip', () => { cambiaKit.si = true; riempi(); }));
+  alto.append(testa, rigaCerca(m, fonte, tutte, n));
+  if (n.q) { risultati(corpo, m, fonte, tutte, n.q); return; }
+  rigaPersonale(corpo, m, fonte, tutte, 'preferiti', '★ Preferiti');
+  const chips = t('div', null, 'chips salti');
+  const nf = nomiFam(fonte.famiglie);
+  const gruppi = [];
+  if (m === 'oggetti') {
+    const [prima, ...altre] = luogo[2].ogg;
+    gruppi.push(...sezioni(tutte.filter(v => v.fam === prima)));
+    const scelta = (fams) => fams.flatMap(f => sezioni(tutte.filter(v => v.fam === f)).flatMap(([, l]) => l.slice(0, 4)));
+    const anche = scelta(altre); if (anche.length) gruppi.push(['Anche utili qui', anche]);
+    const ovunque = scelta(UTILI_OVUNQUE); if (ovunque.length) gruppi.push(['Utili ovunque', ovunque]);
+  } else {
+    const fams = m === 'materiali' ? luogo[2].mat : m === 'trame' ? ['sentieri', ...luogo[2].ter] : luogo[2].ter;
+    for (const f of fams) gruppi.push(...sezioni(tutte.filter(v => v.fam === f)).map(([g, l]) => [`${nf[f]} · ${g}`, l]));
+  }
+  scriviSezioni(corpo, m, fonte, gruppi, null, gruppi.length > 1 ? chips : null);
+  if (chips.children.length > 1) alto.append(chips);
+  corpo.append(bott('Apri tutto il catalogo', 'grande-oro in-fondo', () => apriAlbum(m)));
+}
+
+// ---------- L'album a tutto schermo ----------
+let albumEl = null, albumModo = null, firmaAlbum = '';
+const navAlbum = {};
+function creaAlbum() {
+  albumEl = t('div', null, 'album carta'); albumEl.id = 'album'; albumEl.hidden = true;
+  albumEl.innerHTML = `<nav class="album-indice"></nav><div class="album-pagina"><div class="album-testa"></div><div class="album-alto"></div><div class="album-griglia"></div></div>`;
+  document.body.append(albumEl);
+  rendiScorrevole(albumEl.querySelector('.album-griglia'));
+  rendiScorrevole(albumEl.querySelector('.album-indice'));
+  albumEl.addEventListener('keydown', e => { if (e.key === 'Escape') chiudiAlbum(); });
+}
+export function apriAlbum(m) {
+  if (!albumEl) creaAlbum();
+  albumModo = m; firmaAlbum = ''; albumEl.hidden = false; document.body.classList.add('con-album');
+  collocaAlbum(); riempiAlbum();
+}
+export function chiudiAlbum() { if (!albumEl || albumEl.hidden) return; albumEl.hidden = true; albumModo = null; document.body.classList.remove('con-album'); N.ridisegna?.(); }
+function collocaAlbum() {
+  if (!albumEl || albumEl.hidden) return;
+  const pc = matchMedia('(min-width: 721px)').matches;
+  if (!pc) { albumEl.style.cssText = ''; return; }
+  const h = document.querySelector('header').getBoundingClientRect(), s = $('strumenti').getBoundingClientRect();
+  albumEl.style.left = s.right + 'px'; albumEl.style.top = h.bottom + 'px';
+}
+window.addEventListener('resize', collocaAlbum);
+function riempiAlbum() {
+  if (!albumEl || !albumModo) return;
+  const m = albumModo, fonte = FONTI[m], n = navAlbum[m] = navAlbum[m] || { fam: null, q: '', speciale: null };
+  const tutte = fonte.voci();
+  const firma = [m, n.fam, n.q, n.speciale, versione, pronto].join('§');
+  if (firma === firmaAlbum) { segnaAttivi(); return; }
+  const g = albumEl.querySelector('.album-griglia'), stessa = firmaAlbum.split('§').slice(0, 4).join('§') === firma.split('§').slice(0, 4).join('§');
+  const sopra = stessa ? g.scrollTop : 0; firmaAlbum = firma;
+  const indice = albumEl.querySelector('.album-indice'), testa = albumEl.querySelector('.album-testa'), alt = albumEl.querySelector('.album-alto');
+  indice.replaceChildren(); testa.replaceChildren(); alt.replaceChildren(); g.replaceChildren();
+  const nf = nomiFam(fonte.famiglie);
+  if (!n.fam && !n.speciale) n.fam = tutte.find(v => String(v.k) === String(fonte.attivo()))?.fam || tutte[0]?.fam;
+  // indice: preferiti, recenti, poi gli ambienti con le loro famiglie
+  indice.append(t('h2', 'Album', 'album-titolo'));
+  const voce = (img, nome, conta, on, f, simbolo) => {
+    const b = bott(null, 'album-voce' + (on ? ' on' : ''), f);
+    if (simbolo) b.append(t('b', simbolo, 'simbolo'));
+    else { const i = t('i', null, 'figurina' + (fonte.forma === 'campione' ? ' campione' : '')); if (img) i.style.backgroundImage = `url("${img}")`; b.append(i); }
+    b.append(t('span', nome), t('small', String(conta))); return b;
+  };
+  indice.append(voce(null, 'Preferiti', (P.preferiti[m] || []).length, n.speciale === 'preferiti', () => { n.speciale = 'preferiti'; n.q = ''; riempiAlbum(); }, '★'));
+  indice.append(voce(null, 'Usati di recente', (P.recenti[m] || []).length, n.speciale === 'recenti', () => { n.speciale = 'recenti'; n.q = ''; riempiAlbum(); }, '⟲'));
+  for (const [, nome, fams] of famiglieDi(fonte)) {
+    const presenti = fams.filter(f => tutte.some(v => v.fam === f)); if (!presenti.length) continue;
+    if (fonte.macro) indice.append(t('div', nome, 'album-macro'));
+    for (const f of presenti) indice.append(voce(immagineDi(tutte, [f]), nf[f] || f, tutte.filter(v => v.fam === f).length, !n.speciale && n.fam === f, () => { n.fam = f; n.speciale = null; n.q = ''; riempiAlbum(); }));
+  }
+  // testata: ricerca, grandezza, chiudi
+  testa.append(campoRicerca(n.q, fonte.cerca(tutte.length), q => { n.q = q.trim(); riempiAlbum(); requestAnimationFrame(() => { const i = testa.querySelector('input'); if (i && document.activeElement !== i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }); }), regolaMisura(), bott('✕ Torna alla mappa', 'grande-oro', chiudiAlbum));
+  const dopo = () => chiudiAlbum();
+  if (n.q) { alt.append(t('div', `Ricerca: “${n.q}”`, 'briciole')); risultati(g, m, fonte, tutte, n.q, dopo); }
+  else if (n.speciale) {
+    alt.append(t('div', n.speciale === 'preferiti' ? '★ Preferiti' : 'Usati di recente', 'briciole'));
+    if (!rigaPersonale(g, m, fonte, tutte, n.speciale, n.speciale === 'preferiti' ? 'Preferiti' : 'Usati di recente', dopo))
+      g.append(t('p', n.speciale === 'preferiti' ? 'Ancora nessun preferito: tocca la ★ su una miniatura.' : 'Ancora niente.', 'cassetto-vuoto'));
+  } else {
+    const macro = fonte.macro?.find(x => x[2].includes(n.fam));
+    const lista = tutte.filter(v => v.fam === n.fam), gruppi = sezioni(lista);
+    alt.append(t('div', `${macro ? macro[1] + ' › ' : ''}${nf[n.fam] || ''} · ${lista.length} in ${gruppi.length} ${gruppi.length === 1 ? 'gruppo' : 'gruppi'}`, 'briciole'));
+    const chips = t('div', null, 'chips salti');
+    scriviSezioni(g, m, fonte, gruppi, dopo, gruppi.length > 1 ? chips : null, matchMedia('(min-width: 721px)').matches ? 40 : 0);
+    if (gruppi.length > 1) alt.append(chips);
+  }
+  applicaIconeQui(testa); segnaAttivi(); g.scrollTop = sopra;
+  if (!stessa) indice.querySelector('.on')?.scrollIntoView({ block: 'nearest' });
+}
+
+// ---------- Foglio trascinabile sul telefono ----------
+{
+  const man = $('cassetto-maniglia'); let presa = null;
+  const applica = h => { if (h) document.getElementById('app').style.setProperty('--alt-cassetto', h + 'px'); };
+  applica(P.altezza);
+  man.addEventListener('pointerdown', e => { man.setPointerCapture(e.pointerId); presa = { y: e.clientY, h: cassetto.getBoundingClientRect().height }; });
+  man.addEventListener('pointermove', e => {
+    if (!presa) return;
+    const tot = document.querySelector('main').getBoundingClientRect().height;
+    const h = Math.round(Math.max(140, Math.min(tot - 30, presa.h + presa.y - e.clientY)));
+    applica(h); P.altezza = h;
+  });
+  const fine = () => { if (presa) { presa = null; salvaLS('atelier.altezzaCassetto', P.altezza); N.ridisegna?.(); } };
+  man.addEventListener('pointerup', fine); man.addEventListener('pointercancel', fine);
+  man.addEventListener('dblclick', () => { const tot = document.querySelector('main').getBoundingClientRect().height; P.altezza = cassetto.getBoundingClientRect().height < tot * .7 ? Math.round(tot - 30) : Math.round(tot * .5); applica(P.altezza); salvaLS('atelier.altezzaCassetto', P.altezza); });
+}

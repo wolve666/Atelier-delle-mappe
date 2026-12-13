@@ -216,6 +216,8 @@ export function disegnaTerreno(sc, prec) {
 
 // ---------- Oggetti ----------
 const DIM = Object.fromEntries(OGGETTI.map(o => [o.tipo, o])), INFO = DIM;
+// Sotto i muri o sopra: lo decide il tipo (tappeti sotto), ma "Porta avanti / Manda dietro" può cambiarlo (o.piano).
+export const staSotto = o => o.piano ? o.piano === 'sotto' : !!INFO[o.tipo]?.sotto;
 // Oggetti nuovi arrivati dalle tavole disegnate e non ancora nel catalogo.
 export function registraOggetto(o) { if (DIM[o.tipo]) return; OGGETTI.push(o); DIM[o.tipo] = o; }
 let SO = 1; // scala delle ombre: shadowBlur non segue lo zoom
@@ -241,8 +243,11 @@ function disegnaOggetto(g, o) {
   if (disegni) {
     const img = disegni[(o.var || 0) % disegni.length], rot = (o.rot || 0) * Math.PI / 180;
     // L'ombra non ruota con l'oggetto: la luce arriva sempre dall'alto a sinistra.
-    const ombra = ombraDi(img), R = r * (LATO_OMBRA + 2 * BORDO_OMBRA) / LATO_OMBRA;
-    g.save(); g.translate(o.x * CELLA + r * .12, o.y * CELLA + r * .16); g.rotate(rot); g.drawImage(ombra, -R, -R, 2 * R, 2 * R); g.restore();
+    // (si può spegnere oggetto per oggetto: o.ombra === false, per esempio un accampamento sull'erba)
+    if (o.ombra !== false) {
+      const ombra = ombraDi(img), R = r * (LATO_OMBRA + 2 * BORDO_OMBRA) / LATO_OMBRA;
+      g.save(); g.translate(o.x * CELLA + r * .12, o.y * CELLA + r * .16); g.rotate(rot); g.drawImage(ombra, -R, -R, 2 * R, 2 * R); g.restore();
+    }
     g.save(); g.translate(o.x * CELLA, o.y * CELLA); g.rotate(rot); g.drawImage(img, -r, -r, 2 * r, 2 * r); g.restore();
     return;
   }
@@ -306,7 +311,7 @@ export function disegna(ctx, sc, vista, cache, stato) {
   if (stato.tracciatoInCorso) stato.tracciatoInCorso(ctx);
 
   const ogg = visibile(sc, 'oggetti');
-  if (ogg) for (const o of sc.oggetti) if (INFO[o.tipo]?.sotto) disegnaOggetto(ctx, o);
+  if (ogg) for (const o of sc.oggetti) if (staSotto(o)) disegnaOggetto(ctx, o);
 
   // Strutture, con ombra morbida sul pavimento
   if (visibile(sc, 'strutture') && cache.muri) {
@@ -314,7 +319,7 @@ export function disegna(ctx, sc, vista, cache, stato) {
     ctx.drawImage(muriConOmbra(cache.muri), -m, -m);
   }
 
-  if (ogg) for (const o of sc.oggetti) if (!INFO[o.tipo]?.sotto) disegnaOggetto(ctx, o);
+  if (ogg) for (const o of sc.oggetti) if (!staSotto(o)) disegnaOggetto(ctx, o);
 
   // Luci calde
   if (ogg) {
