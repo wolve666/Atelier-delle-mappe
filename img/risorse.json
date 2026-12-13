@@ -299,7 +299,31 @@
     "ciottoli-riva": "terreni/ciottoli-riva.webp",
     "sabbia-nera": "terreni/sabbia-nera.webp",
     "alghe-riva": "terreni/alghe-riva.webp",
-    "fango-riva": "terreni/fango-riva.webp"
+    "fango-riva": "terreni/fango-riva.webp",
+    "prato-fiorito-2": "terreni/prato-fiorito-2.webp",
+    "prato-rasato-2": "terreni/prato-rasato-2.webp",
+    "erba-alta-2": "terreni/erba-alta-2.webp",
+    "prato-trifoglio-2": "terreni/prato-trifoglio-2.webp",
+    "prato-montano-2": "terreni/prato-montano-2.webp",
+    "prato-umido-2": "terreni/prato-umido-2.webp",
+    "brughiera-2": "terreni/brughiera-2.webp",
+    "steppa-2": "terreni/steppa-2.webp",
+    "savana-2": "terreni/savana-2.webp",
+    "erba-bruciata-2": "terreni/erba-bruciata-2.webp",
+    "erba-invernale-2": "terreni/erba-invernale-2.webp",
+    "canneto-basso-2": "terreni/canneto-basso-2.webp",
+    "campo-grano-2": "terreni/campo-grano-2.webp",
+    "campo-stoppie-2": "terreni/campo-stoppie-2.webp",
+    "orto-2": "terreni/orto-2.webp",
+    "vigneto-2": "terreni/vigneto-2.webp",
+    "campo-lavanda-2": "terreni/campo-lavanda-2.webp",
+    "risaia-2": "terreni/risaia-2.webp",
+    "sottobosco-autunno-2": "terreni/sottobosco-autunno-2.webp",
+    "pineta-2": "terreni/pineta-2.webp",
+    "sottobosco-felci-2": "terreni/sottobosco-felci-2.webp",
+    "tappeto-muschio-2": "terreni/tappeto-muschio-2.webp",
+    "foglie-secche-2": "terreni/foglie-secche-2.webp",
+    "radici-affioranti-2": "terreni/radici-affioranti-2.webp"
   },
   "oggetti": {
     "porta": [
@@ -10619,7 +10643,11 @@
     "ogre-zombi": "creature/ogre-zombi.webp",
     "pentadrone": "creature/pentadrone.webp",
     "drago-nero-adulto": "creature/drago-nero-adulto.webp",
-    "drago-d-oro-adulto": "creature/drago-d-oro-adulto.webp"
+    "drago-d-oro-adulto": "creature/drago-d-oro-adulto.webp",
+    "scheletro-di-minotauro-2": "creature/scheletro-di-minotauro-2.webp",
+    "scheletro-di-cavallo-da-guerra-2": "creature/scheletro-di-cavallo-da-guerra-2.webp",
+    "ogre-zombi-2": "creature/ogre-zombi-2.webp",
+    "pentadrone-2": "creature/pentadrone-2.webp"
   },
   "info": {
     "terreni": {
@@ -12369,6 +12397,150 @@
         "ordine": 1.905,
         "famiglia": "planari",
         "gruppo": "Altri mondi"
+      },
+      "prato-fiorito-2": {
+        "id": 370,
+        "ordine": 4.0505,
+        "famiglia": "natura",
+        "gruppo": "Prati"
+      },
+      "prato-rasato-2": {
+        "id": 371,
+        "ordine": 4.0515,
+        "famiglia": "natura",
+        "gruppo": "Prati"
+      },
+      "erba-alta-2": {
+        "id": 372,
+        "ordine": 4.0525,
+        "famiglia": "natura",
+        "gruppo": "Prati"
+      },
+      "prato-trifoglio-2": {
+        "id": 373,
+        "ordine": 4.0535,
+        "famiglia": "natura",
+        "gruppo": "Prati"
+      },
+      "prato-montano-2": {
+        "id": 374,
+        "ordine": 4.0545,
+        "famiglia": "natura",
+        "gruppo": "Prati"
+      },
+      "prato-umido-2": {
+        "id": 375,
+        "ordine": 4.0555,
+        "famiglia": "natura",
+        "gruppo": "Prati"
+      },
+      "brughiera-2": {
+        "id": 376,
+        "ordine": 3.8505,
+        "famiglia": "natura",
+        "gruppo": "Erbe e brughiere"
+      },
+      "steppa-2": {
+        "id": 377,
+        "ordine": 3.8515,
+        "famiglia": "natura",
+        "gruppo": "Erbe e brughiere"
+      },
+      "savana-2": {
+        "id": 378,
+        "ordine": 3.8525,
+        "famiglia": "natura",
+        "gruppo": "Erbe e brughiere"
+      },
+      "erba-bruciata-2": {
+        "id": 379,
+        "ordine": 3.8535,
+        "famiglia": "natura",
+        "gruppo": "Erbe e brughiere"
+      },
+      "erba-invernale-2": {
+        "id": 380,
+        "ordine": 3.8545,
+        "famiglia": "natura",
+        "gruppo": "Erbe e brughiere"
+      },
+      "canneto-basso-2": {
+        "id": 381,
+        "ordine": 3.8555,
+        "famiglia": "natura",
+        "gruppo": "Erbe e brughiere"
+      },
+      "campo-grano-2": {
+        "id": 382,
+        "ordine": 2.2505,
+        "famiglia": "natura",
+        "gruppo": "Campi e orti"
+      },
+      "campo-stoppie-2": {
+        "id": 383,
+        "ordine": 2.2515,
+        "famiglia": "natura",
+        "gruppo": "Campi e orti"
+      },
+      "orto-2": {
+        "id": 384,
+        "ordine": 2.2525,
+        "famiglia": "natura",
+        "gruppo": "Campi e orti"
+      },
+      "vigneto-2": {
+        "id": 385,
+        "ordine": 2.2535,
+        "famiglia": "natura",
+        "gruppo": "Campi e orti"
+      },
+      "campo-lavanda-2": {
+        "id": 386,
+        "ordine": 2.2545,
+        "famiglia": "natura",
+        "gruppo": "Campi e orti"
+      },
+      "risaia-2": {
+        "id": 387,
+        "ordine": 2.2555,
+        "famiglia": "natura",
+        "gruppo": "Campi e orti"
+      },
+      "sottobosco-autunno-2": {
+        "id": 388,
+        "ordine": 4.2505,
+        "famiglia": "natura",
+        "gruppo": "Boschi"
+      },
+      "pineta-2": {
+        "id": 389,
+        "ordine": 4.2515,
+        "famiglia": "natura",
+        "gruppo": "Boschi"
+      },
+      "sottobosco-felci-2": {
+        "id": 390,
+        "ordine": 4.2525,
+        "famiglia": "natura",
+        "gruppo": "Boschi"
+      },
+      "tappeto-muschio-2": {
+        "id": 391,
+        "ordine": 4.2535,
+        "famiglia": "natura",
+        "gruppo": "Boschi"
+      },
+      "foglie-secche-2": {
+        "id": 392,
+        "ordine": 4.2545,
+        "famiglia": "natura",
+        "gruppo": "Boschi"
+      },
+      "radici-affioranti-2": {
+        "id": 393,
+        "ordine": 4.2555,
+        "famiglia": "natura",
+        "gruppo": "Boschi"
       }
     },
     "materiali": {
@@ -31754,5 +31926,43 @@
         "tavola": "D168"
       }
     }
+  },
+  "staccionate": {
+    "rustica": "staccionate/rustica.webp",
+    "bianca": "staccionate/bianca.webp",
+    "vimini": "staccionate/vimini.webp",
+    "canne": "staccionate/canne.webp",
+    "ferro": "staccionate/ferro.webp",
+    "corda": "staccionate/corda.webp",
+    "pali": "staccionate/pali.webp",
+    "croce": "staccionate/croce.webp",
+    "bianca-2": "staccionate/bianca-2.webp",
+    "bianca-3": "staccionate/bianca-3.webp",
+    "canne-2": "staccionate/canne-2.webp",
+    "canne-3": "staccionate/canne-3.webp"
+  },
+  "paletti": {
+    "rustica": "paletti/rustica.webp",
+    "bianca": "paletti/bianca.webp",
+    "vimini": "paletti/vimini.webp",
+    "canne": "paletti/canne.webp",
+    "ferro": "paletti/ferro.webp",
+    "corda": "paletti/corda.webp",
+    "croce": "paletti/croce.webp",
+    "pietra": "paletti/pietra.webp"
+  },
+  "muretti": {
+    "secco": "muretti/secco.webp",
+    "pietra": "muretti/pietra.webp",
+    "rovina": "muretti/rovina.webp",
+    "roccia": "muretti/roccia.webp",
+    "conci": "muretti/conci.webp",
+    "mattoni": "muretti/mattoni.webp",
+    "marmo": "muretti/marmo.webp",
+    "ghiaccio": "muretti/ghiaccio.webp",
+    "edera": "muretti/edera.webp",
+    "arenaria": "muretti/arenaria.webp",
+    "basalto": "muretti/basalto.webp",
+    "neve": "muretti/neve.webp"
   }
 }

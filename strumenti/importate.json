@@ -4421,5 +4421,49 @@
    "terreni/alghe-riva.webp",
    "terreni/fango-riva.webp"
   ]
+ },
+ "R46": {
+  "impronta": "62ff7c2fe11714fe",
+  "scritti": [
+   "terreni/prato-fiorito-2.webp",
+   "terreni/prato-rasato-2.webp",
+   "terreni/erba-alta-2.webp",
+   "terreni/prato-trifoglio-2.webp",
+   "terreni/prato-montano-2.webp",
+   "terreni/prato-umido-2.webp"
+  ]
+ },
+ "R47": {
+  "impronta": "b56c59b1ed067b04",
+  "scritti": [
+   "terreni/brughiera-2.webp",
+   "terreni/steppa-2.webp",
+   "terreni/savana-2.webp",
+   "terreni/erba-bruciata-2.webp",
+   "terreni/erba-invernale-2.webp",
+   "terreni/canneto-basso-2.webp"
+  ]
+ },
+ "R48": {
+  "impronta": "a09565aa2ceb66eb",
+  "scritti": [
+   "terreni/campo-grano-2.webp",
+   "terreni/campo-stoppie-2.webp",
+   "terreni/orto-2.webp",
+   "terreni/vigneto-2.webp",
+   "terreni/campo-lavanda-2.webp",
+   "terreni/risaia-2.webp"
+  ]
+ },
+ "R49": {
+  "impronta": "9cbf2b1c01c8a702",
+  "scritti": [
+   "terreni/sottobosco-autunno-2.webp",
+   "terreni/pineta-2.webp",
+   "terreni/sottobosco-felci-2.webp",
+   "terreni/tappeto-muschio-2.webp",
+   "terreni/foglie-secche-2.webp",
+   "terreni/radici-affioranti-2.webp"
+  ]
  }
 }

@@ -130,6 +130,12 @@ export const TIPI_STACCIONATA = [
   ['ferro', 'Ringhiera di ferro', null], ['corda', 'Corda e pali', null], ['pali', 'Pali appuntiti', null], ['croce', 'Steccato a croce', null],
 ];
 const DIPINTI = { muretto: 'muretti', staccionata: 'staccionate' };
+// Seconde versioni dipinte ("bianca-2", "bianca-3"...): ogni tracciato ne prende una, sempre la stessa (dal suo seme).
+function versione(gruppo, id, seme) {
+  const g = immagini[gruppo], v = [id];
+  for (let n = 2; g[`${id}-${n}`]; n++) v.push(`${id}-${n}`);
+  return g[v[(seme || 1) % v.length]] || g[id];
+}
 const tipiDi = tipo => tipo === 'muretto' ? TIPI_MURETTO : TIPI_STACCIONATA;
 export const tipiDisponibili = tipo => tipiDi(tipo).filter(([id, , rip]) => immagini[DIPINTI[tipo]]?.[id] || rip);
 const PREDEFINITO = { muretto: 'secco', staccionata: 'rustica' };
@@ -170,7 +176,7 @@ const conOmbra = (g, c, bx, by, L, forza = 1) => {
 };
 
 function murettoContinuo(g, t, L) {
-  const id = t.materiale || 'secco', dip = immagini.muretti[id];
+  const id = t.materiale || 'secco', dip = versione('muretti', id, t.seme);
   const rip = TIPI_MURETTO.find(x => x[0] === id)?.[2] || 'secco', img = dip || immagini.materiali[rip] || immagini.materiali.secco;
   if (!img) return;
   const pts = puntiFitti(t, 2), { c, q, bx, by } = tela4(pts, Math.ceil(L * 1.5)), seme = t.seme || 1;
@@ -208,7 +214,7 @@ function girata(img) {
   q.translate(c.width, 0); q.rotate(Math.PI / 2); q.drawImage(img, 0, 0); girate.set(img, c); return c;
 }
 function staccionataContinua(g, t, L) {
-  const id = t.materiale || 'rustica', dip = immagini.staccionate[id], rip = TIPI_STACCIONATA.find(x => x[0] === id)?.[2] || 'tronco';
+  const id = t.materiale || 'rustica', dip = versione('staccionate', id, t.seme), rip = TIPI_STACCIONATA.find(x => x[0] === id)?.[2] || 'tronco';
   let img = dip, reg, H = L * .9, paletti = id !== 'palizzata' && id !== 'pali';
   if (dip) { reg = { x: 0, w: dip.width, y: 0, h: dip.height }; H = L * 1.6; }
   else if (rip === 'tronco') {
