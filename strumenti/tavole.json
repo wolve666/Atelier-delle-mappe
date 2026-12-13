@@ -4353,6 +4353,210 @@
    ]
   },
   {
+   "codice": "R46",
+   "tipo": "texture",
+   "gruppo": "Terreni: prati (seconda versione)",
+   "griglia": [
+    3,
+    2
+   ],
+   "formato": "1536x1024",
+   "nota": "",
+   "terreno": true,
+   "famiglia": "natura",
+   "voci": [
+    {
+     "nome": "prato-fiorito-2",
+     "en": "meadow full of small wildflowers, white, yellow and violet dots in green grass",
+     "id": 370,
+     "ordine": 4.0505
+    },
+    {
+     "nome": "prato-rasato-2",
+     "en": "short neatly cut lawn grass, even fresh green",
+     "id": 371,
+     "ordine": 4.0515
+    },
+    {
+     "nome": "erba-alta-2",
+     "en": "tall wild grass swaying, mixed greens with seed heads",
+     "id": 372,
+     "ordine": 4.0525
+    },
+    {
+     "nome": "prato-trifoglio-2",
+     "en": "dense clover patch with tiny white flowers",
+     "id": 373,
+     "ordine": 4.0535
+    },
+    {
+     "nome": "prato-montano-2",
+     "en": "alpine meadow grass with small blue gentians and scattered pebbles",
+     "id": 374,
+     "ordine": 4.0545
+    },
+    {
+     "nome": "prato-umido-2",
+     "en": "lush wet meadow, dark green grass with small puddles and rushes",
+     "id": 375,
+     "ordine": 4.0555
+    }
+   ]
+  },
+  {
+   "codice": "R47",
+   "tipo": "texture",
+   "gruppo": "Terreni: erbe e brughiere (seconda versione)",
+   "griglia": [
+    3,
+    2
+   ],
+   "formato": "1536x1024",
+   "nota": "",
+   "terreno": true,
+   "famiglia": "natura",
+   "voci": [
+    {
+     "nome": "brughiera-2",
+     "en": "heathland with purple heather, low shrubs and dry grass",
+     "id": 376,
+     "ordine": 3.8505
+    },
+    {
+     "nome": "steppa-2",
+     "en": "dry steppe grass in tufts, pale gold and grey-green, bare soil between",
+     "id": 377,
+     "ordine": 3.8515
+    },
+    {
+     "nome": "savana-2",
+     "en": "tall golden savanna grass, sun-bleached",
+     "id": 378,
+     "ordine": 3.8525
+    },
+    {
+     "nome": "erba-bruciata-2",
+     "en": "scorched grass, blackened and brown patches with ash",
+     "id": 379,
+     "ordine": 3.8535
+    },
+    {
+     "nome": "erba-invernale-2",
+     "en": "frosted pale grass with thin white rime",
+     "id": 380,
+     "ordine": 3.8545
+    },
+    {
+     "nome": "canneto-basso-2",
+     "en": "dense low reeds and sedges on damp ground",
+     "id": 381,
+     "ordine": 3.8555
+    }
+   ]
+  },
+  {
+   "codice": "R48",
+   "tipo": "texture",
+   "gruppo": "Terreni: campi e orti (seconda versione)",
+   "griglia": [
+    3,
+    2
+   ],
+   "formato": "1536x1024",
+   "nota": "",
+   "terreno": true,
+   "famiglia": "natura",
+   "voci": [
+    {
+     "nome": "campo-grano-2",
+     "en": "ripe golden wheat field seen from above, dense stalks",
+     "id": 382,
+     "ordine": 2.2505
+    },
+    {
+     "nome": "campo-stoppie-2",
+     "en": "harvested field with short golden stubble in rows",
+     "id": 383,
+     "ordine": 2.2515
+    },
+    {
+     "nome": "orto-2",
+     "en": "vegetable garden rows of cabbages, lettuces and carrots on dark soil",
+     "id": 384,
+     "ordine": 2.2525
+    },
+    {
+     "nome": "vigneto-2",
+     "en": "rows of grapevines with leaves and purple grapes, earth between rows",
+     "id": 385,
+     "ordine": 2.2535
+    },
+    {
+     "nome": "campo-lavanda-2",
+     "en": "rows of purple lavender bushes",
+     "id": 386,
+     "ordine": 2.2545
+    },
+    {
+     "nome": "risaia-2",
+     "en": "flooded rice paddy, bright green shoots in shallow water",
+     "id": 387,
+     "ordine": 2.2555
+    }
+   ]
+  },
+  {
+   "codice": "R49",
+   "tipo": "texture",
+   "gruppo": "Terreni: boschi (seconda versione)",
+   "griglia": [
+    3,
+    2
+   ],
+   "formato": "1536x1024",
+   "nota": "",
+   "terreno": true,
+   "famiglia": "natura",
+   "voci": [
+    {
+     "nome": "sottobosco-autunno-2",
+     "en": "forest floor covered in red, orange and yellow fallen leaves",
+     "id": 388,
+     "ordine": 4.2505
+    },
+    {
+     "nome": "pineta-2",
+     "en": "pine forest floor, thick brown needles, small cones",
+     "id": 389,
+     "ordine": 4.2515
+    },
+    {
+     "nome": "sottobosco-felci-2",
+     "en": "forest floor with ferns, moss and dappled shade",
+     "id": 390,
+     "ordine": 4.2525
+    },
+    {
+     "nome": "tappeto-muschio-2",
+     "en": "thick soft green moss carpet with small stones",
+     "id": 391,
+     "ordine": 4.2535
+    },
+    {
+     "nome": "foglie-secche-2",
+     "en": "deep layer of dry brown oak leaves",
+     "id": 392,
+     "ordine": 4.2545
+    },
+    {
+     "nome": "radici-affioranti-2",
+     "en": "tangle of exposed tree roots over dark earth and moss",
+     "id": 393,
+     "ordine": 4.2555
+    }
+   ]
+  },
+  {
    "codice": "B1",
    "tipo": "texture",
    "gruppo": "Muri: pietra rustica",

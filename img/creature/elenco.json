@@ -4856,5 +4856,33 @@
   "gruppo": "mostri",
   "taglia": 3,
   "en": "adult gold dragon, wings spread"
+ },
+ "scheletro-di-minotauro-2": {
+  "nome": "Scheletro di minotauro",
+  "codice": "G30_bis#1",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "minotaur skeleton with a greataxe"
+ },
+ "scheletro-di-cavallo-da-guerra-2": {
+  "nome": "Scheletro di cavallo da guerra",
+  "codice": "G30_bis#2",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "warhorse skeleton"
+ },
+ "ogre-zombi-2": {
+  "nome": "Ogre zombi",
+  "codice": "G30_bis#3",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "ogre zombie"
+ },
+ "pentadrone-2": {
+  "nome": "Pentadrone",
+  "codice": "G30_bis#4",
+  "gruppo": "mostri",
+  "taglia": 2,
+  "en": "pentadrone"
  }
 }
