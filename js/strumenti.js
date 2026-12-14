@@ -262,7 +262,7 @@ const strutture = {
           const tipo = opz.disegnoAp && infoOgg(opz.disegnoAp) ? opz.disegnoAp : null;
           if (!tipo) { N.avviso('Senza magnete serve un disegno: scegline uno nel cassetto.'); g.pan = true; N.opzioni(); return; }
           if (!dentro(Math.floor(p.x), Math.floor(p.y))) return;
-          const o = { ...nuovoOggetto(tipo, p.x, p.y), rot: 0, scala: 1 }; sc().oggetti.push(o); stato.sel = null;
+          const o = { ...nuovoOggetto(tipo, p.x, p.y), rot: 0, scala: 1 }; sc().oggetti.push(o); stato.sel = null; g.posato = { tipo: 'oggetto', o };
           g.libera = o; N.opzioni(); return;
         }
         if (s) {
@@ -271,7 +271,7 @@ const strutture = {
           const ap = { id: uid(), muro: s.muro.id, seg: s.seg, t: arrot(pos / L), larghezza: lw, tipo: info.tipo, aperta: false, verso: 1 };
           if (opz.disegnoAp) ap.disegno = opz.disegnoAp;
           sc().aperture.push(ap); segna('muri');
-          stato.sel = { tipo: 'apertura', o: ap, pos: posaApertura(s.muro, ap) }; g.apertura = { ap, m: s.muro };
+          stato.sel = { tipo: 'apertura', o: ap, pos: posaApertura(s.muro, ap) }; g.apertura = { ap, m: s.muro }; g.posato = stato.sel;
         } else { stato.sel = null; g.pan = true; if (!sc().muri.length) N.avviso('Prima costruisci un muro: porte e finestre si incastrano lì.'); }
       }
       N.opzioni();
@@ -288,11 +288,7 @@ const strutture = {
       stato.sel.muro.punti = g.sposta.orig.map(v => [arrot(v[0] + dx), arrot(v[1] + dy)]); segna('muri');
     }
     if (g.libera) { const q = agganciaOgg(p); g.libera.x = q.x; g.libera.y = q.y; }
-    if (g.apertura) {
-      const { ap, m } = g.apertura, [a, b] = segmenti(m)[ap.seg], L = dist(a, b), q = suSegmento(p, a, b), lw = ap.larghezza;
-      let pos = q.t * L; if (passoAggancio()) pos = Math.round(pos / .5) * .5; pos = Math.max(lw / 2, Math.min(L - lw / 2, pos));
-      ap.t = arrot(pos / L); stato.sel.pos = posaApertura(m, ap); segna('muri');
-    }
+    if (g.apertura) scorriApertura(g.apertura, p);
   },
   fine(g) {
     const modo = opz.modoStrutture;
@@ -419,10 +415,16 @@ export function spargi(p, raggio, tipo, quanti) {
   return messi;
 }
 const cancellaOggetti = p => { const r = opz.pennello * .75; sc().oggetti = sc().oggetti.filter(o => Math.hypot(o.x - p.x, o.y - p.y) > r); };
+// Porta o finestra trascinata: scorre lungo il suo tratto di muro.
+function scorriApertura({ ap, m }, p) {
+  const [a, b] = segmenti(m)[ap.seg], L = dist(a, b), q = suSegmento(p, a, b), lw = ap.larghezza;
+  let pos = q.t * L; if (passoAggancio()) pos = Math.round(pos / .5) * .5; pos = Math.max(lw / 2, Math.min(L - lw / 2, pos));
+  ap.t = arrot(pos / L); if (stato.sel?.o === ap) stato.sel.pos = posaApertura(m, ap); segna('muri');
+}
 const oggetti = {
   nome: 'Oggetti', livello: 'oggetti',
   inizio(p, g) {
-    if (opz.modoOgg === 'singolo') { if (dentro(Math.floor(p.x), Math.floor(p.y))) { const q = agganciaOgg(p); g.nuovo = nuovoOggetto(opz.oggetto, q.x, q.y); if (opz.agganciaOgg) g.nuovo.rot = Math.round(g.nuovo.rot / 90) * 90 % 360; sc().oggetti.push(g.nuovo); } }
+    if (opz.modoOgg === 'singolo') { if (dentro(Math.floor(p.x), Math.floor(p.y))) { const q = agganciaOgg(p); g.nuovo = nuovoOggetto(opz.oggetto, q.x, q.y); if (opz.agganciaOgg) g.nuovo.rot = Math.round(g.nuovo.rot / 90) * 90 % 360; sc().oggetti.push(g.nuovo); g.posato = { tipo: 'oggetto', o: g.nuovo }; } }
     else if (opz.modoOgg === 'spargi') spargi(p, opz.pennello * .75, opz.oggetto, 2);
     else cancellaOggetti(p);
   },
@@ -506,7 +508,7 @@ function aggiungiPuntoTracciato(t, p) {
 const seleziona = {
   nome: 'Seleziona',
   inizio(p, g) {
-    if (stato.piazza) { const x = Math.floor(p.x), y = Math.floor(p.y); if (dentro(x, y)) { stato.piazza.x = x; stato.piazza.y = y; stato.sel = { tipo: 'pedina', o: stato.piazza }; } stato.piazza = null; N.opzioni(); return; }
+    if (stato.piazza) { const x = Math.floor(p.x), y = Math.floor(p.y); if (dentro(x, y)) { stato.piazza.x = x; stato.piazza.y = y; stato.sel = { tipo: 'pedina', o: stato.piazza }; g.posato = stato.sel; } stato.piazza = null; N.opzioni(); return; }
     const s = stato.sel;
     // punti del tracciato: si prende un punto, o il tracciato intero per spostarlo
     if (s?.tipo === 'tracciato' && s.punti) {
@@ -524,7 +526,7 @@ const seleziona = {
     const d = pedinaSotto(p), o = d ? null : oggettoSotto(p) || fonteSotto(p);
     stato.sel = d ? { tipo: 'pedina', o: d } : o ? { tipo: 'oggetto', o } : null;
     // una porta (anche a mappa fissata): il primo tocco la sceglie, i tocchi dopo la aprono e chiudono
-    if (!stato.sel) { const v = aperturaVicina(p); if (v) { stato.sel = { tipo: 'apertura', o: v.ap, pos: v.pos }; g.porta = { gia: prima === v.ap }; } }
+    if (!stato.sel) { const v = aperturaVicina(p); if (v) { stato.sel = { tipo: 'apertura', o: v.ap, pos: v.pos }; g.porta = { gia: prima === v.ap }; if (!A.inGioco && !sc().livelli.strutture?.bloccato) g.apertura = v; } }
     // niente oggetti, pedine o porte: un muro o un tracciato
     if (!stato.sel) {
       const m = sc().livelli.strutture?.bloccato ? null : muroVicino(sc().muri, p, .15);
@@ -534,7 +536,7 @@ const seleziona = {
     }
     if ((stato.sel ? (stato.sel.muro || stato.sel.o) : null) !== prima) stato.completa = false;
     g.presa = stato.sel && (stato.sel.tipo === 'pedina' || (stato.sel.tipo === 'oggetto' && !sc().livelli.oggetti?.bloccato)) ? { dx: stato.sel.o.x - p.x, dy: stato.sel.o.y - p.y } : null;
-    if (!g.presa) g.pan = true; // sul vuoto, su un muro o su un tracciato: si sposta la mappa
+    if (!g.presa && !g.apertura) g.pan = true; // sul vuoto, su un muro o su un tracciato: si sposta la mappa
     N.opzioni();
   },
   muovi(p, g) {
@@ -544,6 +546,7 @@ const seleziona = {
     if (g.maniglia === 'dir') { if (!vicinoAlCentro(o, p)) o.dir = dirVerso(o, p); return; }
     if (g.maniglia === 'scala') { o.scala = +Math.max(.2, Math.min(6, g.s0 * dist(p, o) / g.d0)).toFixed(2); return; }
     if (g.maniglia === 'ruota') { o.rot = (Math.round((Math.atan2(p.y - o.y, p.x - o.x) * 180 / Math.PI + 90) / 5) * 5 + 360) % 360; return; }
+    if (g.apertura) { scorriApertura(g.apertura, p); return; }
     if (!g.presa) return;
     if (stato.sel.tipo === 'oggetto') { const q = agganciaOgg({ x: p.x + g.presa.dx, y: p.y + g.presa.dy }); o.x = q.x; o.y = q.y; }
     else if (o.mini && o.segue) { const t = pedinaNormaleSotto(p); if (t && t.id !== o.segue) { o.segue = t.id; allineaSeguaci(sc()); } } // la mosca si sposta solo da una pedina all'altra
@@ -575,6 +578,8 @@ const seleziona = {
   },
   opzioni(add) {
     const s = stato.sel, tutto = !!stato.completa;
+    // appena posato: un tasto per metterne subito un altro uguale (o si sceglie nel cassetto)
+    if (stato.ritornoA) add(bottone('<i data-icona="piu" class="mini"></i> Posa ancora', false, () => N.tornaAPosare(), 'Torna a posare: tocca la mappa per metterne un altro'));
     const altro = () => bottone('Altro…', false, () => { stato.completa = true; N.opzioni(); }, 'Tutte le opzioni (anche con un doppio tocco)');
     const elimina = (t = 'Elimina') => bottone(t, false, () => seleziona.tasti.Delete());
     if (!s) {
@@ -739,7 +744,7 @@ function posaSeguace(c, p, g) {
   if (!t && !dentro(x, y)) return;
   const nuova = { id: uid(), nome: c.nome, tipo: 'creatura', categoria: 'png', ritratto: c.tipo, x, y, taglia: 1, dir: 0, mini: true, segue: t ? t.id : null };
   sc().pedine.push(nuova); allineaSeguaci(sc());
-  stato.sel = { tipo: 'pedina', o: nuova }; stato.creatura = null; g.presa = null; g.pan = true; N.opzioni();
+  stato.sel = { tipo: 'pedina', o: nuova }; stato.creatura = null; g.presa = null; g.pan = true; g.posato = stato.sel; N.opzioni();
   if (t) N.avviso(`${c.nome} segue ${t.nome}. Trascinala su un'altra pedina per cambiare chi segue.`);
 }
 // Opzioni della pedina piccina: chi segue, oppure libera.
@@ -780,7 +785,7 @@ const pedine = {
     const stessi = sc().pedine.filter(q => (q.ritratto || '') === c.tipo && q.nome.startsWith(c.nome.replace(/\s*\(.*\)$/, ''))).length;
     const nomeBreve = c.nome.replace(/\s*\(.*\)$/, ''), nuova = { id: uid(), nome: stessi ? `${nomeBreve} ${stessi + 1}` : nomeBreve, tipo: c.giocatore ? 'giocatore' : 'creatura', categoria: c.giocatore ? 'pg' : (c.png || c.gruppo === 'PNG speciali') ? 'png' : 'mostro', x, y, taglia: t, dir: 0 };
     if (c.tipo) nuova.ritratto = c.tipo; else stato.nomina = nuova; // personaggio: si scrive subito il nome
-    sc().pedine.push(nuova); stato.sel = { tipo: 'pedina', o: nuova }; g.presa = { dx: x - p.x, dy: y - p.y }; N.opzioni();
+    sc().pedine.push(nuova); stato.sel = { tipo: 'pedina', o: nuova }; g.presa = { dx: x - p.x, dy: y - p.y }; g.posato = stato.sel; N.opzioni();
   },
   muovi(p, g) {
     if (g.maniglia === 'dir') { const o = stato.sel.o; if (!vicinoAlCentro(o, p)) o.dir = dirVerso(o, p); return; }

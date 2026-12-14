@@ -178,7 +178,9 @@ const su = e => {
     const g = gesto; gesto = null;
     if (!g.avviato) avviaStrumento(g, g.ultimo);
     if (!g.pan || !g.mosso) strumento().fine?.(g);
-    registra(g.prima); opzioni(); ridisegna();
+    registra(g.prima);
+    if (g.posato && A.strumento !== 'seleziona') { dopoPosa(g.posato); return; }
+    opzioni(); ridisegna();
   }
 };
 tela.addEventListener('pointerup', su);
@@ -248,6 +250,7 @@ function opzioni() {
 N.opzioni = opzioni;
 // Cosa si sceglie nel cassetto per ogni strumento.
 function cassettoDi(s) {
+  if (s === 'seleziona') return stato.ritornoA?.cassetto || null; // appena posato: il cassetto resta aperto per sceglierne un altro
   if (s === 'oggetti' || s === 'pedine') return s;
   if (s === 'suolo') return opz.modoSuolo === 'blocca' ? null : 'terreni';
   if (s === 'pittura') return !opz.gomma && opz.modoPittura === 'trama' ? 'trame' : null;
@@ -267,7 +270,7 @@ function scegliStrumento(s, modo, forza = false) {
   strumento().esci?.();
   // Muri ricorda l'ultimo modo usato (a punti, col dito, stanza, modifica)
   if (s === 'strutture') opz.modoStrutture = modo === 'apertura' ? 'apertura' : modo === 'muro' ? (opz.ultimoModoMuro || 'muro') : opz.modoStrutture;
-  stato.completa = false; stato.tornaSeleziona = false;
+  stato.completa = false; stato.tornaSeleziona = false; stato.ritornoA = null;
   A.strumento = s; stato.sel = null; stato.cursore = null; stato.piazza = null; stato.cad = null; stato.ruota = null;
   segnaBarra();
   apriCassetto(cassettoDi(s)); ridimensionaTela();
@@ -279,6 +282,19 @@ function segnaBarra() {
   document.querySelectorAll('#strumenti button[data-s]').forEach(x => x.classList.toggle('on', x.dataset.s === A.strumento && (!x.dataset.modo || (x.dataset.modo === 'apertura') === porte)));
 }
 N.scegliStrumento = (s, modo) => scegliStrumento(s, modo, true);
+// Appena posato un oggetto, una pedina, una porta o una luce: la freccia si accende da sola con l'elemento scelto,
+// così si può subito spostare, girare e scalare. Il cassetto resta aperto: sceglierne un altro torna a posare.
+function dopoPosa(sel) {
+  const r = { s: A.strumento, modo: A.strumento === 'strutture' && opz.modoStrutture === 'apertura' ? 'apertura' : undefined, cassetto: cassettoDi(A.strumento) };
+  scegliStrumento('seleziona', undefined, true);
+  stato.ritornoA = r; stato.sel = sel;
+  apriCassetto(r.cassetto); ridimensionaTela(); opzioni(); ridisegna();
+}
+N.tornaAPosare = () => {
+  const r = stato.ritornoA;
+  if (A.strumento !== 'seleziona' || !r) return false;
+  scegliStrumento(r.s, r.modo, true); return true;
+};
 N.segnaBarra = () => { segnaBarra(); if (!stato.schedeChiuse) apriCassetto(cassettoDi(A.strumento)); };
 document.querySelectorAll('#strumenti button[data-s]').forEach(b => { b.onclick = () => scegliStrumento(b.dataset.s, b.dataset.modo); b.title = 'Premi di nuovo per chiudere o riaprire le opzioni'; });
 
