@@ -80,7 +80,42 @@ const NOMI_CREATURE = { orco: 'Orco', 'lupo-crudele': 'Lupo crudele', zombi: 'Zo
 // PNG fatti apposta per la campagna: in cima alle creature. La mosca è piccina e segue sempre una pedina.
 const SEGUACI = new Set(['mosca-di-orvandolo']);
 const ANIMALI = /^(piccion|cavallo|cane|gatto|corvo|orso|lupo|ragno|aquila|ratto|pipistrell|sciame|gufo|cinghial|serpente|squalo|coccodrillo|capra|mulo|asino|pony|falco|civetta|rana|rospo|scorpion|alce|cervo|tigre|leone|pantera|iena|scimmia|mucca|pecora|maiale|gallina|polpo|granchio|elefante|mammut|rinoceronte|struzzo|avvoltoio|tasso|volpe|lucertola|tartaruga|toro|bue|alligatore|anguilla|piovra)/;
-const gruppoCreatura = k => PNG_SPECIALI.includes(k) ? 'PNG speciali' : ANIMALI.test(k) && !/mannar|tartaruga-drago|della-fase|della-morte|intermittente/.test(k) ? 'Animali' : 'Creature';
+const ANIMALI_ANCORA = /^(anatra|coniglio|mastino|sciacallo|centopiedi|scarabeo|babbuino|vespa|donnola|piranha|cavalluccio|cammello|orca|pteranodonte|tirannosauro|triceratopo|anchilosauro|allosauro|plesiosauro|becco-d-ascia)/;
+// Persone (umani e popoli civili): stanno tra i PNG, non tra le creature. Divise per sezione.
+const PERSONE = {
+  'Città e mestieri': 'oste cameriera musicista-di-strada mercante fabbro mendicante monello-di-strada contadino vecchio-studioso cacciatore pescatore cuoco erborista alchimista capocarovana marinaio eremita venditore-ambulante minatore-nano contadino-halfling inventore-gnomo indovina-tiefling bambino anziana becchino prigioniero guida-della-foresta mercante-orco servo-goblin violinista fornaio macellaio sarto carpentiere scalpellino pastore taglialegna stalliere bibliotecario cartografo usuraio speziale buttafuori lavandaia acchiappatopi capitano-di-nave banditore pellegrino profugo danzatrice giocoliere mangiafuoco scaricatore-di-porto casellante giocatore-d-azzardo lampionaio scrivano popolano esploratore',
+  'Corte e governo': 'nobile nobildonna re regina mago-di-corte giullare araldo servitore ambasciatore-elfo boia sindaco giudice esattore duellante-nobile',
+  'Guardie e combattenti': 'guardia-cittadina capitano-della-guardia sergente-della-guardia guardia-dragonide cavaliere-con-lancia templare arciere campione-gladiatore gladiatore signore-della-guerra cavaliere-nero spadaccino maestro-di-arti-marziali cavaliere-errante fante boss balestriere-mercenario cacciatore-di-taglie mercenario-veterano berserker guerriero-tribale',
+  'Magia e fede': 'sacerdote-del-tempio strega-del-bosco monaco-con-lanterna druido-del-bosco-sacro mago-abiuratore-png mago-evocatore-png mago-divinatore-png mago-ammaliatore-png mago-invocatore-png mago-illusionista-png mago-trasmutatore-png apprendista-mago arcidruido sacerdote-guerriero sacerdote-del-kraken ierofante-del-culto sommo-sacerdote oracolo warlock-dell-immondo-png warlock-fatato-png suora accolito arcimago mago druido',
+  'Fuorilegge e culti': 'maestro-ladro bandito bandito-con-balestra capo-dei-banditi tagliagole cultista fanatico-del-culto sacerdote-oscuro assassino spia pirata capitano-pirata mago-malvagio negromante contrabbandiere',
+};
+const SEZIONE_PERSONA = Object.fromEntries(Object.entries(PERSONE).flatMap(([sez, l]) => l.split(' ').map(k => [k, sez])));
+const gruppoCreatura = k => PNG_SPECIALI.includes(k) ? 'PNG speciali' : SEZIONE_PERSONA[k.replace(/-\d+$/, '')] ? 'Persone'
+  : (ANIMALI.test(k) || ANIMALI_ANCORA.test(k)) && !/mannar|tartaruga-drago|della-fase|della-morte|intermittente|gufo-orso/.test(k) ? 'Animali' : 'Creature';
+
+// ---------- Varianti: un solo tasto per tutte le versioni della stessa cosa ----------
+// Es. dieci cuccioli di drago di colori diversi = un tasto "Cucciolo di drago"; le copie "-2" stanno con l'originale.
+const senzaNumero = k => String(k).replace(/-\d+$/, '');
+const RAZZE = ['hobgoblin', 'goblin', 'bugbear', 'coboldo', 'gnoll', 'orco', 'kuo-toa', 'sahuagin', 'miconide', 'githyanki', 'githzerai', 'yuan-ti', 'uomo-lucertola', 'uomini-lucertola', 'elfo-scuro', 'elfa-scura', 'scheletro', 'zombi'];
+const PRIMA_PAROLA = ['slaad', 'mefite', 'elementale', 'golem', 'gigante', 'spirito', 'naga', 'megera', 'piaga', 'diavolo', 'remorhaz'];
+const NOMI_RAZZE = { 'uomini-lucertola': 'uomo-lucertola', 'elfa-scura': 'elfo-scuro' };
+function varianteCreatura(k, gruppo) {
+  const b = senzaNumero(k), prima = b.split('-')[0];
+  if (gruppo === 'PNG speciali') return /^orvandolo/.test(b) ? 'orvandolo' : b;
+  if (gruppo === 'Animali') return b === 'gufo-orso' ? b : prima === 'sciame' ? 'sciame' : prima;
+  if (gruppo === 'Persone') return ['mago', 'warlock', 'sacerdote', 'bandito', 'cavaliere', 'contadino', 'guardia', 'mercante', 'pirata'].includes(prima) ? prima : b;
+  if (/^cucciolo-di-drago/.test(b)) return 'cucciolo-di-drago';
+  const eta = b.match(/^drago-.+-(giovane|adulto|antico)$/); if (eta) return 'drago-' + eta[1];
+  if (/drone$/.test(b)) return 'modron';
+  if (PRIMA_PAROLA.includes(prima)) return prima;
+  const r = RAZZE.find(r => ('-' + b + '-').includes('-' + r + '-')); if (r) return NOMI_RAZZE[r] || r;
+  return b;
+}
+const NOMI_VARIANTI = { 'cucciolo-di-drago': 'Cucciolo di drago', 'drago-giovane': 'Drago giovane', 'drago-adulto': 'Drago adulto', 'drago-antico': 'Drago antico',
+  modron: 'Modron', sciame: 'Sciami', orvandolo: 'Orvandolo', 'kuo-toa': 'Kuo-toa', 'yuan-ti': 'Yuan-ti', 'uomo-lucertola': 'Uomo lucertola', 'elfo-scuro': 'Elfo scuro' };
+// Oggetti: stessa prima parola nella stessa sezione (sedia impagliata, sedia a dondolo… = "Sedia").
+const varianteOggetto = k => senzaNumero(k).split('-')[0];
+const nomeVariante = chiave => NOMI_VARIANTI[chiave] || bello(chiave);
 
 export async function preparaCassetto(base = 'img/') {
   let risorse = {};
@@ -99,9 +134,14 @@ export async function preparaCassetto(base = 'img/') {
   for (const [k, o] of Object.entries(infoNuovi.oggetti)) if (risorse.oggetti?.[k]) aggiungi(k, o.nome || bello(k), o.famiglia || 'decori', o);
   for (const o of OGGETTI) aggiungi(o.tipo, o.nome, FAMIGLIA_VECCHIA[o.gruppo] || 'decori');
   for (const a of APERTURE) if (!voci.porte.some(v => v.tipo === a.tipo)) voci.porte.push({ tipo: a.tipo, disegno: null, nome: a.nome, gruppo: 'Semplici, senza disegno', img: null });
-  voci.creature = Object.entries(risorse.creature || {}).map(([k, f]) => ({ tipo: k, nome: NOMI_CREATURE[k] || bello(k), img: base + f, taglia: TAGLIA[k] || 1, giocatore: EROI.has(k), gruppo: gruppoCreatura(k), ...(SEGUACI.has(k) ? { segue: true } : {}) }));
-  const primo = v => v.giocatore ? 0 : v.gruppo === 'PNG speciali' ? 1 : 2;
-  voci.creature.sort((a, b) => primo(a) - primo(b) || (a.gruppo === 'PNG speciali' ? PNG_SPECIALI.indexOf(a.tipo) - PNG_SPECIALI.indexOf(b.tipo) : 0));
+  voci.creature = Object.entries(risorse.creature || {}).map(([k, f]) => {
+    const giocatore = EROI.has(k), gruppo = gruppoCreatura(k);
+    return { tipo: k, nome: NOMI_CREATURE[k] || bello(k), img: base + f, taglia: TAGLIA[k] || 1, giocatore, gruppo, png: gruppo === 'PNG speciali' || gruppo === 'Persone',
+      sezione: gruppo === 'Persone' ? SEZIONE_PERSONA[senzaNumero(k)] : null, variante: giocatore ? null : varianteCreatura(k, gruppo), ...(SEGUACI.has(k) ? { segue: true } : {}) };
+  });
+  const primo = v => v.giocatore ? 0 : v.gruppo === 'PNG speciali' ? 1 : v.gruppo === 'Persone' ? 2 : 3;
+  const ordSez = Object.keys(PERSONE);
+  voci.creature.sort((a, b) => primo(a) - primo(b) || (a.gruppo === 'PNG speciali' ? PNG_SPECIALI.indexOf(a.tipo) - PNG_SPECIALI.indexOf(b.tipo) : a.gruppo === 'Persone' ? ordSez.indexOf(a.sezione) - ordSez.indexOf(b.sezione) : 0));
   voci.creature.unshift({ tipo: '', nome: 'Personaggio', giocatore: true, img: null });
   immaginiMateriali = Object.fromEntries(Object.entries(risorse.materiali || {}).map(([k, f]) => [k, base + f]));
   for (const m of MATERIALI) { const g = infoNuovi.materiali?.[m.id]?.gruppo; if (g && !m.gruppo) m.gruppo = g; }
@@ -115,7 +155,7 @@ const nomiFam = l => Object.fromEntries(l);
 const FONTI = {
   oggetti: {
     titolo: 'Oggetti', cerca: n => `Cerca tra ${n.toLocaleString('it')} oggetti…`, famiglie: FAMIGLIE, macro: MACRO_OGGETTI,
-    voci: () => voci.oggetti.map(v => ({ k: v.tipo, nome: v.nome, fam: v.famiglia, grp: v.gruppo, img: v.img })),
+    voci: () => voci.oggetti.map(v => ({ k: v.tipo, nome: v.nome, fam: v.famiglia, grp: v.gruppo, img: v.img, var: v.famiglia + '|' + v.gruppo + '|' + varianteOggetto(v.tipo), nomeVar: bello(varianteOggetto(v.tipo)) })),
     attivo: () => opz.oggetto,
     scegli: v => { opz.oggetto = v.k; if (opz.modoOgg === 'cancella') opz.modoOgg = 'singolo'; },
   },
@@ -126,8 +166,12 @@ const FONTI = {
     scegli: v => { opz.apertura = v.d.tipo; opz.disegnoAp = v.d.disegno; },
   },
   pedine: {
-    titolo: 'Pedine', cerca: () => 'Cerca una creatura…', forma: 'tonda', famiglie: [['eroi', 'Eroi'], ['png', 'PNG speciali'], ['creature', 'Creature'], ['animali', 'Animali']],
-    voci: () => voci.creature.filter(v => !(A.stato.ritrattoPer && !v.tipo)).map(v => ({ k: v.tipo || '_personaggio', nome: v.nome, fam: v.giocatore ? 'eroi' : ({ 'PNG speciali': 'png', Animali: 'animali' })[v.gruppo] || 'creature', grp: v.giocatore ? 'Eroi e personaggi' : v.gruppo || 'Creature', img: v.img || segnaposto(v), d: v, giocatore: v.giocatore, png: v.gruppo === 'PNG speciali' })),
+    titolo: 'Pedine', cerca: () => 'Cerca una creatura…', forma: 'tonda', famiglie: [['eroi', 'Eroi'], ['png', 'PNG'], ['creature', 'Creature'], ['animali', 'Animali']],
+    voci: () => voci.creature.filter(v => !(A.stato.ritrattoPer && !v.tipo)).map(v => {
+      const fam = v.giocatore ? 'eroi' : v.png ? 'png' : v.gruppo === 'Animali' ? 'animali' : 'creature';
+      return { k: v.tipo || '_personaggio', nome: v.nome, fam, grp: v.giocatore ? 'Eroi e personaggi' : v.sezione || v.gruppo || 'Creature', img: v.img || segnaposto(v), d: v, giocatore: v.giocatore, png: v.png,
+        ...(v.variante ? { var: fam + '|' + v.variante, nomeVar: nomeVariante(v.variante) } : {}) };
+    }),
     attivo: () => { const per = A.stato.ritrattoPer; return per ? (per.ritratto || '_personaggio') : A.stato.creatura ? (A.stato.creatura.tipo || '_personaggio') : null; },
     scegli: v => {
       const per = A.stato.ritrattoPer;
@@ -188,6 +232,7 @@ function ricorda(m, k) {
 function misura(v) {
   P.lato = Math.max(56, Math.min(170, v)); salvaLS('atelier.miniature', P.lato);
   document.documentElement.style.setProperty('--lato', P.lato + 'px');
+  if (typeof ricollocaVarianti === 'function') requestAnimationFrame(ricollocaVarianti);
 }
 misura(P.lato);
 
@@ -213,10 +258,66 @@ function miniatura(m, fonte, v, dopo) {
   };
   return b;
 }
-function griglia(m, fonte, lista, dopo) {
+// raggruppa: le varianti della stessa cosa stanno in un solo tasto (con i tre puntini), che apre sotto la finestra con tutte.
+function griglia(m, fonte, lista, dopo, raggruppa = true) {
   const g = t('div', null, 'mosaico' + (fonte.forma === 'campione' ? ' di-campioni' : ''));
-  for (const v of lista) g.append(miniatura(m, fonte, v, dopo));
+  const gruppi = new Map();
+  if (raggruppa) for (const v of lista) if (v.var) { if (!gruppi.has(v.var)) gruppi.set(v.var, []); gruppi.get(v.var).push(v); }
+  const fatti = new Set();
+  for (const v of lista) {
+    const l = v.var && gruppi.get(v.var);
+    if (l && l.length > 1) { if (!fatti.has(v.var)) { fatti.add(v.var); g.append(tastoVarianti(m, fonte, l, dopo)); } }
+    else g.append(miniatura(m, fonte, v, dopo));
+  }
   return g;
+}
+const variantiAperte = {}; // per modo: la chiave del gruppo aperto, per riaprirlo quando il cassetto si ridisegna
+function tastoVarianti(m, fonte, l, dopo) {
+  const forma = fonte.forma || 'figura', a = String(fonte.attivo());
+  const scelta = l.find(v => String(v.k) === a) || l[0];
+  const b = t('button', null, 'miniatura varianti' + (forma === 'campione' ? ' campione' : forma === 'tonda' ? ' tonda' : '') + (scelta.giocatore ? ' giocatore' : scelta.png ? ' png' : ''));
+  b.type = 'button'; b.title = `${l[0].nomeVar}: ${l.length} varianti`;
+  b.dataset.var = l[0].var; b.dataset.varianti = l.map(v => String(v.k)).join('\n');
+  if (forma === 'campione') { const i = t('i', null, 'campione-img'); if (scelta.img) i.style.backgroundImage = `url("${scelta.img}")`; b.append(i); }
+  else { const i = t('img'); i.src = scelta.img || segnaposto(scelta); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; b.append(i); }
+  const punti = t('i', null, 'tre-puntini'); punti.append(t('b'), t('b'), t('b'));
+  b.append(punti, t('span', l[0].nomeVar), t('small', String(l.length), 'conta'));
+  b.onclick = () => apriVarianti(b, m, fonte, l, dopo);
+  b._varianti = { m, fonte, l, dopo };
+  return b;
+}
+function apriVarianti(b, m, fonte, l, dopo, riapri) {
+  const g = b.parentElement, radice = g.closest('#cassetto-griglia, .album-griglia') || g;
+  const era = b.classList.contains('aperta');
+  radice.querySelectorAll('.pannello-varianti').forEach(p => p.remove());
+  radice.querySelectorAll('.miniatura.aperta').forEach(x => x.classList.remove('aperta'));
+  if (era && !riapri) { variantiAperte[m] = null; return; }
+  variantiAperte[m] = b.dataset.var;
+  b.classList.add('aperta');
+  const p = t('div', null, 'pannello-varianti');
+  const testa = t('div', null, 'varianti-testa');
+  testa.append(t('b', l[0].nomeVar), t('small', `${l.length} varianti`), bott('✕', 'chiudi-varianti', () => apriVarianti(b, m, fonte, l, dopo), 'Chiudi'));
+  p.append(testa, griglia(m, fonte, l, dopo, false));
+  p._tasto = b;
+  colloca(p, b);
+  if (!riapri) requestAnimationFrame(() => p.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+  segnaAttivi();
+}
+// La finestra va subito sotto la riga del tasto, con la punta che indica il tasto.
+function colloca(p, b) {
+  const g = b.parentElement;
+  let ultimo = b;
+  for (let x = b.nextElementSibling; x; x = x.nextElementSibling) { if (x === p) continue; if (x.offsetTop !== b.offsetTop) break; ultimo = x; }
+  if (ultimo.nextElementSibling !== p) ultimo.after(p);
+  const rg = g.getBoundingClientRect(), rb = b.getBoundingClientRect();
+  p.style.setProperty('--punta', Math.round(rb.left - rg.left + rb.width / 2) + 'px');
+}
+function ricollocaVarianti() { document.querySelectorAll('.pannello-varianti').forEach(p => p._tasto?.isConnected && colloca(p, p._tasto)); }
+window.addEventListener('resize', ricollocaVarianti);
+function riapriVarianti(radice, m) {
+  const k = variantiAperte[m]; if (!k) return;
+  const b = [...radice.querySelectorAll('.miniatura.varianti')].find(x => x.dataset.var === k);
+  if (b?._varianti) { const v = b._varianti; apriVarianti(b, v.m, v.fonte, v.l, v.dopo, true); }
 }
 function sezioni(lista) { // raggruppa per sezione (gruppo), nell'ordine del catalogo
   const mappa = new Map();
@@ -274,7 +375,7 @@ function rigaPersonale(cont, m, fonte, tutte, quale, titolo, dopo) {
   const lista = chiavi.map(k => per.get(String(k))).filter(Boolean);
   if (!lista.length) return false;
   const h = t('h3', null, 'sezione'); h.append(t('span', titolo), t('small', String(lista.length)));
-  cont.append(h, griglia(m, fonte, lista, dopo)); return true;
+  cont.append(h, griglia(m, fonte, lista, dopo, false)); return true;
 }
 function immagineDi(tutte, fams) { // figurina di un ambiente: un oggetto bello della sua famiglia
   const l = tutte.filter(v => fams.includes(v.fam) && v.img);
@@ -311,7 +412,7 @@ function segnaAttivi() {
     if (!radice) continue;
     const m = radice === corpo ? modo : albumModo; if (!m) continue;
     const a = String(FONTI[m].attivo());
-    radice.querySelectorAll('.miniatura').forEach(b => b.classList.toggle('on', b.dataset.k === a));
+    radice.querySelectorAll('.miniatura').forEach(b => b.classList.toggle('on', b.dataset.varianti ? b.dataset.varianti.split('\n').includes(a) : b.dataset.k === a));
   }
 }
 
@@ -332,6 +433,7 @@ function riempi() {
   else if (stile === 'kit') vistaKit(m, fonte, tutte, n);
   else vistaScheda(m, fonte, tutte, n);
   applicaIconeQui(alto); applicaIconeQui(corpo);
+  riapriVarianti(corpo, m);
   segnaAttivi();
   corpo.scrollTop = sopra;
 }
@@ -506,7 +608,7 @@ function riempiAlbum() {
     scriviSezioni(g, m, fonte, gruppi, dopo, gruppi.length > 1 ? chips : null, matchMedia('(min-width: 721px)').matches ? 40 : 0);
     if (gruppi.length > 1) alt.append(chips);
   }
-  applicaIconeQui(testa); segnaAttivi(); g.scrollTop = sopra;
+  applicaIconeQui(testa); riapriVarianti(g, m); segnaAttivi(); g.scrollTop = sopra;
   if (!stessa) indice.querySelector('.on')?.scrollIntoView({ block: 'nearest' });
 }
 
