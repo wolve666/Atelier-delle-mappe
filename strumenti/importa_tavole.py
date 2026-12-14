@@ -10,6 +10,7 @@ Ogni file si chiama col codice della tavola (R1.png, B7.png, D42.png, anche .jpg
 - D42_bis.png (o D42-2.png): stessi oggetti, aggiunti come varianti.
 - Tavole con "sostituisce": true (es. K1-K5, tappeti in alta risoluzione): le loro immagini prendono il posto
   di quelle vecchie degli stessi oggetti, anche se venivano da un'altra tavola. "lato" = misura massima del ritaglio.
+- "tolti" in tavole.json: oggetti tolti dall'Atelier; le loro celle si saltano sempre.
 - Tavole con "sul_posto": true (V1… oggetti rifatti dall'alto): ogni voce ha "variante" (1 = prima immagine dell'oggetto)
   e la sua immagine nuova sovrascrive SOLO quel file; le altre varianti e l'ordine restano, le mappe si aggiornano da sole.
 Scrive le immagini in img/terreni, img/materiali, img/oggetti e aggiorna img/risorse.json,
@@ -48,6 +49,11 @@ def catalogo():
     return {t['codice'].upper(): t for t in json.loads((QUI / 'tavole.json').read_text())['tavole']}
 
 
+def tolti():
+    """Oggetti tolti dall'Atelier (segnati con la X da FEDERICO): non si importano più, da nessuna tavola."""
+    return set(json.loads((QUI / 'tavole.json').read_text()).get('tolti', []))
+
+
 def info_oggetto(t, v):
     i = {'famiglia': t.get('famiglia') or FAMIGLIA_VECCHIA.get(t['codice'], 'decori'),
          'dim': t.get('dim') or DIM_VECCHIA.get(t['codice']) or (.8 if t['codice'].startswith('O') else 1)}
@@ -79,10 +85,12 @@ def scrivi_info(e, cat):
     """Informazioni per l'app: per ogni voce che ha già un'immagine. Il primo catalogo che la nomina vince."""
     info = e.setdefault('info', {})
     for k in ('terreni', 'materiali', 'oggetti'): info.setdefault(k, {})
-    visti = set()
+    visti = set(); via = tolti()
+    for n in via: info['oggetti'].pop(n, None)
     for t in cat.values():
         for v in t['voci']:
             n = v['nome']
+            if n in via: continue
             if t['tipo'] == 'oggetti':
                 if n in e['oggetti'] and n not in info['oggetti']: info['oggetti'][n] = info_oggetto(t, v)
                 # sezione e tavola (per raggruppare nel cassetto): sempre quelle del primo catalogo che la nomina
@@ -141,8 +149,9 @@ def importa(file, cat, e, reg):
     if t.get('sostituisce') and t['tipo'] != 'texture' and chiave == cod:
         # versione migliore degli stessi oggetti: le immagini vecchie (anche di altre tavole) se ne vanno
         togli_vecchie(e, [rel for v in t['voci'] for rel in list(e['oggetti'].get(v['nome'], []))])
-    scritti = []
+    scritti = []; via = tolti()
     for v, p in zip(t['voci'], pezzi):
+        if v['nome'] in via: continue
         if t['tipo'] == 'texture':
             scritti.append(P.salva_texture(e, v['nome'], p))
             if v['nome'].startswith(P.MATERIALI_MURO):

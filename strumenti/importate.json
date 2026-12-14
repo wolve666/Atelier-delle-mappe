@@ -4517,5 +4517,927 @@
    "oggetti/tappeto-pelle-lupo-1.webp",
    "oggetti/tappeto-tigre-1.webp"
   ]
+ },
+ "V1": {
+  "impronta": "ca3bc2df248ad9f6",
+  "scritti": [
+   "oggetti/coro-banchi-1.webp",
+   "oggetti/banco-chiesa-1.webp",
+   "oggetti/banco-chiesa-rotto-1.webp",
+   "oggetti/banco-nobile-1.webp",
+   "oggetti/trono-sacerdote-1.webp",
+   "oggetti/sedia-coro-1.webp",
+   "oggetti/trono-ossa-1.webp",
+   "oggetti/trono-lich-1.webp",
+   "oggetti/trono-oro-1.webp",
+   "oggetti/trono-pietra-1.webp",
+   "oggetti/trono-ferro-1.webp",
+   "oggetti/trono-legno-1.webp",
+   "oggetti/trono-elfico-1.webp",
+   "oggetti/trono-nanico-1.webp",
+   "oggetti/trono-regina-1.webp",
+   "oggetti/sedia-signore-1.webp"
+  ]
+ },
+ "V10": {
+  "impronta": "0a26a4551afc7b56",
+  "scritti": [
+   "oggetti/carrucola-1.webp",
+   "oggetti/rete-appesa-1.webp",
+   "oggetti/cassaforte-1.webp",
+   "oggetti/baule-reale-1.webp",
+   "oggetti/forzieri-pila-1.webp"
+  ]
+ },
+ "V10_BIS": {
+  "impronta": "59a996bc030fe117",
+  "scritti": [
+   "oggetti/carrucola-2.webp",
+   "oggetti/rete-appesa-2.webp",
+   "oggetti/cassaforte-2.webp",
+   "oggetti/baule-reale-2.webp",
+   "oggetti/forzieri-pila-2.webp"
+  ]
+ },
+ "V11": {
+  "impronta": "7721436f1c7cd8f2",
+  "scritti": [
+   "oggetti/baule-capitano-1.webp",
+   "oggetti/cassetta-lettere-1.webp",
+   "oggetti/cassetta-posta-1.webp",
+   "oggetti/cassone-araldico-1.webp",
+   "oggetti/forziere-traboccante-1.webp",
+   "oggetti/cassaforte-aperta-1.webp",
+   "oggetti/mimic-morto-1.webp",
+   "oggetti/orologio-tavolo-1.webp",
+   "oggetti/orologio-camino-1.webp",
+   "oggetti/cassetta-elemosine-1.webp",
+   "oggetti/scrigno-segreti-1.webp",
+   "oggetti/baule-polvere-1.webp",
+   "oggetti/forziere-1.webp",
+   "oggetti/forziere-2.webp",
+   "oggetti/specchio-toletta-1.webp",
+   "oggetti/panca-pietra-1.webp"
+  ]
+ },
+ "V12": {
+  "impronta": "1b6f3e488bae8b17",
+  "scritti": [
+   "oggetti/carrello-libri-1.webp",
+   "oggetti/leggio-sacro-1.webp",
+   "oggetti/leggio-doppio-1.webp",
+   "oggetti/leggio-libro-1.webp",
+   "oggetti/leggio-oro-1.webp",
+   "oggetti/leggio-araldo-1.webp",
+   "oggetti/leggio-musica-1.webp",
+   "oggetti/leggio-legno-1.webp",
+   "oggetti/leggio-ossa-1.webp",
+   "oggetti/leggio-1.webp",
+   "oggetti/camino-pietra-1.webp",
+   "oggetti/camino-spento-1.webp",
+   "oggetti/camino-marmo-1.webp",
+   "oggetti/focolare-pentola-1.webp",
+   "oggetti/legna-camino-1.webp",
+   "oggetti/spiedo-1.webp"
+  ]
+ },
+ "V13": {
+  "impronta": "6783b17f5c6781da",
+  "scritti": [
+   "oggetti/camino-salotto-1.webp",
+   "oggetti/camino-reale-1.webp",
+   "oggetti/camino-gigante-1.webp",
+   "oggetti/camino-cappa-1.webp",
+   "oggetti/camino-fumoso-1.webp",
+   "oggetti/camino-halfling-1.webp",
+   "oggetti/camino-cucina-gigante-1.webp",
+   "oggetti/spiedo-girarrosto-1.webp",
+   "oggetti/stufa-ghisa-1.webp",
+   "oggetti/stufa-maiolica-1.webp",
+   "oggetti/forno-pane-1.webp",
+   "oggetti/forno-locanda-1.webp",
+   "oggetti/fornello-1.webp",
+   "oggetti/forgia-accesa-1.webp",
+   "oggetti/forno-fornaio-1.webp",
+   "oggetti/maglio-vapore-1.webp"
+  ]
+ },
+ "V14": {
+  "impronta": "74040981a611112f",
+  "scritti": [
+   "oggetti/forno-castello-1.webp",
+   "oggetti/forno-1.webp",
+   "oggetti/forgia-1.webp",
+   "oggetti/legnaia-1.webp",
+   "oggetti/legna-neve-1.webp",
+   "oggetti/legna-cucina-1.webp",
+   "oggetti/legnaia-coperta-1.webp",
+   "oggetti/catasta-legna-1.webp",
+   "oggetti/botte-piccola-1.webp",
+   "oggetti/spillatore-1.webp",
+   "oggetti/barile-idromele-1.webp",
+   "oggetti/rum-botti-1.webp",
+   "oggetti/zangola-latte-1.webp",
+   "oggetti/barili-birra-nanica-1.webp",
+   "oggetti/botte-festa-1.webp",
+   "oggetti/zangola-montagna-1.webp"
+  ]
+ },
+ "V15": {
+  "impronta": "7133403b75eaa42e",
+  "scritti": [
+   "oggetti/porta-ombrelli-1.webp",
+   "oggetti/bottiglia-vino-1.webp",
+   "oggetti/calice-vino-1.webp",
+   "oggetti/anfora-vino-1.webp",
+   "oggetti/secchio-straccio-1.webp",
+   "oggetti/orologio-sabbia-1.webp",
+   "oggetti/incensiere-1.webp",
+   "oggetti/calice-sacro-1.webp",
+   "oggetti/candele-gruppo-1.webp",
+   "oggetti/clessidra-grande-1.webp",
+   "oggetti/provette-1.webp",
+   "oggetti/barattoli-organi-1.webp",
+   "oggetti/anfore-fila-1.webp",
+   "oggetti/sigillo-mercante-1.webp",
+   "oggetti/piume-calamaio-1.webp",
+   "oggetti/coppa-grande-1.webp"
+  ]
+ },
+ "V16": {
+  "impronta": "28c9efc098e628c7",
+  "scritti": [
+   "oggetti/calice-gemme-1.webp",
+   "oggetti/secchio-spazzolone-1.webp",
+   "oggetti/anfore-dipinte-1.webp",
+   "oggetti/vaso-anfora-villa-1.webp",
+   "oggetti/vasi-oro-1.webp",
+   "oggetti/lucciole-vaso-1.webp",
+   "oggetti/pozione-rossa-1.webp",
+   "oggetti/pozione-blu-1.webp",
+   "oggetti/pozione-verde-1.webp",
+   "oggetti/pozione-oro-1.webp",
+   "oggetti/calice-oro-1.webp",
+   "oggetti/bicchieri-sporchi-1.webp",
+   "oggetti/bottiglie-polvere-1.webp",
+   "oggetti/boccale-ammaccato-1.webp",
+   "oggetti/candela-moccolo-1.webp",
+   "oggetti/orologio-sabbia-scuola-1.webp"
+  ]
+ },
+ "V17": {
+  "impronta": "3107b9e28150511a",
+  "scritti": [
+   "oggetti/profumi-terme-1.webp",
+   "oggetti/veleni-1.webp",
+   "oggetti/miele-vasi-1.webp",
+   "oggetti/scacchi-pezzi-1.webp",
+   "oggetti/candele-semplici-1.webp",
+   "oggetti/pozioni-cura-1.webp",
+   "oggetti/vasi-sanguisughe-1.webp",
+   "oggetti/narghilè-1.webp",
+   "oggetti/vasi-ceramica-blu-1.webp",
+   "oggetti/anfore-acqua-1.webp",
+   "oggetti/incensieri-1.webp",
+   "oggetti/tubi-vetro-1.webp",
+   "oggetti/candela-nera-alta-1.webp",
+   "oggetti/brocca-1.webp",
+   "oggetti/calici-1.webp",
+   "oggetti/urna-1.webp"
+  ]
+ },
+ "V18": {
+  "impronta": "c43be102b98ab137",
+  "scritti": [
+   "oggetti/candelabro-sette-1.webp",
+   "oggetti/lampione-elegante-1.webp",
+   "oggetti/lampione-magico-1.webp",
+   "oggetti/vaso-lampione-1.webp",
+   "oggetti/lucerna-1.webp",
+   "oggetti/torcia-pavimento-1.webp",
+   "oggetti/braciere-tripode-1.webp",
+   "oggetti/lampione-strada-1.webp"
+  ]
+ },
+ "V18_BIS": {
+  "impronta": "a42681a1e8897d4c",
+  "scritti": [
+   "oggetti/candelabro-sette-2.webp",
+   "oggetti/lampione-elegante-2.webp",
+   "oggetti/lampione-magico-2.webp",
+   "oggetti/vaso-lampione-2.webp",
+   "oggetti/lucerna-2.webp",
+   "oggetti/torcia-pavimento-2.webp",
+   "oggetti/braciere-tripode-2.webp",
+   "oggetti/lampione-strada-2.webp"
+  ]
+ },
+ "V19": {
+  "impronta": "7c8e906bdddf3466",
+  "scritti": [
+   "oggetti/treppiede-1.webp",
+   "oggetti/lanterna-rotta-1.webp",
+   "oggetti/lanterna-ingresso-1.webp",
+   "oggetti/lampada-olio-sacra-1.webp",
+   "oggetti/lanterna-stalla-1.webp",
+   "oggetti/lanterna-nave-1.webp",
+   "oggetti/lanterna-tomba-1.webp",
+   "oggetti/lanterna-miniera-1.webp",
+   "oggetti/lanterna-funghi-1.webp",
+   "oggetti/lanterna-fogna-1.webp",
+   "oggetti/lanterna-carta-1.webp",
+   "oggetti/lanterna-vetri-1.webp",
+   "oggetti/lanterna-appesa-1.webp",
+   "oggetti/lanterna-nave-2-1.webp",
+   "oggetti/lanterna-anime-1.webp",
+   "oggetti/lanterna-stellare-1.webp"
+  ]
+ },
+ "V1_BIS": {
+  "impronta": "e9cafeb1f3343c79",
+  "scritti": [
+   "oggetti/coro-banchi-2.webp",
+   "oggetti/banco-chiesa-2.webp",
+   "oggetti/banco-chiesa-rotto-2.webp",
+   "oggetti/banco-nobile-2.webp",
+   "oggetti/trono-sacerdote-2.webp",
+   "oggetti/sedia-coro-2.webp",
+   "oggetti/trono-ossa-2.webp",
+   "oggetti/trono-lich-2.webp",
+   "oggetti/trono-oro-2.webp",
+   "oggetti/trono-pietra-2.webp",
+   "oggetti/trono-ferro-2.webp",
+   "oggetti/trono-legno-2.webp",
+   "oggetti/trono-elfico-2.webp",
+   "oggetti/trono-nanico-2.webp",
+   "oggetti/trono-regina-2.webp",
+   "oggetti/sedia-signore-2.webp"
+  ]
+ },
+ "V2": {
+  "impronta": "0bd0a133294fb3c5",
+  "scritti": [
+   "oggetti/sedia-tortura-1.webp",
+   "oggetti/sedia-reale-1.webp",
+   "oggetti/inginocchiatoio-reale-1.webp",
+   "oggetti/sedia-capitano-1.webp",
+   "oggetti/trono-roccia-1.webp",
+   "oggetti/panchina-ferro-1.webp",
+   "oggetti/trono-fiori-1.webp",
+   "oggetti/fungo-trono-1.webp",
+   "oggetti/trono-tesoro-1.webp",
+   "oggetti/trono-aboleth-1.webp",
+   "oggetti/trono-infernale-1.webp",
+   "oggetti/trono-ombra-1.webp",
+   "oggetti/trono-celeste-1.webp",
+   "oggetti/trono-fata-1.webp",
+   "oggetti/trono-astrale-1.webp",
+   "oggetti/trono-piccolo-1.webp"
+  ]
+ },
+ "V20": {
+  "impronta": "2cc079f5a31e87da",
+  "scritti": [
+   "oggetti/lanterna-elfica-1.webp",
+   "oggetti/lanterna-chiesa-1.webp",
+   "oggetti/lampade-ottone-1.webp",
+   "oggetti/lanterne-traforate-1.webp",
+   "oggetti/lanterna-baita-1.webp",
+   "oggetti/campana-1.webp",
+   "oggetti/campana-allarme-1.webp",
+   "oggetti/campana-nave-1.webp",
+   "oggetti/campana-argento-1.webp",
+   "oggetti/campana-porto-1.webp"
+  ]
+ },
+ "V20_BIS": {
+  "impronta": "1e2556ed2f94a93b",
+  "scritti": [
+   "oggetti/lanterna-elfica-2.webp",
+   "oggetti/lanterna-chiesa-2.webp",
+   "oggetti/lampade-ottone-2.webp",
+   "oggetti/lanterne-traforate-2.webp",
+   "oggetti/lanterna-baita-2.webp",
+   "oggetti/campana-2.webp",
+   "oggetti/campana-allarme-2.webp",
+   "oggetti/campana-nave-2.webp",
+   "oggetti/campana-argento-2.webp",
+   "oggetti/campana-porto-2.webp"
+  ]
+ },
+ "V21": {
+  "impronta": "e8a6506d4996ea18",
+  "scritti": [
+   "oggetti/campanacci-1.webp",
+   "oggetti/fuoco-blu-1.webp",
+   "oggetti/fuoco-verde-1.webp",
+   "oggetti/colonna-luce-1.webp",
+   "oggetti/fuoco-colonna-1.webp",
+   "oggetti/abito-manichino-1.webp",
+   "oggetti/statua-busto-1.webp",
+   "oggetti/soldatini-1.webp",
+   "oggetti/armatura-supporto-1.webp",
+   "oggetti/manichino-sarto-1.webp",
+   "oggetti/statuina-1.webp",
+   "oggetti/guardia-statua-1.webp",
+   "oggetti/manichino-allenamento-1.webp",
+   "oggetti/armatura-trofeo-1.webp",
+   "oggetti/vergine-ferro-1.webp",
+   "oggetti/armatura-oro-1.webp"
+  ]
+ },
+ "V22": {
+  "impronta": "c5efa0a128bf65ad",
+  "scritti": [
+   "oggetti/statua-oro-piccola-1.webp",
+   "oggetti/polena-1.webp",
+   "oggetti/armatura-nanica-1.webp",
+   "oggetti/busto-villa-1.webp",
+   "oggetti/erma-1.webp",
+   "oggetti/armatura-cavaliere-1.webp",
+   "oggetti/armatura-nera-1.webp",
+   "oggetti/armatura-dorata-1.webp",
+   "oggetti/statua-re-1.webp",
+   "oggetti/pupazzo-neve-1.webp",
+   "oggetti/statua-ghiaccio-1.webp",
+   "oggetti/idolo-oro-1.webp",
+   "oggetti/scheletro-studio-1.webp",
+   "oggetti/bersaglio-incantesimi-1.webp",
+   "oggetti/manichino-tasche-1.webp",
+   "oggetti/armatura-decorativa-1.webp"
+  ]
+ },
+ "V22_BIS": {
+  "impronta": "b7cfd3f0b445a3c1",
+  "scritti": [
+   "oggetti/statua-oro-piccola-2.webp",
+   "oggetti/polena-2.webp",
+   "oggetti/armatura-nanica-2.webp",
+   "oggetti/busto-villa-2.webp",
+   "oggetti/erma-2.webp",
+   "oggetti/armatura-cavaliere-2.webp",
+   "oggetti/armatura-nera-2.webp",
+   "oggetti/armatura-dorata-2.webp",
+   "oggetti/statua-re-2.webp",
+   "oggetti/pupazzo-neve-2.webp",
+   "oggetti/statua-ghiaccio-2.webp",
+   "oggetti/idolo-oro-2.webp",
+   "oggetti/scheletro-studio-2.webp",
+   "oggetti/bersaglio-incantesimi-2.webp",
+   "oggetti/manichino-tasche-2.webp",
+   "oggetti/armatura-decorativa-2.webp"
+  ]
+ },
+ "V23": {
+  "impronta": "a77d2e093b33c4bd",
+  "scritti": [
+   "oggetti/scultura-bronzo-1.webp",
+   "oggetti/statua-santo-legno-1.webp",
+   "oggetti/automa-1.webp",
+   "oggetti/manichino-1.webp",
+   "oggetti/idolo-1.webp",
+   "oggetti/cavallo-dondolo-1.webp",
+   "oggetti/cavallo-legato-1.webp",
+   "oggetti/armatura-cavallo-1.webp",
+   "oggetti/leone-pietra-1.webp",
+   "oggetti/statua-sfinge-1.webp",
+   "oggetti/cammello-sdraiato-1.webp",
+   "oggetti/mammut-scheletro-1.webp"
+  ]
+ },
+ "V23_BIS": {
+  "impronta": "5d0ab9a1adebe36d",
+  "scritti": [
+   "oggetti/scultura-bronzo-2.webp",
+   "oggetti/statua-santo-legno-2.webp",
+   "oggetti/automa-2.webp",
+   "oggetti/manichino-2.webp",
+   "oggetti/idolo-2.webp",
+   "oggetti/cavallo-dondolo-2.webp",
+   "oggetti/cavallo-legato-2.webp",
+   "oggetti/armatura-cavallo-2.webp",
+   "oggetti/leone-pietra-2.webp",
+   "oggetti/statua-sfinge-2.webp",
+   "oggetti/cammello-sdraiato-2.webp",
+   "oggetti/mammut-scheletro-2.webp"
+  ]
+ },
+ "V24": {
+  "impronta": "90dfef8487cec742",
+  "scritti": [
+   "oggetti/cavallo-ferito-1.webp",
+   "oggetti/carcassa-lupo-1.webp",
+   "oggetti/statuina-cavallo-1.webp",
+   "oggetti/cammello-carico-1.webp",
+   "oggetti/capre-montagna-1.webp",
+   "oggetti/teschio-offerta-1.webp",
+   "oggetti/candela-teschio-1.webp",
+   "oggetti/candele-ossa-1.webp",
+   "oggetti/corvo-1.webp",
+   "oggetti/candele-teschi-1.webp",
+   "oggetti/cranio-bue-1.webp",
+   "oggetti/candela-segreta-1.webp",
+   "oggetti/teschio-gigante-1.webp",
+   "oggetti/teschio-scrittura-1.webp",
+   "oggetti/teschio-candela-1.webp",
+   "oggetti/teschio-1.webp"
+  ]
+ },
+ "V25": {
+  "impronta": "e7214d43619d0834",
+  "scritti": [
+   "oggetti/elmi-1.webp",
+   "oggetti/elmo-piumato-1.webp",
+   "oggetti/elmo-cavaliere-1.webp",
+   "oggetti/elmo-corna-1.webp",
+   "oggetti/elmo-nanico-1.webp",
+   "oggetti/elmo-oro-1.webp",
+   "oggetti/elmo-teschio-1.webp",
+   "oggetti/elmo-1.webp",
+   "oggetti/pietra-runica-1.webp",
+   "oggetti/stele-1.webp",
+   "oggetti/lapide-incisa-1.webp",
+   "oggetti/lapide-angelo-1.webp",
+   "oggetti/lapide-rotta-1.webp",
+   "oggetti/croce-celtica-1.webp",
+   "oggetti/pietra-erta-1.webp",
+   "oggetti/lapide-ombra-1.webp"
+  ]
+ },
+ "V26": {
+  "impronta": "02a01c6c74f5aa55",
+  "scritti": [
+   "oggetti/croce-strada-1.webp",
+   "oggetti/lapide-semplice-1.webp",
+   "oggetti/lapide-arrotondata-1.webp",
+   "oggetti/lapide-muschio-1.webp",
+   "oggetti/lapide-pendente-1.webp",
+   "oggetti/lapide-croce-1.webp",
+   "oggetti/lapide-angelo-piangente-1.webp",
+   "oggetti/corvo-lapide-1.webp",
+   "oggetti/croce-vetta-1.webp",
+   "oggetti/lapide-1.webp",
+   "oggetti/lapide-2.webp",
+   "oggetti/lapide-3.webp",
+   "oggetti/totem-1.webp",
+   "oggetti/colonna-sala-1.webp",
+   "oggetti/colonna-villa-1.webp",
+   "oggetti/totem-palude-1.webp"
+  ]
+ },
+ "V27": {
+  "impronta": "7b102453059ce869",
+  "scritti": [
+   "oggetti/obelisco-sabbia-1.webp",
+   "oggetti/colonna-teschi-1.webp",
+   "oggetti/totem-orchi-1.webp",
+   "oggetti/pietra-miliare-1.webp",
+   "oggetti/pietre-confine-1.webp",
+   "oggetti/lapide-obelisco-1.webp",
+   "oggetti/arco-rovina-1.webp",
+   "oggetti/frontone-1.webp",
+   "oggetti/pergola-villa-1.webp",
+   "oggetti/grotta-ingresso-1.webp",
+   "oggetti/arco-rami-1.webp",
+   "oggetti/arco-arcobaleno-1.webp",
+   "oggetti/porta-tonda-1.webp",
+   "oggetti/burattini-1.webp",
+   "oggetti/tabernacolo-1.webp",
+   "oggetti/conigliera-1.webp"
+  ]
+ },
+ "V27_BIS": {
+  "impronta": "d8c48d7f9b7e7736",
+  "scritti": [
+   "oggetti/obelisco-sabbia-2.webp",
+   "oggetti/colonna-teschi-2.webp",
+   "oggetti/totem-orchi-2.webp",
+   "oggetti/pietra-miliare-2.webp",
+   "oggetti/pietre-confine-2.webp",
+   "oggetti/lapide-obelisco-2.webp",
+   "oggetti/arco-rovina-2.webp",
+   "oggetti/frontone-2.webp",
+   "oggetti/pergola-villa-2.webp",
+   "oggetti/grotta-ingresso-2.webp",
+   "oggetti/arco-rami-2.webp",
+   "oggetti/arco-arcobaleno-2.webp",
+   "oggetti/porta-tonda-2.webp",
+   "oggetti/burattini-2.webp",
+   "oggetti/tabernacolo-2.webp",
+   "oggetti/conigliera-2.webp"
+  ]
+ },
+ "V28": {
+  "impronta": "630e2c6b0bdd1dc9",
+  "scritti": [
+   "oggetti/alveare-1.webp",
+   "oggetti/alveari-fila-1.webp",
+   "oggetti/tomba-famiglia-1.webp",
+   "oggetti/pensilina-1.webp",
+   "oggetti/guardia-casotto-1.webp",
+   "oggetti/casa-fungo-1.webp",
+   "oggetti/casa-albero-porta-1.webp",
+   "oggetti/tana-gnomo-1.webp",
+   "oggetti/capanna-strega-1.webp",
+   "oggetti/igloo-1.webp",
+   "oggetti/santuario-cura-1.webp",
+   "oggetti/santuario-strada-1.webp",
+   "oggetti/pozzo-strada-1.webp",
+   "oggetti/casello-1.webp",
+   "oggetti/affumicatoio-1.webp",
+   "oggetti/tenda-piccola-1.webp"
+  ]
+ },
+ "V29": {
+  "impronta": "18d95756370a7d9e",
+  "scritti": [
+   "oggetti/tenda-grande-1.webp",
+   "oggetti/tenda-seta-1.webp",
+   "oggetti/tenda-neve-1.webp",
+   "oggetti/tenda-terme-1.webp",
+   "oggetti/tenda-soldati-1.webp",
+   "oggetti/tenda-medico-1.webp",
+   "oggetti/tenda-seta-elfica-1.webp",
+   "oggetti/tenda-bazar-1.webp",
+   "oggetti/banco-pesce-1.webp",
+   "oggetti/bancarella-dolci-1.webp",
+   "oggetti/tiro-segno-1.webp",
+   "oggetti/bancarella-1.webp",
+   "oggetti/cancello-1.webp",
+   "oggetti/cancello-ferro-1.webp",
+   "oggetti/tenda-porta-1.webp",
+   "oggetti/cancelletto-1.webp"
+  ]
+ },
+ "V3": {
+  "impronta": "f8c9d709d87fa896",
+  "scritti": [
+   "oggetti/trono-capobanda-1.webp",
+   "oggetti/trono-capotribu-1.webp",
+   "oggetti/banco-semplice-1.webp",
+   "oggetti/inginocchiatoio-semplice-1.webp",
+   "oggetti/poltrona-telo-1.webp",
+   "oggetti/sedia-polvere-1.webp",
+   "oggetti/trono-1.webp",
+   "oggetti/armadio-aperto-1.webp",
+   "oggetti/credenza-1.webp",
+   "oggetti/orologio-pendolo-1.webp",
+   "oggetti/libreria-bassa-1.webp",
+   "oggetti/pianoforte-taverna-1.webp",
+   "oggetti/organo-1.webp",
+   "oggetti/libreria-alta-1.webp",
+   "oggetti/libreria-vuota-1.webp",
+   "oggetti/cassetto-schede-1.webp"
+  ]
+ },
+ "V30": {
+  "impronta": "6404668810a9ff47",
+  "scritti": [
+   "oggetti/cancelletto-legno-1.webp",
+   "oggetti/cancello-cimitero-1.webp",
+   "oggetti/cancello-fogna-1.webp",
+   "oggetti/cancello-campo-1.webp",
+   "oggetti/cancello-inferi-1.webp",
+   "oggetti/cancello-arena-1.webp",
+   "oggetti/cancello-cimitero-3-1.webp",
+   "oggetti/steccato-1.webp",
+   "oggetti/parafuoco-1.webp",
+   "oggetti/palo-legare-1.webp",
+   "oggetti/balaustra-1.webp",
+   "oggetti/barricata-1.webp",
+   "oggetti/mantelletto-1.webp",
+   "oggetti/paletti-appuntiti-1.webp",
+   "oggetti/balconata-1.webp",
+   "oggetti/teschio-palo-1.webp"
+  ]
+ },
+ "V31": {
+  "impronta": "74419a56b6a870d3",
+  "scritti": [
+   "oggetti/puntelli-1.webp",
+   "oggetti/balaustra-pietra-1.webp",
+   "oggetti/ringhiera-ferro-1.webp",
+   "oggetti/palizzata-tratto-1.webp",
+   "oggetti/palizzata-orchi-1.webp",
+   "oggetti/teschi-picche-1.webp",
+   "oggetti/stendino-1.webp",
+   "oggetti/ricamo-1.webp",
+   "oggetti/calcoli-1.webp",
+   "oggetti/bersaglio-paglia-1.webp",
+   "oggetti/alambicco-grappa-1.webp",
+   "oggetti/specchio-grande-1.webp"
+  ]
+ },
+ "V32": {
+  "impronta": "0afd99519fd7f7b9",
+  "scritti": [
+   "oggetti/arpa-1.webp",
+   "oggetti/alambicco-grande-1.webp",
+   "oggetti/specchio-alchimia-1.webp",
+   "oggetti/telescopio-grande-1.webp",
+   "oggetti/sfera-armillare-1.webp",
+   "oggetti/lente-gigante-1.webp",
+   "oggetti/mola-pedale-1.webp",
+   "oggetti/specchio-sarto-1.webp",
+   "oggetti/torchio-stampa-1.webp",
+   "oggetti/rilegatura-1.webp"
+  ]
+ },
+ "V33": {
+  "impronta": "26e9ce65891ed64d",
+  "scritti": [
+   "oggetti/forca-1.webp",
+   "oggetti/specchio-reale-1.webp",
+   "oggetti/tubi-angolo-1.webp",
+   "oggetti/crogiolo-colata-1.webp",
+   "oggetti/manometri-1.webp",
+   "oggetti/bilancia-grande-1.webp",
+   "oggetti/altalena-viti-1.webp",
+   "oggetti/arpa-celeste-1.webp",
+   "oggetti/mappamondo-scuola-1.webp",
+   "oggetti/arpa-elfica-1.webp",
+   "oggetti/globo-tavolo-1.webp",
+   "oggetti/telescopio-piccolo-1.webp",
+   "oggetti/forca-strada-1.webp"
+  ]
+ },
+ "V34": {
+  "impronta": "fe4af08385bcface",
+  "scritti": [
+   "oggetti/mola-1.webp",
+   "oggetti/globo-1.webp",
+   "oggetti/telescopio-1.webp",
+   "oggetti/gabbia-anime-1.webp",
+   "oggetti/gabbia-appesa-1.webp",
+   "oggetti/gabbia-polli-1.webp",
+   "oggetti/gabbia-appesa-inferno-1.webp"
+  ]
+ },
+ "V34_BIS": {
+  "impronta": "55de5af7bdb7f89f",
+  "scritti": [
+   "oggetti/mola-2.webp",
+   "oggetti/globo-2.webp",
+   "oggetti/telescopio-2.webp",
+   "oggetti/gabbia-anime-2.webp",
+   "oggetti/gabbia-appesa-2.webp",
+   "oggetti/gabbia-polli-2.webp",
+   "oggetti/gabbia-appesa-inferno-2.webp"
+  ]
+ },
+ "V35": {
+  "impronta": "e5896d61b81a6f93",
+  "scritti": [
+   "oggetti/gabbia-detenuti-1.webp",
+   "oggetti/gabbia-uccelli-ottone-1.webp",
+   "oggetti/gabbia-libro-1.webp",
+   "oggetti/spade-terra-1.webp",
+   "oggetti/cristallo-mana-1.webp",
+   "oggetti/cristallo-nero-1.webp",
+   "oggetti/cristalli-ghiaccio-1.webp"
+  ]
+ },
+ "V35_BIS": {
+  "impronta": "c62efca58f3b1230",
+  "scritti": [
+   "oggetti/gabbia-detenuti-2.webp",
+   "oggetti/gabbia-uccelli-ottone-2.webp",
+   "oggetti/gabbia-libro-2.webp",
+   "oggetti/spade-terra-2.webp",
+   "oggetti/cristallo-mana-2.webp",
+   "oggetti/cristallo-nero-2.webp",
+   "oggetti/cristalli-ghiaccio-2.webp"
+  ]
+ },
+ "V36": {
+  "impronta": "941a5ddb772854a3",
+  "scritti": [
+   "oggetti/stalagmite-ghiaccio-1.webp",
+   "oggetti/cristallo-blu-grande-1.webp",
+   "oggetti/cristalli-verdi-1.webp",
+   "oggetti/cristalli-rossi-1.webp",
+   "oggetti/cristalli-bianchi-1.webp",
+   "oggetti/cristalli-gialli-1.webp",
+   "oggetti/cristallo-onice-1.webp",
+   "oggetti/cristallo-luminoso-1.webp",
+   "oggetti/colonna-cristallo-1.webp",
+   "oggetti/cristallo-fluttuante-1.webp",
+   "oggetti/cristalli-ghiaccio-grotta-1.webp",
+   "oggetti/cristalli-fuoco-1.webp",
+   "oggetti/spuntoni-ossidiana-1.webp",
+   "oggetti/cristallo-luce-1.webp",
+   "oggetti/cristallo-anima-1.webp",
+   "oggetti/cristallo-ombra-1.webp"
+  ]
+ },
+ "V37": {
+  "impronta": "7299deb0a3ab3b55",
+  "scritti": [
+   "oggetti/cristalli-cielo-1.webp",
+   "oggetti/cristallo-terra-1.webp",
+   "oggetti/cristallo-astrale-1.webp",
+   "oggetti/cristallo-studio-1.webp",
+   "oggetti/cristallo-memoria-1.webp",
+   "oggetti/cristallo-1.webp",
+   "oggetti/colonna-basalto-1.webp",
+   "oggetti/stalagmite-grande-1.webp",
+   "oggetti/stalagmiti-gruppo-1.webp",
+   "oggetti/vaso-fiori-1.webp",
+   "oggetti/vaso-gigli-1.webp",
+   "oggetti/campanule-1.webp",
+   "oggetti/lavanda-selvatica-1.webp",
+   "oggetti/digitale-1.webp",
+   "oggetti/narcisi-1.webp",
+   "oggetti/tulipani-1.webp"
+  ]
+ },
+ "V38": {
+  "impronta": "3003b2dbd145c60f",
+  "scritti": [
+   "oggetti/mughetti-1.webp",
+   "oggetti/vaso-fiori-piccolo-1.webp",
+   "oggetti/fiori-campo-vaso-1.webp",
+   "oggetti/vaso-secco-polvere-1.webp",
+   "oggetti/fiore-5.webp",
+   "oggetti/fiore-9.webp",
+   "oggetti/fiore-13.webp",
+   "oggetti/covone-1.webp",
+   "oggetti/filare-fagioli-1.webp",
+   "oggetti/vite-1.webp",
+   "oggetti/canne-palude-1.webp",
+   "oggetti/giunchi-1.webp",
+   "oggetti/attaccapanni-1.webp",
+   "oggetti/lumini-1.webp",
+   "oggetti/stendardo-reale-1.webp"
+  ]
+ },
+ "V38_BIS": {
+  "impronta": "409445d3552ee127",
+  "scritti": [
+   "oggetti/mughetti-2.webp",
+   "oggetti/vaso-fiori-piccolo-2.webp",
+   "oggetti/fiori-campo-vaso-2.webp",
+   "oggetti/vaso-secco-polvere-2.webp",
+   "oggetti/fiore-17.webp",
+   "oggetti/fiore-18.webp",
+   "oggetti/fiore-19.webp",
+   "oggetti/covone-2.webp",
+   "oggetti/filare-fagioli-2.webp",
+   "oggetti/vite-2.webp",
+   "oggetti/canne-palude-2.webp",
+   "oggetti/giunchi-2.webp",
+   "oggetti/attaccapanni-2.webp",
+   "oggetti/lumini-2.webp",
+   "oggetti/stendardo-reale-2.webp"
+  ]
+ },
+ "V39": {
+  "impronta": "9e2bd210c78086cd",
+  "scritti": [
+   "oggetti/stivali-fila-1.webp",
+   "oggetti/palle-cannone-1.webp",
+   "oggetti/cartello-fattoria-1.webp",
+   "oggetti/fontanella-ottone-1.webp",
+   "oggetti/idrante-magico-1.webp",
+   "oggetti/cartello-indicazioni-1.webp",
+   "oggetti/mucchio-sassi-1.webp",
+   "oggetti/canna-fumaria-1.webp",
+   "oggetti/lanterna-zucca-1.webp",
+   "oggetti/cera-colata-1.webp"
+  ]
+ },
+ "V4": {
+  "impronta": "be7f13420baf8a37",
+  "scritti": [
+   "oggetti/armadio-reale-1.webp",
+   "oggetti/armadio-scuola-1.webp",
+   "oggetti/dispensa-piena-1.webp",
+   "oggetti/organetto-1.webp",
+   "oggetti/dispensa-castello-1.webp",
+   "oggetti/armadio-medicine-2-1.webp",
+   "oggetti/archivio-1.webp",
+   "oggetti/armadio-prove-1.webp",
+   "oggetti/mobile-telo-1.webp",
+   "oggetti/armadio-polvere-1.webp",
+   "oggetti/orologio-fermo-1.webp",
+   "oggetti/armadio-1.webp",
+   "oggetti/cassettiera-1.webp",
+   "oggetti/libreria-1.webp"
+  ]
+ },
+ "V5": {
+  "impronta": "23ade4e448c7bdde",
+  "scritti": [
+   "oggetti/scaffale-erbe-1.webp",
+   "oggetti/scaffale-scarpe-1.webp",
+   "oggetti/scaffale-ceramiche-1.webp",
+   "oggetti/formaggi-scaffale-1.webp",
+   "oggetti/bancone-bottiglie-1.webp"
+  ]
+ },
+ "V5_BIS": {
+  "impronta": "8c9cdd05134ce8cd",
+  "scritti": [
+   "oggetti/scaffale-erbe-2.webp",
+   "oggetti/scaffale-scarpe-2.webp",
+   "oggetti/scaffale-ceramiche-2.webp",
+   "oggetti/formaggi-scaffale-2.webp",
+   "oggetti/bancone-bottiglie-2.webp"
+  ]
+ },
+ "V6": {
+  "impronta": "e373681b5d3c8d34",
+  "scritti": [
+   "oggetti/mensola-spezie-1.webp",
+   "oggetti/scolapiatti-1.webp",
+   "oggetti/scaffale-rotoli-1.webp",
+   "oggetti/scaffale-ingredienti-1.webp",
+   "oggetti/ossario-parete-1.webp",
+   "oggetti/nicchie-ossa-1.webp",
+   "oggetti/urne-cinerarie-1.webp",
+   "oggetti/scaffale-1.webp",
+   "oggetti/loculi-1.webp",
+   "oggetti/corna-trofeo-1.webp",
+   "oggetti/gancio-mantelli-1.webp",
+   "oggetti/acquasantiera-1.webp",
+   "oggetti/ferri-cavallo-1.webp",
+   "oggetti/tenaglie-1.webp",
+   "oggetti/attrezzi-parete-1.webp",
+   "oggetti/mantelli-ganci-1.webp"
+  ]
+ },
+ "V7": {
+  "impronta": "be892f06dc75fd41",
+  "scritti": [
+   "oggetti/testa-drago-trofeo-1.webp",
+   "oggetti/corna-alce-1.webp",
+   "oggetti/trofeo-zanne-1.webp",
+   "oggetti/corno-caccia-1.webp",
+   "oggetti/ceppi-muro-1.webp",
+   "oggetti/statua-trappola-1.webp",
+   "oggetti/tubo-fogna-1.webp",
+   "oggetti/torcia-muro-1.webp",
+   "oggetti/fontana-terme-1.webp",
+   "oggetti/pugnali-parete-1.webp",
+   "oggetti/torcia-corridoio-1.webp"
+  ]
+ },
+ "V7_BIS": {
+  "impronta": "2f048d6bff9c2ef2",
+  "scritti": [
+   "oggetti/testa-drago-trofeo-2.webp",
+   "oggetti/corna-alce-2.webp",
+   "oggetti/trofeo-zanne-2.webp",
+   "oggetti/corno-caccia-2.webp",
+   "oggetti/ceppi-muro-2.webp",
+   "oggetti/statua-trappola-2.webp",
+   "oggetti/tubo-fogna-2.webp",
+   "oggetti/torcia-muro-2.webp",
+   "oggetti/fontana-terme-2.webp",
+   "oggetti/pugnali-parete-2.webp",
+   "oggetti/torcia-corridoio-2.webp"
+  ]
+ },
+ "V8": {
+  "impronta": "6cce948f1470b48a",
+  "scritti": [
+   "oggetti/attrezzi-1.webp",
+   "oggetti/attizzatoi-1.webp",
+   "oggetti/rastrelliera-spade-1.webp",
+   "oggetti/rastrelliera-lance-1.webp",
+   "oggetti/cappelli-esposti-1.webp",
+   "oggetti/selle-supporto-1.webp",
+   "oggetti/rastrelliera-armi-1.webp",
+   "oggetti/rastrelliera-archi-1.webp",
+   "oggetti/rastrelliera-balestre-1.webp",
+   "oggetti/armature-fila-1.webp",
+   "oggetti/armi-legno-1.webp",
+   "oggetti/rastrelliera-lance-caserma-1.webp",
+   "oggetti/rastrelliera-gladiatori-1.webp",
+   "oggetti/rastrelliera-campo-1.webp",
+   "oggetti/rastrelliera-1.webp",
+   "oggetti/padelle-appese-1.webp"
+  ]
+ },
+ "V9": {
+  "impronta": "f36ee6ac60be72f5",
+  "scritti": [
+   "oggetti/pesci-1.webp",
+   "oggetti/prosciutto-appeso-1.webp",
+   "oggetti/trecce-aglio-1.webp",
+   "oggetti/panni-stesi-1.webp",
+   "oggetti/boccali-appesi-1.webp",
+   "oggetti/scheletro-appeso-1.webp",
+   "oggetti/vestiti-appesi-1.webp",
+   "oggetti/trappole-appese-1.webp",
+   "oggetti/selvaggina-1.webp",
+   "oggetti/finimenti-1.webp",
+   "oggetti/erbe-appese-1.webp",
+   "oggetti/carne-appesa-1.webp",
+   "oggetti/salsicce-appese-1.webp",
+   "oggetti/pergamene-asciugare-1.webp",
+   "oggetti/paranco-1.webp",
+   "oggetti/parabordi-1.webp"
+  ]
  }
 }
