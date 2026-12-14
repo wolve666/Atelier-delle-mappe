@@ -778,7 +778,7 @@ const pedine = {
     const t = c.taglia || 1, x = Math.floor(p.x - (t - 1) / 2), y = Math.floor(p.y - (t - 1) / 2);
     if (!dentro(x, y) || !dentro(x + t - 1, y + t - 1)) return;
     const stessi = sc().pedine.filter(q => (q.ritratto || '') === c.tipo && q.nome.startsWith(c.nome.replace(/\s*\(.*\)$/, ''))).length;
-    const nomeBreve = c.nome.replace(/\s*\(.*\)$/, ''), nuova = { id: uid(), nome: stessi ? `${nomeBreve} ${stessi + 1}` : nomeBreve, tipo: c.giocatore ? 'giocatore' : 'creatura', categoria: c.giocatore ? 'pg' : c.gruppo === 'PNG speciali' ? 'png' : 'mostro', x, y, taglia: t, dir: 0 };
+    const nomeBreve = c.nome.replace(/\s*\(.*\)$/, ''), nuova = { id: uid(), nome: stessi ? `${nomeBreve} ${stessi + 1}` : nomeBreve, tipo: c.giocatore ? 'giocatore' : 'creatura', categoria: c.giocatore ? 'pg' : (c.png || c.gruppo === 'PNG speciali') ? 'png' : 'mostro', x, y, taglia: t, dir: 0 };
     if (c.tipo) nuova.ritratto = c.tipo; else stato.nomina = nuova; // personaggio: si scrive subito il nome
     sc().pedine.push(nuova); stato.sel = { tipo: 'pedina', o: nuova }; g.presa = { dx: x - p.x, dy: y - p.y }; N.opzioni();
   },
