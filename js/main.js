@@ -183,6 +183,19 @@ const su = e => {
     opzioni(); ridisegna();
   }
 };
+// Miniatura trascinata dal cassetto e lasciata sulla mappa: si posa lì come con un tocco dello strumento.
+N.posaQui = (cx, cy) => {
+  if (SCHERMO || !livelloOk()) return;
+  const p = mondo(cx, cy), modo = opz.modoOgg;
+  if (A.strumento === 'oggetti') opz.modoOgg = 'singolo'; // trascinato = un oggetto solo, anche se si stava spargendo
+  const g = { id: -1, inizio: { x: cx, y: cy }, ultimoSchermo: { x: cx, y: cy }, ultimo: p, mosso: false, prima: istantanea(), avviato: true, tocco: false, pulsante: 0 };
+  strumento().inizio?.(p, g);
+  strumento().fine?.(g);
+  opz.modoOgg = modo;
+  registra(g.prima);
+  if (g.posato && A.strumento !== 'seleziona') { dopoPosa(g.posato); return; }
+  opzioni(); ridisegna();
+};
 tela.addEventListener('pointerup', su);
 tela.addEventListener('pointercancel', su);
 tela.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !gesto) { stato.cursore = null; if (stato.cad) stato.cad.cursore = null; ridisegna(); } });

@@ -253,7 +253,9 @@ function miniatura(m, fonte, v, dopo) {
   const st = t('span', '★', 'stella' + (preferito(m, v.k) ? ' si' : '')); st.title = preferito(m, v.k) ? 'Togli dai preferiti' : 'Aggiungi ai preferiti';
   st.onclick = e => { e.stopPropagation(); cambiaPreferito(m, v.k); };
   b.append(st);
+  trascinabile(b, m, fonte, () => v);
   b.onclick = () => {
+    if (b._trascinato) { b._trascinato = false; return; }
     const perRitratto = !!A.stato.ritrattoPer;
     fonte.scegli(v); ricorda(m, v.k);
     if (!perRitratto) N.tornaAPosare?.(); // dopo una posa si era passati alla freccia: si torna a posare
@@ -263,6 +265,70 @@ function miniatura(m, fonte, v, dopo) {
   };
   return b;
 }
+// Trascina dal cassetto alla mappa (pedine e oggetti): col mouse basta trascinare, col dito si tiene premuto
+// un attimo e poi si trascina (così lo scorrimento del cassetto resta com'era). Lasciata sulla mappa, la
+// miniatura si posa lì come con un tocco, e si passa alla freccia come dopo ogni posa (FEDERICO 14/12).
+const TRASCINABILI = new Set(['oggetti', 'pedine']);
+let trascina = null;
+function trascinabile(b, m, fonte, voce) {
+  if (!TRASCINABILI.has(m)) return;
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  b.querySelectorAll('img').forEach(i => { i.draggable = false; });
+  b.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || trascina || A.stato.ritrattoPer) return;
+    const d = { b, m, fonte, voce, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, dito: e.pointerType !== 'mouse', via: false, fantasma: null, timer: 0 };
+    trascina = d;
+    if (d.dito) d.timer = setTimeout(() => { if (trascina === d) avviaTrascina(d); }, 320);
+    window.addEventListener('pointermove', muoviTrascina, true);
+    window.addEventListener('pointerup', fineTrascina, true);
+    window.addEventListener('pointercancel', annullaTrascina, true);
+  });
+}
+function avviaTrascina(d) {
+  d.via = true; d.b._trascinato = true;
+  const v = d.voce(), f = t('div', null, 'fantasma-trascina'), i = t('img');
+  i.src = v.img || segnaposto(v); i.alt = ''; f.append(i);
+  document.body.append(f); d.fantasma = f; document.body.classList.add('trascina-in-corso');
+  navigator.vibrate?.(12);
+  posizionaFantasma(d);
+}
+function posizionaFantasma(d) {
+  if (!d.fantasma) return;
+  d.fantasma.style.transform = `translate(${d.x}px, ${d.y}px)`;
+  const sopra = document.elementFromPoint(d.x, d.y);
+  d.fantasma.classList.toggle('sulla-mappa', sopra?.id === 'tela');
+}
+function muoviTrascina(e) {
+  const d = trascina; if (!d || e.pointerId !== d.id) return;
+  d.x = e.clientX; d.y = e.clientY;
+  const lontano = Math.hypot(d.x - d.x0, d.y - d.y0) > (d.dito ? 10 : 6);
+  if (!d.via) { if (!lontano) return; if (d.dito) { annullaTrascina(); return; } avviaTrascina(d); } // col dito, muoversi subito è scorrere
+  e.preventDefault(); e.stopPropagation(); posizionaFantasma(d); // niente scorrimento delle barre col mouse
+}
+function fineTrascina(e) {
+  const d = trascina; if (!d || e.pointerId !== d.id) return;
+  const via = d.via, x = e.clientX, y = e.clientY;
+  chiudiTrascina();
+  if (!via) return;
+  setTimeout(() => { d.b._trascinato = false; }, 0); // il click che segue il rilascio non deve aprire nulla
+  if (document.elementFromPoint(x, y)?.id !== 'tela') return;
+  const v = d.voce();
+  d.fonte.scegli(v); ricorda(d.m, v.k);
+  N.tornaAPosare?.();
+  segnaAttivi();
+  N.posaQui?.(x, y);
+}
+function annullaTrascina() { if (trascina) { trascina.b._trascinato = trascina.via; const b = trascina.b; setTimeout(() => { b._trascinato = false; }, 0); } chiudiTrascina(); }
+function chiudiTrascina() {
+  const d = trascina; if (!d) return;
+  clearTimeout(d.timer); d.fantasma?.remove(); document.body.classList.remove('trascina-in-corso');
+  window.removeEventListener('pointermove', muoviTrascina, true);
+  window.removeEventListener('pointerup', fineTrascina, true);
+  window.removeEventListener('pointercancel', annullaTrascina, true);
+  trascina = null;
+}
+// col dito, una volta partito il trascinamento il cassetto non deve scorrere
+window.addEventListener('touchmove', e => { if (trascina?.via) e.preventDefault(); }, { passive: false });
 // raggruppa: le varianti della stessa cosa stanno in un solo tasto (col numero delle varianti), che apre sotto la finestra con tutte.
 function griglia(m, fonte, lista, dopo, raggruppa = true) {
   const g = t('div', null, 'mosaico' + (fonte.forma === 'campione' ? ' di-campioni' : ''));
@@ -286,7 +352,8 @@ function tastoVarianti(m, fonte, l, dopo) {
   if (forma === 'campione') { const i = t('i', null, 'campione-img'); if (scelta.img) i.style.backgroundImage = `url("${scelta.img}")`; b.append(i); }
   else { const i = t('img'); i.src = scelta.img || segnaposto(scelta); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; b.append(i); }
   b.append(t('span', l[0].nomeVar), t('small', String(l.length), 'conta'));
-  b.onclick = () => apriVarianti(b, m, fonte, l, dopo);
+  trascinabile(b, m, fonte, () => scelta);
+  b.onclick = () => { if (b._trascinato) { b._trascinato = false; return; } apriVarianti(b, m, fonte, l, dopo); };
   b._varianti = { m, fonte, l, dopo };
   return b;
 }
