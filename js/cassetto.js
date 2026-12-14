@@ -72,7 +72,7 @@ const APERTURA_DI = {
   finestra: 'finestra', 'finestra-sbarre': 'finestra', feritoia: 'finestra', vetrata: 'finestra', 'finestra-rotta': 'finestra',
 };
 const TAGLIA = { orco: 2, 'lupo-crudele': 2 };
-const NOMI_CREATURE = { orco: 'Orco', 'lupo-crudele': 'Lupo crudele', zombi: 'Zombi', 'orvandolo-in-alto': 'Orvandolo (guarda in alto)', 'orvandolo-asceso': 'Orvandolo Asceso', 'mosca-di-orvandolo': 'Mosca di Orvandolo',
+const NOMI_CREATURE = { orco: 'Orco', 'peryton-2': 'Peryton con ali e corna scattanti', 'lupo-crudele': 'Lupo crudele', zombi: 'Zombi', 'orvandolo-in-alto': 'Orvandolo (guarda in alto)', 'orvandolo-asceso': 'Orvandolo Asceso', 'mosca-di-orvandolo': 'Mosca di Orvandolo',
   'piccione-di-citta': 'Piccione di città', 'piccione-bianco': 'Piccione bianco', 'piccione-rosso': 'Piccione rosso', 'piccione-nero': 'Piccione nero',
   'piccione-maculato': 'Piccione maculato', 'piccione-pavone': 'Piccione a coda di pavone', 'piccione-aviatore': 'Piccione aviatore', 'piccione-postino': 'Piccione postino',
   'piccione-riccio': 'Piccione riccio', 'piccione-soldato': 'Piccione soldato', 'piccione-pirata': 'Piccione pirata', 'piccione-bardo': 'Piccione bardo',
