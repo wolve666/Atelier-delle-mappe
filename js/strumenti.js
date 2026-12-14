@@ -3,6 +3,7 @@ import { TERRENI, OGGETTI, MATERIALI, APERTURE, TRACCIATI, FAMIGLIE_TERRENI, FAM
 import { A, N, segna, dentro, passoAggancio, lungo, arrot, bottone, sep, etichetta, sceltaColore, el } from './app.js';
 import { CELLA, immagini, miniaturaTerreno, raggioOggetto, maniglie, manigliaPedina, colorePedina, stratoDi, posMini, allineaSeguaci, CATEGORIE, SCHIERAMENTI, categoriaDi, cambiaCategoria, filtroPedine, cambiaFiltroPedine, pedinaFiltrata } from './render.js';
 import { SENTIERI } from './cassetto.js';
+import { scalaSalvata, salvaScala, tagliaSalvata, salvaTaglia, agganciaPedina, pedinaDentro } from './misure.js';
 import { AMBIENTI_STANZA, generaStanza, togliStanza } from './stanze.js';
 import { tracciaPittura, disegnaTracciato, tipiDi, tipiDisponibili, DIPINTI, PREDEFINITO } from './strati.js';
 import { dist, suSegmento, segmenti, muroVicino, verticeVicino, posaApertura, riposiziona, centriAperture, aggancia, semplifica } from './geometria.js';
@@ -399,7 +400,9 @@ const strutture = {
 const agganciaOgg = p => opz.agganciaOgg ? { x: Math.round(p.x * 2) / 2, y: Math.round(p.y * 2) / 2 } : { x: arrot(p.x), y: arrot(p.y) };
 function nuovoOggetto(tipo, x, y) {
   const R = Math.random, v = opz.variazioni;
-  const o = { id: uid(), tipo, x: arrot(x), y: arrot(y), rot: v ? Math.round(R() * 360) : 0, scala: v ? +(.8 + R() * .4).toFixed(2) : 1, var: Math.floor(R() * 1e6) };
+  // misura salvata per questo oggetto (Salva dimensione): le variazioni la cambiano appena, per non perdere la coerenza
+  const base = scalaSalvata(tipo), scala = base ? (v ? base * (.95 + R() * .1) : base) : (v ? .8 + R() * .4 : 1);
+  const o = { id: uid(), tipo, x: arrot(x), y: arrot(y), rot: v ? Math.round(R() * 360) : 0, scala: +scala.toFixed(3), var: Math.floor(R() * 1e6) };
   if (opz.ombraOgg === true) o.ombra = true;
   return o;
 }
@@ -508,7 +511,7 @@ function aggiungiPuntoTracciato(t, p) {
 const seleziona = {
   nome: 'Seleziona',
   inizio(p, g) {
-    if (stato.piazza) { const x = Math.floor(p.x), y = Math.floor(p.y); if (dentro(x, y)) { stato.piazza.x = x; stato.piazza.y = y; stato.sel = { tipo: 'pedina', o: stato.piazza }; g.posato = stato.sel; } stato.piazza = null; N.opzioni(); return; }
+    if (stato.piazza) { const t = stato.piazza.taglia || 1, { x, y } = agganciaPedina(p.x, p.y, t); if (pedinaDentro(x, y, t)) { stato.piazza.x = x; stato.piazza.y = y; stato.sel = { tipo: 'pedina', o: stato.piazza }; g.posato = stato.sel; } stato.piazza = null; N.opzioni(); return; }
     const s = stato.sel;
     // punti del tracciato: si prende un punto, o il tracciato intero per spostarlo
     if (s?.tipo === 'tracciato' && s.punti) {
@@ -550,7 +553,7 @@ const seleziona = {
     if (!g.presa) return;
     if (stato.sel.tipo === 'oggetto') { const q = agganciaOgg({ x: p.x + g.presa.dx, y: p.y + g.presa.dy }); o.x = q.x; o.y = q.y; }
     else if (o.mini && o.segue) { const t = pedinaNormaleSotto(p); if (t && t.id !== o.segue) { o.segue = t.id; allineaSeguaci(sc()); } } // la mosca si sposta solo da una pedina all'altra
-    else { const t = o.taglia || 1, x = Math.round(p.x + g.presa.dx), y = Math.round(p.y + g.presa.dy); if (dentro(x, y) && dentro(x + t - 1, y + t - 1)) { o.x = x; o.y = y; allineaSeguaci(sc()); } }
+    else { const t = o.taglia || 1, q = agganciaPedina(p.x + g.presa.dx + t / 2, p.y + g.presa.dy + t / 2, t); if (pedinaDentro(q.x, q.y, t)) { o.x = q.x; o.y = q.y; allineaSeguaci(sc()); } }
   },
   fine(g) {
     if (g.maniglia) { N.opzioni(); return; }
@@ -580,7 +583,7 @@ const seleziona = {
     const s = stato.sel, tutto = !!stato.completa;
     // appena posato: un tasto per metterne subito un altro uguale (o si sceglie nel cassetto)
     const posaAncora = stato.ritornoA ? bottone('<i data-icona="piu" class="mini"></i> Posa ancora', false, () => N.tornaAPosare(), 'Torna a posare: tocca la mappa per metterne un altro') : null;
-    if (posaAncora && s?.tipo !== 'pedina') add(posaAncora);
+    if (posaAncora && s?.tipo !== 'pedina' && !(s?.tipo === 'oggetto' && tutto)) add(posaAncora);
     const altro = () => bottone('Altro…', false, () => { stato.completa = true; N.opzioni(); }, 'Tutte le opzioni (anche con un doppio tocco)');
     const elimina = (t = 'Elimina') => bottone(t, false, () => seleziona.tasti.Delete());
     const togli = () => bottone('Togli', false, () => N.modifica(() => { s.o.x = null; s.o.y = null; stato.sel = null; }), 'Togli dalla mappa: resta tra le pedine fuori mappa, pronta da rimettere');
@@ -624,25 +627,29 @@ const seleziona = {
     if (iob?.passaggio) speciali.push(bottone((ob.verso ?? iob.passaggio) > 0 ? 'Sali' : 'Scendi', false, () => passaggioSotto({ x: ob.x, y: ob.y }), 'Vai al piano collegato'));
     if (fisso) { add(etichetta(iob?.nome || ob.tipo), ...speciali); return; }
     if (!tutto) {
-      add(etichetta(iob?.nome || ob.tipo), ...speciali,
+      add(etichetta(iob?.nome || ob.tipo), ...speciali, ...bottoniMisura(ob), sep(),
         bottone('Ruota', false, () => N.modifica(() => { ob.rot = ((ob.rot || 0) + 45) % 360; }), 'Ruota di 45°'),
         bottone('Duplica', false, () => N.modifica(() => duplica(ob))), elimina(), altro());
       return;
     }
-    add(etichetta(`${iob?.nome || ob.tipo} · ${Math.round((ob.scala || 1) * 100)}% · ${ob.rot || 0}°`), ...speciali,
-      bottone('Ruota 45°', false, () => N.modifica(() => { ob.rot = ((ob.rot || 0) + 45) % 360; })),
-      bottone('−', false, () => N.modifica(() => { ob.scala = +Math.max(.2, (ob.scala || 1) / 1.15).toFixed(2); }), 'Più piccolo'),
-      bottone('+', false, () => N.modifica(() => { ob.scala = +Math.min(6, (ob.scala || 1) * 1.15).toFixed(2); }), 'Più grande'),
-      bottone('100%', false, () => N.modifica(() => { ob.scala = 1; })),
-      bottone('Duplica', false, () => N.modifica(() => duplica(ob))),
-      bottone('Copia sparsa ×5', false, () => N.modifica(() => { const n = spargi(ob, 2.2, ob.tipo, 5); N.avviso(n ? `Aggiunte ${n} copie intorno.` : 'Non c’è spazio libero intorno.'); })),
-      elimina(),
-      sep(),
-      bottone('Ombra', ob.ombra === true, () => N.modifica(() => { if (ob.ombra === true) delete ob.ombra; else ob.ombra = true; }), 'Accende o spegne l’ombra di questo oggetto sul terreno (spenta di base)'),
-      ...bottoniStrato(ob, 'oggetto', 'l’oggetto'));
-    add(etichetta('Trascina il quadratino per scalare, il pallino per ruotare.'));
+    const salvata = scalaSalvata(ob.tipo);
+    add(riga(posaAncora, el('b', iob?.nome || ob.tipo, { className: 'etichetta nome-ogg' }), ...speciali),
+      riga(etichetta('Misura:'), ...bottoniMisura(ob), bottone(salvata ? 'Torna alla salvata' : '100%', false, () => N.modifica(() => { ob.scala = salvata || 1; }), salvata ? 'Riporta l’oggetto alla misura salvata' : 'Misura del disegno')),
+      riga(etichetta('Giro:'), bottone('Ruota 45°', false, () => N.modifica(() => { ob.rot = ((ob.rot || 0) + 45) % 360; })), etichetta(`${ob.rot || 0}°`)),
+      riga(etichetta('Copie:'), bottone('Duplica', false, () => N.modifica(() => duplica(ob))),
+        bottone('Copia sparsa ×5', false, () => N.modifica(() => { const n = spargi(ob, 2.2, ob.tipo, 5); N.avviso(n ? `Aggiunte ${n} copie intorno.` : 'Non c’è spazio libero intorno.'); }))),
+      riga(etichetta('Aspetto:'), bottone('Ombra', ob.ombra === true, () => N.modifica(() => { if (ob.ombra === true) delete ob.ombra; else ob.ombra = true; }), 'Accende o spegne l’ombra di questo oggetto sul terreno (spenta di base)'),
+        ...bottoniStrato(ob, 'oggetto', 'l’oggetto')),
+      riga(elimina()));
   },
 };
+// Misura dell'oggetto: − e + a passi del 5% e "Salva dimensione", che vale per tutti quelli che si posano dopo (FEDERICO 14/12).
+function bottoniMisura(ob) {
+  const s = ob.scala || 1, salvata = scalaSalvata(ob.tipo), uguale = salvata != null && Math.abs(salvata - s) < .001;
+  const passo = k => () => N.modifica(() => { ob.scala = +Math.max(.05, Math.min(6, s * k)).toFixed(3); });
+  return [bottone('−', false, passo(1 / 1.05), 'Più piccolo del 5%'), etichetta(`${Math.round(s * 100)}%`), bottone('+', false, passo(1.05), 'Più grande del 5%'),
+    bottone(uguale ? '✓ Dimensione salvata' : 'Salva dimensione', uguale, () => { salvaScala(ob.tipo, s); N.avviso(`D’ora in poi ${(infoOgg(ob.tipo)?.nome || ob.tipo).toLowerCase()} si posa a questa misura.`); N.opzioni(); }, 'Tutti quelli che poserai dopo avranno questa misura (si può risalvare quando vuoi)')];
+}
 function duplica(ob) { const c = { ...nuovoOggetto(ob.tipo, ob.x + .6, ob.y + .4), ...(opz.variazioni ? {} : { rot: ob.rot, scala: ob.scala }) }; sc().oggetti.push(c); stato.sel = { tipo: 'oggetto', o: c }; }
 function apriChiudi(ap) { N.modifica(() => { ap.aperta = !ap.aperta; segna('muri'); }); }
 // luci anche a mappa fissata (in gioco gli oggetti sono bloccati, ma le luci si accendono e spengono)
@@ -758,9 +765,19 @@ function opzioniMini(add, d) {
 // Il colore del contorno segue la categoria finché non se ne sceglie un altro.
 const TITOLI_CAT = { pg: 'Personaggio dei giocatori: vede la mappa, scopre la nebbia', png: 'Personaggio non giocante', mostro: 'Creatura: mostri, animali, bestie' };
 // Una riga della scheda: su PC sta da sola, sul telefono è un gruppo nella barra che scorre.
-const riga = (...n) => { const r = el('div', null, { className: 'riga-opz' }); r.append(...n); return r; };
-const TAGLIE = [[1, 'Media'], [2, 'Grande'], [3, 'Enorme'], [4, 'Mastodontica']];
-const rigaTaglia = d => riga(etichetta('Taglia:'), ...TAGLIE.map(([t, n]) => bottone(n, (d.taglia || 1) === t, () => N.modifica(() => { d.taglia = t; }))));
+const riga = (...n) => { const r = el('div', null, { className: 'riga-opz' }); r.append(...n.filter(Boolean)); return r; };
+// Taglie: Minuscola occupa ¼ di casella (quattro per casella), Piccola ½ (FEDERICO 14/12), poi 1, 2×2, 3×3, 4×4.
+const TAGLIE = [[.5, 'Minuscola ¼'], [.71, 'Piccola ½'], [1, 'Media'], [2, 'Grande'], [3, 'Enorme'], [4, 'Mastodontica']];
+const cambiaTaglia = (d, t) => {
+  const c = { x: d.x + (d.taglia || 1) / 2, y: d.y + (d.taglia || 1) / 2 }, q = agganciaPedina(c.x, c.y, t);
+  if (!dentro(Math.floor(q.x), Math.floor(q.y)) || !dentro(Math.floor(q.x + t - .01), Math.floor(q.y + t - .01))) { N.avviso('Non c’è spazio: avvicinala al centro della mappa.'); return; }
+  d.taglia = t; d.x = q.x; d.y = q.y; allineaSeguaci(sc());
+};
+const rigaTaglia = d => {
+  const t = d.taglia || 1, salvata = tagliaSalvata(d.ritratto), uguale = salvata === t;
+  return riga(etichetta('Taglia:'), ...TAGLIE.map(([v, n]) => bottone(n, Math.abs(t - v) < .01, () => N.modifica(() => cambiaTaglia(d, v)))),
+    d.ritratto ? bottone(uguale ? '✓ Taglia salvata' : 'Salva taglia', uguale, () => { salvaTaglia(d.ritratto, t); N.avviso(`D’ora in poi questa creatura si posa ${TAGLIE.find(([v]) => Math.abs(v - t) < .01)?.[1].replace(/ .*/, '').toLowerCase() || 'a questa taglia'}.`); N.opzioni(); }, 'Ogni volta che poserai questa creatura avrà questa taglia (si può cambiare e risalvare)') : null);
+};
 const rigaCategoria = d => riga(etichetta('Categoria:'), ...CATEGORIE.map(([c, nome]) => bottone(nome, categoriaDi(d) === c, () => N.modifica(() => { if (categoriaDi(d) === c) { d.categoria = 'nd'; d.tipo = 'creatura'; delete d.colore; } else cambiaCategoria(d, c); }), TITOLI_CAT[c] + ' (tocca di nuovo per lasciarla da definire)')));
 // Nascosta: non compare sullo Schermo dei giocatori (mostri invisibili, agguati); il master la vede in trasparenza.
 const rigaVisibile = d => riga(etichetta('Ai giocatori:'), bottone('Visibile', !d.nascosta, () => N.modifica(() => { delete d.nascosta; })), bottone('Nascosta', !!d.nascosta, () => N.modifica(() => { d.nascosta = true; }), 'Non compare sullo Schermo: per mostri invisibili o in agguato'));
@@ -777,17 +794,18 @@ const TAVOLOZZA_PEDINE = ['#3d8bff', '#e0443a', '#3fbf6a', '#f0c040', '#a66bff',
 const pedine = {
   nome: 'Pedine', livello: 'pedine',
   inizio(p, g) {
-    if (stato.ruota) { g.ruota = stato.ruota; if (!vicinoAlCentro(g.ruota, p)) g.ruota.dir = dirVerso(g.ruota, p); return; }
+    if (stato.ruota && !g.daCassetto) { g.ruota = stato.ruota; if (!vicinoAlCentro(g.ruota, p)) g.ruota.dir = dirVerso(g.ruota, p); return; }
     if (presaRotazionePedina(p, g)) return;
     const d = pedinaSotto(p);
     if (d && !d.mini && stato.creatura?.segue && !stato.ritrattoPer) { posaSeguace(stato.creatura, p, g); return; }
-    if (d) { g.giaScelta = stato.sel?.o === d; stato.sel = { tipo: 'pedina', o: d }; g.presa = { dx: d.x - p.x, dy: d.y - p.y }; N.opzioni(); return; }
+    // trascinata dal cassetto si posa sempre, anche sopra un'altra pedina
+    if (d && !g.daCassetto) { g.giaScelta = stato.sel?.o === d; stato.sel = { tipo: 'pedina', o: d }; g.presa = { dx: d.x - p.x, dy: d.y - p.y }; N.opzioni(); return; }
     if (stato.piazza) { seleziona.inizio(p, g); g.presa = null; return; }
     const c = stato.creatura;
     if (!c) { g.pan = true; stato.sel = null; N.opzioni(); return; }
     if (c.segue) { posaSeguace(c, p, g); return; }
-    const t = c.taglia || 1, x = Math.floor(p.x - (t - 1) / 2), y = Math.floor(p.y - (t - 1) / 2);
-    if (!dentro(x, y) || !dentro(x + t - 1, y + t - 1)) return;
+    const t = tagliaSalvata(c.tipo) || c.taglia || 1, { x, y } = agganciaPedina(p.x, p.y, t); // taglia salvata con "Salva taglia"
+    if (!pedinaDentro(x, y, t)) return;
     const stessi = sc().pedine.filter(q => (q.ritratto || '') === c.tipo && q.nome.startsWith(c.nome.replace(/\s*\(.*\)$/, ''))).length;
     const nomeBreve = c.nome.replace(/\s*\(.*\)$/, ''), nuova = { id: uid(), nome: stessi ? `${nomeBreve} ${stessi + 1}` : nomeBreve, tipo: 'creatura', categoria: 'nd', x, y, taglia: t, dir: 0 };
     if (c.tipo) nuova.ritratto = c.tipo; else stato.nomina = nuova; // personaggio: si scrive subito il nome
