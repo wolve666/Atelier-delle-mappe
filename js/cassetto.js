@@ -207,7 +207,10 @@ function miniatura(m, fonte, v, dopo) {
   st.onclick = e => { e.stopPropagation(); cambiaPreferito(m, v.k); };
   b.append(st);
   b.onclick = () => {
-    fonte.scegli(v); ricorda(m, v.k); segnaAttivi();
+    const perRitratto = !!A.stato.ritrattoPer;
+    fonte.scegli(v); ricorda(m, v.k);
+    if (!perRitratto) N.tornaAPosare?.(); // dopo una posa si era passati alla freccia: si torna a posare
+    segnaAttivi();
     N.opzioni(); N.ridisegna?.();
     dopo?.();
   };

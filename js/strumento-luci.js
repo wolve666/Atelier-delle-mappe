@@ -28,7 +28,7 @@ export const luci = {
     if (m === 'fonte') {
       const f = fonteSotto(p);
       if (f) { g.fonte = f; return; }
-      if (dentro(Math.floor(p.x), Math.floor(p.y))) { g.nuova = { id: uid(), tipo: opz.fonte, x: arrot(p.x), y: arrot(p.y), rot: 0, scala: 1, var: Math.floor(Math.random() * 1e6) }; sc().oggetti.push(g.nuova); }
+      if (dentro(Math.floor(p.x), Math.floor(p.y))) { g.nuova = { id: uid(), tipo: opz.fonte, x: arrot(p.x), y: arrot(p.y), rot: 0, scala: 1, var: Math.floor(Math.random() * 1e6) }; sc().oggetti.push(g.nuova); g.posato = { tipo: 'oggetto', o: g.nuova }; }
       return;
     }
     if (m === 'zona') { g.lazo = [[arrot(p.x), arrot(p.y)]]; stato.tracciatoInCorso = disegnaLazo(g); return; }
