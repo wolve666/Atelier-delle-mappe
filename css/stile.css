@@ -175,13 +175,11 @@ h3.sezione small { font: 500 12px "Alegreya Sans", sans-serif; color: var(--muto
 .miniatura.campione > span:not(.stella) { position: relative; width: 100%; max-width: none; padding: 9px 3px 3px; color: #fff6e0; background: linear-gradient(transparent, #000a); text-shadow: 0 1px 2px #000; }
 .miniatura.campione .stella { color: #fff8; text-shadow: 0 1px 2px #000; }
 .miniatura.campione.on { box-shadow: 0 0 0 3px var(--oro-vivo), 0 4px 10px #0006; }
-.miniatura.tonda img { flex: none; width: 80%; height: auto; aspect-ratio: 1; border-radius: 9px; object-fit: contain; background: radial-gradient(circle, #e0443a22, #e0443a55); border: 2px solid #e0443a; box-shadow: 0 0 8px #e0443a88; }
-.miniatura.tonda.giocatore img { border-color: #3d8bff; background: #3d8bff22; box-shadow: 0 0 8px #3d8bff88; }
-.miniatura.tonda.png img { border-color: #f4f0e6; background: radial-gradient(circle, #ffffff22, #8a7a5a33); box-shadow: 0 0 0 1px #6b5a3a, 0 0 8px #0005; }
+.miniatura.tonda img { flex: none; width: 80%; height: auto; aspect-ratio: 1; border-radius: 9px; object-fit: contain; background: var(--carta-2); border: 1px solid var(--carta-bordo); }
 /* Varianti: un tasto per tutte le versioni della stessa cosa (col numero in alto a destra) e la finestra sotto */
 .miniatura.varianti { box-shadow: 3px 3px 0 -1px var(--carta-2), 3px 3px 0 0 var(--carta-bordo); }
 .miniatura.varianti.aperta { border: 2px dashed var(--oro); }
-.miniatura.campione .miniatura .conta { position: absolute; top: 3px; right: 4px; min-width: 18px; padding: 0 4px; border-radius: 9px; background: var(--oro); color: #fff8e6; font: 700 11px/16px "Alegreya Sans", sans-serif; text-align: center; z-index: 1; }
+.miniatura .conta { position: absolute; top: 3px; right: 4px; min-width: 18px; padding: 0 4px; border-radius: 9px; background: var(--oro); color: #fff8e6; font: 700 11px/16px "Alegreya Sans", sans-serif; text-align: center; z-index: 1; }
 [data-tema="notte"] .miniatura .conta { color: #2a2320; }
 .pannello-varianti { grid-column: 1 / -1; position: relative; margin: 4px 0 6px; padding: 8px; border: 1px solid var(--oro); border-radius: 10px; background: var(--carta-2); box-shadow: 0 4px 12px #0003 inset; }
 .pannello-varianti::before { content: ''; position: absolute; top: -8px; left: calc(var(--punta, 40px) - 8px); width: 14px; height: 14px; background: var(--carta-2); border-left: 1px solid var(--oro); border-top: 1px solid var(--oro); transform: rotate(45deg); }
@@ -418,3 +416,23 @@ body.schermo #tela { cursor: none; }
 label.spunta { display: flex !important; flex-direction: row !important; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; cursor: pointer; font: 600 16px "Cormorant Garamond", Georgia, serif; color: var(--inchiostro); }
 label.spunta input { width: 22px; height: 22px; margin: 0; accent-color: var(--oro); flex: none; }
 .menu-stile label.spunta { border: 1px dashed var(--carta-bordo); }
+
+/* Trascina dal cassetto alla mappa: la miniatura segue il dito o il mouse */
+.miniatura { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.fantasma-trascina { position: fixed; left: 0; top: 0; z-index: 90; width: 72px; height: 72px; margin: -36px 0 0 -36px; pointer-events: none; opacity: .7; transition: opacity .12s; }
+.fantasma-trascina img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 8px #0008); }
+.fantasma-trascina.sulla-mappa { opacity: 1; }
+body.trascina-in-corso, body.trascina-in-corso * { cursor: grabbing !important; }
+/* Opzioni a righe ordinate (pedina): sul telefono le righe stanno in fila nella barra, su PC una sotto l'altra */
+#opzioni .riga-opz { display: flex; flex: none; align-items: center; gap: 6px; }
+#opzioni .riga-opz + .riga-opz { border-left: 1px solid var(--carta-bordo); padding-left: 8px; }
+#app > #opzioni .riga-opz .etichetta, #opzioni .riga-opz .etichetta { flex-basis: auto; min-width: 0; white-space: nowrap; }
+@media (min-width: 721px) {
+  #opzioni .riga-opz { flex: 1 1 100%; flex-wrap: wrap; }
+  main > #opzioni.compatta:has(> .riga-opz) { width: 540px; flex-direction: column; align-items: stretch; gap: 7px; padding: 10px 14px; }
+  main > #opzioni.compatta > .riga-opz { flex: none; }
+  #opzioni .riga-opz + .riga-opz { border-left: 0; padding-left: 0; }
+  #opzioni .riga-opz > .etichetta:first-child { min-width: 96px; }
+  #app > #opzioni .riga-opz .colori { flex: 1 1 auto; }
+  #app > #opzioni .riga-opz .campo-nome { flex: 1 1 140px; }
+}

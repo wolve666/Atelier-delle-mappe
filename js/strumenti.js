@@ -579,7 +579,8 @@ const seleziona = {
   opzioni(add) {
     const s = stato.sel, tutto = !!stato.completa;
     // appena posato: un tasto per metterne subito un altro uguale (o si sceglie nel cassetto)
-    if (stato.ritornoA) add(bottone('<i data-icona="piu" class="mini"></i> Posa ancora', false, () => N.tornaAPosare(), 'Torna a posare: tocca la mappa per metterne un altro'));
+    const posaAncora = stato.ritornoA ? bottone('<i data-icona="piu" class="mini"></i> Posa ancora', false, () => N.tornaAPosare(), 'Torna a posare: tocca la mappa per metterne un altro') : null;
+    if (posaAncora && s?.tipo !== 'pedina') add(posaAncora);
     const altro = () => bottone('Altro…', false, () => { stato.completa = true; N.opzioni(); }, 'Tutte le opzioni (anche con un doppio tocco)');
     const elimina = (t = 'Elimina') => bottone(t, false, () => seleziona.tasti.Delete());
     const togli = () => bottone('Togli', false, () => N.modifica(() => { s.o.x = null; s.o.y = null; stato.sel = null; }), 'Togli dalla mappa: resta tra le pedine fuori mappa, pronta da rimettere');
@@ -589,13 +590,10 @@ const seleziona = {
       return;
     }
     if (s.tipo === 'pedina') {
-      add(campoNome(s.o), ...bottoniRotazione(s.o));
-      if (!tutto) { add(togli(), elimina(), altro()); return; }
-      add(etichetta(`${s.o.dir || 0}°`), sep()); [[1, 'Media'], [2, 'Grande'], [3, 'Enorme'], [4, 'Mastodontica']].forEach(([t, n]) => add(bottone(n, (s.o.taglia || 1) === t, () => N.modifica(() => { s.o.taglia = t; }))));
-      add(sep(), ...bottoniCategoria(s.o), sep(), togli(), elimina());
-      // Nascosta: non compare sullo Schermo dei giocatori (mostri invisibili, agguati); il master la vede in trasparenza.
-      add(sep(), etichetta('Ai giocatori'), bottone('Visibile', !s.o.nascosta, () => N.modifica(() => { delete s.o.nascosta; })), bottone('Nascosta', !!s.o.nascosta, () => N.modifica(() => { s.o.nascosta = true; }), 'Non compare sullo Schermo: per mostri invisibili o in agguato'));
-      add(etichetta('Trascina il pallino d’oro per girarla a 360°.'));
+      const prima = [posaAncora, campoNome(s.o), ...bottoniRotazione(s.o)].filter(Boolean);
+      if (!tutto) { add(...prima, togli(), elimina(), altro()); return; }
+      // Scheda completa, una cosa per riga (FEDERICO 14/12): nome e giro, taglia, categoria, schieramento, giocatori, togli.
+      add(riga(...prima, etichetta(`${s.o.dir || 0}°`)), rigaTaglia(s.o), rigaCategoria(s.o), rigaSchieramento(s.o), rigaVisibile(s.o), riga(togli(), elimina()));
       return;
     }
     if (s.tipo === 'tracciato' && s.punti) {
@@ -759,8 +757,14 @@ function opzioniMini(add, d) {
 // Appena posata la pedina non ha né l'una né l'altro: contorno neutro, si decide dopo (FEDERICO 14/12).
 // Il colore del contorno segue la categoria finché non se ne sceglie un altro.
 const TITOLI_CAT = { pg: 'Personaggio dei giocatori: vede la mappa, scopre la nebbia', png: 'Personaggio non giocante', mostro: 'Creatura: mostri, animali, bestie' };
-const bottoniCategoria = d => [etichetta('Categoria:'), ...CATEGORIE.map(([c, nome]) => bottone(nome, categoriaDi(d) === c, () => N.modifica(() => { if (categoriaDi(d) === c) { d.categoria = 'nd'; d.tipo = 'creatura'; delete d.colore; } else cambiaCategoria(d, c); }), TITOLI_CAT[c] + ' (tocca di nuovo per lasciarla da definire)')),
-  sep(), etichetta('È:'), ...SCHIERAMENTI.map(([z, nome]) => bottone(nome, d.schieramento === z, () => N.modifica(() => { if (d.schieramento === z) delete d.schieramento; else d.schieramento = z; }), `${nome} del gruppo (tocca di nuovo per lasciarlo da decidere)`))];
+// Una riga della scheda: su PC sta da sola, sul telefono è un gruppo nella barra che scorre.
+const riga = (...n) => { const r = el('div', null, { className: 'riga-opz' }); r.append(...n); return r; };
+const TAGLIE = [[1, 'Media'], [2, 'Grande'], [3, 'Enorme'], [4, 'Mastodontica']];
+const rigaTaglia = d => riga(etichetta('Taglia:'), ...TAGLIE.map(([t, n]) => bottone(n, (d.taglia || 1) === t, () => N.modifica(() => { d.taglia = t; }))));
+const rigaCategoria = d => riga(etichetta('Categoria:'), ...CATEGORIE.map(([c, nome]) => bottone(nome, categoriaDi(d) === c, () => N.modifica(() => { if (categoriaDi(d) === c) { d.categoria = 'nd'; d.tipo = 'creatura'; delete d.colore; } else cambiaCategoria(d, c); }), TITOLI_CAT[c] + ' (tocca di nuovo per lasciarla da definire)')));
+// Nascosta: non compare sullo Schermo dei giocatori (mostri invisibili, agguati); il master la vede in trasparenza.
+const rigaVisibile = d => riga(etichetta('Ai giocatori:'), bottone('Visibile', !d.nascosta, () => N.modifica(() => { delete d.nascosta; })), bottone('Nascosta', !!d.nascosta, () => N.modifica(() => { d.nascosta = true; }), 'Non compare sullo Schermo: per mostri invisibili o in agguato'));
+const rigaSchieramento = d => riga(etichetta('È:'), ...SCHIERAMENTI.map(([z, nome]) => bottone(nome, d.schieramento === z, () => N.modifica(() => { if (d.schieramento === z) delete d.schieramento; else d.schieramento = z; }), `${nome} del gruppo (tocca di nuovo per lasciarlo da decidere)`)));
 // Filtro: quali pedine mostrare nell'officina (lo Schermo dei giocatori non cambia).
 function filtroCategorie() {
   return [etichetta('Mostra:'), ...CATEGORIE.map(([c, nome]) => bottone(c === 'mostro' ? 'Creature' : nome, filtroPedine[c] !== false, () => {
@@ -816,13 +820,12 @@ const pedine = {
     if (s?.tipo === 'pedina' && s.o.mini) { opzioniMini(add, s.o); return; }
     if (s?.tipo === 'pedina') {
       const d = s.o;
-      add(campoNome(d), bottone(stato.ritrattoPer === d ? 'Scegli nel cassetto…' : 'Cambia ritratto', stato.ritrattoPer === d, () => { stato.ritrattoPer = stato.ritrattoPer === d ? null : d; N.opzioni(); }, 'Scegli un eroe o una creatura nel cassetto per questa pedina'),
-        etichetta(`${d.dir || 0}°`), ...bottoniRotazione(d), sep(), sceltaColore(colorePedina(d), TAVOLOZZA_PEDINE, c => N.modifica(() => { d.colore = c; })), sep());
-      [[1, 'Media'], [2, 'Grande'], [3, 'Enorme'], [4, 'Mastodontica']].forEach(([t, n]) => add(bottone(n, (d.taglia || 1) === t, () => N.modifica(() => { d.taglia = t; }))));
-      add(sep(), ...bottoniCategoria(d));
-      add(sep(), bottone('Ruota 360°', false, () => { stato.ruota = d; N.opzioni(); N.ridisegna(); }),
-        bottone('Togli', false, () => N.modifica(() => { d.x = null; d.y = null; stato.sel = null; }), 'Togli dalla mappa (resta tra le pedine fuori mappa)'),
-        bottone('Elimina', false, () => pedine.tasti.Delete()));
+      add(riga(campoNome(d), bottone(stato.ritrattoPer === d ? 'Scegli nel cassetto…' : 'Cambia ritratto', stato.ritrattoPer === d, () => { stato.ritrattoPer = stato.ritrattoPer === d ? null : d; N.opzioni(); }, 'Scegli un eroe o una creatura nel cassetto per questa pedina')),
+        riga(etichetta('Giro:'), ...bottoniRotazione(d), etichetta(`${d.dir || 0}°`), bottone('Ruota 360°', false, () => { stato.ruota = d; N.opzioni(); N.ridisegna(); }, 'Poi tocca la direzione in cui guarda (oppure trascina il pallino d’oro)')),
+        riga(etichetta('Contorno:'), sceltaColore(colorePedina(d), TAVOLOZZA_PEDINE, c => N.modifica(() => { d.colore = c; }))),
+        rigaTaglia(d), rigaCategoria(d), rigaSchieramento(d), rigaVisibile(d));
+      add(riga(bottone('Togli', false, () => N.modifica(() => { d.x = null; d.y = null; stato.sel = null; }), 'Togli dalla mappa (resta tra le pedine fuori mappa)'),
+        bottone('Elimina', false, () => pedine.tasti.Delete())));
       return;
     }
     if (opzioniFuoriMappa(add)) return;
