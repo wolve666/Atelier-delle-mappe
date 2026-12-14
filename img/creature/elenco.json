@@ -4884,5 +4884,12 @@
   "gruppo": "mostri",
   "taglia": 2,
   "en": "pentadrone"
+ },
+ "peryton-2": {
+  "nome": "Peryton con ali e corna scattanti",
+  "codice": "officina",
+  "gruppo": "mostri",
+  "taglia": 1,
+  "en": "peryton, red wings spread"
  }
 }

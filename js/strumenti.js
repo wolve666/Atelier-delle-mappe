@@ -766,8 +766,8 @@ function opzioniMini(add, d) {
 const TITOLI_CAT = { pg: 'Personaggio dei giocatori: vede la mappa, scopre la nebbia', png: 'Personaggio non giocante', mostro: 'Creatura: mostri, animali, bestie' };
 // Una riga della scheda: su PC sta da sola, sul telefono è un gruppo nella barra che scorre.
 const riga = (...n) => { const r = el('div', null, { className: 'riga-opz' }); r.append(...n.filter(Boolean)); return r; };
-// Taglie: Minuscola occupa ¼ di casella (quattro per casella), Piccola ½ (FEDERICO 14/12), poi 1, 2×2, 3×3, 4×4.
-const TAGLIE = [[.5, 'Minuscola ¼'], [.71, 'Piccola ½'], [1, 'Media'], [2, 'Grande'], [3, 'Enorme'], [4, 'Mastodontica']];
+// Taglie: Minuscola occupa ¼ di casella (quattro per casella), Piccola ½ (FEDERICO 14/12), poi 1, 2×2, 3×3, 4×4, 6×6.
+const TAGLIE = [[.5, 'Minuscola ¼'], [.71, 'Piccola ½'], [1, 'Media'], [2, 'Grande'], [3, 'Enorme'], [4, 'Mastodontica'], [6, 'Gargantuesca']];
 const cambiaTaglia = (d, t) => {
   const c = { x: d.x + (d.taglia || 1) / 2, y: d.y + (d.taglia || 1) / 2 }, q = agganciaPedina(c.x, c.y, t);
   if (!dentro(Math.floor(q.x), Math.floor(q.y)) || !dentro(Math.floor(q.x + t - .01), Math.floor(q.y + t - .01))) { N.avviso('Non c’è spazio: avvicinala al centro della mappa.'); return; }
