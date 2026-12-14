@@ -362,7 +362,7 @@ export function disegna(ctx, sc, vista, cache, stato) {
   // una pedina nascosta ai giocatori, nella vista del master, si vede in trasparenza
   // le pedine piccine (la mosca) seguono la loro pedina e si disegnano sopra, senza riquadro né nome
   allineaSeguaci(sc);
-  if (visibile(sc, 'pedine')) for (const mini of [false, true]) for (const p of sc.pedine) if (!!p.mini === mini && p.x != null && !pedinaFiltrata(p, stato) && pedinaDaDisegnare(sc, p)) { ctx.save(); if (p.nascosta) ctx.globalAlpha = .45; (mini ? disegnaMini : disegnaPedina)(ctx, p, S); ctx.restore(); }
+  if (visibile(sc, 'pedine')) for (const mini of [false, true]) for (const p of sc.pedine) if (!!p.mini === mini && p.x != null && !pedinaFiltrata(p, stato) && pedinaDaDisegnare(sc, p)) { ctx.save(); if (p.nascosta) ctx.globalAlpha = .45; (mini ? disegnaMini : disegnaPedina)(ctx, p, S, !!stato?.schermo); ctx.restore(); }
 
   if (visibile(sc, 'pedine')) for (const p of sc.pedine) if (!pedinaFiltrata(p, stato)) segnoNascosta(ctx, sc, p, S, vista);
   fotogrammaLuce(false);
@@ -451,20 +451,27 @@ export function ritratto(p) {
   const n = (p.nome || '').toLowerCase().replace(/\s*\d+$/, '').trim();
   return immagini.creature[ALIAS[n] || n.replace(/\s+/g, '-')];
 }
-// Categoria della pedina: PG (giocatori), PNG, Mostro. Si sceglie per ogni pedina (FEDERICO 13/12).
+// Categoria della pedina: PG (giocatori), PNG, Creatura. Si sceglie per ogni pedina (FEDERICO 13/12).
+// Le pedine appena posate non hanno categoria ('nd', da definire): contorno neutro tratteggiato, come "posate ma non
+// ancora collocate"; poi si sceglie la categoria e, a parte, se è alleata o nemica (FEDERICO 14/12: in D&D tutto può
+// essere il contrario di tutto, quindi categoria e schieramento non dipendono l'una dall'altro).
 // p.tipo resta 'giocatore' per i PG e 'creatura' per gli altri: lo usano luci, nebbia, Schermo e Grimorio.
-export const CATEGORIE = [['pg', 'PG', '#3d8bff'], ['png', 'PNG', '#f4f0e6'], ['mostro', 'Mostro', '#e0443a']];
-// PNG fatti apposta per la campagna: sono PNG finché in gioco non si cambia la loro categoria.
+export const CATEGORIE = [['pg', 'PG', '#3d8bff'], ['png', 'PNG', '#f4f0e6'], ['mostro', 'Creatura', '#e0443a']];
+export const NON_DEFINITA = '#b8ad97';
+// PNG fatti apposta per la campagna: nelle scene salvate prima della 1.2.18 senza categoria restano PNG.
 export const PNG_SPECIALI = ['orvandolo', 'orvandolo-in-alto', 'orvandolo-asceso', 'mosca-di-orvandolo', 'dragopollo'];
-export const categoriaDi = p => CATEGORIE.some(c => c[0] === p.categoria) ? p.categoria : PNG_SPECIALI.includes(p.ritratto) ? 'png' : p.tipo === 'giocatore' ? 'pg' : 'mostro';
+export const categoriaDi = p => p.categoria === 'nd' ? 'nd' : CATEGORIE.some(c => c[0] === p.categoria) ? p.categoria : PNG_SPECIALI.includes(p.ritratto) ? 'png' : p.tipo === 'giocatore' ? 'pg' : 'mostro';
 export function cambiaCategoria(p, c) { p.categoria = c; p.tipo = c === 'pg' ? 'giocatore' : 'creatura'; delete p.colore; }
+// Schieramento: 'alleato', 'nemico' o niente (da decidere). Si vede come un bollino nell'angolo del riquadro.
+export const SCHIERAMENTI = [['alleato', 'Alleato', '#3fae5a', 'A'], ['nemico', 'Nemico', '#b0281f', 'N']];
 // Filtro dell'officina: quali categorie di pedine si vedono (non vale per lo Schermo dei giocatori).
+// Le pedine ancora da definire si vedono sempre.
 const CHIAVE_FILTRO = 'atelier.filtroPedine';
 export const filtroPedine = (() => { try { return { pg: true, png: true, mostro: true, ...JSON.parse(localStorage.getItem(CHIAVE_FILTRO) || '{}') }; } catch (e) { return { pg: true, png: true, mostro: true }; } })();
 export function cambiaFiltroPedine(c, si) { filtroPedine[c] = si; try { localStorage.setItem(CHIAVE_FILTRO, JSON.stringify(filtroPedine)); } catch (e) {} }
 export const pedinaFiltrata = (p, stato) => !stato?.schermo && filtroPedine[categoriaDi(p)] === false;
-// Colore della pedina: scelto, oppure quello della categoria (PG blu, PNG bianco, Mostro rosso).
-export const colorePedina = p => p.colore || CATEGORIE.find(c => c[0] === categoriaDi(p))[2];
+// Colore della pedina: scelto, oppure quello della categoria (PG blu, PNG bianco, Creatura rosso, da definire neutro).
+export const colorePedina = p => p.colore || CATEGORIE.find(c => c[0] === categoriaDi(p))?.[2] || NON_DEFINITA;
 // Pedine piccine che seguono un'altra pedina (la mosca di Orvandolo): p.mini, p.segue = id della pedina seguita.
 // Stanno nella casella in alto a destra della pedina seguita; se quella esce dalla mappa, escono anche loro.
 export function allineaSeguaci(sc) {
@@ -488,7 +495,7 @@ function disegnaMini(ctx, p, S) {
 const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 // Pedina: contorno del riquadro d'ingombro nel suo colore, figura trasparente girata verso p.dir (gradi, 0 = su),
 // tacca della direzione sul bordo, cartiglio col nome sotto.
-function disegnaPedina(ctx, p, S) {
+function disegnaPedina(ctx, p, S, schermo) {
   const t = p.taglia || 1, x = p.x * S, y = p.y * S, L = t * S, cx = x + L / 2, cy = y + L / 2, col = colorePedina(p), img = ritratto(p);
   const m = S * .06, r = S * .14, dir = (p.dir || 0) * Math.PI / 180;
   // solo il contorno del riquadro nel suo colore: niente riempimento né alone colorato (FEDERICO 13/12),
@@ -496,7 +503,10 @@ function disegnaPedina(ctx, p, S) {
   ctx.save();
   ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 3 * SO;
   ctx.beginPath(); ctx.roundRect(x + m, y + m, L - 2 * m, L - 2 * m, r);
-  ctx.strokeStyle = rgba(col, .95); ctx.lineWidth = Math.max(2, S * .045); ctx.stroke();
+  ctx.strokeStyle = rgba(col, .95); ctx.lineWidth = Math.max(2, S * .045);
+  // da definire: contorno neutro tratteggiato
+  if (!p.colore && categoriaDi(p) === 'nd') ctx.setLineDash([S * .12, S * .08]);
+  ctx.stroke();
   ctx.restore();
   ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.roundRect(x + m + 2, y + m + 2, L - 2 * m - 4, L - 2 * m - 4, r * .8); ctx.stroke();
   // figura girata attorno al centro, senza ritaglio: la creatura resta sempre intera anche se esce dal riquadro
@@ -521,6 +531,16 @@ function disegnaPedina(ctx, p, S) {
   ctx.fillStyle = col; ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(0, -e - w * .9); ctx.lineTo(w, -e + w * .15); ctx.lineTo(-w, -e + w * .15); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.restore();
+  // schieramento: bollino nell'angolo in alto a sinistra (A verde = alleato, N rosso scuro = nemico).
+  // Sullo Schermo dei giocatori non si vede: chi è nemico lo sa solo il master.
+  const sch = !schermo && SCHIERAMENTI.find(z => z[0] === p.schieramento);
+  if (sch) {
+    const br = Math.max(S * .13, Math.min(S * .2, L * .1)), bx = x + m + br * .7, by = y + m + br * .7;
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 3 * SO;
+    ctx.fillStyle = sch[2]; ctx.beginPath(); ctx.arc(bx, by, br, 0, 7); ctx.fill(); ctx.restore();
+    ctx.strokeStyle = '#fff8e6'; ctx.lineWidth = Math.max(1, br * .14); ctx.beginPath(); ctx.arc(bx, by, br, 0, 7); ctx.stroke();
+    ctx.fillStyle = '#fff8e6'; ctx.font = `700 ${br * 1.2}px "Alegreya Sans", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sch[3], bx, by + br * .06);
+  }
   // cartiglio col nome
   const nome = p.nome || ''; if (!nome) return;
   const fs = Math.max(S * .19, Math.min(S * .26, L * .14)); ctx.font = `700 ${fs}px "Cormorant Garamond", Georgia, serif`;
