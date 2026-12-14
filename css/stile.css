@@ -178,16 +178,10 @@ h3.sezione small { font: 500 12px "Alegreya Sans", sans-serif; color: var(--muto
 .miniatura.tonda img { flex: none; width: 80%; height: auto; aspect-ratio: 1; border-radius: 9px; object-fit: contain; background: radial-gradient(circle, #e0443a22, #e0443a55); border: 2px solid #e0443a; box-shadow: 0 0 8px #e0443a88; }
 .miniatura.tonda.giocatore img { border-color: #3d8bff; background: #3d8bff22; box-shadow: 0 0 8px #3d8bff88; }
 .miniatura.tonda.png img { border-color: #f4f0e6; background: radial-gradient(circle, #ffffff22, #8a7a5a33); box-shadow: 0 0 0 1px #6b5a3a, 0 0 8px #0005; }
-/* Varianti: un tasto per tutte le versioni della stessa cosa (tre puntini a triangolo a sinistra) e la finestra sotto */
+/* Varianti: un tasto per tutte le versioni della stessa cosa (col numero in alto a destra) e la finestra sotto */
 .miniatura.varianti { box-shadow: 3px 3px 0 -1px var(--carta-2), 3px 3px 0 0 var(--carta-bordo); }
 .miniatura.varianti.aperta { border: 2px dashed var(--oro); }
-.tre-puntini { position: absolute; left: 5px; top: 50%; width: 14px; height: 13px; margin-top: -12px; pointer-events: none; z-index: 1; }
-.tre-puntini b { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--oro); box-shadow: 0 0 0 1px #fff8; }
-.tre-puntini b:nth-child(1) { left: 4px; top: 0; }
-.tre-puntini b:nth-child(2) { left: 0; bottom: 0; }
-.tre-puntini b:nth-child(3) { right: 0; bottom: 0; }
-.miniatura.campione .tre-puntini b { background: var(--oro-vivo); box-shadow: 0 0 0 1px #000a; }
-.miniatura .conta { position: absolute; top: 3px; right: 4px; min-width: 18px; padding: 0 4px; border-radius: 9px; background: var(--oro); color: #fff8e6; font: 700 11px/16px "Alegreya Sans", sans-serif; text-align: center; z-index: 1; }
+.miniatura.campione .miniatura .conta { position: absolute; top: 3px; right: 4px; min-width: 18px; padding: 0 4px; border-radius: 9px; background: var(--oro); color: #fff8e6; font: 700 11px/16px "Alegreya Sans", sans-serif; text-align: center; z-index: 1; }
 [data-tema="notte"] .miniatura .conta { color: #2a2320; }
 .pannello-varianti { grid-column: 1 / -1; position: relative; margin: 4px 0 6px; padding: 8px; border: 1px solid var(--oro); border-radius: 10px; background: var(--carta-2); box-shadow: 0 4px 12px #0003 inset; }
 .pannello-varianti::before { content: ''; position: absolute; top: -8px; left: calc(var(--punta, 40px) - 8px); width: 14px; height: 14px; background: var(--carta-2); border-left: 1px solid var(--oro); border-top: 1px solid var(--oro); transform: rotate(45deg); }

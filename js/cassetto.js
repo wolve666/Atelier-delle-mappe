@@ -263,7 +263,7 @@ function miniatura(m, fonte, v, dopo) {
   };
   return b;
 }
-// raggruppa: le varianti della stessa cosa stanno in un solo tasto (con i tre puntini), che apre sotto la finestra con tutte.
+// raggruppa: le varianti della stessa cosa stanno in un solo tasto (col numero delle varianti), che apre sotto la finestra con tutte.
 function griglia(m, fonte, lista, dopo, raggruppa = true) {
   const g = t('div', null, 'mosaico' + (fonte.forma === 'campione' ? ' di-campioni' : ''));
   const gruppi = new Map();
@@ -285,8 +285,7 @@ function tastoVarianti(m, fonte, l, dopo) {
   b.dataset.var = l[0].var; b.dataset.varianti = l.map(v => String(v.k)).join('\n');
   if (forma === 'campione') { const i = t('i', null, 'campione-img'); if (scelta.img) i.style.backgroundImage = `url("${scelta.img}")`; b.append(i); }
   else { const i = t('img'); i.src = scelta.img || segnaposto(scelta); i.alt = ''; i.loading = 'lazy'; i.decoding = 'async'; b.append(i); }
-  const punti = t('i', null, 'tre-puntini'); punti.append(t('b'), t('b'), t('b'));
-  b.append(punti, t('span', l[0].nomeVar), t('small', String(l.length), 'conta'));
+  b.append(t('span', l[0].nomeVar), t('small', String(l.length), 'conta'));
   b.onclick = () => apriVarianti(b, m, fonte, l, dopo);
   b._varianti = { m, fonte, l, dopo };
   return b;

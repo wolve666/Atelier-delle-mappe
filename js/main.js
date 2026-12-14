@@ -310,7 +310,7 @@ function riempiLivelli() {
   });
   // filtro delle pedine per categoria (solo nell'officina)
   const f = el('div', null, { className: 'livello' });
-  f.append(el('b', '', { textContent: 'Pedine da vedere' }), ...CATEGORIE.map(([c, nome]) => bottone(c === 'mostro' ? 'Mostri' : nome, filtroPedine[c] !== false, () => { cambiaFiltroPedine(c, filtroPedine[c] === false); riempiLivelli(); opzioni(); ridisegna(); }, 'Mostra o nascondi queste pedine mentre lavori (lo Schermo dei giocatori non cambia)')));
+  f.append(el('b', '', { textContent: 'Pedine da vedere' }), ...CATEGORIE.map(([c, nome]) => bottone(c === 'mostro' ? 'Creature' : nome, filtroPedine[c] !== false, () => { cambiaFiltroPedine(c, filtroPedine[c] === false); riempiLivelli(); opzioni(); ridisegna(); }, 'Mostra o nascondi queste pedine mentre lavori (lo Schermo dei giocatori non cambia)')));
   l.append(f);
 }
 $('b-livelli').onclick = () => { riempiLivelli(); pannelloLivelli.showModal(); };
