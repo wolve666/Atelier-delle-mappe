@@ -87,6 +87,7 @@ const PERSONE = {
   'Corte e governo': 'nobile nobildonna re regina mago-di-corte giullare araldo servitore ambasciatore-elfo boia sindaco giudice esattore duellante-nobile',
   'Guardie e combattenti': 'guardia-cittadina capitano-della-guardia sergente-della-guardia guardia-dragonide cavaliere-con-lancia templare arciere campione-gladiatore gladiatore signore-della-guerra cavaliere-nero spadaccino maestro-di-arti-marziali cavaliere-errante fante boss balestriere-mercenario cacciatore-di-taglie mercenario-veterano berserker guerriero-tribale',
   'Magia e fede': 'sacerdote-del-tempio strega-del-bosco monaco-con-lanterna druido-del-bosco-sacro mago-abiuratore-png mago-evocatore-png mago-divinatore-png mago-ammaliatore-png mago-invocatore-png mago-illusionista-png mago-trasmutatore-png apprendista-mago arcidruido sacerdote-guerriero sacerdote-del-kraken ierofante-del-culto sommo-sacerdote oracolo warlock-dell-immondo-png warlock-fatato-png suora accolito arcimago mago druido',
+  'Elfi scuri e duergar': 'elfo-scuro-guerriero elfo-scuro-d-elite sacerdotessa-elfa-scura mago-elfo-scuro duergar',
   'Fuorilegge e culti': 'maestro-ladro bandito bandito-con-balestra capo-dei-banditi tagliagole cultista fanatico-del-culto sacerdote-oscuro assassino spia pirata capitano-pirata mago-malvagio negromante contrabbandiere',
 };
 const SEZIONE_PERSONA = Object.fromEntries(Object.entries(PERSONE).flatMap(([sez, l]) => l.split(' ').map(k => [k, sez])));
@@ -103,6 +104,7 @@ function varianteCreatura(k, gruppo) {
   const b = senzaNumero(k), prima = b.split('-')[0];
   if (gruppo === 'PNG speciali') return /^orvandolo/.test(b) ? 'orvandolo' : b;
   if (gruppo === 'Animali') return b === 'gufo-orso' ? b : prima === 'sciame' ? 'sciame' : prima;
+  if (gruppo === 'Persone' && /elf[oa]-scur/.test(b)) return 'elfo-scuro';
   if (gruppo === 'Persone') return ['mago', 'warlock', 'sacerdote', 'bandito', 'cavaliere', 'contadino', 'guardia', 'mercante', 'pirata'].includes(prima) ? prima : b;
   if (/^cucciolo-di-drago/.test(b)) return 'cucciolo-di-drago';
   const eta = b.match(/^drago-.+-(giovane|adulto|antico)$/); if (eta) return 'drago-' + eta[1];
