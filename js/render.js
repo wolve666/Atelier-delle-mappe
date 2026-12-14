@@ -497,13 +497,13 @@ const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${
 // tacca della direzione sul bordo, cartiglio col nome sotto.
 function disegnaPedina(ctx, p, S, schermo) {
   const t = p.taglia || 1, x = p.x * S, y = p.y * S, L = t * S, cx = x + L / 2, cy = y + L / 2, col = colorePedina(p), img = ritratto(p);
-  const m = S * .06, r = S * .14, dir = (p.dir || 0) * Math.PI / 180;
+  const k = Math.min(1, t), m = S * .06 * k, r = S * .14 * k, dir = (p.dir || 0) * Math.PI / 180; // minuscole e piccole: tutto in proporzione
   // solo il contorno del riquadro nel suo colore: niente riempimento né alone colorato (FEDERICO 13/12),
   // così la mappa sotto resta com'è. Un filo d'ombra scura lo stacca dal suolo.
   ctx.save();
   ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 3 * SO;
   ctx.beginPath(); ctx.roundRect(x + m, y + m, L - 2 * m, L - 2 * m, r);
-  ctx.strokeStyle = rgba(col, .95); ctx.lineWidth = Math.max(2, S * .045);
+  ctx.strokeStyle = rgba(col, .95); ctx.lineWidth = Math.max(1.5, S * .045 * k);
   // da definire: contorno neutro tratteggiato
   if (!p.colore && categoriaDi(p) === 'nd') ctx.setLineDash([S * .12, S * .08]);
   ctx.stroke();
@@ -543,7 +543,7 @@ function disegnaPedina(ctx, p, S, schermo) {
   }
   // cartiglio col nome
   const nome = p.nome || ''; if (!nome) return;
-  const fs = Math.max(S * .19, Math.min(S * .26, L * .14)); ctx.font = `700 ${fs}px "Cormorant Garamond", Georgia, serif`;
+  const fs = Math.max(S * .19 * k, Math.min(S * .26, L * .14)); ctx.font = `700 ${fs}px "Cormorant Garamond", Georgia, serif`;
   const lw = ctx.measureText(nome).width + fs * 1.1, lh = fs * 1.25, ly = y + L - m - lh * .2;
   ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 4 * SO; ctx.shadowOffsetY = 1.5 * SO;
   const c = ctx.createLinearGradient(0, ly, 0, ly + lh); c.addColorStop(0, '#f8ecd0'); c.addColorStop(1, '#dcc597');

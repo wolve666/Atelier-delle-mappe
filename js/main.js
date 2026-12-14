@@ -6,6 +6,7 @@ import { CELLA, disegna, disegnaTerreno, caricaRisorse, quandoArrivano, stratoDi
 import { avviaAggiornamenti } from './aggiornamenti.js';
 import { disegnaPittura, disegnaTracciati, disegnaMuri, svuotaMotivi, impostaNitidezza } from './strati.js';
 import { STRUMENTI } from './strumenti.js';
+import { tutteLeMisure, unisciMisure } from './misure.js';
 import { scenaEsempio } from './esempio.js';
 import { applicaIcone } from './icone.js';
 import { avviaAnimazioni } from './animazioni.js';
@@ -188,7 +189,7 @@ N.posaQui = (cx, cy) => {
   if (SCHERMO || !livelloOk()) return;
   const p = mondo(cx, cy), modo = opz.modoOgg;
   if (A.strumento === 'oggetti') opz.modoOgg = 'singolo'; // trascinato = un oggetto solo, anche se si stava spargendo
-  const g = { id: -1, inizio: { x: cx, y: cy }, ultimoSchermo: { x: cx, y: cy }, ultimo: p, mosso: false, prima: istantanea(), avviato: true, tocco: false, pulsante: 0 };
+  const g = { id: -1, inizio: { x: cx, y: cy }, ultimoSchermo: { x: cx, y: cy }, ultimo: p, mosso: false, prima: istantanea(), avviato: true, tocco: false, pulsante: 0, daCassetto: true };
   strumento().inizio?.(p, g);
   strumento().fine?.(g);
   opz.modoOgg = modo;
@@ -427,7 +428,7 @@ $('m-grimorio').onclick = () => {
   try { cambiaScena(daGrimorio(S)); riempiMenu(); nota('Mappa e creature importate dal Grimorio.'); } catch (e) { nota(e.message); }
 };
 $('m-esporta').onclick = () => {
-  const a = el('a', null, { href: URL.createObjectURL(new Blob([JSON.stringify(A.sc)], { type: 'application/json' })), download: `scena-${A.sc.nome.replace(/[^\w\-àèéìòù ]+/gi, '').replace(/\s+/g, '-').toLowerCase() || 'mappa'}.json` });
+  const a = el('a', null, { href: URL.createObjectURL(new Blob([JSON.stringify({ ...A.sc, misure: tutteLeMisure() })], { type: 'application/json' })), download: `scena-${A.sc.nome.replace(/[^\w\-àèéìòù ]+/gi, '').replace(/\s+/g, '-').toLowerCase() || 'mappa'}.json` });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); nota('File esportato.');
 };
 $('m-importa').onclick = () => $('m-file').click();
@@ -435,6 +436,7 @@ $('m-file').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
     const o = JSON.parse(await f.text());
+    if (o.misure) { unisciMisure(o.misure); delete o.misure; } // misure salvate di oggetti e creature
     const s = o.formato === 'scena' ? valida(o) : daGrimorio(o);
     if (archivio.scene[s.id]) s.id = uid();
     cambiaScena(s); riempiMenu(); nota(o.formato === 'scena' ? 'Scena importata.' : 'Mappa importata dal backup del Grimorio.');

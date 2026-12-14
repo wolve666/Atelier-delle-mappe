@@ -4,6 +4,7 @@ import { A, N, dentro, arrot, bottone, sep, etichetta } from './app.js';
 import { vistaLuce, pennelloNebbia, scopriTutto } from './luce.js';
 import { CELLA } from './render.js';
 import { semplifica } from './geometria.js';
+import { agganciaPedina, pedinaDentro } from './misure.js';
 
 const sc = () => A.sc, opz = A.opz, stato = A.stato;
 Object.assign(opz, { modoLuce: 'pedina', fonte: 'torcia', zona: 'buio', raggioNebbia: 1.5 });
@@ -37,8 +38,8 @@ export const luci = {
   muovi(p, g) {
     const m = opz.modoLuce;
     if (m === 'pedina' && g.presa) {
-      const o = stato.sel.o, t = o.taglia || 1, x = Math.round(p.x + g.presa.dx), y = Math.round(p.y + g.presa.dy);
-      if (dentro(x, y) && dentro(x + t - 1, y + t - 1)) { o.x = x; o.y = y; }
+      const o = stato.sel.o, t = o.taglia || 1, { x, y } = agganciaPedina(p.x + g.presa.dx + t / 2, p.y + g.presa.dy + t / 2, t);
+      if (pedinaDentro(x, y, t)) { o.x = x; o.y = y; }
     }
     if (m === 'fonte') { const o = g.nuova || g.fonte; if (o) { o.x = arrot(p.x); o.y = arrot(p.y); g.spostata = true; } }
     if (m === 'zona' && g.lazo) g.lazo.push([arrot(p.x), arrot(p.y)]);

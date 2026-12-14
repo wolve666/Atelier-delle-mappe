@@ -436,3 +436,4 @@ body.trascina-in-corso, body.trascina-in-corso * { cursor: grabbing !important; 
   #app > #opzioni .riga-opz .colori { flex: 1 1 auto; }
   #app > #opzioni .riga-opz .campo-nome { flex: 1 1 140px; }
 }
+#opzioni .etichetta.nome-ogg { font: 700 17px "Cormorant Garamond", Georgia, serif; font-style: normal; color: var(--inchiostro); }

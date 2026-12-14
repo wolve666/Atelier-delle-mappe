@@ -359,7 +359,8 @@ export function segnoNascosta(ctx, sc, p, CELLA, vista) {
   const t = p.taglia || 1, cx = (p.x + t / 2) * CELLA, cy = (p.y + t / 2) * CELLA, r = CELLA * t * .5, px = 1 / vista.z;
   ctx.save(); ctx.strokeStyle = 'rgba(200,180,255,.9)'; ctx.lineWidth = 2.5 * px; ctx.setLineDash([5 * px, 4 * px]);
   ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke(); ctx.setLineDash([]);
-  ctx.fillStyle = 'rgba(30,20,50,.85)'; ctx.beginPath(); ctx.arc(cx + r * .75, cy - r * .75, 11 * px, 0, 7); ctx.fill();
-  ctx.fillStyle = '#e8dcff'; ctx.font = `${13 * px}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('👁', cx + r * .75, cy - r * .75 + px);
+  const k = Math.max(.55, Math.min(1, t)); // sulle creature minuscole il segno si rimpicciolisce
+  ctx.fillStyle = 'rgba(30,20,50,.85)'; ctx.beginPath(); ctx.arc(cx + r * .75, cy - r * .75, 11 * px * k, 0, 7); ctx.fill();
+  ctx.fillStyle = '#e8dcff'; ctx.font = `${13 * px * k}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('👁', cx + r * .75, cy - r * .75 + px);
   ctx.restore();
 }
