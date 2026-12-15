@@ -3,6 +3,8 @@ import { OGGETTI, terreno, registraTerreno, registraMateriale } from '../ponte/s
 import { disegnaLuciENebbia, pedinaDaDisegnare, segnoNascosta, fotogrammaLuce, disegnaBagliori, vistaLuce } from './luce.js';
 import { disegnaPianoVicino, pianoSotto } from './piani.js';
 import { luceDi } from './fonti-luce.js';
+import { disegnaOmbra } from './ombre.js';
+let scOmbre = null; // scena del fotogramma, per le ombre degli oggetti
 
 export const CELLA = 64; // pixel per casella nel mondo
 
@@ -244,32 +246,31 @@ export function registraOggetto(o) { if (DIM[o.tipo]) return; OGGETTI.push(o); D
 let SO = 1; // scala delle ombre: shadowBlur non segue lo zoom
 export const raggioOggetto = o => (DIM[o.tipo]?.dim || 1) * (o.scala || 1) * CELLA / 2;
 
-// Ombra di un'illustrazione, sfocata una volta sola e poi riusata: sfocare a ogni fotogramma l'ombra di
-// centinaia di oggetti era la parte più lenta del disegno. Stessa ombra di prima (sagoma al 50%, sfocatura
-// pari a un quarto del raggio), solo preparata in anticipo.
-const ombre = new WeakMap(), LATO_OMBRA = 128, BORDO_OMBRA = 28;
-function ombraDi(img) {
-  let c = ombre.get(img); if (c) return c;
-  const T = LATO_OMBRA + 2 * BORDO_OMBRA, lontano = T * 4;
-  c = document.createElement('canvas'); c.width = c.height = T;
-  const g = c.getContext('2d');
-  // l'immagine si disegna fuori dalla tela e solo la sua ombra ci cade dentro
-  g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = LATO_OMBRA * .125; g.shadowOffsetX = lontano;
-  g.drawImage(img, BORDO_OMBRA - lontano, BORDO_OMBRA, LATO_OMBRA, LATO_OMBRA);
-  ombre.set(img, c); return c;
+// Riquadro tratteggiato di Stanze e Muri → Stanza: velo chiaro, bordo scuro sotto il tratteggio d'oro e misura,
+// così si vede su qualsiasi terreno (prima era solo una linea d'oro sottile).
+function disegnaRiquadro(ctx, r, S, px, metri) {
+  const x = r.x * S, y = r.y * S, w = r.w * S, h = r.h * S;
+  ctx.save(); ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(255,226,150,.18)'; ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = 'rgba(20,16,14,.85)'; ctx.lineWidth = 7 * px; ctx.strokeRect(x, y, w, h);
+  ctx.strokeStyle = '#ffd56a'; ctx.lineWidth = 4 * px; ctx.setLineDash([14 * px, 8 * px]); ctx.strokeRect(x, y, w, h); ctx.setLineDash([]);
+  if (r.w >= 1 && r.h >= 1) {
+    const n = v => +v.toFixed(1), txt = `${n(r.w)} × ${n(r.h)}` + (metri ? ` · ${n(r.w * metri)} × ${n(r.h * metri)} m` : '');
+    ctx.font = `700 ${15 * px}px "Alegreya Sans", sans-serif`; const tw = ctx.measureText(txt).width + 14 * px;
+    ctx.fillStyle = 'rgba(20,16,14,.88)'; ctx.beginPath(); ctx.roundRect(x + w / 2 - tw / 2, y + h / 2 - 13 * px, tw, 26 * px, 7 * px); ctx.fill();
+    ctx.fillStyle = '#ffd56a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x + w / 2, y + h / 2);
+  }
+  ctx.restore();
 }
 function disegnaOggetto(g, o) {
   const r = raggioOggetto(o);
   const disegni = immagini.oggetti[o.tipo];
   if (disegni) {
     const img = disegni[(o.var || 0) % disegni.length], rot = (o.rot || 0) * Math.PI / 180;
-    // L'ombra non ruota con l'oggetto: la luce arriva sempre dall'alto a sinistra.
+    // Ombra che segue le luci (js/ombre.js): di contatto alla base e proiettata lontano dalle fonti vicine.
     // Spenta di base: si accende oggetto per oggetto (o.ombra === true) da Seleziona, o per i nuovi da Oggetti.
-    if (o.ombra === true) {
-      const ombra = ombraDi(img), R = r * (LATO_OMBRA + 2 * BORDO_OMBRA) / LATO_OMBRA;
-      g.save(); g.translate(o.x * CELLA + r * .12, o.y * CELLA + r * .16); g.rotate(rot); g.drawImage(ombra, -R, -R, 2 * R, 2 * R); g.restore();
-    }
-    g.save(); g.translate(o.x * CELLA, o.y * CELLA); g.rotate(rot); g.drawImage(img, -r, -r, 2 * r, 2 * r); g.restore();
+    if (o.ombra === true && scOmbre) disegnaOmbra(g, scOmbre, o, img, r, CELLA);
+    g.save(); g.translate(o.x * CELLA, o.y * CELLA); g.rotate(rot); if (o.specchio) g.scale(-1, 1); g.drawImage(img, -r, -r, 2 * r, 2 * r); g.restore();
     return;
   }
   // punto luce: un piccolo sole del suo colore, solo per il master (sullo Schermo e nell'anteprima giocatori non c'è)
@@ -317,54 +318,69 @@ export function disegna(ctx, sc, vista, cache, stato) {
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height); // sotto c'è il "tavolo" del CSS
   ctx.setTransform(vista.z * dpr, 0, 0, vista.z * dpr, vista.ox * dpr, vista.oy * dpr);
   SO = vista.z * dpr;
-  const om = ombraMappa(w, h); ctx.drawImage(om.c, -om.m, -om.m, w * S + 2 * om.m, h * S + 2 * om.m);
-  // piano sotto visto dall'alto, dove questo piano non ha pavimento (balconi, ballatoi, pozzi), con l'ombra dei bordi
-  if (cache.sotto) {
-    ctx.drawImage(cache.sotto, 0, 0, w * S, h * S);
-    if (cache.bordo) { const m = cache.bordo.m * S; ctx.drawImage(cache.bordo.c, -m, -m, w * S + 2 * m, h * S + 2 * m); }
-  }
-  if (visibile(sc, 'suolo')) ctx.drawImage(cache.terreno.tela, 0, 0, w * S, h * S); else { ctx.fillStyle = '#15121b'; ctx.fillRect(0, 0, w * S, h * S); }
-  // grotte: la roccia dai bordi naturali sopra le caselle a gradini (js/grotte.js)
-  if (cache.roccia && visibile(sc, 'suolo')) ctx.drawImage(cache.roccia, 0, 0, w * S, h * S);
-  if (visibile(sc, 'pittura') && cache.pittura) ctx.drawImage(cache.pittura, 0, 0, w * S, h * S);
-  // ombra di balconi e sbalzi del piano sopra
-  if (cache.ombraSopra) { const m = cache.ombraSopra.m * S; ctx.drawImage(cache.ombraSopra.c, -m, -m, w * S + 2 * m, h * S + 2 * m); }
+  // Luci vive (stato.soloLuci): cambia solo il bagliore, quindi suolo, muri, oggetti e ombre si riprendono
+  // dall'ultimo fotogramma intero (cache.base) invece di ridisegnarli: sul telefono è la parte più pesante.
+  const ogg = visibile(sc, 'oggetti'), cv = ctx.canvas, base = cache.base;
+  if (stato.soloLuci && base && base.width === cv.width && base.height === cv.height) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(base, 0, 0);
+    ctx.setTransform(vista.z * dpr, 0, 0, vista.z * dpr, vista.ox * dpr, vista.oy * dpr);
+    fotogrammaLuce(true); scOmbre = sc;
+  } else {
+    const om = ombraMappa(w, h); ctx.drawImage(om.c, -om.m, -om.m, w * S + 2 * om.m, h * S + 2 * om.m);
+    // piano sotto visto dall'alto, dove questo piano non ha pavimento (balconi, ballatoi, pozzi), con l'ombra dei bordi
+    if (cache.sotto) {
+      ctx.drawImage(cache.sotto, 0, 0, w * S, h * S);
+      if (cache.bordo) { const m = cache.bordo.m * S; ctx.drawImage(cache.bordo.c, -m, -m, w * S + 2 * m, h * S + 2 * m); }
+    }
+    if (visibile(sc, 'suolo')) ctx.drawImage(cache.terreno.tela, 0, 0, w * S, h * S); else { ctx.fillStyle = '#15121b'; ctx.fillRect(0, 0, w * S, h * S); }
+    // grotte: la roccia dai bordi naturali sopra le caselle a gradini (js/grotte.js)
+    if (cache.roccia && visibile(sc, 'suolo')) ctx.drawImage(cache.roccia, 0, 0, w * S, h * S);
+    if (visibile(sc, 'pittura') && cache.pittura) ctx.drawImage(cache.pittura, 0, 0, w * S, h * S);
+    // ombra di balconi e sbalzi del piano sopra
+    if (cache.ombraSopra) { const m = cache.ombraSopra.m * S; ctx.drawImage(cache.ombraSopra.c, -m, -m, w * S + 2 * m, h * S + 2 * m); }
 
-  // Griglia
-  // intensità scelta dal master: 0 spenta, 1 leggera, 2 normale, 3 forte (righe nere e spesse)
-  const forza = GRIGLIA[typeof stato.griglia === 'number' ? stato.griglia : 2];
-  if (forza) {
-    // doppia linea (chiara sotto, scura sopra): si vede sia sui terreni chiari sia su quelli scuri
-    ctx.beginPath();
-    for (let x = 0; x <= w; x++) { ctx.moveTo(x * S, 0); ctx.lineTo(x * S, h * S); }
-    for (let y = 0; y <= h; y++) { ctx.moveTo(0, y * S); ctx.lineTo(w * S, y * S); }
-    ctx.strokeStyle = `rgba(255,246,222,${forza.chiaro})`; ctx.lineWidth = (forza.spessore + 1.6) / vista.z; ctx.stroke();
-    ctx.strokeStyle = `rgba(8,5,3,${forza.scuro})`; ctx.lineWidth = forza.spessore / vista.z; ctx.stroke();
-  }
+    // Griglia
+    // intensità scelta dal master: 0 spenta, 1 leggera, 2 normale, 3 forte (righe nere e spesse)
+    const forza = GRIGLIA[typeof stato.griglia === 'number' ? stato.griglia : 2];
+    if (forza) {
+      // doppia linea (chiara sotto, scura sopra): si vede sia sui terreni chiari sia su quelli scuri
+      ctx.beginPath();
+      for (let x = 0; x <= w; x++) { ctx.moveTo(x * S, 0); ctx.lineTo(x * S, h * S); }
+      for (let y = 0; y <= h; y++) { ctx.moveTo(0, y * S); ctx.lineTo(w * S, y * S); }
+      ctx.strokeStyle = `rgba(255,246,222,${forza.chiaro})`; ctx.lineWidth = (forza.spessore + 1.6) / vista.z; ctx.stroke();
+      ctx.strokeStyle = `rgba(8,5,3,${forza.scuro})`; ctx.lineWidth = forza.spessore / vista.z; ctx.stroke();
+    }
 
-  // Caselle bloccate (solo per il master)
-  if (visibile(sc, 'suolo') && !stato.schermo) {
-    ctx.strokeStyle = 'rgba(212,96,79,.8)'; ctx.lineWidth = 3;
-    for (const k of sc.ostacoli) { const [x, y] = k.split(',').map(Number); ctx.fillStyle = 'rgba(156,51,40,.25)'; ctx.fillRect(x * S, y * S, S, S); ctx.beginPath(); ctx.moveTo(x * S + 10, y * S + 10); ctx.lineTo(x * S + S - 10, y * S + S - 10); ctx.moveTo(x * S + S - 10, y * S + 10); ctx.lineTo(x * S + 10, y * S + S - 10); ctx.stroke(); }
-  }
+    // Caselle bloccate (solo per il master)
+    if (visibile(sc, 'suolo') && !stato.schermo) {
+      ctx.strokeStyle = 'rgba(212,96,79,.8)'; ctx.lineWidth = 3;
+      for (const k of sc.ostacoli) { const [x, y] = k.split(',').map(Number); ctx.fillStyle = 'rgba(156,51,40,.25)'; ctx.fillRect(x * S, y * S, S, S); ctx.beginPath(); ctx.moveTo(x * S + 10, y * S + 10); ctx.lineTo(x * S + S - 10, y * S + S - 10); ctx.moveTo(x * S + S - 10, y * S + 10); ctx.lineTo(x * S + 10, y * S + S - 10); ctx.stroke(); }
+    }
 
-  // Tracciati, muri (con ombra morbida sul pavimento) e oggetti, strato per strato.
-  // cache.tracciati e cache.muri: una tela per ogni strato usato (di solito una sola).
-  const ogg = visibile(sc, 'oggetti'), vT = visibile(sc, 'tracciati'), vM = visibile(sc, 'strutture');
-  const perStrato = new Map(), aggiungi = s => { if (!perStrato.has(s)) perStrato.set(s, []); return perStrato.get(s); };
-  aggiungi(STRATO.tracciato);
-  for (const t of cache.tracciati || []) aggiungi(t.s);
-  for (const m of cache.muri || []) aggiungi(m.s);
-  if (ogg) for (const o of sc.oggetti) aggiungi(stratoDi(o, 'oggetto')).push(o);
-  for (const s of [...perStrato.keys()].sort((a, b) => a - b)) {
-    if (vT) for (const t of cache.tracciati || []) if (t.s === s) ctx.drawImage(t.tela, 0, 0, w * S, h * S);
-    if (s === STRATO.tracciato && stato.tracciatoInCorso) stato.tracciatoInCorso(ctx);
-    if (vM) for (const m of cache.muri || []) if (m.s === s) { const mg = m.margine * S; ctx.drawImage(muriConOmbra(m), -mg, -mg, w * S + 2 * mg, h * S + 2 * mg); }
-    for (const o of perStrato.get(s)) disegnaOggetto(ctx, o);
+    // Tracciati, muri (con ombra morbida sul pavimento) e oggetti, strato per strato.
+    // cache.tracciati e cache.muri: una tela per ogni strato usato (di solito una sola).
+    const vT = visibile(sc, 'tracciati'), vM = visibile(sc, 'strutture');
+    const perStrato = new Map(), aggiungi = s => { if (!perStrato.has(s)) perStrato.set(s, []); return perStrato.get(s); };
+    aggiungi(STRATO.tracciato);
+    for (const t of cache.tracciati || []) aggiungi(t.s);
+    for (const m of cache.muri || []) aggiungi(m.s);
+    if (ogg) for (const o of sc.oggetti) aggiungi(stratoDi(o, 'oggetto')).push(o);
+    // da qui calcolo di luci e viste una volta sola per fotogramma (servono alle ombre, ai bagliori, al velo)
+    fotogrammaLuce(true); scOmbre = sc;
+    for (const s of [...perStrato.keys()].sort((a, b) => a - b)) {
+      if (vT) for (const t of cache.tracciati || []) if (t.s === s) ctx.drawImage(t.tela, 0, 0, w * S, h * S);
+      if (s === STRATO.tracciato && stato.tracciatoInCorso) stato.tracciatoInCorso(ctx);
+      if (vM) for (const m of cache.muri || []) if (m.s === s) { const mg = m.margine * S; ctx.drawImage(muriConOmbra(m), -mg, -mg, w * S + 2 * mg, h * S + 2 * mg); }
+      for (const o of perStrato.get(s)) disegnaOggetto(ctx, o);
+    }
+    // copia del fondo per i fotogrammi delle luci vive (solo in gioco e sullo Schermo)
+    if (stato.tempoLuci != null) {
+      const c = cache.base && cache.base.width === cv.width && cache.base.height === cv.height ? cache.base : Object.assign(document.createElement('canvas'), { width: cv.width, height: cv.height });
+      const gb = c.getContext('2d'); gb.clearRect(0, 0, c.width, c.height); gb.drawImage(cv, 0, 0); cache.base = c;
+    } else cache.base = null;
   }
 
   // Bagliore colorato delle fonti di luce (js/luce.js): fermato dai muri, mosso solo in gioco (stato.tempoLuci)
-  fotogrammaLuce(true);
   if (ogg) disegnaBagliori(ctx, sc, S, stato.tempoLuci ?? null);
 
   // Luci, linea di vista e nebbia (js/luce.js), poi i muri del piano vicino (js/piani.js)
@@ -436,7 +452,7 @@ export function disegna(ctx, sc, vista, cache, stato) {
       const tw = ctx.measureText(txt).width + 10 * px; ctx.beginPath(); ctx.roundRect(c.cursore.x * S + 10 * px, c.cursore.y * S - 26 * px, tw, 20 * px, 6 * px); ctx.fill();
       ctx.fillStyle = oro; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, c.cursore.x * S + 15 * px, c.cursore.y * S - 16 * px);
     }
-    if (c.rett) { ctx.strokeStyle = oro; ctx.lineWidth = 3 * px; ctx.setLineDash([10 * px, 6 * px]); ctx.strokeRect(c.rett.x * S, c.rett.y * S, c.rett.w * S, c.rett.h * S); ctx.setLineDash([]); }
+    if (c.rett) disegnaRiquadro(ctx, c.rett, S, px, sc.griglia.metri);
   }
   if (stato.cursore) {
     const c = stato.cursore; ctx.strokeStyle = 'rgba(224,180,90,.9)'; ctx.lineWidth = 2 * px;

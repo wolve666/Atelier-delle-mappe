@@ -9,6 +9,7 @@ senza installazione, oppure installato come app. Le scene si salvano sul disposi
   tutto: punti del tracciato, Muri → Modifica per i muri, tutte le opzioni per oggetti e pedine.
   Porte: il primo tocco le sceglie, i tocchi dopo le aprono e chiudono (in gioco subito). Luci: Accesa/Spenta.
   Nei punti del tracciato e in Muri → Modifica si toglie un solo punto o un solo tratto (anche col tasto Canc).
+- **Specchia ↔ / ↕** (oggetto scelto, barretta e opzioni complete): ribalta l'oggetto destra-sinistra o sopra-sotto, come si vede sullo schermo; si salva nella scena (o.specchio).
 - **Zoom** in basso a destra, come nelle mappe: + e −, in mezzo Centra.
 - **Piani** (sotto Seleziona): finestrina per aggiungere un piano sopra o un sotterraneo, cambiare piano o eliminarlo.
 - **Suolo**: acqua, prato, terra, sabbia, pavimento, legno, roccia e gomma. I bordi naturali si raccordano da soli.
