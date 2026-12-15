@@ -29,3 +29,14 @@ export function agganciaPedina(cx, cy, t) {
   return { x: Math.round(cx - t / 2), y: Math.round(cy - t / 2) };
 }
 export const pedinaDentro = (x, y, t) => dentro(Math.floor(x), Math.floor(y)) && dentro(Math.floor(x + t - .01), Math.floor(y + t - .01));
+
+// Oggetti eliminati dall'Atelier (Regolazioni → "Elimina dall'Atelier", FEDERICO 15/12): spariscono subito da cassetto
+// e Stanze pronte su questo dispositivo; "Togli per sempre" li manda a GitHub, che li aggiunge ai "tolti" del catalogo.
+const CHIAVE_NASCOSTI = 'atelier.nascosti';
+let NASCOSTI;
+try { NASCOSTI = new Set(JSON.parse(localStorage.getItem(CHIAVE_NASCOSTI)) || []); } catch (e) { NASCOSTI = new Set(); }
+const scriviNascosti = () => { try { localStorage.setItem(CHIAVE_NASCOSTI, JSON.stringify([...NASCOSTI])); } catch (e) {} };
+export const nascosto = tipo => NASCOSTI.has(tipo);
+export const elencoNascosti = () => [...NASCOSTI];
+export function nascondi(tipi) { for (const t of tipi) NASCOSTI.add(t); scriviNascosti(); }
+export function ripristina(tipi) { for (const t of tipi) NASCOSTI.delete(t); scriviNascosti(); }

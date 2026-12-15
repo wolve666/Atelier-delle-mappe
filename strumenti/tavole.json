@@ -23275,6 +23275,25 @@
      "en": "wax drips"
     }
    ]
+  },
+  {
+   "codice": "U1",
+   "tipo": "oggetti",
+   "gruppo": "Strumenti: manichino di scala",
+   "griglia": [
+    1,
+    1
+   ],
+   "formato": "1024x1024",
+   "nota": "Persona vista dall'alto con le braccia in avanti, in proporzioni vere: dalla nuca alla punta delle dita 85 cm (lato lungo del ritaglio), quindi 0,567 caselle da 1,5 m. Serve a scalare gli oggetti (Regolazioni → Solo il manichino).",
+   "famiglia": "strutture",
+   "dim": 0.567,
+   "voci": [
+    {
+     "nome": "manichino-scala",
+     "en": "a neutral human mannequin of average adult build (1.75 m tall), standing upright, seen exactly from directly above, both arms stretched straight forward"
+    }
+   ]
   }
  ],
  "singoli": {

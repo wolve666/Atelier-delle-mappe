@@ -1,0 +1,48 @@
+name: Togli oggetti dall'Atelier
+
+# Regolazioni → Eliminati → "Togli per sempre" apre una segnalazione "[Elimina] …" con l'elenco degli oggetti
+# in un blocco ```elimina```. Se l'ha aperta il proprietario del repository, qui gli oggetti si aggiungono ai
+# "tolti" del catalogo, si cancellano le loro immagini, si ricalcola la versione e la segnalazione si chiude.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: versione
+  cancel-in-progress: false
+
+jobs:
+  togli:
+    if: startsWith(github.event.issue.title, '[Elimina]') && github.event.issue.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Togli dal catalogo
+        env:
+          TESTO: ${{ github.event.issue.body }}
+          ESITO: ${{ runner.temp }}/esito.txt
+        run: python3 strumenti/togli_oggetti.py --da-testo
+      - name: Ricalcola file.json
+        run: python3 strumenti/versione.py
+      - name: Salva
+        run: |
+          git add -A img strumenti file.json version.json
+          if git diff --cached --quiet; then echo "niente da salvare"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Oggetti tolti dall'Atelier (segnalazione #${{ github.event.issue.number }})"
+          git pull --rebase origin main
+          git push
+      - name: Rispondi e chiudi
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMERO: ${{ github.event.issue.number }}
+          ESITO: ${{ runner.temp }}/esito.txt
+        run: |
+          N=$(cut -d'|' -f1 "$ESITO"); L=$(cut -d'|' -f2- "$ESITO")
+          gh issue comment "$NUMERO" --repo "$GITHUB_REPOSITORY" --body "Fatto: tolti $N oggetti dal catalogo dell'Atelier ($L). Arrivano col prossimo aggiornamento dell'app."
+          gh issue close "$NUMERO" --repo "$GITHUB_REPOSITORY"

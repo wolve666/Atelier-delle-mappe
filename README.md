@@ -22,6 +22,11 @@ senza installazione, oppure installato come app. Le scene si salvano sul disposi
   porta, finestre, mobili contro i muri, tavoli con sedie, luci e piccole cose sparse, tutto dalle tavole dipinte.
   "Un'altra" la rifà nello stesso posto. Poi ogni pezzo si modifica come sempre. Il generatore è in `js/stanze.js`.
 - **Oggetti**: per gruppi (natura, interni, strutture, luci), singolo, spargi col dito, cancella.
+- **Regolazioni → Oggetti**: tutti gli oggetti del catalogo con ricerca, ambiente, misura vera (1 casella = 1,5 m),
+  misura salvata e quanti sono sulla mappa. Si sceglie uno o più oggetti e: *Posa in mappa* (in fila al centro della vista,
+  col manichino di scala accanto), *Segnala bug* (apre una segnalazione su GitHub già compilata, o copia il testo),
+  *Elimina dall'Atelier* (sparisce subito dal cassetto; da *Eliminati* → *Togli per sempre* GitHub lo aggiunge ai "tolti"
+  con `.github/workflows/elimina.yml` e `strumenti/togli_oggetti.py`). Le misure si regolano con − e + all'1% per tocco.
 - **Livelli** (◫): mostra o nascondi, blocca, decidi cosa vedranno i giocatori.
 - Annulla e ripeti, più scene, import dal Grimorio (file di backup), export e import di file.
 
