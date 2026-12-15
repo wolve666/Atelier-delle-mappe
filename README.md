@@ -22,6 +22,11 @@ senza installazione, oppure installato come app. Le scene si salvano sul disposi
   porta, finestre, mobili contro i muri, tavoli con sedie, luci e piccole cose sparse, tutto dalle tavole dipinte.
   "Un'altra" la rifà nello stesso posto. Poi ogni pezzo si modifica come sempre. Il generatore è in `js/stanze.js`.
 - **Oggetti**: per gruppi (natura, interni, strutture, luci), singolo, spargi col dito, cancella.
+- **Luci**: ambiente (giorno, penombra, buio: la luce dell'ambiente non entra nelle stanze chiuse, solo da finestre,
+  archi e porte aperte, a cono), fonti di luce di 16 tipi (candela, camino, fornace, cristallo, fuoco fatuo…) con raggio,
+  colore, bagliore e movimento propri (`js/fonti-luce.js`). Qualsiasi oggetto può fare luce ("Dai luce a un oggetto",
+  o "Dai luce" in Seleziona); camini, candele, lanterne, bracieri, fornaci e cristalli la fanno già dal nome.
+  In gioco e sullo Schermo le fiamme tremano e i cristalli pulsano ("Luci vive"), nell'editor la luce è ferma.
 - **Livelli** (◫): mostra o nascondi, blocca, decidi cosa vedranno i giocatori.
 - Annulla e ripeti, più scene, import dal Grimorio (file di backup), export e import di file.
 
