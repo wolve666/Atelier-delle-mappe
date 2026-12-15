@@ -135,6 +135,8 @@ export const OGGETTI = [
   { tipo: 'lanterna',  nome: 'Lanterna',  dim: 0.4, luce: 3, intensa: 6, fioca: 6, gruppo: 'luci' },
   { tipo: 'braciere',  nome: 'Braciere',  dim: 0.8, luce: 4.5, intensa: 4, fioca: 4, gruppo: 'luci' },
   { tipo: 'falo',      nome: 'Falò',      dim: 1.0, luce: 5, intensa: 6, fioca: 6, gruppo: 'luci' },
+  // luce senza oggetto disegnato (strumento Luci): il master la vede come un piccolo sole, i giocatori solo la sua luce
+  { tipo: 'punto-luce', nome: 'Punto luce', dim: 0.5, gruppo: 'luci', nascosto: true },
 ];
 
 // Scale, botole, pozzi: dove portano. 1 = al piano sopra, -1 = al piano sotto, 0 = non è un passaggio.
