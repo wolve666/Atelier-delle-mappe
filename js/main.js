@@ -378,6 +378,7 @@ function cambiaScena(s) {
   $('titolo').textContent = A.sc.nome; salva(); opzioni(); centra(); aggiornaPiani();
 }
 Object.assign(N, { scene: () => archivio.scene, cambiaScena, salva, eliminaScena: id => { delete archivio.scene[id]; } });
+collegaPiani(A.sc); // all'avvio: scale e botole dei piani già fatti ricevono il loro arrivo
 $('b-piani').onclick = () => apriPiani();
 $('b-menu').onclick = () => { nota(''); daConfermare = null; riempiMenu(); menu.showModal(); };
 // ---------- Pavimento di base ----------
@@ -519,7 +520,7 @@ aggiornaStoria(); ridimensionaTela(); centra(); salva(); aggiornaPiani(); aggior
 // Ritratti e oggetti arrivano quando servono: appena un'immagine è pronta si ridisegna.
 // (una trama del suolo arrivata dopo: il suolo si rifà tutto, non solo la zona che si sta dipingendo)
 quandoArrivano(l => { immaginiArrivate(); if (l.includes('terreno')) N.cache.terreno = null; segna('tracciati', 'muri', ...l); ridisegna(); });
-caricaRisorse().then(ok => { if (ok) { svuotaMotivi(); N.cache.terreno = null; segna(); ridisegna(); } return preparaCassetto(); });
+caricaRisorse().then(ok => { if (ok) { immaginiArrivate(); svuotaMotivi(); N.cache.terreno = null; segna(); ridisegna(); } return preparaCassetto(); });
 if (!SCHERMO) avviaAggiornamenti();
 // ---------- Schermo dei giocatori ----------
 if (SCHERMO) {

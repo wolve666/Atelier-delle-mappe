@@ -967,5 +967,7 @@ const stanze = {
 
 import { luci, regolaLuce } from './strumento-luci.js';
 import { haLuce } from './fonti-luce.js';
-import { passaggioSotto } from './piani.js';
+import { passaggioSotto, pianoSotto } from './piani.js';
+import { vuota } from './sbalzi.js';
+import { versoDi } from '../ponte/scena.js';
 export const STRUMENTI = { suolo, pittura, tracciati, strutture, stanze, oggetti, pedine, seleziona, luci };

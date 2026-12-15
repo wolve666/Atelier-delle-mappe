@@ -68,6 +68,6 @@ export function ombraSbalzi(sc) {
   if (!celle) return (cacheOmbra = { k, c: null }).c;
   const c = tela((w + 2 * M) * P, (h + 2 * M) * P), g = c.getContext('2d'), m = tela(w * P, h * P), q = m.getContext('2d');
   q.fillStyle = '#000'; for (const i of celle) q.fillRect((i % w) * P, Math.floor(i / w) * P, P, P);
-  g.filter = `blur(${P * .6}px)`; g.globalAlpha = .45; g.drawImage(m, M * P + P * .3, M * P + P * .5);
+  g.filter = `blur(${P * .6}px)`; g.globalAlpha = .6; g.drawImage(m, M * P + P * .3, M * P + P * .5);
   return (cacheOmbra = { k, c: { c, m: M } }).c;
 }

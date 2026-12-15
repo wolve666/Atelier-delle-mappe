@@ -67,7 +67,7 @@ function aggiornaLuce(a, o, sA, sO) {
   let l = luceDa(sO, o);
   if ((LIVELLO[sO.ambiente] ?? 1) > (LIVELLO[sA.ambiente] ?? 1)) l = Math.max(l, sO.ambiente === 'giorno' ? 4 : 2);
   l = Math.round(Math.min(4, l));
-  if (l > 0 && (LIVELLO[sA.ambiente] ?? 1) < 1) { if (a.luceSotto !== l) { a.luceSotto = l; return true; } }
+  if (l > 0) { if (a.luceSotto !== l) { a.luceSotto = l; return true; } }
   else if (a.luceSotto) { delete a.luceSotto; return true; }
   return false;
 }
@@ -77,11 +77,27 @@ function aggiornaLuce(a, o, sA, sO) {
 export function collegaPiani(sc) {
   if (!sc?.luogo || A.inGioco) return false;
   let cambiato = false;
+  const qui = sc.luogo.piano, piani = pianiDi(sc);
+  // 1. negli altri piani, gli arrivi che puntano qui ma il cui capo non c'è più se ne vanno con lui
+  const ids = new Set(sc.oggetti.map(o => o.id));
+  for (const s of piani) {
+    if (s === sc) continue;
+    const prima = s.oggetti.length;
+    s.oggetti = s.oggetti.filter(a => !(a.collega && s.luogo.piano + versoDi(a) === qui && !ids.has(a.collega)));
+    if (s.oggetti.length !== prima) cambiato = true;
+  }
+  // 2. in tutti i piani del luogo, ogni passaggio ha il suo arrivo dove porta (prima questo piano)
+  for (const s of [sc, ...piani.filter(x => x !== sc)]) if (allinea(s, s === sc)) cambiato = true;
+  return cambiato;
+}
+function allinea(sc, proprio) {
+  let cambiato = false;
   const qui = sc.luogo.piano;
-  // 1. ogni passaggio di questo piano ha il suo arrivo dove porta
   for (const o of sc.oggetti) {
     const v = versoDi(o); if (!v) continue;
-    const dest = pianoA(sc, qui + v); if (!dest) continue;
+    const dest = pianoA(sc, qui + v);
+    // capo rimasto senza piano collegato: perde il collegamento (si ricollega se il piano torna)
+    if (!dest) { if (o.collega && proprio) { delete o.collega; delete o.luceSotto; } continue; }
     let a = o.collega && dest.oggetti.find(x => x.id === o.collega);
     if (!a) {
       a = { id: uid(), tipo: tipoArrivo(o, v), x: o.x, y: o.y, rot: o.rot || 0, verso: -v, collega: o.id, origine: o.tipo };
@@ -90,21 +106,13 @@ export function collegaPiani(sc) {
     }
     if (a.collega !== o.id) { a.collega = o.id; cambiato = true; }
     if (a.verso !== -v) { a.verso = -v; cambiato = true; }
-    for (const k of ['x', 'y', 'rot']) if ((a[k] || 0) !== (o[k] || 0)) { a[k] = o[k]; cambiato = true; }
-    if (a.tipo === o.tipo && (a.scala || 1) !== (o.scala || 1)) { a.scala = o.scala; cambiato = true; }
+    if (proprio) {
+      for (const k of ['x', 'y', 'rot']) if ((a[k] || 0) !== (o[k] || 0)) { a[k] = o[k]; cambiato = true; }
+      if (a.tipo === o.tipo && (a.scala || 1) !== (o.scala || 1)) { a.scala = o.scala; cambiato = true; }
+    }
     if (aggiornaLuce(a, o, dest, sc)) cambiato = true;
-    aggiornaLuce(o, a, sc, dest);
+    if (aggiornaLuce(o, a, sc, dest)) cambiato = true;
   }
-  // 2. negli altri piani, gli arrivi che puntano qui ma il cui capo non c'è più se ne vanno con lui
-  const ids = new Set(sc.oggetti.map(o => o.id));
-  for (const s of pianiDi(sc)) {
-    if (s === sc) continue;
-    const prima = s.oggetti.length;
-    s.oggetti = s.oggetti.filter(a => !(a.collega && s.luogo.piano + versoDi(a) === qui && !ids.has(a.collega)));
-    if (s.oggetti.length !== prima) cambiato = true;
-  }
-  // 3. qui, i capi rimasti senza piano collegato perdono il collegamento (si ricollegano se il piano torna)
-  for (const o of sc.oggetti) if (o.collega && !pianoA(sc, qui + versoDi(o))) { delete o.collega; delete o.luceSotto; }
   return cambiato;
 }
 
