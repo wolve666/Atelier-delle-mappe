@@ -221,8 +221,10 @@ function mappaFuori(sc, W, H) {
     if (x > 0) semina(i - 1); if (x < W - 1) semina(i + 1);
     if (i >= W) semina(i - W); if (i < W * (H - 1)) semina(i + W);
   }
-  return (memoFuori = { k, m }).m;
+  return (memoFuori = { k, m, W }).m;
 }
+// Il punto (in caselle) è fuori, cioè non dentro una stanza o una grotta chiusa? (dopo un calcola)
+export function eFuori(x, y) { const { m, W } = memoFuori; if (!m) return true; const i = Math.floor(y * RES) * W + Math.floor(x * RES); return i < 0 || i >= m.length || m[i] !== 0; }
 function luceAmbiente(sc, gl, W, H, livello, segs) {
   const m = mappaFuori(sc, W, H), img = gl.createImageData(W, H), d = img.data, v = Math.round(livello * 255);
   let dentro = false;
