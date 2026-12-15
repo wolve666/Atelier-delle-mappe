@@ -63,7 +63,7 @@ function fontiPer(sc, o, h) {
 // Ombra proiettata già pronta per l'oggetto (tela + dove metterla), rifatta solo se cambia qualcosa.
 const proiettate = new WeakMap();
 function proiettata(o, img, r, fonti) {
-  const k = [o.x, o.y, o.rot, o.scala, o.var, r, fonti.map(f => f.k + ':' + f.len.toFixed(2)).join('|')].join(';');
+  const k = [o.x, o.y, o.rot, o.specchio, o.scala, o.var, r, fonti.map(f => f.k + ':' + f.len.toFixed(2)).join('|')].join(';');
   const v = proiettate.get(o); if (v && v.k === k) return v;
   const rc = r * 1.15, lmax = Math.max(...fonti.map(f => f.len)), M = rc + lmax + .3, T = Math.ceil(2 * M * PX), rot = (o.rot || 0) * Math.PI / 180, s = sagoma(img);
   const c = document.createElement('canvas'); c.width = c.height = T; const g = c.getContext('2d');
@@ -71,7 +71,7 @@ function proiettata(o, img, r, fonti) {
   for (const f of fonti) {
     z.clearRect(0, 0, T, T); z.globalCompositeOperation = 'source-over';
     const N = Math.max(6, Math.ceil(f.len * 6));
-    for (let i = 0; i <= N; i++) { const t = i / N, sc = 1 + .12 * t; z.save(); z.translate(T / 2 + f.dx * f.len * t * PX, T / 2 + f.dy * f.len * t * PX); z.rotate(rot); z.scale(sc, sc); z.drawImage(s, -r * PX, -r * PX, 2 * r * PX, 2 * r * PX); z.restore(); }
+    for (let i = 0; i <= N; i++) { const t = i / N, sc = 1 + .12 * t; z.save(); z.translate(T / 2 + f.dx * f.len * t * PX, T / 2 + f.dy * f.len * t * PX); z.rotate(rot); z.scale(o.specchio ? -sc : sc, sc); z.drawImage(s, -r * PX, -r * PX, 2 * r * PX, 2 * r * PX); z.restore(); }
     // si schiarisce allontanandosi dalla base
     z.globalCompositeOperation = 'destination-in';
     const gr = z.createLinearGradient(T / 2, T / 2, T / 2 + f.dx * (f.len + r) * PX, T / 2 + f.dy * (f.len + r) * PX);
@@ -92,5 +92,5 @@ export function disegnaOmbra(g, sc, o, img, rPx, CELLA) {
     g.drawImage(p.c, (o.x - p.M) * CELLA, (o.y - p.M) * CELLA, 2 * p.M * CELLA, 2 * p.M * CELLA);
   }
   const c = contatto(img), R = rPx * (LATO + 2 * BORDO) / LATO * 1.03;
-  g.save(); g.globalAlpha = h < .3 ? .4 : .75; g.translate(o.x * CELLA, o.y * CELLA); g.rotate(rot); g.drawImage(c, -R, -R, 2 * R, 2 * R); g.restore();
+  g.save(); g.globalAlpha = h < .3 ? .4 : .75; g.translate(o.x * CELLA, o.y * CELLA); g.rotate(rot); if (o.specchio) g.scale(-1, 1); g.drawImage(c, -R, -R, 2 * R, 2 * R); g.restore();
 }
