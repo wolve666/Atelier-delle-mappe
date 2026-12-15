@@ -13,6 +13,7 @@ import { avviaAnimazioni } from './animazioni.js';
 import { preparaCassetto, apriCassetto, STILI, stileScelta, scegliStile, chiudiAlbum, recentiVisibili, mostraRecenti } from './cassetto.js';
 import { aggiornaPiani, apriPiani, collegaPiani } from './piani.js';
 import { vistaSotto, ombraBordo, ombraSbalzi, immaginiArrivate } from './sbalzi.js';
+import { disegnaRoccia } from './grotte.js';
 import { apriRegolazioni } from './regolazioni.js';
 import { rendiScorrevole, aggiornaFrecceOra } from './scorrevole.js';
 import { vistaLuce, fontiAnimate } from './luce.js';
@@ -113,6 +114,8 @@ function disegnaOra() {
     // la nitidezza dipende dalla misura della mappa: se cambia, pittura, tracciati e muri si rifanno
     if (impostaNitidezza(nitidezza(sc))) c.pittura = c.tracciati = c.muri = null;
     if (sporco.has('terreno') || !c.terreno) c.terreno = disegnaTerreno(sc, c.terreno);
+    // grotte: la roccia con i bordi naturali, rifatta quando cambia il suolo (js/grotte.js)
+    if (c.rocciaDi !== c.terreno) { c.roccia = disegnaRoccia(sc, nitidezza(sc)); c.rocciaDi = c.terreno; }
     if (sporco.has('pittura') || !c.pittura) c.pittura = disegnaPittura(sc);
     // una tela per ogni strato usato da tracciati e muri (di solito uno solo): così oggetti, muri e
     // tracciati si possono mettere uno sopra l'altro con "Porta avanti / Manda dietro"
@@ -293,7 +296,7 @@ N.opzioni = opzioni;
 // Cosa si sceglie nel cassetto per ogni strumento.
 function cassettoDi(s) {
   if (s === 'oggetti' || s === 'pedine') return s;
-  if (s === 'suolo') return opz.modoSuolo === 'blocca' ? null : 'terreni';
+  if (s === 'suolo') return opz.modoSuolo === 'dipingi' ? 'terreni' : null;
   if (s === 'pittura') return !opz.gomma && opz.modoPittura === 'trama' ? 'trame' : null;
   if (s === 'strutture') return opz.modoStrutture === 'apertura' ? 'porte' : opz.modoStrutture === 'modifica' ? (stato.sel?.tipo === 'muro' ? 'materiali' : null) : 'materiali';
   return null;
