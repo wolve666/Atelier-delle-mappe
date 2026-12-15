@@ -9,6 +9,7 @@ import { A, N, el } from './app.js';
 import { registraOggetto, infoNuovi, bello, miniaturaTerreno, PNG_SPECIALI } from './render.js';
 import { rendiScorrevole } from './scorrevole.js';
 import { EROI } from './eroi.js';
+import { nascosto } from './misure.js';
 import { ICONE } from './icone.js';
 
 const $ = id => document.getElementById(id);
@@ -134,7 +135,8 @@ export async function preparaCassetto(base = 'img/') {
     voci.oggetti.push(v);
   };
   for (const [k, o] of Object.entries(infoNuovi.oggetti)) if (risorse.oggetti?.[k]) aggiungi(k, o.nome || bello(k), o.famiglia || 'decori', o);
-  for (const o of OGGETTI) if (!o.nascosto) aggiungi(o.tipo, o.nome, FAMIGLIA_VECCHIA[o.gruppo] || 'decori');
+  // il manichino di scala (Regolazioni) entra nel cassetto solo quando c'è la sua illustrazione (tavola U1)
+  for (const o of OGGETTI) if (!o.nascosto && (o.tipo !== 'manichino-scala' || risorse.oggetti?.[o.tipo])) aggiungi(o.tipo, o.nome, FAMIGLIA_VECCHIA[o.gruppo] || 'decori');
   for (const a of APERTURE) if (!voci.porte.some(v => v.tipo === a.tipo)) voci.porte.push({ tipo: a.tipo, disegno: null, nome: a.nome, gruppo: 'Semplici, senza disegno', img: null });
   voci.creature = Object.entries(risorse.creature || {}).map(([k, f]) => {
     const giocatore = EROI.has(k), gruppo = gruppoCreatura(k);
@@ -151,13 +153,16 @@ export async function preparaCassetto(base = 'img/') {
 }
 let pronto = 0;
 export const creature = () => voci.creature;
+// Tutti gli oggetti del catalogo (anche gli eliminati su questo dispositivo): per le Regolazioni.
+export const tuttiGliOggetti = () => voci.oggetti;
+export const nomiFamiglie = () => FAMIGLIE;
 
 // ---------- Fonti: cosa si sceglie, e cosa succede quando lo si sceglie ----------
 const nomiFam = l => Object.fromEntries(l);
 const FONTI = {
   oggetti: {
     titolo: 'Oggetti', cerca: n => `Cerca tra ${n.toLocaleString('it')} oggetti…`, famiglie: FAMIGLIE, macro: MACRO_OGGETTI,
-    voci: () => voci.oggetti.map(v => ({ k: v.tipo, nome: v.nome, fam: v.famiglia, grp: v.gruppo, img: v.img, var: v.famiglia + '|' + v.gruppo + '|' + varianteOggetto(v.tipo), nomeVar: bello(varianteOggetto(v.tipo)) })),
+    voci: () => voci.oggetti.filter(v => !nascosto(v.tipo)).map(v => ({ k: v.tipo, nome: v.nome, fam: v.famiglia, grp: v.gruppo, img: v.img, var: v.famiglia + '|' + v.gruppo + '|' + varianteOggetto(v.tipo), nomeVar: bello(varianteOggetto(v.tipo)) })),
     attivo: () => opz.oggetto,
     scegli: v => { opz.oggetto = v.k; if (opz.modoOgg === 'cancella') opz.modoOgg = 'singolo'; },
   },
