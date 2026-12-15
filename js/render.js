@@ -324,6 +324,8 @@ export function disegna(ctx, sc, vista, cache, stato) {
     if (cache.bordo) { const m = cache.bordo.m * S; ctx.drawImage(cache.bordo.c, -m, -m, w * S + 2 * m, h * S + 2 * m); }
   }
   if (visibile(sc, 'suolo')) ctx.drawImage(cache.terreno.tela, 0, 0, w * S, h * S); else { ctx.fillStyle = '#15121b'; ctx.fillRect(0, 0, w * S, h * S); }
+  // grotte: la roccia dai bordi naturali sopra le caselle a gradini (js/grotte.js)
+  if (cache.roccia && visibile(sc, 'suolo')) ctx.drawImage(cache.roccia, 0, 0, w * S, h * S);
   if (visibile(sc, 'pittura') && cache.pittura) ctx.drawImage(cache.pittura, 0, 0, w * S, h * S);
   // ombra di balconi e sbalzi del piano sopra
   if (cache.ombraSopra) { const m = cache.ombraSopra.m * S; ctx.drawImage(cache.ombraSopra.c, -m, -m, w * S + 2 * m, h * S + 2 * m); }

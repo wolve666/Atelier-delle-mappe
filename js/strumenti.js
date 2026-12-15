@@ -42,6 +42,8 @@ function toccoLibero(g) {
 
 // ---------- Suolo ----------
 function dipingi(p) {
+  // Grotta: scava (pavimento del tipo scelto) o riempie di roccia, con un pennello tondo
+  if (opz.modoSuolo === 'grotta') return scavaGrotta(p);
   const n = opz.pennello, x0 = Math.floor(p.x - (n - 1) / 2), y0 = Math.floor(p.y - (n - 1) / 2), w = sc().griglia.w;
   for (let y = y0; y < y0 + n; y++) for (let x = x0; x < x0 + n; x++) if (dentro(x, y) && sc().terreno[y * w + x] !== opz.terreno) { sc().terreno[y * w + x] = opz.terreno; segna('terreno'); }
 }
@@ -50,14 +52,38 @@ function blocco(p, aggiungi) {
   const k = `${x},${y}`, i = sc().ostacoli.indexOf(k);
   if (aggiungi && i < 0) sc().ostacoli.push(k); if (!aggiungi && i >= 0) sc().ostacoli.splice(i, 1);
 }
+function scavaGrotta(p) {
+  const T = tipoGrotta(opz.tipoGrotta), id = opz.scavo === 'riempi' ? T.roc : T.pav, r = opz.pennello * .5 + .15, w = sc().griglia.w;
+  for (let y = Math.floor(p.y - r); y <= p.y + r; y++) for (let x = Math.floor(p.x - r); x <= p.x + r; x++)
+    if (dentro(x, y) && Math.hypot(x + .5 - p.x, y + .5 - p.y) <= r + .2) { const i = y * w + x, cur = sc().terreno[i];
+      // scavando, le chiazze del secondo pavimento restano
+      if (opz.scavo !== 'riempi' && cur === T.chiazze) continue;
+      if (cur !== id) { sc().terreno[i] = id; segna('terreno'); } }
+}
+function opzioniGrotta(add, scegli) {
+  const T = tipoGrotta(opz.tipoGrotta);
+  add(etichetta('Tipo'));
+  TIPI_GROTTA.forEach(t => add(bottone((TERRENI.some(x => x.id === t.pav) ? camp(t.pav) : '') + t.nome, T.id === t.id, scegli('tipoGrotta', t.id))));
+  add(sep(), bottone('Scava', opz.scavo !== 'riempi', scegli('scavo', 'scava'), 'Trascina sulla roccia per scavare la grotta'), bottone('Riempi di roccia', opz.scavo === 'riempi', scegli('scavo', 'riempi'), 'Trascina per richiudere con la roccia'));
+  add(sep(), etichetta('Pennello')); [[1, 'Stretto'], [2, 'Medio'], [3, 'Largo']].forEach(([n, nome]) => add(bottone(nome, opz.pennello === n, scegli('pennello', n))));
+  add(sep(), etichetta('Genera grotta'));
+  [[.38, 'Piccola'], [.5, 'Media'], [.6, 'Grande']].forEach(([v, n]) => add(bottone(n, (opz.misuraGrotta || .5) === v, scegli('misuraGrotta', v))));
+  add(sep(), etichetta('Cunicoli')); [[0, 'Pochi'], [1, 'Normali'], [2, 'Tanti']].forEach(([v, n]) => add(bottone(n, (opz.cunicoli ?? 1) === v, scegli('cunicoli', v))));
+  add(sep(), bottone('Con ingresso', opz.ingressoGrotta !== false, () => { opz.ingressoGrotta = opz.ingressoGrotta === false; N.opzioni(); }, 'Un cunicolo fino al bordo della mappa, con la luce del giorno che entra'));
+  add(sep(), bottone(sc().oggetti.some(o => o.grotta) ? 'Un’altra' : 'Genera', true, () => N.modifica(() => {
+    const r = generaGrotta(sc(), { tipo: T.id, misura: opz.misuraGrotta || .5, cunicoli: opz.cunicoli ?? 1, ingresso: opz.ingressoGrotta !== false });
+    segna(); N.avviso(`Grotta di ${r.scavate} caselle${r.ingresso ? ', con ingresso' : ''}. Ritocca con Scava e Riempi.`);
+  }), 'Scava una grotta nuova in tutta la mappa (si può annullare)'));
+}
 const suolo = {
   nome: 'Suolo', livello: 'suolo',
   inizio(p, g) { if (opz.modoSuolo === 'blocca') { g.aggiungi = !sc().ostacoli.includes(`${Math.floor(p.x)},${Math.floor(p.y)}`); blocco(p, g.aggiungi); } else dipingi(p); },
   muovi(p, g) { opz.modoSuolo === 'blocca' ? lungo(g.ultimo, p, q => blocco(q, g.aggiungi)) : lungo(g.ultimo, p, dipingi); },
   cursore(p) { const n = opz.modoSuolo === 'blocca' ? 1 : opz.pennello; stato.cursore = { cella: true, x: Math.floor(p.x - (n - 1) / 2), y: Math.floor(p.y - (n - 1) / 2), n }; },
   opzioni(add, scegli) {
-    add(bottone('Terreno', opz.modoSuolo === 'dipingi', scegli('modoSuolo', 'dipingi')), bottone('Blocca caselle', opz.modoSuolo === 'blocca', scegli('modoSuolo', 'blocca')), sep());
+    add(bottone('Terreno', opz.modoSuolo === 'dipingi', scegli('modoSuolo', 'dipingi')), bottone('Grotta', opz.modoSuolo === 'grotta', scegli('modoSuolo', 'grotta'), 'Scava grotte nella roccia o generane una'), bottone('Blocca caselle', opz.modoSuolo === 'blocca', scegli('modoSuolo', 'blocca')), sep());
     if (opz.modoSuolo === 'blocca') { add(etichetta('Tocca o trascina per bloccare caselle intere, come nel Grimorio.')); return; }
+    if (opz.modoSuolo === 'grotta') return opzioniGrotta(add, scegli);
     add(scelta(camp(opz.terreno), opz.terreno ? TERRENI.find(t => t.id === opz.terreno)?.nome : 'Gomma'), bottone('Gomma', opz.terreno === 0, () => { opz.terreno = opz.terreno === 0 ? (opz.terrenoPrima || 2) : (opz.terrenoPrima = opz.terreno, 0); N.opzioni(); }, 'Toglie il terreno dalle caselle'));
     // ai piani alti il cassetto mostra solo i pavimenti; il vuoto lascia vedere il piano sotto
     if ((sc().luogo?.piano || 0) > 0) add(sep(), bottone('Tutti i terreni', !!opz.tuttiTerreni, () => { opz.tuttiTerreni = !opz.tuttiTerreni; N.opzioni(); N.aggiornaCassetto?.(); }, 'Ai piani alti il cassetto mostra solo pavimenti: tocca per vederli tutti (giardino pensile, tetto con l’erba)'));
@@ -981,5 +1007,6 @@ import { luci, regolaLuce } from './strumento-luci.js';
 import { haLuce } from './fonti-luce.js';
 import { passaggioSotto, pianoSotto } from './piani.js';
 import { vuota } from './sbalzi.js';
+import { TIPI_GROTTA, tipoGrotta, generaGrotta } from './grotte.js';
 import { versoDi } from '../ponte/scena.js';
 export const STRUMENTI = { suolo, pittura, tracciati, strutture, stanze, oggetti, pedine, seleziona, luci };

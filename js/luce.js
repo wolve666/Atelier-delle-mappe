@@ -10,6 +10,7 @@
 // - quello che vede uno lo vede tutto il tavolo: le aree viste si sommano e restano scoperte per sempre.
 import { OGGETTI, TRACCIATI, APERTURE, AMBIENTI, LUCI_PEDINA, ZONE, terreno } from '../ponte/scena.js';
 import { segmenti } from './geometria.js';
+import { contorniRoccia } from './grotte.js';
 import { luceDi, tipoLucePedina, battito, semeDi, animata } from './fonti-luce.js';
 
 const INFO_OGG = Object.fromEntries(OGGETTI.map(o => [o.tipo, o]));
@@ -49,7 +50,10 @@ export function ostacoli(sc) {
     });
   }
   // Terreno che blocca (roccia): i bordi tra roccia e non roccia, uniti in tratti lunghi
-  const pieno = (x, y) => x >= 0 && y >= 0 && x < w && y < h && !!terreno(sc.terreno[y * w + x])?.blocca;
+  // nelle grotte (roccia e pavimento insieme) il bordo è il contorno naturale di js/grotte.js
+  const morbido = contorniRoccia(sc);
+  if (morbido) out.push(...morbido);
+  const pieno = (x, y) => !morbido && x >= 0 && y >= 0 && x < w && y < h && !!terreno(sc.terreno[y * w + x])?.blocca;
   for (let y = 0; y <= h; y++) { let s = null; for (let x = 0; x <= w; x++) { const e = x < w && pieno(x, y - 1) !== pieno(x, y); if (e && s == null) s = x; if (!e && s != null) { out.push([s, y, x, y]); s = null; } } }
   for (let x = 0; x <= w; x++) { let s = null; for (let y = 0; y <= h; y++) { const e = y < h && pieno(x - 1, y) !== pieno(x, y); if (e && s == null) s = y; if (!e && s != null) { out.push([x, s, x, y]); s = null; } } }
   // Tracciati opachi (siepi)
