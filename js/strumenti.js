@@ -790,6 +790,14 @@ function filtroCategorie() {
     N.opzioni(); N.ridisegna();
   }, 'Mostra o nascondi queste pedine mentre lavori'))];
 }
+// Pedina già al posto dove se ne poserebbe una nuova: col tocco basta che il centro della nuova cada dentro
+// una pedina visibile; trascinandola dal cassetto conta solo se finirebbe esattamente sopra.
+function giaQui(x, y, t, esatta) {
+  const cx = x + t / 2, cy = y + t / 2;
+  return [...sc().pedine].reverse().find(d => !d.mini && d.x != null && !pedinaFiltrata(d, stato) && (esatta
+    ? Math.abs(d.x - x) < .01 && Math.abs(d.y - y) < .01 && Math.abs((d.taglia || 1) - t) < .01
+    : cx > d.x && cy > d.y && cx < d.x + (d.taglia || 1) && cy < d.y + (d.taglia || 1))) || null;
+}
 const TAVOLOZZA_PEDINE = ['#3d8bff', '#e0443a', '#3fbf6a', '#f0c040', '#a66bff', '#ff8a3d', '#34d0d8', '#f4f0e6'];
 const pedine = {
   nome: 'Pedine', livello: 'pedine',
@@ -799,13 +807,18 @@ const pedine = {
     const d = pedinaSotto(p);
     if (d && !d.mini && stato.creatura?.segue && !stato.ritrattoPer) { posaSeguace(stato.creatura, p, g); return; }
     // trascinata dal cassetto si posa sempre, anche sopra un'altra pedina
-    if (d && !g.daCassetto) { g.giaScelta = stato.sel?.o === d; stato.sel = { tipo: 'pedina', o: d }; g.presa = { dx: d.x - p.x, dy: d.y - p.y }; N.opzioni(); return; }
+    // una pedina già messa: si prende (e si trascina), poi si passa a Seleziona come dopo una posa
+    if (d && !g.daCassetto) { stato.sel = { tipo: 'pedina', o: d }; g.presa = { dx: d.x - p.x, dy: d.y - p.y }; g.posato = stato.sel; N.opzioni(); return; }
     if (stato.piazza) { seleziona.inizio(p, g); g.presa = null; return; }
     const c = stato.creatura;
     if (!c) { g.pan = true; stato.sel = null; N.opzioni(); return; }
     if (c.segue) { posaSeguace(c, p, g); return; }
     const t = tagliaSalvata(c.tipo) || c.taglia || 1, { x, y } = agganciaPedina(p.x, p.y, t); // taglia salvata con "Salva taglia"
     if (!pedinaDentro(x, y, t)) return;
+    // Niente pedine doppie: se lì c'è già una pedina (tocco un po' fuori dal ritratto, o trascinata proprio sopra),
+    // si sceglie quella invece di posarne un'altra identica sopra (FEDERICO 15/12).
+    const gia = giaQui(x, y, t, g.daCassetto);
+    if (gia) { stato.sel = { tipo: 'pedina', o: gia }; g.presa = g.daCassetto ? null : { dx: gia.x - p.x, dy: gia.y - p.y }; g.posato = stato.sel; N.avviso('Qui c’è già una pedina: l’ho scelta invece di metterne un’altra sopra.'); N.opzioni(); return; }
     const stessi = sc().pedine.filter(q => (q.ritratto || '') === c.tipo && q.nome.startsWith(c.nome.replace(/\s*\(.*\)$/, ''))).length;
     const nomeBreve = c.nome.replace(/\s*\(.*\)$/, ''), nuova = { id: uid(), nome: stessi ? `${nomeBreve} ${stessi + 1}` : nomeBreve, tipo: 'creatura', categoria: 'nd', x, y, taglia: t, dir: 0 };
     if (c.tipo) nuova.ritratto = c.tipo; else stato.nomina = nuova; // personaggio: si scrive subito il nome
@@ -819,7 +832,6 @@ const pedine = {
   fine(g) {
     if (g.maniglia) { N.opzioni(); return; }
     if (g.ruota) { stato.ruota = null; N.opzioni(); return; }            // terzo tocco: direzione fissata
-    if (g.giaScelta && !g.mosso && stato.sel?.o.x != null) { stato.ruota = stato.sel.o; N.opzioni(); } // secondo tocco: apre la rotazione
   },
   cursore(p) { stato.cursore = null; if (stato.ruota && !vicinoAlCentro(stato.ruota, p)) stato.ruota.dir = dirVerso(stato.ruota, p); },
   esci() { stato.ruota = null; },
