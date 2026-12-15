@@ -280,7 +280,6 @@ function opzioni() {
 N.opzioni = opzioni;
 // Cosa si sceglie nel cassetto per ogni strumento.
 function cassettoDi(s) {
-  if (s === 'seleziona') return stato.ritornoA?.cassetto || null; // appena posato: il cassetto resta aperto per sceglierne un altro
   if (s === 'oggetti' || s === 'pedine') return s;
   if (s === 'suolo') return opz.modoSuolo === 'blocca' ? null : 'terreni';
   if (s === 'pittura') return !opz.gomma && opz.modoPittura === 'trama' ? 'trame' : null;
@@ -312,18 +311,21 @@ function segnaBarra() {
   document.querySelectorAll('#strumenti button[data-s]').forEach(x => x.classList.toggle('on', x.dataset.s === A.strumento && (!x.dataset.modo || (x.dataset.modo === 'apertura') === porte)));
 }
 N.scegliStrumento = (s, modo) => scegliStrumento(s, modo, true);
-// Appena posato un oggetto, una pedina, una porta o una luce: la freccia si accende da sola con l'elemento scelto,
-// così si può subito spostare, girare e scalare. Il cassetto resta aperto: sceglierne un altro torna a posare.
+// Appena posato un oggetto, una pedina, una porta o una luce: si torna sempre a Seleziona con l'elemento scelto,
+// e il menu dello strumento di prima (cassetto compreso) si chiude (FEDERICO 15/12). La creatura scelta non resta
+// "in mano": toccare la mappa sceglie e sposta, non posa doppioni. "Posa ancora" riprende strumento e creatura.
 function dopoPosa(sel) {
-  const r = { s: A.strumento, modo: A.strumento === 'strutture' && opz.modoStrutture === 'apertura' ? 'apertura' : undefined, cassetto: cassettoDi(A.strumento) };
+  const r = { s: A.strumento, modo: A.strumento === 'strutture' && opz.modoStrutture === 'apertura' ? 'apertura' : undefined, creatura: stato.creatura };
   scegliStrumento('seleziona', undefined, true);
-  stato.ritornoA = r; stato.sel = sel;
-  apriCassetto(r.cassetto); ridimensionaTela(); opzioni(); ridisegna();
+  stato.creatura = null; stato.ritornoA = r; stato.sel = sel;
+  opzioni(); ridisegna();
 }
 N.tornaAPosare = () => {
   const r = stato.ritornoA;
   if (A.strumento !== 'seleziona' || !r) return false;
-  scegliStrumento(r.s, r.modo, true); return true;
+  scegliStrumento(r.s, r.modo, true);
+  if (r.creatura && !stato.creatura) stato.creatura = r.creatura;
+  opzioni(); return true;
 };
 N.segnaBarra = () => { segnaBarra(); if (!stato.schedeChiuse) apriCassetto(cassettoDi(A.strumento)); };
 document.querySelectorAll('#strumenti button[data-s]').forEach(b => { b.onclick = () => scegliStrumento(b.dataset.s, b.dataset.modo); b.title = 'Premi di nuovo per chiudere o riaprire le opzioni'; });
