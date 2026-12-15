@@ -78,7 +78,9 @@ function opzioniGrotta(add, scegli) {
 }
 const suolo = {
   nome: 'Suolo', livello: 'suolo',
-  inizio(p, g) { if (opz.modoSuolo === 'blocca') { g.aggiungi = !sc().ostacoli.includes(`${Math.floor(p.x)},${Math.floor(p.y)}`); blocco(p, g.aggiungi); } else dipingi(p); },
+  // mentre si dipinge la roccia dai bordi naturali non si rifà a ogni passo (è pesante): si rifà quando si alza il dito
+  fine() { if (stato.pennello) { stato.pennello = false; N.cache.rocciaDi = null; N.ridisegna(); } },
+  inizio(p, g) { stato.pennello = true; if (opz.modoSuolo === 'blocca') { g.aggiungi = !sc().ostacoli.includes(`${Math.floor(p.x)},${Math.floor(p.y)}`); blocco(p, g.aggiungi); } else dipingi(p); },
   muovi(p, g) { opz.modoSuolo === 'blocca' ? lungo(g.ultimo, p, q => blocco(q, g.aggiungi)) : lungo(g.ultimo, p, dipingi); },
   cursore(p) { const n = opz.modoSuolo === 'blocca' ? 1 : opz.pennello; stato.cursore = { cella: true, x: Math.floor(p.x - (n - 1) / 2), y: Math.floor(p.y - (n - 1) / 2), n }; },
   opzioni(add, scegli) {

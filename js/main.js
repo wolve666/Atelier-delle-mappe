@@ -115,7 +115,8 @@ function disegnaOra() {
     if (impostaNitidezza(nitidezza(sc))) c.pittura = c.tracciati = c.muri = null;
     if (sporco.has('terreno') || !c.terreno) c.terreno = disegnaTerreno(sc, c.terreno);
     // grotte: la roccia con i bordi naturali, rifatta quando cambia il suolo (js/grotte.js)
-    if (c.rocciaDi !== c.terreno) { c.roccia = disegnaRoccia(sc, nitidezza(sc)); c.rocciaDi = c.terreno; }
+    // mentre si dipinge col Suolo (stato.pennello) non si rifà: si nasconde e torna quando si alza il dito
+    if (c.rocciaDi !== c.terreno) { if (stato.pennello) c.roccia = null; else { c.roccia = disegnaRoccia(sc, Math.min(1.5, nitidezza(sc))); c.rocciaDi = c.terreno; } }
     if (sporco.has('pittura') || !c.pittura) c.pittura = disegnaPittura(sc);
     // una tela per ogni strato usato da tracciati e muri (di solito uno solo): così oggetti, muri e
     // tracciati si possono mettere uno sopra l'altro con "Porta avanti / Manda dietro"
