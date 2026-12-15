@@ -100,6 +100,7 @@ export const APERTURE = [
 export const TRACCIATI = [
   { tipo: 'muretto',     nome: 'Muretto di pietre', larghezza: 0.5, blocca: true },
   { tipo: 'staccionata', nome: 'Staccionata',       larghezza: 0.25, blocca: true },
+  { tipo: 'ringhiera',   nome: 'Ringhiera',         larghezza: 0.2, blocca: true },  // balconi, ballatoi, sopra i muretti
   { tipo: 'siepe',       nome: 'Siepe',             larghezza: 0.9, blocca: true, opaco: true },
   { tipo: 'sentiero',    nome: 'Sentiero',          larghezza: 1.2, disegno: 'sentiero-terra' },
   { tipo: 'ciottolato',  nome: 'Ciottolato',        larghezza: 1.5, disegno: 'sentiero-ciottoli' },
@@ -135,6 +136,17 @@ export const OGGETTI = [
   { tipo: 'braciere',  nome: 'Braciere',  dim: 0.8, luce: 4.5, intensa: 4, fioca: 4, gruppo: 'luci' },
   { tipo: 'falo',      nome: 'Falò',      dim: 1.0, luce: 5, intensa: 6, fioca: 6, gruppo: 'luci' },
 ];
+
+// Scale, botole, pozzi: dove portano. 1 = al piano sopra, -1 = al piano sotto, 0 = non è un passaggio.
+// Vale per le voci di base (campo passaggio) e per quelle arrivate con le tavole (dal nome); o.verso lo cambia.
+const SU = /^(scala|scale-|corda-scalata)/, GIU = /^(botola|pozzo-(miniera|buio|rovina)|voragine|scala-(cantina|fogna)|grotta-ingresso)/;
+const NON_PASSAGGI = /^(scalo-|scalpell|scala-biblioteca|scala-molo|scala-legno-corta|scala-appoggiata)/;
+export function passaggioDi(tipo) {
+  const base = OGGETTI.find(i => i.tipo === tipo)?.passaggio; if (base) return base;
+  if (!tipo || NON_PASSAGGI.test(tipo)) return 0;
+  return GIU.test(tipo) ? -1 : SU.test(tipo) ? 1 : 0;
+}
+export const versoDi = o => o.verso ?? passaggioDi(o.tipo);
 
 // Luce dell'ambiente (regole 5e): intensa = si vede bene, fioca = svantaggio a Percezione, buio = non si vede.
 export const AMBIENTI = [

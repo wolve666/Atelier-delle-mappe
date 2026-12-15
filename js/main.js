@@ -11,7 +11,8 @@ import { scenaEsempio } from './esempio.js';
 import { applicaIcone } from './icone.js';
 import { avviaAnimazioni } from './animazioni.js';
 import { preparaCassetto, apriCassetto, STILI, stileScelta, scegliStile, chiudiAlbum, recentiVisibili, mostraRecenti } from './cassetto.js';
-import { aggiornaPiani, apriPiani } from './piani.js';
+import { aggiornaPiani, apriPiani, collegaPiani } from './piani.js';
+import { vistaSotto, ombraBordo, ombraSbalzi, immaginiArrivate } from './sbalzi.js';
 import { rendiScorrevole, aggiornaFrecceOra } from './scorrevole.js';
 import { vistaLuce } from './luce.js';
 import { SCHERMO, CHIAVE_IN_GIOCO, CHIAVE_INQUADRA, leggiTavolo, scriviTavolo, fissa, perSchermo, inquadraturaDi, applicaInquadratura } from './tavolo.js';
@@ -64,10 +65,11 @@ let pila = [], rifai = [];
 const istantanea = () => JSON.stringify(A.sc);
 function registra(prima) {
   if (prima === istantanea()) return;
+  collegaPiani(A.sc); // scale e botole: l'arrivo al piano collegato segue (js/piani.js)
   pila.push(prima); if (pila.length > 60) pila.shift(); rifai = [];
   salva(); aggiornaStoria();
 }
-function ripristina(json) { A.sc = JSON.parse(json); inArchivio(); stato.sel = null; stato.cad = null; stato.ruota = null; segna(); salva(); opzioni(); ridisegna(); aggiornaPiani(); }
+function ripristina(json) { A.sc = JSON.parse(json); inArchivio(); collegaPiani(A.sc); stato.sel = null; stato.cad = null; stato.ruota = null; segna(); salva(); opzioni(); ridisegna(); aggiornaPiani(); }
 $('b-annulla').onclick = () => { if (!pila.length) return; rifai.push(istantanea()); ripristina(pila.pop()); aggiornaStoria(); };
 $('b-ripeti').onclick = () => { if (!rifai.length) return; pila.push(istantanea()); ripristina(rifai.pop()); aggiornaStoria(); };
 function aggiornaStoria() { $('b-annulla').disabled = !pila.length; $('b-ripeti').disabled = !rifai.length; }
@@ -107,6 +109,8 @@ function disegnaOra() {
     if (sporco.has('tracciati') || !c.tracciati) c.tracciati = perStrati(sc.tracciati, 'tracciato').map(([s, l]) => ({ s, tela: disegnaTracciati({ ...sc, tracciati: l }) }));
     if (sporco.has('muri') || !c.muri) c.muri = perStrati(sc.muri, 'muro').map(([s, l]) => { const ids = new Set(l.map(m => m.id)); return { s, ...disegnaMuri({ ...sc, muri: l, aperture: sc.aperture.filter(a => ids.has(a.muro)) }) }; });
     sporco.clear();
+    // piani: il piano sotto visto dai vuoti, e l'ombra degli sbalzi del piano sopra (js/sbalzi.js)
+    c.sotto = vistaSotto(sc); c.bordo = c.sotto ? ombraBordo(sc) : null; c.ombraSopra = ombraSbalzi(sc);
     disegna(ctx, sc, vista, c, stato);
   }
 }
@@ -352,7 +356,7 @@ function riempiMenu() {
 }
 function cambiaScena(s) {
   if (A.inGioco) esciGioco();
-  archivio.scene[s.id] = s; A.sc = s; archivio.corrente = s.id;
+  archivio.scene[s.id] = s; A.sc = s; archivio.corrente = s.id; collegaPiani(s);
   pila = []; rifai = []; aggiornaStoria(); stato.sel = null; stato.cad = null; stato.ruota = null; segna();
   $('titolo').textContent = A.sc.nome; salva(); opzioni(); centra(); aggiornaPiani();
 }
@@ -497,7 +501,7 @@ scegliStrumento('seleziona', undefined, true); // all'avvio la scheda è aperta
 aggiornaStoria(); ridimensionaTela(); centra(); salva(); aggiornaPiani(); aggiornaBarraGioco();
 // Ritratti e oggetti arrivano quando servono: appena un'immagine è pronta si ridisegna.
 // (una trama del suolo arrivata dopo: il suolo si rifà tutto, non solo la zona che si sta dipingendo)
-quandoArrivano(l => { if (l.includes('terreno')) N.cache.terreno = null; segna('tracciati', 'muri', ...l); ridisegna(); });
+quandoArrivano(l => { immaginiArrivate(); if (l.includes('terreno')) N.cache.terreno = null; segna('tracciati', 'muri', ...l); ridisegna(); });
 caricaRisorse().then(ok => { if (ok) { svuotaMotivi(); N.cache.terreno = null; segna(); ridisegna(); } return preparaCassetto(); });
 if (!SCHERMO) avviaAggiornamenti();
 // ---------- Schermo dei giocatori ----------
