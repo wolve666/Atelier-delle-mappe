@@ -670,14 +670,14 @@ const seleziona = {
     if (fisso) { add(etichetta(iob?.nome || ob.tipo), ...speciali); return; }
     if (!tutto) {
       add(etichetta(iob?.nome || ob.tipo), ...speciali, ...bottoniMisura(ob), sep(),
-        bottone('Ruota', false, () => N.modifica(() => { ob.rot = ((ob.rot || 0) + 45) % 360; }), 'Ruota di 45°'),
+        bottone('Ruota', false, () => N.modifica(() => { ob.rot = ((ob.rot || 0) + 45) % 360; }), 'Ruota di 45°'), ...bottoniSpecchio(ob),
         bottone('Duplica', false, () => N.modifica(() => duplica(ob))), elimina(), altro());
       return;
     }
     const salvata = scalaSalvata(ob.tipo);
     add(riga(posaAncora, el('b', iob?.nome || ob.tipo, { className: 'etichetta nome-ogg' }), ...speciali),
       riga(etichetta('Misura:'), ...bottoniMisura(ob), bottone(salvata ? 'Torna alla salvata' : '100%', false, () => N.modifica(() => { ob.scala = salvata || 1; }), salvata ? 'Riporta l’oggetto alla misura salvata' : 'Misura del disegno')),
-      riga(etichetta('Giro:'), bottone('Ruota 45°', false, () => N.modifica(() => { ob.rot = ((ob.rot || 0) + 45) % 360; })), etichetta(`${ob.rot || 0}°`)),
+      riga(etichetta('Giro:'), bottone('Ruota 45°', false, () => N.modifica(() => { ob.rot = ((ob.rot || 0) + 45) % 360; })), etichetta(`${ob.rot || 0}°`), ...bottoniSpecchio(ob)),
       riga(etichetta('Copie:'), bottone('Duplica', false, () => N.modifica(() => duplica(ob))),
         bottone('Copia sparsa ×5', false, () => N.modifica(() => { const n = spargi(ob, 2.2, ob.tipo, 5); N.avviso(n ? `Aggiunte ${n} copie intorno.` : 'Non c’è spazio libero intorno.'); }))),
       riga(etichetta('Aspetto:'), bottone('Ombra', ob.ombra === true, () => N.modifica(() => { if (ob.ombra === true) delete ob.ombra; else ob.ombra = true; }), 'Accende o spegne l’ombra di questo oggetto sul terreno (spenta di base)'),
@@ -697,7 +697,15 @@ function bottoniMisura(ob) {
   return [bottone('−', false, passo(-.01), 'Più piccolo dell’1%'), etichetta(`${Math.round(s * 100)}% · ${metri(metriDi(ob.tipo, s))}`), bottone('+', false, passo(.01), 'Più grande dell’1%'),
     bottone(uguale ? '✓ Dimensione salvata' : 'Salva dimensione', uguale, () => { salvaScala(ob.tipo, s); N.avviso(`D’ora in poi ${(infoOgg(ob.tipo)?.nome || ob.tipo).toLowerCase()} si posa a questa misura.`); N.opzioni(); }, 'Tutti quelli che poserai dopo avranno questa misura (si può risalvare quando vuoi)')];
 }
-function duplica(ob) { const c = { ...nuovoOggetto(ob.tipo, ob.x + .6, ob.y + .4), ...(opz.variazioni ? {} : { rot: ob.rot, scala: ob.scala }) }; sc().oggetti.push(c); stato.sel = { tipo: 'oggetto', o: c }; }
+// Specchia (FEDERICO 15/12: scale e oggetti con la prospettiva da un lato solo). Si salva come o.specchio = disegno
+// ribaltato destra-sinistra prima della rotazione; il giro si corregge perché il ribaltamento sia come si vede sullo schermo:
+// orizzontale = specchio + giro −θ, verticale = specchio + giro 180°−θ. Così "Ruota" continua a girare nello stesso verso.
+function specchia(ob, verticale) {
+  N.modifica(() => { ob.rot = ((verticale ? 180 : 360) - (ob.rot || 0) + 360) % 360; if (ob.specchio) delete ob.specchio; else ob.specchio = true; });
+}
+const bottoniSpecchio = ob => [bottone('Specchia ↔', false, () => specchia(ob, false), 'Ribalta destra-sinistra'),
+  bottone('Specchia ↕', false, () => specchia(ob, true), 'Ribalta sopra-sotto')];
+function duplica(ob) { const c = { ...nuovoOggetto(ob.tipo, ob.x + .6, ob.y + .4), ...(opz.variazioni ? {} : { rot: ob.rot, scala: ob.scala, ...(ob.specchio ? { specchio: true } : {}) }) }; sc().oggetti.push(c); stato.sel = { tipo: 'oggetto', o: c }; }
 function apriChiudi(ap) { N.modifica(() => { ap.aperta = !ap.aperta; segna('muri'); }); }
 // luci anche a mappa fissata (in gioco gli oggetti sono bloccati, ma le luci si accendono e spengono)
 const fonteSotto = p => [...sc().oggetti].reverse().find(o => haLuce(o) && Math.hypot(o.x - p.x, o.y - p.y) < .5) || null;
@@ -947,13 +955,14 @@ function creaPronta(r) {
 const stanze = {
   nome: 'Stanze pronte', livello: 'strutture',
   inizio(p, g) { g.a = { x: Math.floor(p.x), y: Math.floor(p.y) }; stato.cad = { punti: [], rett: rettPronta(p) }; },
-  muovi(p, g) { stato.cad = { punti: [], rett: rettPronta(p, g) }; },
+  muovi(p, g) { stato.cad = { punti: [], rett: rettPronta(p, g), traccia: g.mosso }; },
   fine(g) {
     const r = rettPronta(g.ultimo, g); stato.cad = null;
     if (g.mosso) { opz.stanzaW = r.w; opz.stanzaH = r.h; }
     creaPronta(r);
   },
-  cursore(p) { stato.cad = { punti: [], rett: rettPronta(p) }; },
+  // col mouse il cursore arriva anche durante il trascinamento: non deve rimettere la misura fissa sopra il riquadro tracciato
+  cursore(p) { if (stato.cad?.traccia) return; stato.cad = { punti: [], rett: rettPronta(p) }; },
   esci() { stato.cad = null; stato.pronta = null; },
   opzioni(add, scegli) {
     const f = stato.pronta;

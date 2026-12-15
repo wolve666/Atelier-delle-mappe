@@ -246,6 +246,22 @@ export function registraOggetto(o) { if (DIM[o.tipo]) return; OGGETTI.push(o); D
 let SO = 1; // scala delle ombre: shadowBlur non segue lo zoom
 export const raggioOggetto = o => (DIM[o.tipo]?.dim || 1) * (o.scala || 1) * CELLA / 2;
 
+// Riquadro tratteggiato di Stanze e Muri → Stanza: velo chiaro, bordo scuro sotto il tratteggio d'oro e misura,
+// così si vede su qualsiasi terreno (prima era solo una linea d'oro sottile).
+function disegnaRiquadro(ctx, r, S, px, metri) {
+  const x = r.x * S, y = r.y * S, w = r.w * S, h = r.h * S;
+  ctx.save(); ctx.setLineDash([]);
+  ctx.fillStyle = 'rgba(255,226,150,.18)'; ctx.fillRect(x, y, w, h);
+  ctx.strokeStyle = 'rgba(20,16,14,.85)'; ctx.lineWidth = 7 * px; ctx.strokeRect(x, y, w, h);
+  ctx.strokeStyle = '#ffd56a'; ctx.lineWidth = 4 * px; ctx.setLineDash([14 * px, 8 * px]); ctx.strokeRect(x, y, w, h); ctx.setLineDash([]);
+  if (r.w >= 1 && r.h >= 1) {
+    const n = v => +v.toFixed(1), txt = `${n(r.w)} × ${n(r.h)}` + (metri ? ` · ${n(r.w * metri)} × ${n(r.h * metri)} m` : '');
+    ctx.font = `700 ${15 * px}px "Alegreya Sans", sans-serif`; const tw = ctx.measureText(txt).width + 14 * px;
+    ctx.fillStyle = 'rgba(20,16,14,.88)'; ctx.beginPath(); ctx.roundRect(x + w / 2 - tw / 2, y + h / 2 - 13 * px, tw, 26 * px, 7 * px); ctx.fill();
+    ctx.fillStyle = '#ffd56a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(txt, x + w / 2, y + h / 2);
+  }
+  ctx.restore();
+}
 function disegnaOggetto(g, o) {
   const r = raggioOggetto(o);
   const disegni = immagini.oggetti[o.tipo];
@@ -254,7 +270,7 @@ function disegnaOggetto(g, o) {
     // Ombra che segue le luci (js/ombre.js): di contatto alla base e proiettata lontano dalle fonti vicine.
     // Spenta di base: si accende oggetto per oggetto (o.ombra === true) da Seleziona, o per i nuovi da Oggetti.
     if (o.ombra === true && scOmbre) disegnaOmbra(g, scOmbre, o, img, r, CELLA);
-    g.save(); g.translate(o.x * CELLA, o.y * CELLA); g.rotate(rot); g.drawImage(img, -r, -r, 2 * r, 2 * r); g.restore();
+    g.save(); g.translate(o.x * CELLA, o.y * CELLA); g.rotate(rot); if (o.specchio) g.scale(-1, 1); g.drawImage(img, -r, -r, 2 * r, 2 * r); g.restore();
     return;
   }
   // punto luce: un piccolo sole del suo colore, solo per il master (sullo Schermo e nell'anteprima giocatori non c'è)
@@ -434,7 +450,7 @@ export function disegna(ctx, sc, vista, cache, stato) {
       const tw = ctx.measureText(txt).width + 10 * px; ctx.beginPath(); ctx.roundRect(c.cursore.x * S + 10 * px, c.cursore.y * S - 26 * px, tw, 20 * px, 6 * px); ctx.fill();
       ctx.fillStyle = oro; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, c.cursore.x * S + 15 * px, c.cursore.y * S - 16 * px);
     }
-    if (c.rett) { ctx.strokeStyle = oro; ctx.lineWidth = 3 * px; ctx.setLineDash([10 * px, 6 * px]); ctx.strokeRect(c.rett.x * S, c.rett.y * S, c.rett.w * S, c.rett.h * S); ctx.setLineDash([]); }
+    if (c.rett) disegnaRiquadro(ctx, c.rett, S, px, sc.griglia.metri);
   }
   if (stato.cursore) {
     const c = stato.cursore; ctx.strokeStyle = 'rgba(224,180,90,.9)'; ctx.lineWidth = 2 * px;
