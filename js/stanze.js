@@ -7,6 +7,7 @@
 // (letti, librerie, camini, banconi). Contro il muro in alto rot = 0, a destra 90, in basso 180, a sinistra 270.
 import { TERRENI, OGGETTI, MATERIALI, uid } from '../ponte/scena.js';
 import { STRATO } from './render.js';
+import { nascosto } from './misure.js';
 
 // ---------- Ambienti ----------
 // pavimenti/muri: chiavi del catalogo (si usa la prima disponibile a caso); porte: tipi di apertura.
@@ -166,7 +167,7 @@ export const AMBIENTI_STANZA = [
 ];
 
 // ---------- Aiuti ----------
-const info = t => OGGETTI.find(o => o.tipo === t);
+const info = t => !nascosto(t) && OGGETTI.find(o => o.tipo === t);
 const idTerreno = k => TERRENI.find(t => t.chiave === k)?.id;
 function caso(seme) { let s = (seme >>> 0) || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 

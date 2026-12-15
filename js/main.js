@@ -12,6 +12,7 @@ import { applicaIcone } from './icone.js';
 import { avviaAnimazioni } from './animazioni.js';
 import { preparaCassetto, apriCassetto, STILI, stileScelta, scegliStile, chiudiAlbum, recentiVisibili, mostraRecenti } from './cassetto.js';
 import { aggiornaPiani, apriPiani } from './piani.js';
+import { apriRegolazioni } from './regolazioni.js';
 import { rendiScorrevole, aggiornaFrecceOra } from './scorrevole.js';
 import { vistaLuce } from './luce.js';
 import { SCHERMO, CHIAVE_IN_GIOCO, CHIAVE_INQUADRA, leggiTavolo, scriviTavolo, fissa, perSchermo, inquadraturaDi, applicaInquadratura } from './tavolo.js';
@@ -117,8 +118,10 @@ window.addEventListener('resize', ridimensionaTela);
 
 const mondo = (cx, cy) => { const r = tela.getBoundingClientRect(); return { x: (cx - r.left - vista.ox) / vista.z / CELLA, y: (cy - r.top - vista.oy) / vista.z / CELLA }; };
 let timerAvviso;
-function avviso(t) { const a = $('avviso'); a.textContent = t; a.hidden = false; clearTimeout(timerAvviso); timerAvviso = setTimeout(() => a.hidden = true, 2600); }
+function avviso(t) { const a = $('avviso'); a.textContent = t; a.hidden = false; clearTimeout(timerAvviso); timerAvviso = setTimeout(() => a.hidden = true, Math.max(2600, t.length * 45)); }
 N.avviso = avviso;
+// centro della mappa che si vede adesso, in caselle (per posare in mappa dalle Regolazioni)
+N.centroVista = () => { const r = tela.getBoundingClientRect(); return mondo(r.left + r.width / 2, r.top + r.height / 2); };
 
 // ---------- Gesti ----------
 const dita = new Map();
@@ -327,6 +330,7 @@ function riempiLivelli() {
   f.append(el('b', '', { textContent: 'Pedine da vedere' }), ...CATEGORIE.map(([c, nome]) => bottone(c === 'mostro' ? 'Creature' : nome, filtroPedine[c] !== false, () => { cambiaFiltroPedine(c, filtroPedine[c] === false); riempiLivelli(); opzioni(); ridisegna(); }, 'Mostra o nascondi queste pedine mentre lavori (lo Schermo dei giocatori non cambia)')));
   l.append(f);
 }
+$('b-regolazioni').onclick = () => apriRegolazioni();
 $('b-livelli').onclick = () => { riempiLivelli(); pannelloLivelli.showModal(); };
 
 // ---------- Menu ----------

@@ -640,14 +640,19 @@ const seleziona = {
         bottone('Copia sparsa ×5', false, () => N.modifica(() => { const n = spargi(ob, 2.2, ob.tipo, 5); N.avviso(n ? `Aggiunte ${n} copie intorno.` : 'Non c’è spazio libero intorno.'); }))),
       riga(etichetta('Aspetto:'), bottone('Ombra', ob.ombra === true, () => N.modifica(() => { if (ob.ombra === true) delete ob.ombra; else ob.ombra = true; }), 'Accende o spegne l’ombra di questo oggetto sul terreno (spenta di base)'),
         ...bottoniStrato(ob, 'oggetto', 'l’oggetto')),
-      riga(elimina()));
+      riga(elimina()),
+      riga(etichetta('Regolazioni:'), bottone('Segnala bug', false, () => N.segnalaBug?.([ob.tipo], ob), 'Manda le informazioni di questo oggetto per correggerlo'),
+        bottone('Elimina dall’Atelier', false, () => N.eliminaDallAtelier?.([ob.tipo]), 'Se è un oggetto superfluo: sparisce dal cassetto (quelli già posati restano finché non li cancelli)')));
   },
 };
-// Misura dell'oggetto: − e + a passi del 5% e "Salva dimensione", che vale per tutti quelli che si posano dopo (FEDERICO 14/12).
+// Misura dell'oggetto: − e + a passi dell'1% (FEDERICO 15/12, prima 5%) e "Salva dimensione", che vale per tutti quelli
+// che si posano dopo. Accanto alla percentuale la misura vera (1 casella = 1,5 m), per confrontarla col manichino.
+export const metriDi = (tipo, scala = 1) => (infoOgg(tipo)?.dim || 1) * scala * 1.5;
+export const metri = m => m < 1 ? `${Math.round(m * 100)} cm` : `${m.toFixed(2).replace('.', ',')} m`;
 function bottoniMisura(ob) {
   const s = ob.scala || 1, salvata = scalaSalvata(ob.tipo), uguale = salvata != null && Math.abs(salvata - s) < .001;
-  const passo = k => () => N.modifica(() => { ob.scala = +Math.max(.05, Math.min(6, s * k)).toFixed(3); });
-  return [bottone('−', false, passo(1 / 1.05), 'Più piccolo del 5%'), etichetta(`${Math.round(s * 100)}%`), bottone('+', false, passo(1.05), 'Più grande del 5%'),
+  const passo = d => () => N.modifica(() => { ob.scala = +Math.max(.05, Math.min(6, s + d)).toFixed(3); });
+  return [bottone('−', false, passo(-.01), 'Più piccolo dell’1%'), etichetta(`${Math.round(s * 100)}% · ${metri(metriDi(ob.tipo, s))}`), bottone('+', false, passo(.01), 'Più grande dell’1%'),
     bottone(uguale ? '✓ Dimensione salvata' : 'Salva dimensione', uguale, () => { salvaScala(ob.tipo, s); N.avviso(`D’ora in poi ${(infoOgg(ob.tipo)?.nome || ob.tipo).toLowerCase()} si posa a questa misura.`); N.opzioni(); }, 'Tutti quelli che poserai dopo avranno questa misura (si può risalvare quando vuoi)')];
 }
 function duplica(ob) { const c = { ...nuovoOggetto(ob.tipo, ob.x + .6, ob.y + .4), ...(opz.variazioni ? {} : { rot: ob.rot, scala: ob.scala }) }; sc().oggetti.push(c); stato.sel = { tipo: 'oggetto', o: c }; }
