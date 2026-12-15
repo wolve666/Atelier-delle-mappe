@@ -5,6 +5,7 @@ Uso:  python3 strumenti/importa_strisce.py cartella_o_file ...
 
 - W1, W2, W3, F1, F2: 4 strisce orizzontali una sotto l'altra -> img/muretti/<tipo>.webp e img/staccionate/<tipo>.webp
 - F3: griglia 4x2 di paletti visti dall'alto -> img/paletti/<tipo>.webp
+- GW1, GW2: pareti di grotta (cima = roccia, fondo = piede) -> img/pareti/<tipo>.webp
 - RG1, RG2: strisce delle ringhiere -> img/ringhiere/<tipo>.webp; RG3: pilastrini 4x2 -> img/pilastrini/<tipo>.webp
 - W1_bis.png ecc.: seconde versioni, salvate come <tipo>-2 (poi -3...): l'app sceglie a caso fra le versioni,
   diversa per ogni tracciato. Per una tavola _bis con le strisce in un ordine diverso, scrivere l'ordine in VARIANTI.
@@ -25,12 +26,14 @@ STRISCE = {
     'H2': ('siepi', ['spine', 'alloro', 'autunno', 'neve']),
     'RG1': ('ringhiere', ['ferro', 'volute', 'colonnine', 'corrimano']),
     'RG2': ('ringhiere', ['balaustra', 'marmo', 'elfica', 'nanica']),
+    'GW1': ('pareti', ['umida', 'calcarea', 'lava', 'ghiaccio']),
+    'GW2': ('pareti', ['cristalli', 'funghi', 'ossa', 'miniera']),
 }
 PALETTI = ('F3', ['rustica', 'bianca', 'vimini', 'canne', 'ferro', 'corda', 'croce', 'pietra'])
 PILASTRINI = ('RG3', ['ferro', 'volute', 'colonnine', 'corrimano', 'balaustra', 'marmo', 'elfica', 'nanica'])
 # Tavole bis uscite con strisce diverse da quelle chieste (dall'alto in basso)
 VARIANTI = {'F1_BIS': ['bianca', 'bianca', 'canne', 'canne']}
-NOME = re.compile(r'^([WFH]\d+|RG\d+)(_bis|_\d+)?\.(png|webp|jpe?g)$', re.I)
+NOME = re.compile(r'^([WFH]\d+|RG\d+|GW\d+)(_bis|_\d+)?\.(png|webp|jpe?g)$', re.I)
 
 
 def fasce(im, n):
