@@ -6,7 +6,7 @@
 // - sopra il suolo: le caselle di roccia toccate dal pavimento prendono sotto il pavimento vicino, poi la roccia
 //   piena (la sua illustrazione) solo dentro il contorno, e lungo il contorno la parete con l'ombra verso la grotta.
 // js/luce.js usa contorniRoccia() al posto dei bordi a caselle.
-import { terreno, uid } from '../ponte/scena.js';
+import { terreno, uid, TERRENI } from '../ponte/scena.js';
 import { CELLA, immagini } from './render.js';
 
 const K = 4; // campioni per casella
@@ -39,7 +39,8 @@ function campo(sc) {
 let cache = { k: '', c: null };
 // Contorno: { linee: [[x, y]…][] in caselle, quadri: elenco per riempire la roccia }.
 export function contorno(sc) {
-  const k = sc.id + '|' + sc.griglia.w + '|' + sc.terreno.join(',');
+  // TERRENI.length: i terreni delle tavole (rocce comprese) si registrano dopo l'avvio
+  const k = sc.id + '|' + sc.griglia.w + '|' + TERRENI.length + '|' + sc.terreno.join(',');
   if (cache.k === k) return cache.c;
   if (!haRoccia(sc)) return (cache = { k, c: null }).c;
   const { f, W, H } = campo(sc), T = .5, segs = [], pieni = [], parziali = [];
@@ -140,7 +141,18 @@ export function disegnaRoccia(sc, n) {
 }
 
 // La striscia srotolata a fettine lungo ogni linea del contorno, girata in modo che la roccia stia dalla parte della massa.
+// La cima della striscia è tagliata dritta: sfumata, così si fonde con la roccia piena.
+const sfumate = new Map();
+function sfumata(img) {
+  if (sfumate.has(img)) return sfumate.get(img);
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const q = c.getContext('2d'); q.drawImage(img, 0, 0);
+  const gr = q.createLinearGradient(0, 0, 0, img.height * .4); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  q.globalCompositeOperation = 'destination-out'; q.fillStyle = gr; q.fillRect(0, 0, img.width, img.height * .4);
+  sfumate.set(img, c); return c;
+}
 function pareteDipinta(g, linee, img, S, sc) {
+  img = sfumata(img);
   const { w, h } = sc.griglia, pieno = (x, y) => { const X = Math.floor(x), Y = Math.floor(y); return X < 0 || Y < 0 || X >= w || Y >= h || roccia(sc.terreno[Y * w + X]); };
   const H = S * .95, ds = S * .06, k = H / img.height, sw = Math.max(1, ds * 1.8 / k);
   g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = S * .15; g.shadowOffsetY = S * .05;
