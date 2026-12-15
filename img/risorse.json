@@ -31431,5 +31431,15 @@
     "alloro": "siepi/alloro.webp",
     "autunno": "siepi/autunno.webp",
     "neve": "siepi/neve.webp"
+  },
+  "pareti": {
+    "umida": "pareti/umida.webp",
+    "calcarea": "pareti/calcarea.webp",
+    "lava": "pareti/lava.webp",
+    "ghiaccio": "pareti/ghiaccio.webp",
+    "cristalli": "pareti/cristalli.webp",
+    "funghi": "pareti/funghi.webp",
+    "ossa": "pareti/ossa.webp",
+    "miniera": "pareti/miniera.webp"
   }
 }
