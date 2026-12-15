@@ -124,7 +124,12 @@ export function disegnaRoccia(sc, n) {
   // 3. roccia piena dentro il contorno, con la sua illustrazione
   const idR = piuComune(ter.filter(roccia)), pr = trama(g, idR, n);
   g.fillStyle = pr || '#2a2622'; g.fill(forma);
-  // 4. parete: una fascia della stessa roccia lungo il bordo, più chiara in cima e scura al piede, irregolare
+  // 4. parete dipinta (tavole GW, img/pareti/<tipo>.webp): la striscia srotolata lungo il contorno, roccia verso
+  // la massa e piede verso la grotta. Il tipo è quello della grotta (sc.grotta) o, se manca, quello della sua roccia.
+  const T = TIPI_GROTTA.find(t => t.id === sc.grotta) || TIPI_GROTTA.find(t => t.roc === idR) || TIPI_GROTTA[0];
+  const striscia = immagini.pareti?.[T.parete || T.id];
+  if (striscia) { pareteDipinta(g, c.linee, striscia, S, sc); return t; }
+  // senza tavola: una fascia della stessa roccia lungo il bordo, più chiara in cima e scura al piede
   g.save(); g.lineJoin = g.lineCap = 'round';
   g.clip(forma);
   g.filter = `blur(${S * .12}px)`;
@@ -132,6 +137,38 @@ export function disegnaRoccia(sc, n) {
   g.strokeStyle = 'rgba(10,7,4,.55)'; g.lineWidth = S * .16; g.stroke(linea);
   g.filter = 'none'; g.restore();
   return t;
+}
+
+// La striscia srotolata a fettine lungo ogni linea del contorno, girata in modo che la roccia stia dalla parte della massa.
+function pareteDipinta(g, linee, img, S, sc) {
+  const { w, h } = sc.griglia, pieno = (x, y) => { const X = Math.floor(x), Y = Math.floor(y); return X < 0 || Y < 0 || X >= w || Y >= h || roccia(sc.terreno[Y * w + X]); };
+  const H = S * .95, ds = S * .06, k = H / img.height, sw = Math.max(1, ds * 1.8 / k);
+  g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = S * .15; g.shadowOffsetY = S * .05;
+  let ox = 0;
+  for (let l of linee) {
+    if (l.length < 2) continue;
+    // da che parte è la roccia: a sinistra del verso di percorrenza (y verso il basso) la striscia mette la sua cima
+    let sx = 0, n = 0;
+    for (let i = 0; i + 1 < l.length; i++) { const [ax, ay] = l[i], [bx, by] = l[i + 1], L = Math.hypot(bx - ax, by - ay) || 1, mx = (ax + bx) / 2, my = (ay + by) / 2;
+      sx += pieno(mx + (by - ay) / L * .45, my - (bx - ax) / L * .45) ? 1 : -1; n++; }
+    if (sx < 0) l = [...l].reverse();
+    // punti fitti lungo la linea, con la direzione media dei vicini: le fettine seguono le curve senza scalini
+    const pts = [];
+    for (let i = 0; i + 1 < l.length; i++) {
+      const [ax, ay] = l[i], [bx, by] = l[i + 1], passi = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) * S / ds));
+      for (let j = 0; j < passi; j++) pts.push([(ax + (bx - ax) * j / passi) * S, (ay + (by - ay) * j / passi) * S]);
+    }
+    pts.push([l[l.length - 1][0] * S, l[l.length - 1][1] * S]);
+    let s = 0;
+    for (let i = 0; i < pts.length; i++) {
+      if (i) s += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      const A = pts[Math.max(0, i - 5)], B = pts[Math.min(pts.length - 1, i + 5)], ang = Math.atan2(B[1] - A[1], B[0] - A[0]);
+      const src = Math.min(img.width - sw, (ox + s / k) % img.width);
+      g.save(); g.translate(pts[i][0], pts[i][1]); g.rotate(ang); g.drawImage(img, src, 0, sw, img.height, -ds * .9, -H * .62, ds * 1.8, H); g.restore();
+    }
+    ox += 397;
+  }
+  g.restore();
 }
 
 // ---------- Tipi di grotta e generatore ----------
@@ -225,6 +262,6 @@ export function generaGrotta(sc, { tipo = 'umida', misura = .5, cunicoli = 1, in
   // luce del giorno dall'ingresso: una luce diurna sulla soglia, fermata dalle pareti come le altre luci
   sc.zone = (sc.zone || []).filter(z => !z.grotta);
   if (porta) sc.oggetti.push({ id: uid(), tipo: 'punto-luce', x: porta.x, y: porta.y, rot: 0, scala: 1, grotta: true, luce: { tipo: 'diurna', intensa: 3, fioca: 5 } });
-  sc.ambiente = 'buio';
+  sc.ambiente = 'buio'; sc.grotta = T.id;
   return { scavate: libere.length, ingresso: !!porta };
 }

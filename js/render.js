@@ -51,7 +51,7 @@ function quandoArriva(strati = []) {
   strati.forEach(x => daRifare.add(x)); clearTimeout(timerArrivo);
   timerArrivo = setTimeout(() => { const l = [...daRifare]; daRifare.clear(); ridisegnaDopo(l); }, 60);
 }
-export const immagini = { terreni: {}, trame: {}, oggetti: {}, materiali: {}, muretti: {}, staccionate: {}, siepi: {}, paletti: {}, ringhiere: {}, pilastrini: {}, creature: {} };
+export const immagini = { terreni: {}, trame: {}, oggetti: {}, materiali: {}, muretti: {}, staccionate: {}, siepi: {}, paletti: {}, ringhiere: {}, pilastrini: {}, pareti: {}, creature: {} };
 // Oggetti del catalogo che usano il disegno di un altro
 const ALIAS_OGGETTI = { scala: 'scala-legno' };
 const caricaImg = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
@@ -72,7 +72,7 @@ export async function caricaRisorse(base = 'img/') {
   immagini.trame = pigri(conBase(elenco.terreni), {}, await subito('terreni', infoNuovi.terreni), ['terreno', 'pittura', 'tracciati']);
   immagini.materiali = pigri(conBase(elenco.materiali), {}, await subito('materiali', infoNuovi.materiali), ['muri', 'tracciati']);
   // strisce dipinte dei muretti (tavole W): se ci sono, prendono il posto della cima del muro
-  for (const gruppo of ['muretti', 'staccionate', 'siepi', 'paletti', 'ringhiere', 'pilastrini'])
+  for (const gruppo of ['muretti', 'staccionate', 'siepi', 'paletti', 'ringhiere', 'pilastrini', 'pareti'])
     await Promise.all(Object.entries(elenco[gruppo] || {}).map(async ([k, f]) => { const i = await caricaImg(base + f); if (i) immagini[gruppo][k] = i; }));
   for (const k in texture) delete texture[k];
   return true;

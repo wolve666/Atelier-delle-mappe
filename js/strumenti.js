@@ -54,6 +54,7 @@ function blocco(p, aggiungi) {
 }
 function scavaGrotta(p) {
   const T = tipoGrotta(opz.tipoGrotta), id = opz.scavo === 'riempi' ? T.roc : T.pav, r = opz.pennello * .5 + .15, w = sc().griglia.w;
+  if (sc().grotta !== T.id) sc().grotta = T.id; // la parete dipinta segue il tipo scelto
   for (let y = Math.floor(p.y - r); y <= p.y + r; y++) for (let x = Math.floor(p.x - r); x <= p.x + r; x++)
     if (dentro(x, y) && Math.hypot(x + .5 - p.x, y + .5 - p.y) <= r + .2) { const i = y * w + x, cur = sc().terreno[i];
       // scavando, le chiazze del secondo pavimento restano
