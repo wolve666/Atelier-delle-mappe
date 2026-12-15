@@ -14,7 +14,8 @@ import { preparaCassetto, apriCassetto, STILI, stileScelta, scegliStile, chiudiA
 import { aggiornaPiani, apriPiani } from './piani.js';
 import { apriRegolazioni } from './regolazioni.js';
 import { rendiScorrevole, aggiornaFrecceOra } from './scorrevole.js';
-import { vistaLuce } from './luce.js';
+import { vistaLuce, fontiAnimate } from './luce.js';
+import { luciVive } from './strumento-luci.js';
 import { SCHERMO, CHIAVE_IN_GIOCO, CHIAVE_INQUADRA, leggiTavolo, scriviTavolo, fissa, perSchermo, inquadraturaDi, applicaInquadratura } from './tavolo.js';
 
 const $ = id => document.getElementById(id);
@@ -112,6 +113,18 @@ function disegnaOra() {
   }
 }
 N.ridisegna = ridisegna; N.centra = centra;
+// Luci vive (FEDERICO 15/12): in gioco e sullo Schermo candele e fuochi tremano, cristalli e magie pulsano.
+// Nell'editor la luce resta ferma, per non appesantire. Circa 15 fotogrammi al secondo, fermo se la scheda è nascosta.
+let ultimoBattito = 0;
+function battitoLuci(ora) {
+  requestAnimationFrame(battitoLuci);
+  if (ora - ultimoBattito < 66) return;
+  ultimoBattito = ora;
+  const vive = (A.inGioco || SCHERMO) && !document.hidden && luciVive() && fontiAnimate(A.sc);
+  if (!vive) { if (stato.tempoLuci != null) { stato.tempoLuci = null; ridisegna(); } return; }
+  stato.tempoLuci = ora / 1000; ridisegna();
+}
+requestAnimationFrame(battitoLuci);
 N.zoomA = (x, y, z) => zoomA(x, y, z);
 N.zoomPasso = k => { const r = tela.getBoundingClientRect(); zoomA(r.left + r.width / 2, r.top + r.height / 2, vista.z * k); };
 window.addEventListener('resize', ridimensionaTela);

@@ -623,7 +623,8 @@ const seleziona = {
     const ob = s.o, iob = infoOgg(ob.tipo), fisso = !!sc().livelli.oggetti?.bloccato;
     // luci: accesa o spenta; scale e botole: si va al piano collegato
     const speciali = [];
-    if (iob?.intensa) speciali.push(bottone(ob.spenta ? 'Spenta' : 'Accesa', !ob.spenta, () => N.modifica(() => { if (ob.spenta) delete ob.spenta; else ob.spenta = true; }), 'Accendi o spegni questa luce'));
+    if (haLuce(ob)) speciali.push(bottone(ob.spenta ? 'Spenta' : 'Accesa', !ob.spenta, () => N.modifica(() => { if (ob.spenta) delete ob.spenta; else ob.spenta = true; }), 'Accendi o spegni questa luce'));
+    speciali.push(bottone(haLuce(ob) ? 'Regola luce' : 'Dai luce', false, () => regolaLuce(ob), 'Tipo, colore, raggio e movimento della luce di questo oggetto'));
     if (iob?.passaggio) speciali.push(bottone((ob.verso ?? iob.passaggio) > 0 ? 'Sali' : 'Scendi', false, () => passaggioSotto({ x: ob.x, y: ob.y }), 'Vai al piano collegato'));
     if (fisso) { add(etichetta(iob?.nome || ob.tipo), ...speciali); return; }
     if (!tutto) {
@@ -658,7 +659,7 @@ function bottoniMisura(ob) {
 function duplica(ob) { const c = { ...nuovoOggetto(ob.tipo, ob.x + .6, ob.y + .4), ...(opz.variazioni ? {} : { rot: ob.rot, scala: ob.scala }) }; sc().oggetti.push(c); stato.sel = { tipo: 'oggetto', o: c }; }
 function apriChiudi(ap) { N.modifica(() => { ap.aperta = !ap.aperta; segna('muri'); }); }
 // luci anche a mappa fissata (in gioco gli oggetti sono bloccati, ma le luci si accendono e spengono)
-const fonteSotto = p => [...sc().oggetti].reverse().find(o => infoOgg(o.tipo)?.intensa && Math.hypot(o.x - p.x, o.y - p.y) < .5) || null;
+const fonteSotto = p => [...sc().oggetti].reverse().find(o => haLuce(o) && Math.hypot(o.x - p.x, o.y - p.y) < .5) || null;
 function trattoVicino(t, p) {
   let best = null;
   for (let i = 0; i < t.punti.length - 1; i++) { const q = suSegmento(p, { x: t.punti[i][0], y: t.punti[i][1] }, { x: t.punti[i + 1][0], y: t.punti[i + 1][1] }); if (!best || q.d < best.d) best = { i, d: q.d }; }
@@ -923,6 +924,7 @@ const stanze = {
   },
 };
 
-import { luci } from './strumento-luci.js';
+import { luci, regolaLuce } from './strumento-luci.js';
+import { haLuce } from './fonti-luce.js';
 import { passaggioSotto } from './piani.js';
 export const STRUMENTI = { suolo, pittura, tracciati, strutture, stanze, oggetti, pedine, seleziona, luci };

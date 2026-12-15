@@ -1,7 +1,8 @@
 // Atelier · disegno della Scena su canvas.
 import { OGGETTI, terreno, registraTerreno, registraMateriale } from '../ponte/scena.js';
-import { disegnaLuciENebbia, pedinaDaDisegnare, segnoNascosta, fotogrammaLuce } from './luce.js';
+import { disegnaLuciENebbia, pedinaDaDisegnare, segnoNascosta, fotogrammaLuce, disegnaBagliori, vistaLuce } from './luce.js';
 import { disegnaPianoVicino } from './piani.js';
+import { luceDi } from './fonti-luce.js';
 
 export const CELLA = 64; // pixel per casella nel mondo
 
@@ -269,6 +270,17 @@ function disegnaOggetto(g, o) {
     g.save(); g.translate(o.x * CELLA, o.y * CELLA); g.rotate(rot); g.drawImage(img, -r, -r, 2 * r, 2 * r); g.restore();
     return;
   }
+  // punto luce: un piccolo sole del suo colore, solo per il master (sullo Schermo e nell'anteprima giocatori non c'è)
+  if (o.tipo === 'punto-luce') {
+    if (document.body.classList.contains('schermo') || vistaLuce.modo === 'giocatori') return;
+    const c = luceDi(o, true)?.colore || '#ffe2a8';
+    g.save(); g.translate(o.x * CELLA, o.y * CELLA); g.globalAlpha = o.spenta ? .45 : 1;
+    g.fillStyle = 'rgba(30,22,12,.75)'; g.beginPath(); g.arc(0, 0, r * .62, 0, 7); g.fill();
+    g.strokeStyle = c; g.lineWidth = r * .12; g.lineCap = 'round'; g.beginPath();
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; g.moveTo(Math.cos(a) * r * .34, Math.sin(a) * r * .34); g.lineTo(Math.cos(a) * r * .54, Math.sin(a) * r * .54); }
+    g.stroke(); g.fillStyle = c; g.beginPath(); g.arc(0, 0, r * .22, 0, 7); g.fill(); g.restore();
+    return;
+  }
   // senza illustrazione: solo un segnaposto tratteggiato, per poterlo vedere e spostare
   g.save(); g.translate(o.x * CELLA, o.y * CELLA); g.setLineDash([4, 4]); g.strokeStyle = 'rgba(240,230,210,.45)'; g.lineWidth = 1.5;
   g.beginPath(); g.arc(0, 0, r * .8, 0, 7); g.stroke(); g.restore();
@@ -340,21 +352,12 @@ export function disegna(ctx, sc, vista, cache, stato) {
     for (const o of perStrato.get(s)) disegnaOggetto(ctx, o);
   }
 
-  // Luci calde
-  if (ogg) {
-    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w * S, h * S); ctx.clip(); ctx.globalCompositeOperation = 'lighter';
-    for (const o of sc.oggetti) {
-      const l = INFO[o.tipo]?.luce; if (!l) continue;
-      const x = o.x * S, y = o.y * S, rr = l * S * (o.scala || 1), gr = ctx.createRadialGradient(x, y, 0, x, y, rr);
-      gr.addColorStop(0, 'rgba(255,170,70,.42)'); gr.addColorStop(.35, 'rgba(255,140,50,.18)'); gr.addColorStop(1, 'rgba(255,120,40,0)');
-      ctx.fillStyle = gr; ctx.fillRect(x - rr, y - rr, 2 * rr, 2 * rr);
-    }
-    ctx.restore();
-  }
+  // Bagliore colorato delle fonti di luce (js/luce.js): fermato dai muri, mosso solo in gioco (stato.tempoLuci)
+  fotogrammaLuce(true);
+  if (ogg) disegnaBagliori(ctx, sc, S, stato.tempoLuci ?? null);
 
   // Luci, linea di vista e nebbia (js/luce.js), poi i muri del piano vicino (js/piani.js)
   // In questo fotogramma il calcolo di luci e viste si controlla una volta sola, non per ogni pedina.
-  fotogrammaLuce(true);
   disegnaLuciENebbia(ctx, sc, vista, S);
   disegnaPianoVicino(ctx, sc, vista, S);
 

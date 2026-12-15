@@ -136,7 +136,7 @@ export async function preparaCassetto(base = 'img/') {
   };
   for (const [k, o] of Object.entries(infoNuovi.oggetti)) if (risorse.oggetti?.[k]) aggiungi(k, o.nome || bello(k), o.famiglia || 'decori', o);
   // il manichino di scala (Regolazioni) entra nel cassetto solo quando c'è la sua illustrazione (tavola U1)
-  for (const o of OGGETTI) if (o.tipo !== 'manichino-scala' || risorse.oggetti?.[o.tipo]) aggiungi(o.tipo, o.nome, FAMIGLIA_VECCHIA[o.gruppo] || 'decori');
+  for (const o of OGGETTI) if (!o.nascosto && (o.tipo !== 'manichino-scala' || risorse.oggetti?.[o.tipo])) aggiungi(o.tipo, o.nome, FAMIGLIA_VECCHIA[o.gruppo] || 'decori');
   for (const a of APERTURE) if (!voci.porte.some(v => v.tipo === a.tipo)) voci.porte.push({ tipo: a.tipo, disegno: null, nome: a.nome, gruppo: 'Semplici, senza disegno', img: null });
   voci.creature = Object.entries(risorse.creature || {}).map(([k, f]) => {
     const giocatore = EROI.has(k), gruppo = gruppoCreatura(k);

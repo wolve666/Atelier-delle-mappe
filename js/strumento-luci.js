@@ -1,19 +1,32 @@
 // Atelier · strumento "Luci": ambiente, fonti di luce, zone buie, vista dei PG e nebbia di guerra.
 import { OGGETTI, AMBIENTI, LUCI_PEDINA, ZONE, uid } from '../ponte/scena.js';
-import { A, N, dentro, arrot, bottone, sep, etichetta } from './app.js';
+import { A, N, dentro, arrot, bottone, sep, etichetta, el, sceltaColore } from './app.js';
+import { TIPI_LUCE, TIPO_LUCE, EFFETTI, TAVOLOZZA_LUCI, luceDi, haLuce } from './fonti-luce.js';
+import { raggioOggetto } from './render.js';
 import { vistaLuce, pennelloNebbia, scopriTutto } from './luce.js';
 import { CELLA } from './render.js';
 import { semplifica } from './geometria.js';
 import { agganciaPedina, pedinaDentro } from './misure.js';
 
 const sc = () => A.sc, opz = A.opz, stato = A.stato;
-Object.assign(opz, { modoLuce: 'pedina', fonte: 'torcia', zona: 'buio', raggioNebbia: 1.5 });
-const FONTI = OGGETTI.filter(o => o.intensa);
+Object.assign(opz, { modoLuce: 'pedina', fonte: 'torcia', zona: 'buio', raggioNebbia: 1.5, posaLuce: 'metti' });
+const INFO = t => OGGETTI.find(o => o.tipo === t);
 const SCUROVISIONE = [[0, 'No'], [12, '18 m'], [24, '36 m']];
 const CONI = [[360, 'Tutto intorno'], [150, 'Cono 150°'], [90, 'Cono 90°']];
 
 const pedinaSotto = p => [...sc().pedine].reverse().find(d => d.x != null && p.x >= d.x && p.y >= d.y && p.x < d.x + (d.taglia || 1) && p.y < d.y + (d.taglia || 1));
-const fonteSotto = p => [...sc().oggetti].reverse().find(o => OGGETTI.find(i => i.tipo === o.tipo)?.intensa && Math.hypot(o.x - p.x, o.y - p.y) < .45);
+const fonteSotto = p => [...sc().oggetti].reverse().find(o => haLuce(o) && Math.hypot(o.x - p.x, o.y - p.y) < Math.max(.45, raggioOggetto(o) / CELLA * .8));
+const oggettoSotto = p => [...sc().oggetti].reverse().find(o => o.tipo !== 'punto-luce' && Math.hypot(o.x - p.x, o.y - p.y) < Math.max(.4, raggioOggetto(o) / CELLA * .85));
+// La luce scelta per un oggetto (sempre un oggetto da poter ritoccare, anche se era quella predefinita)
+const luceScritta = o => (o.luce && typeof o.luce === 'object') ? o.luce : (o.luce = { tipo: luceDi(o, true)?.tipo || opz.fonte });
+const luceSel = () => stato.sel?.tipo === 'oggetto' && haLuce(stato.sel.o) ? stato.sel.o : null;
+// Posa una luce del tipo scelto: l'oggetto disegnato se il tipo ne ha uno (candela, torcia…), altrimenti un punto luce.
+function nuovaLuce(p) {
+  const t = TIPO_LUCE[opz.fonte] || TIPO_LUCE.torcia, disegnato = t.oggetto && INFO(t.oggetto);
+  const o = { id: uid(), tipo: disegnato ? t.oggetto : 'punto-luce', x: arrot(p.x), y: arrot(p.y), rot: 0, scala: 1, var: Math.floor(Math.random() * 1e6) };
+  if (!disegnato) o.luce = { tipo: t.id };
+  return o;
+}
 const dentroPoligono = (p, pts) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > p.y) !== (yj > p.y) && p.x < (xj - xi) * (p.y - yi) / (yj - yi) + xi) c = !c; } return c; };
 
 export const luci = {
@@ -28,8 +41,14 @@ export const luci = {
     }
     if (m === 'fonte') {
       const f = fonteSotto(p);
-      if (f) { g.fonte = f; return; }
-      if (dentro(Math.floor(p.x), Math.floor(p.y))) { g.nuova = { id: uid(), tipo: opz.fonte, x: arrot(p.x), y: arrot(p.y), rot: 0, scala: 1, var: Math.floor(Math.random() * 1e6) }; sc().oggetti.push(g.nuova); g.posato = { tipo: 'oggetto', o: g.nuova }; }
+      if (f) { g.fonte = f; g.prima = stato.sel?.o; stato.sel = { tipo: 'oggetto', o: f }; N.opzioni(); return; }
+      if (opz.posaLuce === 'dai') { // dà la luce a un mobile già posato (camino, cristallo, fornace…)
+        const o = oggettoSotto(p);
+        if (o) { N.modifica(() => { o.luce = { tipo: opz.fonte }; delete o.spenta; }); stato.sel = { tipo: 'oggetto', o }; N.opzioni(); N.avviso(`${INFO(o.tipo)?.nome || 'L’oggetto'} ora fa luce.`); }
+        else N.avviso('Tocca un oggetto per dargli luce.');
+        g.pan = !o; return;
+      }
+      if (dentro(Math.floor(p.x), Math.floor(p.y))) { g.nuova = nuovaLuce(p); sc().oggetti.push(g.nuova); stato.sel = { tipo: 'oggetto', o: g.nuova }; N.opzioni(); }
       return;
     }
     if (m === 'zona') { g.lazo = [[arrot(p.x), arrot(p.y)]]; stato.tracciatoInCorso = disegnaLazo(g); return; }
@@ -47,7 +66,8 @@ export const luci = {
   },
   fine(g) {
     const m = opz.modoLuce;
-    if (m === 'fonte' && g.fonte && !g.spostata) { g.fonte.spenta = !g.fonte.spenta; N.avviso(g.fonte.spenta ? 'Luce spenta.' : 'Luce accesa.'); }
+    // tocco su una luce già scelta: si accende o si spegne (anche in gioco)
+    if (m === 'fonte' && g.fonte && !g.spostata && g.prima === g.fonte) { N.modifica(() => { if (g.fonte.spenta) delete g.fonte.spenta; else g.fonte.spenta = true; }); N.avviso(g.fonte.spenta ? 'Luce spenta.' : 'Luce accesa.'); }
     if (m === 'zona' && g.lazo) {
       stato.tracciatoInCorso = null;
       const pts = semplifica(g.lazo, .3);
@@ -90,8 +110,13 @@ export const luci = {
       return;
     }
     if (m === 'fonte') {
-      FONTI.forEach(f => add(bottone(f.nome, opz.fonte === f.tipo, scegli('fonte', f.tipo), `${f.intensa * 1.5} m intensa + ${f.fioca * 1.5} m fioca`)));
-      add(etichetta('Tocca la mappa per mettere la luce, tocca una luce per accenderla o spegnerla, trascinala per spostarla.'));
+      const o = luceSel();
+      if (o) { editorLuce(add, o); return; }
+      add(bottone('Metti luce', opz.posaLuce === 'metti', scegli('posaLuce', 'metti'), 'Tocca la mappa per mettere una luce nuova'),
+        bottone('Dai luce a un oggetto', opz.posaLuce === 'dai', scegli('posaLuce', 'dai'), 'Tocca un camino, un cristallo, una fornace… per farlo illuminare'), sep());
+      TIPI_LUCE.forEach(f => add(bottone(f.nome, opz.fonte === f.id, scegli('fonte', f.id), `${f.intensa * 1.5} m intensa + ${f.fioca * 1.5} m fioca`)));
+      add(etichetta(opz.posaLuce === 'dai' ? 'Tocca un oggetto: prende la luce del tipo scelto. Poi puoi cambiarne colore, raggio ed effetto.' : 'Tocca la mappa per mettere la luce, tocca una luce per regolarla, trascinala per spostarla.'));
+      add(sep(), bottone(luciVive() ? 'Luci vive in gioco: sì' : 'Luci vive in gioco: no', luciVive(), () => { localStorage.setItem('atelier.luciVive', luciVive() ? '0' : '1'); N.opzioni(); N.ridisegna(); }, 'In gioco e sullo Schermo le fiamme tremano e i cristalli pulsano. Nell’editor la luce resta ferma.'));
       return;
     }
     if (m === 'zona') {
@@ -114,4 +139,33 @@ function disegnaLazo(g) {
     ctx.fillStyle = z.livello > .7 ? 'rgba(255,220,140,.25)' : z.magica ? 'rgba(80,20,120,.35)' : 'rgba(0,0,0,.35)'; ctx.fill();
     ctx.strokeStyle = '#e0b45a'; ctx.lineWidth = 3; ctx.setLineDash([10, 6]); ctx.stroke(); ctx.restore();
   };
+}
+
+// ---------- Editor della fonte di luce ----------
+export const luciVive = () => localStorage.getItem('atelier.luciVive') !== '0';
+const passi = (v, d, min, max) => Math.max(min, Math.min(max, Math.round((v + d) * 100) / 100));
+export function editorLuce(add, o) {
+  const L = luceDi(o, true), nome = INFO(o.tipo)?.nome || 'Luce';
+  const cambia = f => () => N.modifica(() => f(luceScritta(o)));
+  add(el('b', nome, { className: 'etichetta nome-ogg' }),
+    bottone(o.spenta ? 'Spenta' : 'Accesa', !o.spenta, () => N.modifica(() => { if (o.spenta) delete o.spenta; else o.spenta = true; }), 'Accendi o spegni (anche toccandola di nuovo)'),
+    bottone('Fine', false, () => { stato.sel = null; N.opzioni(); N.ridisegna(); }, 'Torna a mettere luci'), sep());
+  add(etichetta('Tipo'));
+  TIPI_LUCE.forEach(t => add(bottone(t.nome, L.tipo === t.id, () => N.modifica(() => { o.luce = { tipo: t.id }; delete o.spenta; }), `${t.intensa * 1.5} m intensa + ${t.fioca * 1.5} m fioca`)));
+  add(sep(), etichetta('Colore'), sceltaColore(L.colore, TAVOLOZZA_LUCI, c => N.modifica(() => { luceScritta(o).colore = c; })));
+  add(sep(), etichetta(`Intensa ${L.intensa * 1.5} m`),
+    bottone('−', false, cambia(l => { l.intensa = passi(L.intensa, -1, 0, 24); }), '1,5 m in meno'), bottone('+', false, cambia(l => { l.intensa = passi(L.intensa, 1, 0, 24); }), '1,5 m in più'),
+    etichetta(`Fioca ${L.fioca * 1.5} m`),
+    bottone('−', false, cambia(l => { l.fioca = passi(L.fioca, -1, 0, 24); }), '1,5 m in meno'), bottone('+', false, cambia(l => { l.fioca = passi(L.fioca, 1, 0, 24); }), '1,5 m in più'));
+  add(etichetta(`Bagliore ${Math.round(L.forza * 100)}%`),
+    bottone('−', false, cambia(l => { l.forza = passi(L.forza, -.1, 0, 1); }), 'Colore più tenue'), bottone('+', false, cambia(l => { l.forza = passi(L.forza, .1, 0, 1); }), 'Colore più acceso'));
+  add(sep(), etichetta('Movimento (solo in gioco)'));
+  EFFETTI.forEach(e => add(bottone(e.nome, L.effetto === e.id, cambia(l => { l.effetto = e.id; }), e.nota)));
+  add(sep(), bottone('Come il tipo', false, () => N.modifica(() => { o.luce = { tipo: L.tipo }; }), 'Toglie i ritocchi: colore, raggio ed effetto tornano quelli del tipo'),
+    bottone('Togli la luce', false, () => N.modifica(() => { if (o.tipo === 'punto-luce') { sc().oggetti = sc().oggetti.filter(x => x !== o); } else o.luce = false; delete o.spenta; stato.sel = null; }), 'L’oggetto resta, ma non fa più luce'));
+}
+// Da Seleziona: apre lo strumento Luci con questo oggetto da regolare (se non fa luce, gliela dà).
+export function regolaLuce(o) {
+  if (!haLuce(o)) N.modifica(() => { o.luce = { tipo: opz.fonte }; delete o.spenta; });
+  N.scegliStrumento('luci'); opz.modoLuce = 'fonte'; stato.sel = { tipo: 'oggetto', o }; N.opzioni(); N.ridisegna();
 }

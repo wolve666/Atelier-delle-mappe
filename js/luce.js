@@ -10,6 +10,7 @@
 // - quello che vede uno lo vede tutto il tavolo: le aree viste si sommano e restano scoperte per sempre.
 import { OGGETTI, TRACCIATI, APERTURE, AMBIENTI, LUCI_PEDINA, ZONE, terreno } from '../ponte/scena.js';
 import { segmenti } from './geometria.js';
+import { luceDi, tipoLucePedina, battito, semeDi, animata } from './fonti-luce.js';
 
 const INFO_OGG = Object.fromEntries(OGGETTI.map(o => [o.tipo, o]));
 const INFO_TR = Object.fromEntries(TRACCIATI.map(t => [t.tipo, t]));
@@ -26,8 +27,10 @@ export const vistaLuce = {
 
 // ---------- Che cosa ferma la vista ----------
 export const lasciaVedere = ap => { const i = INFO_AP[ap.tipo] || {}; return !!(i.vista || i.passa || (i.apribile && ap.aperta && !i.segreta) || (i.segreta && ap.aperta)); };
-export const fonteOggetto = o => { const i = INFO_OGG[o.tipo]; return i?.intensa && !o.spenta ? { intensa: i.intensa * (o.scala || 1), fioca: i.fioca * (o.scala || 1) } : null; };
-export const fontePedina = p => LUCI_PEDINA.find(l => l.id === p.luce && l.intensa) || null;
+// Luce di un oggetto: tipo, raggio, colore ed effetto (js/fonti-luce.js). Non cresce più con la scala del disegno.
+// o.luceSotto (caselle): luce fioca che sale da una scala o botola dal piano sotto illuminato.
+export const fonteOggetto = o => luceDi(o) || (o.luceSotto > 0 ? { intensa: 0, fioca: o.luceSotto, colore: '#e8dcc0', forza: .25, effetto: 'fisso' } : null);
+export const fontePedina = p => { const l = LUCI_PEDINA.find(l => l.id === p.luce && l.intensa); return l ? { ...(tipoLucePedina(l.id) || {}), intensa: l.intensa, fioca: l.fioca } : null; };
 export const centroPedina = p => { const t = p.taglia || 1; return { x: p.x + t / 2, y: p.y + t / 2 }; };
 
 // Segmenti [ax, ay, bx, by, oggetto?] che fermano luce e sguardo.
@@ -185,8 +188,70 @@ const percorso = (g, punti) => { g.beginPath(); punti.forEach(([x, y], i) => i ?
 function chiaveDi(sc) {
   return JSON.stringify([sc.id, sc.griglia, sc.ambiente, sc.zone, sc.muri, sc.aperture, sc.nebbia?.attiva,
     sc.pedine.map(p => [p.x, p.y, p.taglia, p.tipo, p.luce, p.scurovisione, p.cono, p.dir]),
-    sc.oggetti.filter(o => INFO_OGG[o.tipo]?.opaco || INFO_OGG[o.tipo]?.intensa).map(o => [o.x, o.y, o.scala, o.rot, o.spenta]),
+    sc.oggetti.filter(o => INFO_OGG[o.tipo]?.opaco || o.luce || o.luceSotto || luceDi(o, true)).map(o => [o.x, o.y, o.scala, o.rot, o.spenta, o.luce, o.luceSotto]),
     sc.tracciati.filter(t => INFO_TR[t.tipo]?.opaco).map(t => t.punti)]) + sc.terreno.join('');
+}
+
+// ---------- Luce dell'ambiente: fuori sì, dentro le stanze chiuse no ----------
+// Si disegnano i muri interi (anche dove ci sono porte e finestre) e i bordi della roccia, poi si riempie da
+// tutti i bordi della mappa: quello che si raggiunge è "fuori", il resto è dentro una stanza o una grotta chiusa.
+// Fuori c'è la luce dell'ambiente; dentro entra solo dalle aperture che lasciano passare la luce, a cono.
+const FUORI = 1, MURO = 2;
+let memoFuori = { k: null, m: null };
+function mappaFuori(sc, W, H) {
+  const k = JSON.stringify([sc.griglia, sc.muri.map(m => [m.punti, m.chiuso, m.spessore])]) + sc.terreno.join('');
+  if (memoFuori.k === k) return memoFuori.m;
+  const c = tela(W, H, true), g = c.getContext('2d'), { w, h } = sc.griglia;
+  g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#fff'; g.fillStyle = '#fff'; g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const m of sc.muri) {
+    g.lineWidth = Math.max(2.5, (m.spessore || .25) * RES);
+    g.beginPath(); for (const [a, b] of segmenti(m)) { g.moveTo(a.x * RES, a.y * RES); g.lineTo(b.x * RES, b.y * RES); } g.stroke();
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (terreno(sc.terreno[y * w + x])?.blocca) g.fillRect(x * RES, y * RES, RES, RES);
+  const d = g.getImageData(0, 0, W, H).data, m = new Uint8Array(W * H);
+  for (let i = 0; i < W * H; i++) if (d[i * 4] > 100) m[i] = MURO;
+  // riempimento dai bordi
+  const pila = new Int32Array(W * H); let n = 0;
+  const semina = i => { if (!m[i]) { m[i] = FUORI; pila[n++] = i; } };
+  for (let x = 0; x < W; x++) { semina(x); semina((H - 1) * W + x); }
+  for (let y = 0; y < H; y++) { semina(y * W); semina(y * W + W - 1); }
+  while (n) {
+    const i = pila[--n], x = i % W;
+    if (x > 0) semina(i - 1); if (x < W - 1) semina(i + 1);
+    if (i >= W) semina(i - W); if (i < W * (H - 1)) semina(i + W);
+  }
+  return (memoFuori = { k, m }).m;
+}
+function luceAmbiente(sc, gl, W, H, livello, segs) {
+  const m = mappaFuori(sc, W, H), img = gl.createImageData(W, H), d = img.data, v = Math.round(livello * 255);
+  let dentro = false;
+  for (let i = 0, q = 0; i < W * H; i++, q += 4) { const f = m[i] !== 0; if (!f) dentro = true; const l = f ? v : 0; d[q] = d[q + 1] = d[q + 2] = l; d[q + 3] = 255; }
+  gl.putImageData(img, 0, 0);
+  if (!dentro) return;
+  // Aperture tra fuori e dentro: la luce entra a cono. La sorgente sta un po' fuori dall'apertura, così il cono
+  // si apre verso l'interno largo quanto l'apertura e si allarga allontanandosi.
+  const stato = (x, y) => { const i = Math.floor(y * RES) * W + Math.floor(x * RES); return x < 0 || y < 0 || x >= W / RES || y >= H / RES ? FUORI : m[i]; };
+  gl.save(); gl.globalCompositeOperation = 'lighten';
+  for (const ap of sc.aperture) {
+    if (!lasciaVedere(ap)) continue;
+    const muro = sc.muri.find(x => x.id === ap.muro), seg = muro && segmenti(muro)[ap.seg]; if (!seg) continue;
+    const [a, b] = seg, L = Math.hypot(b.x - a.x, b.y - a.y) || 1, nx = -(b.y - a.y) / L, ny = (b.x - a.x) / L;
+    const px = a.x + (b.x - a.x) * ap.t, py = a.y + (b.y - a.y) * ap.t, sp = (muro.spessore || .25) / 2 + .2;
+    // da che parte è fuori? si guarda a qualche distanza, saltando lo spessore del muro
+    const lato = s => { for (let k = sp; k < sp + 1.2; k += .2) { const e = stato(px + nx * k * s, py + ny * k * s); if (e !== MURO) return e; } return MURO; };
+    const l1 = lato(1), l2 = lato(-1);
+    let s; if (l1 === FUORI && l2 === 0) s = 1; else if (l2 === FUORI && l1 === 0) s = -1; else continue;
+    const larg = ap.larghezza || 1, dist = larg * .6, sx = px + nx * s * dist, sy = py + ny * s * dist;
+    const intensa = livello >= 1 ? 3 : 2, fioca = livello >= 1 ? 3 : 2, R = dist + intensa + fioca;
+    const poli = campoVisivo({ x: sx, y: sy }, segs, { portata: R + 1 });
+    gl.save(); percorso(gl, poli); gl.clip();
+    const gr = gl.createRadialGradient(sx * RES, sy * RES, 0, sx * RES, sy * RES, R * RES), k1 = (dist + intensa) / R;
+    gr.addColorStop(0, grigio(livello)); gr.addColorStop(k1, grigio(livello * (livello >= 1 ? 1 : .8)));
+    gr.addColorStop(Math.min(.97, k1 + .08), grigio(livello * .5)); gr.addColorStop(1, grigio(0));
+    gl.fillStyle = gr; gl.fillRect((sx - R) * RES, (sy - R) * RES, 2 * R * RES, 2 * R * RES); gl.restore();
+  }
+  gl.restore();
 }
 
 // Durante il disegno di un fotogramma la scena non cambia: luci e viste si controllano una volta sola,
@@ -210,16 +275,20 @@ export function calcola(sc) {
   const { w, h } = sc.griglia, W = w * RES, H = h * RES, segs = ostacoli(sc);
   const L = tela(W, H, true), gl = L.getContext('2d');
   // 1. luce dell'ambiente e zone
-  gl.fillStyle = grigio(AMBIENTI.find(a => a.id === sc.ambiente)?.livello ?? 1); gl.fillRect(0, 0, W, H);
+  // La luce del giorno o della penombra arriva da fuori: dentro una stanza chiusa (muri o roccia tutto intorno)
+  // non entra, e passa solo da finestre, archi e porte aperte, a cono (FEDERICO 15/12).
+  const livello = AMBIENTI.find(a => a.id === sc.ambiente)?.livello ?? 1;
+  if (livello > 0) luceAmbiente(sc, gl, W, H, livello, segs);
   const magiche = [];
   for (const z of sc.zone) { const t = ZONE.find(x => x.tipo === z.tipo); if (!t || z.punti.length < 3) continue; if (t.magica) { magiche.push(z); continue; } gl.fillStyle = grigio(t.livello); percorso(gl, z.punti); gl.fill(); }
   // 2. fonti di luce (oggetti e pedine che portano una luce)
   const fonti = [];
-  for (const o of sc.oggetti) { const f = fonteOggetto(o); if (f) fonti.push({ x: o.x, y: o.y, ...f }); }
-  for (const p of sc.pedine) { if (p.x == null) continue; const f = fontePedina(p); if (f) fonti.push({ ...centroPedina(p), intensa: f.intensa, fioca: f.fioca }); }
+  for (const o of sc.oggetti) { const f = fonteOggetto(o); if (f) fonti.push({ ...f, x: o.x, y: o.y, seme: semeDi(o.id) }); }
+  for (const p of sc.pedine) { if (p.x == null) continue; const f = fontePedina(p); if (f) fonti.push({ ...f, ...centroPedina(p), seme: semeDi(p.id) }); }
   gl.globalCompositeOperation = 'lighten';
   for (const f of fonti) {
     const tot = f.intensa + f.fioca, poli = campoVisivo(f, segs, { portata: tot + 1 });
+    f.poli = poli;
     gl.save(); percorso(gl, poli); gl.clip();
     const R = tot * RES, gr = gl.createRadialGradient(f.x * RES, f.y * RES, 0, f.x * RES, f.y * RES, R), k = f.intensa / tot;
     gr.addColorStop(0, grigio(1)); gr.addColorStop(Math.max(0, k - .04), grigio(1)); gr.addColorStop(Math.min(1, k + .04), grigio(.5));
@@ -344,6 +413,28 @@ export function disegnaLuciENebbia(ctx, sc, vista, CELLA) {
       // niente riempimento: tanti campi uno sopra l'altro velavano di azzurro tutta la mappa (FEDERICO 13/12)
       ctx.strokeStyle = 'rgba(108,196,242,.75)'; ctx.lineWidth = 2 * px; ctx.setLineDash([7 * px, 5 * px]); ctx.stroke(); ctx.setLineDash([]);
     }
+  }
+  ctx.restore();
+}
+
+// ---------- Bagliore colorato delle fonti ----------
+// Sopra il suolo e gli oggetti, sotto il velo del buio: ogni fonte tinge la sua zona del suo colore, fermata da
+// muri e porte come la sua luce. t = secondi: in gioco la fiamma si muove (tremola, pulsa), nell'editor no.
+const rgb = c => { const n = parseInt((c || '#ffb75e').slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+export function fontiAnimate(sc) { return calcola(sc).fonti.some(animata); }
+export function disegnaBagliori(ctx, sc, CELLA, t = null) {
+  const ris = calcola(sc); if (!ris.fonti.length) return;
+  const { w, h } = sc.griglia;
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w * CELLA, h * CELLA); ctx.clip(); ctx.globalCompositeOperation = 'lighter';
+  for (const f of ris.fonti) {
+    if (!f.poli) continue;
+    const k = t == null ? 1 : battito(f.effetto, t, f.seme), [r, g, b] = rgb(f.colore), forza = (f.forza ?? .6) * k;
+    const tot = f.intensa + f.fioca, R = tot * CELLA * (t == null ? 1 : .94 + .06 * k), x = f.x * CELLA, y = f.y * CELLA, ki = f.intensa / tot;
+    ctx.save(); ctx.beginPath(); f.poli.forEach(([px, py], i) => i ? ctx.lineTo(px * CELLA, py * CELLA) : ctx.moveTo(px * CELLA, py * CELLA)); ctx.closePath(); ctx.clip();
+    const gr = ctx.createRadialGradient(x, y, 0, x, y, R), c = a => `rgba(${r},${g},${b},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
+    gr.addColorStop(0, c(forza * .7)); gr.addColorStop(Math.min(.3, ki * .5), c(forza * .42)); gr.addColorStop(ki, c(forza * .22));
+    gr.addColorStop(Math.min(.98, ki + (1 - ki) * .5), c(forza * .08)); gr.addColorStop(1, c(0));
+    ctx.fillStyle = gr; ctx.fillRect(x - R, y - R, 2 * R, 2 * R); ctx.restore();
   }
   ctx.restore();
 }
