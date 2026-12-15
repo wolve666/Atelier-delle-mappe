@@ -85,13 +85,15 @@ function ridimensionaTela() {
   // cambiare width/height svuota la tela anche se il valore è uguale: si fa solo se serve, e si ridisegna
   // subito (non al fotogramma dopo), così aprendo e chiudendo le schede la mappa non lampeggia.
   if (tela.width === w && tela.height === h) return;
-  tela.width = w; tela.height = h; inAttesa = false; disegnaOra();
+  tela.width = w; tela.height = h; inAttesa = false; tuttoDaRifare = true; disegnaOra();
 }
 function centra() {
   const W = tela.clientWidth, H = tela.clientHeight, mw = A.sc.griglia.w * CELLA, mh = A.sc.griglia.h * CELLA;
   vista.z = Math.min(W / mw, H / mh) * .94; vista.ox = (W - mw * vista.z) / 2; vista.oy = (H - mh * vista.z) / 2; ridisegna();
 }
+let tuttoDaRifare = true;
 function ridisegna() {
+  tuttoDaRifare = true;
   if (inAttesa) return; inAttesa = true;
   requestAnimationFrame(() => { if (inAttesa) { inAttesa = false; disegnaOra(); } });
 }
@@ -99,7 +101,13 @@ function perStrati(lista, tipo) {
   const g = new Map(); for (const x of lista) { const s = stratoDi(x, tipo); if (!g.has(s)) g.set(s, []); g.get(s).push(x); }
   return [...g];
 }
+// Fotogramma delle luci vive: rifà solo bagliori, velo e pedine (render.js riusa il fondo).
+function ridisegnaLuci() {
+  if (inAttesa) return; inAttesa = true;
+  requestAnimationFrame(() => { if (inAttesa) { inAttesa = false; disegnaOra(); } });
+}
 function disegnaOra() {
+  stato.soloLuci = !tuttoDaRifare; tuttoDaRifare = false;
   {
     const c = N.cache, sc = A.sc;
     // la nitidezza dipende dalla misura della mappa: se cambia, pittura, tracciati e muri si rifanno
@@ -126,7 +134,7 @@ function battitoLuci(ora) {
   ultimoBattito = ora;
   const vive = (A.inGioco || SCHERMO) && !document.hidden && luciVive() && fontiAnimate(A.sc);
   if (!vive) { if (stato.tempoLuci != null) { stato.tempoLuci = null; ridisegna(); } return; }
-  stato.tempoLuci = ora / 1000; ridisegna();
+  stato.tempoLuci = ora / 1000; ridisegnaLuci();
 }
 requestAnimationFrame(battitoLuci);
 N.zoomA = (x, y, z) => zoomA(x, y, z);
