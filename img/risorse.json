@@ -9713,6 +9713,9 @@
     ],
     "tappeto-tigre": [
       "oggetti/tappeto-tigre-1.webp"
+    ],
+    "manichino-scala": [
+      "oggetti/manichino-scala-1.webp"
     ]
   },
   "materiali": {
@@ -31372,6 +31375,12 @@
         "dim": 0.8,
         "gruppo": "Luci",
         "tavola": "O7"
+      },
+      "manichino-scala": {
+        "famiglia": "strutture",
+        "dim": 0.567,
+        "gruppo": "Manichino di scala",
+        "tavola": "U1"
       }
     }
   },
