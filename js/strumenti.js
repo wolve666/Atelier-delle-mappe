@@ -59,6 +59,8 @@ const suolo = {
     add(bottone('Terreno', opz.modoSuolo === 'dipingi', scegli('modoSuolo', 'dipingi')), bottone('Blocca caselle', opz.modoSuolo === 'blocca', scegli('modoSuolo', 'blocca')), sep());
     if (opz.modoSuolo === 'blocca') { add(etichetta('Tocca o trascina per bloccare caselle intere, come nel Grimorio.')); return; }
     add(scelta(camp(opz.terreno), opz.terreno ? TERRENI.find(t => t.id === opz.terreno)?.nome : 'Gomma'), bottone('Gomma', opz.terreno === 0, () => { opz.terreno = opz.terreno === 0 ? (opz.terrenoPrima || 2) : (opz.terrenoPrima = opz.terreno, 0); N.opzioni(); }, 'Toglie il terreno dalle caselle'));
+    // ai piani alti il cassetto mostra solo i pavimenti; il vuoto lascia vedere il piano sotto
+    if ((sc().luogo?.piano || 0) > 0) add(sep(), bottone('Tutti i terreni', !!opz.tuttiTerreni, () => { opz.tuttiTerreni = !opz.tuttiTerreni; N.opzioni(); N.aggiornaCassetto?.(); }, 'Ai piani alti il cassetto mostra solo pavimenti: tocca per vederli tutti (giardino pensile, tetto con l’erba)'));
     add(sep(), etichetta('Pennello'));
     [1, 2, 3].forEach(n => add(bottone(n + '×' + n, opz.pennello === n, scegli('pennello', n))));
     add(sep(), bottone('Riempi tutto', false, () => N.modifica(() => { sc().terreno.fill(opz.terreno); segna('terreno'); })));
@@ -99,13 +101,47 @@ const infoTr = t => TRACCIATI.find(x => x.tipo === t);
 function nuovoTracciato(punti) {
   const t = { id: uid(), tipo: opz.tracciato, larghezza: +(infoTr(opz.tracciato).larghezza * (opz.largTr || 1)).toFixed(2), seme: Math.floor(Math.random() * 1e6), punti };
   if (SCELTA_TIPO[t.tipo]) t.materiale = opz[SCELTA_TIPO[t.tipo]] || PREDEFINITO[t.tipo];
+  if (t.tipo === 'muretto' && opz.ringhieraMuretto) t.ringhiera = opz.tipoRinghiera || PREDEFINITO.ringhiera;
   return t;
 }
-const SCELTA_TIPO = { muretto: 'tipoMuretto', staccionata: 'tipoStaccionata', siepe: 'tipoSiepe' };
-const ETICHETTA_TIPO = { muretto: 'Tipo di muretto', staccionata: 'Tipo di staccionata', siepe: 'Tipo di siepe' };
+const SCELTA_TIPO = { muretto: 'tipoMuretto', staccionata: 'tipoStaccionata', siepe: 'tipoSiepe', ringhiera: 'tipoRinghiera' };
+const ETICHETTA_TIPO = { muretto: 'Tipo di muretto', staccionata: 'Tipo di staccionata', siepe: 'Tipo di siepe', ringhiera: 'Tipo di ringhiera' };
+// Ringhiera lungo tutti i bordi tra pavimento e vuoto di un piano alto (balconi, ballatoi, pozzi), tranne dove c'è
+// già un muro. Rifatta da capo ogni volta: le ringhiere messe così hanno t.bordo.
+function ringhieraSuiBordi() {
+  const s = sc(), { w, h } = s.griglia, pieno = (x, y) => !vuota(s.terreno[y * w + x]);
+  const lati = [];
+  // solo dentro la mappa: sul bordo della mappa non serve
+  for (let y = 1; y < h; y++) for (let x = 0; x < w; x++) if (pieno(x, y - 1) !== pieno(x, y)) lati.push([[x, y], [x + 1, y]]);
+  for (let x = 1; x < w; x++) for (let y = 0; y < h; y++) if (pieno(x - 1, y) !== pieno(x, y)) lati.push([[x, y], [x, y + 1]]);
+  // niente ringhiera dove passa un muro
+  const liberi = lati.filter(([a, b]) => !muroVicino(s.muri, { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 }, .2));
+  // lati uniti in linee: si parte da un capo e si prosegue finché si può
+  const k = p => p[0] + ',' + p[1], vicini = new Map();
+  liberi.forEach((l, i) => l.forEach(p => { if (!vicini.has(k(p))) vicini.set(k(p), []); vicini.get(k(p)).push(i); }));
+  const usato = new Set(), linee = [];
+  const segui = (i, da) => {
+    const pts = [da]; let cur = i, p = da;
+    while (cur != null && !usato.has(cur)) {
+      usato.add(cur); const l = liberi[cur], q = k(l[0]) === k(p) ? l[1] : l[0]; pts.push(q); p = q;
+      cur = (vicini.get(k(q)) || []).find(j => !usato.has(j));
+    }
+    return pts;
+  };
+  for (const [kk, l] of vicini) if (l.length === 1 && !usato.has(l[0])) { const [x, y] = kk.split(',').map(Number); linee.push(segui(l[0], [x, y])); }
+  liberi.forEach((l, i) => { if (!usato.has(i)) linee.push(segui(i, l[0])); });
+  // tratti dritti: si tengono solo gli spigoli
+  const dritte = linee.map(pts => pts.filter((p, i) => i === 0 || i === pts.length - 1 || (p[0] - pts[i - 1][0]) * (pts[i + 1][1] - p[1]) !== (p[1] - pts[i - 1][1]) * (pts[i + 1][0] - p[0])));
+  N.modifica(() => {
+    s.tracciati = s.tracciati.filter(t => !(t.tipo === 'ringhiera' && t.bordo));
+    for (const pts of dritte) if (pts.length > 1) { const t = nuovoTracciato(pts.map(p => [...p])); t.tipo = 'ringhiera'; t.larghezza = infoTr('ringhiera').larghezza; t.materiale = opz.tipoRinghiera || PREDEFINITO.ringhiera; t.bordo = true; s.tracciati.push(t); }
+    segna('tracciati');
+  });
+  N.avviso(dritte.length ? `Ringhiera messa su ${dritte.length} ${dritte.length === 1 ? 'bordo' : 'bordi'}.` : 'Nessun bordo tra pavimento e vuoto senza muro.');
+}
 const RIPIEGO_IMG = { tronco: 'img/oggetti/asse-staccionata-1.webp' };
 const campTipo = (tipo, id) => {
-  const r = tipiDi(tipo).find(x => x[0] === id), dip = immagini[DIPINTI[tipo]]?.[id];
+  const r = tipiDi(tipo).find(x => x[0] === id), dip = immagini[DIPINTI[tipo]]?.[id] || (tipo === 'ringhiera' && r?.[2] ? immagini.staccionate[r[2]] : null);
   const f = dip?.src || RIPIEGO_IMG[r?.[2]] || `img/materiali/${r?.[2] || 'secco'}.webp`;
   return `<i class="camp" style="background:#3a342e url(${f}) center/220%"></i>`;
 };
@@ -144,6 +180,10 @@ const tracciati = {
     TRACCIATI.forEach(t => add(bottone((t.disegno ? campTrama(t.disegno) : scelta[t.tipo] ? campTipo(t.tipo, opz[scelta[t.tipo]] || pred[t.tipo]) : '') + t.nome, opz.tracciato === t.tipo, scegli('tracciato', t.tipo))));
     const k = scelta[opz.tracciato];
     if (k) { add(sep(), etichetta(ETICHETTA_TIPO[opz.tracciato])); tipiDisponibili(opz.tracciato).forEach(([id, n]) => add(bottone(campTipo(opz.tracciato, id) + n, (opz[k] || pred[opz.tracciato]) === id, scegli(k, id)))); }
+    // muretto con la ringhiera sopra (del tipo di ringhiera scelto)
+    if (opz.tracciato === 'muretto') add(sep(), bottone('Ringhiera sopra', !!opz.ringhieraMuretto, () => { opz.ringhieraMuretto = !opz.ringhieraMuretto; N.opzioni(); }, 'I muretti nuovi hanno una ringhiera lungo la cima (il tipo si sceglie in Ringhiera)'));
+    // ai piani alti: ringhiera su tutti i bordi dei balconi e dei vuoti in un tocco
+    if (opz.tracciato === 'ringhiera' && pianoSotto(sc())) add(sep(), bottone('Sui bordi dei vuoti', false, ringhieraSuiBordi, 'Mette la ringhiera dove il pavimento finisce sul vuoto (balconi, ballatoi), tranne lungo i muri'));
     add(sep(), etichetta('Larghezza')); [[.6, 'Stretto'], [1, 'Normale'], [1.6, 'Largo'], [2.5, 'Strada']].forEach(([v, n]) => add(bottone(n, (opz.largTr || 1) === v, scegli('largTr', v))));
     add(sep(), bottone('Col dito', opz.modoTracciato === 'dito', scegli('modoTracciato', 'dito')), bottone('A punti', opz.modoTracciato === 'punti', scegli('modoTracciato', 'punti')), bottone('Cancella', opz.modoTracciato === 'cancella', scegli('modoTracciato', 'cancella')));
     if (opz.modoTracciato === 'punti') {
@@ -625,7 +665,8 @@ const seleziona = {
     const speciali = [];
     if (haLuce(ob)) speciali.push(bottone(ob.spenta ? 'Spenta' : 'Accesa', !ob.spenta, () => N.modifica(() => { if (ob.spenta) delete ob.spenta; else ob.spenta = true; }), 'Accendi o spegni questa luce'));
     speciali.push(bottone(haLuce(ob) ? 'Regola luce' : 'Dai luce', false, () => regolaLuce(ob), 'Tipo, colore, raggio e movimento della luce di questo oggetto'));
-    if (iob?.passaggio) speciali.push(bottone((ob.verso ?? iob.passaggio) > 0 ? 'Sali' : 'Scendi', false, () => passaggioSotto({ x: ob.x, y: ob.y }), 'Vai al piano collegato'));
+    if (versoDi(ob)) speciali.push(bottone(versoDi(ob) > 0 ? 'Sali' : 'Scendi', false, () => passaggioSotto({ x: ob.x, y: ob.y }), 'Vai al piano collegato'),
+      ...(ob.collega || fisso ? [] : [bottone(versoDi(ob) > 0 ? 'Porta su' : 'Porta giù', false, () => N.modifica(() => { ob.verso = -versoDi(ob); }), 'Cambia dove porta: al piano sopra o a quello sotto')]));
     if (fisso) { add(etichetta(iob?.nome || ob.tipo), ...speciali); return; }
     if (!tutto) {
       add(etichetta(iob?.nome || ob.tipo), ...speciali, ...bottoniMisura(ob), sep(),
@@ -938,5 +979,7 @@ const stanze = {
 
 import { luci, regolaLuce } from './strumento-luci.js';
 import { haLuce } from './fonti-luce.js';
-import { passaggioSotto } from './piani.js';
+import { passaggioSotto, pianoSotto } from './piani.js';
+import { vuota } from './sbalzi.js';
+import { versoDi } from '../ponte/scena.js';
 export const STRUMENTI = { suolo, pittura, tracciati, strutture, stanze, oggetti, pedine, seleziona, luci };

@@ -121,16 +121,28 @@ export const TIPI_SIEPE = [
   ['fiorita', 'Siepe fiorita', 'fiori'], ['spine', 'Spine', 'spine'],
   ['alloro', 'Alloro scuro', null], ['autunno', 'Foglie d\'autunno', null], ['neve', 'Sotto la neve', null],
 ];
-export const DIPINTI = { muretto: 'muretti', staccionata: 'staccionate', siepe: 'siepi' };
+// Ringhiere: balconi, ballatoi, scale e sopra i muretti. Tavole RG1, RG2 (strisce) e RG3 (pilastrini) in
+// immagini/prompt-ringhiere.txt → img/ringhiere/<id>.webp e img/pilastrini/<id>.webp. Finché non arrivano,
+// ferro e corda usano le strisce delle staccionate (F2) e i loro paletti; gli altri tipi compaiono dopo.
+// RG1 ferro, volute, colonnine, corrimano · RG2 balaustra, marmo, elfica, nanica · RG3 pilastrini dei primi otto.
+// Ogni tipo: id, nome, striscia di ripiego (staccionate), paletto di ripiego (paletti).
+export const TIPI_RINGHIERA = [
+  ['ferro', 'Ferro battuto', 'ferro', 'ferro'], ['volute', 'Ferro a volute', null, null],
+  ['colonnine', 'Colonnine di legno', null, null], ['corrimano', 'Corrimano di legno', null, null],
+  ['balaustra', 'Balaustra di pietra', null, null], ['marmo', 'Balaustra di marmo', null, null],
+  ['elfica', 'Rami intrecciati', null, null], ['nanica', 'Ottone nanico', null, null],
+  ['corda', 'Corda e paletti', 'corda', 'corda'],
+];
+export const DIPINTI = { muretto: 'muretti', staccionata: 'staccionate', siepe: 'siepi', ringhiera: 'ringhiere' };
 // Seconde versioni dipinte ("bianca-2", "bianca-3"...): ogni tracciato ne prende una, sempre la stessa (dal suo seme).
 function versione(gruppo, id, seme) {
   const g = immagini[gruppo], v = [id];
   for (let n = 2; g[`${id}-${n}`]; n++) v.push(`${id}-${n}`);
   return g[v[(seme || 1) % v.length]] || g[id];
 }
-export const tipiDi = tipo => ({ muretto: TIPI_MURETTO, staccionata: TIPI_STACCIONATA, siepe: TIPI_SIEPE })[tipo] || [];
-export const tipiDisponibili = tipo => tipiDi(tipo).filter(([id, , rip]) => immagini[DIPINTI[tipo]]?.[id] || rip);
-export const PREDEFINITO = { muretto: 'secco', staccionata: 'rustica', siepe: 'bosso' };
+export const tipiDi = tipo => ({ muretto: TIPI_MURETTO, staccionata: TIPI_STACCIONATA, siepe: TIPI_SIEPE, ringhiera: TIPI_RINGHIERA })[tipo] || [];
+export const tipiDisponibili = tipo => tipiDi(tipo).filter(([id, , rip]) => immagini[DIPINTI[tipo]]?.[id] || (tipo === 'ringhiera' ? rip && immagini.staccionate[rip] : rip));
+export const PREDEFINITO = { muretto: 'secco', staccionata: 'rustica', siepe: 'bosso', ringhiera: 'ferro' };
 const SCALA_TRAMA = .2;  // pixel del mondo per pixel della trama (512 px ≈ 1,6 caselle)
 const PASSO_PALETTI = 2; // caselle tra un paletto e l'altro
 
@@ -184,6 +196,8 @@ function murettoContinuo(g, t, L) {
     bordiIrregolari(q, t, pts, L, bx, by, linea);
   }
   conOmbra(g, c, bx, by, L);
+  // ringhiera sopra il muretto (t.ringhiera = tipo): più stretta, lungo la cima
+  if (t.ringhiera) ringhieraContinua(g, { ...t, materiale: t.ringhiera, ringhiera: null }, L * .5, pts);
 }
 // Sulla cima del muro (una trama piena) servono bordi irregolari e un po' di volume.
 function bordiIrregolari(q, t, pts, L, bx, by, linea) {
@@ -261,7 +275,11 @@ function staccionataContinua(g, t, L) {
   conOmbra(g, c, bx, by, L, .7);
   if (!paletti) return;
   const pal = immagini.paletti?.[id] || immagini.oggetti.paletto?.[0]; if (!pal) return;
-  const d = Math.max(L * 1.15, S * .24), tot = pts[pts.length - 1].s, posti = [];
+  pianta(g, t, pts, pal, Math.max(L * 1.15, S * .24), PASSO_PALETTI);
+}
+// Paletti (o pilastrini) lungo la linea: ai capi, agli spigoli e ogni `passo` caselle, spaziati in modo uguale.
+function pianta(g, t, pts, pal, d, passo) {
+  const tot = pts[pts.length - 1].s, posti = [];
   const metti = p => { if (!posti.some(o => Math.abs(o.s - p.s) < S * .6)) posti.push(p); };
   metti(pts[0]); metti(pts[pts.length - 1]);
   // spigoli dei tracciati a punti
@@ -271,12 +289,25 @@ function staccionataContinua(g, t, L) {
     if (da > .6) { const p = pts.find(x => x.v === i); if (p) metti(p); }
   }
   // un paletto ogni due caselle, spaziati in modo uguale fra un capo e l'altro
-  const n = Math.max(1, Math.round(tot / (PASSO_PALETTI * S)));
+  const n = Math.max(1, Math.round(tot / (passo * S)));
   for (let j = 1; j < n; j++) { const s = tot * j / n; let p = pts.find(x => x.s >= s) || pts[pts.length - 1]; metti(p); }
   g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = d * .25; g.shadowOffsetX = d * .1; g.shadowOffsetY = d * .15;
   const r = ritaglio(pal);
   for (const p of posti) g.drawImage(pal, r.x, r.y, r.w, r.h, p.x - d / 2, p.y - d / 2, d, d);
   g.restore();
+}
+
+// Ringhiera: la striscia dipinta (o quella di ripiego) srotolata lungo la linea, con un pilastrino ogni casella e mezza.
+// pts già pronti quando sta sopra un muretto.
+function ringhieraContinua(g, t, L, pts) {
+  const id = t.materiale || 'ferro', tipo = TIPI_RINGHIERA.find(x => x[0] === id) || TIPI_RINGHIERA[0];
+  const img = versione('ringhiere', id, t.seme) || (tipo[2] && immagini.staccionate[tipo[2]]); if (!img) return;
+  pts = pts || puntiFitti(t, 2 * NIT);
+  const H = L * 1.7, { c, q, bx, by } = tela4(pts, Math.ceil(L * 3));
+  nastro(q, pts, img, { x: 0, w: img.width, y: 0, h: img.height }, H, (t.seme || 1) * 577 % img.width, bx, by);
+  conOmbra(g, c, bx, by, L, .6);
+  const pal = immagini.pilastrini?.[id] || (tipo[3] && immagini.paletti?.[tipo[3]]); if (!pal) return;
+  pianta(g, t, pts, pal, Math.max(L * 1.6, S * .2), 1.5);
 }
 
 // Anteprima mentre si traccia: si disegna direttamente sullo schermo, in pixel del mondo.
@@ -286,6 +317,7 @@ function tracciato(g, t) {
   if (info?.disegno) { const img = immagini.trame[info.disegno]; if (img) striscia(g, t, img, L); return; }
   if (t.tipo === 'muretto') return murettoContinuo(g, t, L);
   if (t.tipo === 'staccionata') return staccionataContinua(g, t, L);
+  if (t.tipo === 'ringhiera') return ringhieraContinua(g, t, L);
   if (t.tipo === 'siepe') return siepeContinua(g, t, L);
 }
 export function disegnaTracciati(sc) {

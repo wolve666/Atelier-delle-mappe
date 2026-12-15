@@ -157,6 +157,9 @@ export const creature = () => voci.creature;
 export const tuttiGliOggetti = () => voci.oggetti;
 export const nomiFamiglie = () => FAMIGLIE;
 
+// Piani alti: nel Suolo solo pavimenti e lastricati (opz.tuttiTerreni li mostra tutti, per un giardino pensile).
+export const PAVIMENTI_ALTI = ['pavimenti', 'strade'];
+export const soloPavimenti = () => (A.sc?.luogo?.piano || 0) > 0 && !opz.tuttiTerreni;
 // ---------- Fonti: cosa si sceglie, e cosa succede quando lo si sceglie ----------
 const nomiFam = l => Object.fromEntries(l);
 const FONTI = {
@@ -188,7 +191,8 @@ const FONTI = {
   },
   terreni: {
     titolo: 'Terreni', cerca: n => `Cerca tra ${n} terreni…`, forma: 'campione', famiglie: FAMIGLIE_TERRENI,
-    voci: () => TERRENI.filter(t => t.id).map(t => ({ k: t.id, nome: t.nome, fam: t.famiglia || 'natura', grp: t.gruppo || 'Di base', img: miniaturaTerreno(t.chiave) })),
+    // ai piani alti solo pavimenti (balconi e ballatoi non hanno prati né acqua), a meno di chiedere tutti i terreni
+    voci: () => TERRENI.filter(t => t.id && (!soloPavimenti() || PAVIMENTI_ALTI.includes(t.famiglia))).map(t => ({ k: t.id, nome: t.nome, fam: t.famiglia || 'natura', grp: t.gruppo || 'Di base', img: miniaturaTerreno(t.chiave) })),
     attivo: () => opz.terreno, scegli: v => { opz.terreno = v.k; },
   },
   trame: {
@@ -482,6 +486,7 @@ export function apriCassetto(m) {
 // Chiamata dal nucleo dopo ogni cambio di opzioni: rifà il cassetto solo se serve, altrimenti segna la scelta.
 export function aggiornaCassetto() { if (modo && !cassetto.hidden) riempi(); if (albumModo) riempiAlbum(); }
 function sincronizza(forza) { if (forza) { firmaFatta = ''; firmaAlbum = ''; } aggiornaCassetto(); }
+N.aggiornaCassetto = () => sincronizza(true); // cambiando piano (pavimenti dei piani alti)
 function ridisegnaTutto() { firmaFatta = ''; firmaAlbum = ''; aggiornaCassetto(); }
 function segnaAttivi() {
   for (const radice of [corpo, albumEl]) {
