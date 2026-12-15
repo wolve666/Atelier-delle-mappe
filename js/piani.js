@@ -1,8 +1,10 @@
 // Atelier · piani: case a più piani e sotterranei.
 // Ogni piano è una Scena normale; i piani dello stesso luogo condividono sc.luogo.id
 // e si distinguono per sc.luogo.piano (0 = terra, 1 = primo, -1 = sotterraneo…).
-// Scale e botole sono oggetti: toccati con "Seleziona" portano al piano sopra o sotto.
-import { creaScena, terreno, uid, OGGETTI } from '../ponte/scena.js';
+// Scale e botole sono oggetti: toccati con "Seleziona" portano al piano sopra o sotto. Ognuno ha il suo "arrivo"
+// al piano collegato, nello stesso punto (collegaPiani): si spostano, girano e spariscono insieme.
+import { creaScena, terreno, uid, OGGETTI, versoDi } from '../ponte/scena.js';
+import { fonteOggetto } from './luce.js';
 import { A, N, el } from './app.js';
 import { segmenti } from './geometria.js';
 
@@ -10,6 +12,10 @@ export const nomePiano = n => n === 0 ? 'Piano terra' : n > 0 ? `${['Primo', 'Se
 const scene = () => N.scene?.() || {};
 export const pianiDi = sc => sc?.luogo ? Object.values(scene()).filter(s => s.luogo?.id === sc.luogo.id).sort((a, b) => b.luogo.piano - a.luogo.piano) : [sc];
 const pianoA = (sc, n) => pianiDi(sc).find(s => s.luogo.piano === n);
+// Il piano che si vede dai vuoti: per i piani alti quello sotto, per i sotterranei quello più profondo.
+// Il piano terra no (il suo vuoto resta il fondo scuro della mappa).
+export const pianoSotto = sc => sc?.luogo && sc.luogo.piano !== 0 ? pianoA(sc, sc.luogo.piano - 1) || null : null;
+export const pianoSopra = sc => sc?.luogo ? pianoA(sc, sc.luogo.piano + 1) || null : null;
 
 // Crea il piano sopra (verso = 1) o sotto (verso = -1) della scena.
 export function nuovoPiano(sc, verso) {
@@ -28,7 +34,86 @@ export function nuovoPiano(sc, verso) {
     // Sotto: tutta roccia da scavare col Suolo, al buio
     s.terreno.fill(5); s.ambiente = 'buio';
   }
+  // le scale e le botole del piano vicino che portano qui hanno subito il loro arrivo
+  const tutte = N.scene?.(); if (tutte) tutte[s.id] = s;
+  collegaPiani(base);
   return s;
+}
+
+// ---------- Scale e botole collegate ----------
+// Che cosa si vede all'altro capo: dall'alto la scala stessa (il vano con i gradini che scendono); sotto una botola
+// una scala a pioli; sotto un pozzo o una voragine una corda. o.origine ricorda il disegno di partenza.
+function tipoArrivo(o, v) {
+  if (o.origine) return o.origine;
+  if (v > 0 || /^scal/.test(o.tipo)) return o.tipo;
+  if (/^(pozzo|voragine|grotta-ingresso)/.test(o.tipo)) return 'corda-scalata';
+  return 'scala-pioli';
+}
+// Luce che passa dal vano: se dall'altra parte c'è una luce vicina (o il giorno) e qui è più buio, l'arrivo fa un po'
+// di luce fioca (o.luceSotto = caselle). La disegna js/luce.js come fonte fissa e tenue.
+const LIVELLO = { giorno: 1, penombra: .5, buio: 0 };
+function luceDa(s, o) {
+  let l = 0;
+  for (const x of s.oggetti) {
+    if (x.collega || x === o) continue;
+    const f = fonteOggetto(x); if (!f) continue;
+    const d = Math.hypot(x.x - o.x, x.y - o.y), r = f.intensa + f.fioca;
+    if (d < r) l = Math.max(l, (f.intensa > d ? 4 : 2) * (1 - d / r) + 1);
+  }
+  return l;
+}
+// a sta nel piano sA, o (l'altro capo) nel piano sO
+function aggiornaLuce(a, o, sA, sO) {
+  let l = luceDa(sO, o);
+  if ((LIVELLO[sO.ambiente] ?? 1) > (LIVELLO[sA.ambiente] ?? 1)) l = Math.max(l, sO.ambiente === 'giorno' ? 4 : 2);
+  l = Math.round(Math.min(4, l));
+  if (l > 0) { if (a.luceSotto !== l) { a.luceSotto = l; return true; } }
+  else if (a.luceSotto) { delete a.luceSotto; return true; }
+  return false;
+}
+// Allinea gli arrivi del piano sc e dei piani vicini: crea quelli mancanti, sposta quelli spostati, toglie quelli
+// rimasti senza capo, aggiorna la luce che passa. Si chiama dopo ogni modifica (main.js registra) e cambiando piano.
+// Restituisce true se ha cambiato altri piani.
+export function collegaPiani(sc) {
+  if (!sc?.luogo || A.inGioco) return false;
+  let cambiato = false;
+  const qui = sc.luogo.piano, piani = pianiDi(sc);
+  // 1. negli altri piani, gli arrivi che puntano qui ma il cui capo non c'è più se ne vanno con lui
+  const ids = new Set(sc.oggetti.map(o => o.id));
+  for (const s of piani) {
+    if (s === sc) continue;
+    const prima = s.oggetti.length;
+    s.oggetti = s.oggetti.filter(a => !(a.collega && s.luogo.piano + versoDi(a) === qui && !ids.has(a.collega)));
+    if (s.oggetti.length !== prima) cambiato = true;
+  }
+  // 2. in tutti i piani del luogo, ogni passaggio ha il suo arrivo dove porta (prima questo piano)
+  for (const s of [sc, ...piani.filter(x => x !== sc)]) if (allinea(s, s === sc)) cambiato = true;
+  return cambiato;
+}
+function allinea(sc, proprio) {
+  let cambiato = false;
+  const qui = sc.luogo.piano;
+  for (const o of sc.oggetti) {
+    const v = versoDi(o); if (!v) continue;
+    const dest = pianoA(sc, qui + v);
+    // capo rimasto senza piano collegato: perde il collegamento (si ricollega se il piano torna)
+    if (!dest) { if (o.collega && proprio) { delete o.collega; delete o.luceSotto; } continue; }
+    let a = o.collega && dest.oggetti.find(x => x.id === o.collega);
+    if (!a) {
+      a = { id: uid(), tipo: tipoArrivo(o, v), x: o.x, y: o.y, rot: o.rot || 0, verso: -v, collega: o.id, origine: o.tipo };
+      if (a.tipo === o.tipo && o.scala) a.scala = o.scala;
+      dest.oggetti.push(a); o.collega = a.id; cambiato = true;
+    }
+    if (a.collega !== o.id) { a.collega = o.id; cambiato = true; }
+    if (a.verso !== -v) { a.verso = -v; cambiato = true; }
+    if (proprio) {
+      for (const k of ['x', 'y', 'rot']) if ((a[k] || 0) !== (o[k] || 0)) { a[k] = o[k]; cambiato = true; }
+      if (a.tipo === o.tipo && (a.scala || 1) !== (o.scala || 1)) { a.scala = o.scala; cambiato = true; }
+    }
+    if (aggiornaLuce(a, o, dest, sc)) cambiato = true;
+    if (aggiornaLuce(o, a, sc, dest)) cambiato = true;
+  }
+  return cambiato;
 }
 
 // ---------- Fantasma del piano vicino (solo nell'officina) ----------
@@ -40,7 +125,7 @@ export function disegnaPianoVicino(ctx, sc, vista, CELLA) {
   ctx.save(); ctx.strokeStyle = 'rgba(108,196,242,.45)'; ctx.lineWidth = 3 * px; ctx.setLineDash([4 * px, 6 * px]);
   for (const m of vicino.muri) for (const [a, b] of segmenti(m)) { ctx.beginPath(); ctx.moveTo(a.x * CELLA, a.y * CELLA); ctx.lineTo(b.x * CELLA, b.y * CELLA); ctx.stroke(); }
   ctx.setLineDash([]); ctx.fillStyle = 'rgba(108,196,242,.5)';
-  for (const o of vicino.oggetti) if (OGGETTI.find(i => i.tipo === o.tipo)?.passaggio) { ctx.beginPath(); ctx.arc(o.x * CELLA, o.y * CELLA, CELLA * .35, 0, 7); ctx.fill(); }
+  for (const o of vicino.oggetti) if (versoDi(o) && !o.collega) { ctx.beginPath(); ctx.arc(o.x * CELLA, o.y * CELLA, CELLA * .35, 0, 7); ctx.fill(); }
   ctx.restore();
 }
 
@@ -113,14 +198,15 @@ function elimina() {
   N.eliminaScena?.(sc.id); N.cambiaScena?.(dest); aggiornaPiani();
   N.avviso(`${nome} eliminato. Ora sei al ${nomePiano(dest.luogo.piano).toLowerCase()}.`);
 }
-function vai(s) { conferma = false; if (s !== A.sc) N.cambiaScena?.(s); aggiornaPiani(); }
+function vai(s) { conferma = false; if (s !== A.sc) { N.cambiaScena?.(s); N.aggiornaCassetto?.(); } aggiornaPiani(); }
 
 // Tocco con "Seleziona" (sul vuoto) su una scala o una botola: si va al piano collegato.
 export function passaggioSotto(p) {
   const sc = A.sc; if (!sc.luogo) return false;
-  const o = [...sc.oggetti].reverse().find(o => OGGETTI.find(i => i.tipo === o.tipo)?.passaggio && Math.hypot(o.x - p.x, o.y - p.y) < .6);
+  const raggio = o => Math.max(.6, (OGGETTI.find(i => i.tipo === o.tipo)?.dim || 1) * (o.scala || 1) * .4);
+  const o = [...sc.oggetti].reverse().find(o => versoDi(o) && Math.hypot(o.x - p.x, o.y - p.y) < raggio(o));
   if (!o) return false;
-  const verso = o.verso ?? OGGETTI.find(i => i.tipo === o.tipo).passaggio, dest = pianoA(sc, sc.luogo.piano + verso);
+  const verso = versoDi(o), dest = pianoA(sc, sc.luogo.piano + verso);
   if (!dest) { N.avviso(verso > 0 ? 'Non c’è ancora un piano sopra.' : 'Non c’è ancora un piano sotto.'); return true; }
   vai(dest); N.avviso(nomePiano(dest.luogo.piano)); return true;
 }

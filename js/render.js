@@ -1,7 +1,7 @@
 // Atelier · disegno della Scena su canvas.
 import { OGGETTI, terreno, registraTerreno, registraMateriale } from '../ponte/scena.js';
 import { disegnaLuciENebbia, pedinaDaDisegnare, segnoNascosta, fotogrammaLuce, disegnaBagliori, vistaLuce } from './luce.js';
-import { disegnaPianoVicino } from './piani.js';
+import { disegnaPianoVicino, pianoSotto } from './piani.js';
 import { luceDi } from './fonti-luce.js';
 
 export const CELLA = 64; // pixel per casella nel mondo
@@ -49,7 +49,7 @@ function quandoArriva(strati = []) {
   strati.forEach(x => daRifare.add(x)); clearTimeout(timerArrivo);
   timerArrivo = setTimeout(() => { const l = [...daRifare]; daRifare.clear(); ridisegnaDopo(l); }, 60);
 }
-export const immagini = { terreni: {}, trame: {}, oggetti: {}, materiali: {}, muretti: {}, staccionate: {}, siepi: {}, paletti: {}, creature: {} };
+export const immagini = { terreni: {}, trame: {}, oggetti: {}, materiali: {}, muretti: {}, staccionate: {}, siepi: {}, paletti: {}, ringhiere: {}, pilastrini: {}, creature: {} };
 // Oggetti del catalogo che usano il disegno di un altro
 const ALIAS_OGGETTI = { scala: 'scala-legno' };
 const caricaImg = src => new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = src; });
@@ -70,7 +70,7 @@ export async function caricaRisorse(base = 'img/') {
   immagini.trame = pigri(conBase(elenco.terreni), {}, await subito('terreni', infoNuovi.terreni), ['terreno', 'pittura', 'tracciati']);
   immagini.materiali = pigri(conBase(elenco.materiali), {}, await subito('materiali', infoNuovi.materiali), ['muri', 'tracciati']);
   // strisce dipinte dei muretti (tavole W): se ci sono, prendono il posto della cima del muro
-  for (const gruppo of ['muretti', 'staccionate', 'siepi', 'paletti'])
+  for (const gruppo of ['muretti', 'staccionate', 'siepi', 'paletti', 'ringhiere', 'pilastrini'])
     await Promise.all(Object.entries(elenco[gruppo] || {}).map(async ([k, f]) => { const i = await caricaImg(base + f); if (i) immagini[gruppo][k] = i; }));
   for (const k in texture) delete texture[k];
   return true;
@@ -187,7 +187,8 @@ function disegnaFinestra(sc, fx, fy, fw, fh, n) {
   const { w, h } = sc.griglia, ox = fx * CELLA, oy = fy * CELLA;
   const c = document.createElement('canvas'); c.width = fw * CELLA * n; c.height = fh * CELLA * n;
   const g = c.getContext('2d');
-  g.fillStyle = '#15121b'; g.fillRect(0, 0, c.width, c.height);
+  // ai piani alti il "Vuoto" resta trasparente: sotto si vede il piano più in basso (js/sbalzi.js)
+  if (!pianoSotto(sc)) { g.fillStyle = '#15121b'; g.fillRect(0, 0, c.width, c.height); }
   // solo i terreni presenti (nella finestra e nel suo margine): uno strato assente avrebbe la stessa maschera del
   // primo presente sopra di lui, che lo coprirebbe del tutto (con centinaia di terreni, disegnarli tutti sarebbe lentissimo)
   const ci = new Set();
@@ -219,6 +220,7 @@ export function disegnaTerreno(sc, prec) {
     const ax = Math.max(0, x0 - 2), ay = Math.max(0, y0 - 2), bx = Math.min(w, x1 + 3), by = Math.min(h, y1 + 3);
     const fx = Math.max(0, ax - 1), fy = Math.max(0, ay - 1), fw = Math.min(w, bx + 1) - fx, fh = Math.min(h, by + 1) - fy;
     const f = disegnaFinestra(sc, fx, fy, fw, fh, n), g = c.getContext('2d'), S = CELLA * n;
+    g.clearRect(ax * S, ay * S, (bx - ax) * S, (by - ay) * S); // il vuoto dei piani alti è trasparente
     g.drawImage(f, (ax - fx) * S, (ay - fy) * S, (bx - ax) * S, (by - ay) * S, ax * S, ay * S, (bx - ax) * S, (by - ay) * S);
   } else c = disegnaFinestra(sc, 0, 0, w, h, n);
   return { tela: c, ter: ter.slice(), w, h, n };
@@ -316,8 +318,15 @@ export function disegna(ctx, sc, vista, cache, stato) {
   ctx.setTransform(vista.z * dpr, 0, 0, vista.z * dpr, vista.ox * dpr, vista.oy * dpr);
   SO = vista.z * dpr;
   const om = ombraMappa(w, h); ctx.drawImage(om.c, -om.m, -om.m, w * S + 2 * om.m, h * S + 2 * om.m);
+  // piano sotto visto dall'alto, dove questo piano non ha pavimento (balconi, ballatoi, pozzi), con l'ombra dei bordi
+  if (cache.sotto) {
+    ctx.drawImage(cache.sotto, 0, 0, w * S, h * S);
+    if (cache.bordo) { const m = cache.bordo.m * S; ctx.drawImage(cache.bordo.c, -m, -m, w * S + 2 * m, h * S + 2 * m); }
+  }
   if (visibile(sc, 'suolo')) ctx.drawImage(cache.terreno.tela, 0, 0, w * S, h * S); else { ctx.fillStyle = '#15121b'; ctx.fillRect(0, 0, w * S, h * S); }
   if (visibile(sc, 'pittura') && cache.pittura) ctx.drawImage(cache.pittura, 0, 0, w * S, h * S);
+  // ombra di balconi e sbalzi del piano sopra
+  if (cache.ombraSopra) { const m = cache.ombraSopra.m * S; ctx.drawImage(cache.ombraSopra.c, -m, -m, w * S + 2 * m, h * S + 2 * m); }
 
   // Griglia
   // intensità scelta dal master: 0 spenta, 1 leggera, 2 normale, 3 forte (righe nere e spesse)
@@ -580,3 +589,6 @@ function disegnaQuadrante(ctx, p, S, px) {
   ctx.fillStyle = col; ctx.strokeStyle = '#fff8e6'; ctx.lineWidth = 2.5 * px; ctx.beginPath(); ctx.arc(hx, hy, S * .16, 0, TAU); ctx.fill(); ctx.stroke();
   ctx.restore();
 }
+
+// Per disegnare gli oggetti su un'altra tela (il piano sotto visto dall'alto, js/sbalzi.js).
+export { disegnaOggetto as disegnaOggettoSu };
