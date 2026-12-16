@@ -126,7 +126,13 @@ const pittura = {
       add(scelta(campTrama(opz.trama), nomeTrama(opz.trama)), sep());
     }
     else if (!opz.gomma) add(sceltaColore(opz.colore, TAVOLOZZA_PITTURA, c => { opz.colore = c; N.opzioni(); }), sep());
-    add(etichetta('Misura')); [[.5, 'S'], [1, 'M'], [2, 'L'], [3.5, 'XL']].forEach(([v, n]) => add(bottone(n, opz.raggio === v, scegli('raggio', v))));
+    // diametro libero: − e + a passi del 20% (da 0,2 a 16 caselle), più le misure pronte
+    const dia = +(opz.raggio * 2).toFixed(2), cambia = k => () => { opz.raggio = +Math.min(8, Math.max(.1, opz.raggio * k)).toFixed(2); N.opzioni(); };
+    const riga = el('span', null); riga.style.cssText = 'display:inline-flex;align-items:center;gap:.5em';
+    const val = el('b', `${String(dia).replace('.', ',')} ${dia === 1 ? 'casella' : 'caselle'}`); val.style.cssText = 'min-width:6.5em;text-align:center';
+    riga.append(bottone('−', false, cambia(1 / 1.2), 'Più piccolo'), val, bottone('+', false, cambia(1.2), 'Più grande'));
+    add(etichetta('Diametro'), riga);
+    [[.15, 'XS'], [.5, 'S'], [1, 'M'], [2, 'L'], [3.5, 'XL'], [6, 'XXL']].forEach(([v, n]) => add(bottone(n, opz.raggio === v, scegli('raggio', v))));
     add(sep(), etichetta('Intensità')); [[.15, 'Leggera'], [.35, 'Media'], [.7, 'Forte'], [1, 'Piena']].forEach(([v, n]) => add(bottone(n, opz.opacita === v, scegli('opacita', v))));
     add(sep(), etichetta('Bordo')); [[.95, 'Sfumato'], [.6, 'Medio'], [.15, 'Netto']].forEach(([v, n]) => add(bottone(n, opz.morbidezza === v, scegli('morbidezza', v))));
   },
