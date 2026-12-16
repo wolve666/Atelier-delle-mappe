@@ -23294,6 +23294,354 @@
      "en": "a neutral human mannequin of average adult build (1.75 m tall), standing upright, seen exactly from directly above, both arms stretched straight forward"
     }
    ]
+  },
+  {
+   "codice": "VM1",
+   "tipo": "creature",
+   "gruppo": "Vecna: signori e cattivi",
+   "griglia": [
+    3,
+    3
+   ],
+   "formato": "1024x1024",
+   "nota": "Vecna - L’alba della Rovina",
+   "voci": [
+    {
+     "nome": "vecna-arcilich",
+     "en": "ancient lich-god wizard: gaunt withered grey body in tattered dark purple and black robes, his left hand missing (a bare stump) and his left eye an empty socket, the right hand raised crackling with violet magic"
+    },
+    {
+     "nome": "kas-il-traditore",
+     "en": "vampire warlord in blackened plate armor and a long dark red cloak, pale bloodless face, holding a long wicked black sword"
+    },
+    {
+     "nome": "strahd-casa-della-morte",
+     "en": "aristocratic vampire lord in an elegant black high-collared cloak with red lining and dark noble clothes, pale face, long fingers"
+    },
+    {
+     "nome": "tasha-la-strega",
+     "en": "young witch sorceress with wild dark hair, layered dark green and black dress and hooded cloak, holding a small glowing spellbook"
+    },
+    {
+     "nome": "alustriel-mano-d-argento",
+     "en": "tall elegant archmage queen with long silver hair, flowing silver and white robes, one hand glowing with silver light"
+    },
+    {
+     "nome": "windfall",
+     "en": "tiefling bard with curling horns and deep red skin, flamboyant colorful traveling clothes and a feathered hat, a lute on the back and a rapier"
+    },
+    {
+     "nome": "falso-lich",
+     "en": "false lich: robed undead sorcerer with grey dead skin, a crude bone crown and a cracked amulet, faint sickly green glow"
+    },
+    {
+     "nome": "sacerdote-di-osybus",
+     "en": "death cult priest in hooded black robes decorated with bones, skull mask, ritual dagger and a black candle"
+    },
+    {
+     "nome": "inquisitore-del-tomo",
+     "en": "monster-hunting inquisitor in a long grey leather coat and wide-brimmed hat, a heavy tome chained to the belt, silvered crossbow"
+    }
+   ]
+  },
+  {
+   "codice": "VM2",
+   "tipo": "creature",
+   "gruppo": "Vecna: diavoli, forgiati e non morti",
+   "griglia": [
+    3,
+    3
+   ],
+   "formato": "1024x1024",
+   "nota": "Vecna - L’alba della Rovina",
+   "voci": [
+    {
+     "nome": "abishai-blu",
+     "en": "blue abishai devil: lean draconic devil with sapphire blue scales, bat wings and a long stinging tail, small sparks of lightning around the claws"
+    },
+    {
+     "nome": "abishai-verde",
+     "en": "green abishai devil: lean draconic devil with emerald green scales, bat wings and a barbed tail"
+    },
+    {
+     "nome": "abishai-rosso",
+     "en": "red abishai devil: tall commanding draconic devil with crimson scales, large bat wings and a barbed tail, holding a war banner"
+    },
+    {
+     "nome": "tenente-delle-lame",
+     "en": "warforged officer: humanoid construct of steel plates over dark wooden fibers, glowing blue eyes, longsword and a captain's shoulder plate"
+    },
+    {
+     "nome": "esploratore-delle-lame",
+     "en": "lean warforged scout: slim humanoid construct of light plates and fibers, hooded cloak, shortbow"
+    },
+    {
+     "nome": "glaive",
+     "en": "elite warforged warrior wielding a huge glaive polearm, battle-scarred steel plates, glowing eyes"
+    },
+    {
+     "nome": "guerriero-forgiato",
+     "en": "plain warforged warrior: sturdy humanoid construct of metal plates and wooden fibers, round shield and axe"
+    },
+    {
+     "nome": "portatore-della-rosa-nera",
+     "en": "undead knight in charred black armor, eyes glowing orange, carrying a single black rose and a longsword"
+    },
+    {
+     "nome": "lupo-della-morte",
+     "en": "deathwolf: skeletal ghostly wolf with patches of rotting black fur and green spectral fire in the eye sockets"
+    }
+   ]
+  },
+  {
+   "codice": "VM3",
+   "tipo": "creature",
+   "gruppo": "Vecna: spiriti, dolenti e demone ragno",
+   "griglia": [
+    3,
+    2
+   ],
+   "formato": "1536x1024",
+   "nota": "Vecna - L’alba della Rovina",
+   "voci": [
+    {
+     "nome": "driade-del-legno-morto",
+     "en": "corrupted dryad made of dead grey bark and withered branches, hair of dry twigs, cold violet eyes"
+    },
+    {
+     "nome": "ombra-dello-specchio",
+     "en": "mirror shade: humanoid shadow made of dark cracked mirror shards that reflect faint light"
+    },
+    {
+     "nome": "guardiano-del-chiaro-di-luna",
+     "en": "moonlight guardian: slender humanoid construct of pale silver and moonstone, softly glowing silver-blue"
+    },
+    {
+     "nome": "dolente-solitario",
+     "en": "lonely sorrowsworn: tall gaunt grey humanoid with a featureless face and long arms ending in harpoon-like barbs"
+    },
+    {
+     "nome": "dolente-perduto",
+     "en": "lost sorrowsworn: thin slumped grey humanoid with an eyeless face, arms wrapped around itself ending in long blades"
+    },
+    {
+     "nome": "demone-ragno-kakkuu",
+     "en": "small spyder-fiend: dog-sized demonic spider with bristly black and red fur and glowing red eyes"
+    }
+   ]
+  },
+  {
+   "codice": "VG1",
+   "tipo": "creature",
+   "gruppo": "Vecna: bestie e costrutti grandi",
+   "griglia": [
+    2,
+    2
+   ],
+   "formato": "1024x1024",
+   "nota": "Vecna - L’alba della Rovina",
+   "voci": [
+    {
+     "nome": "orso-ardente",
+     "en": "blazebear: big bear whose fur is living flame, burning orange and red, smoldering eyes"
+    },
+    {
+     "nome": "collezionista-di-cadaveri",
+     "en": "cadaver collector: hulking iron construct with corpses hanging from hooks and spikes on its back"
+    },
+    {
+     "nome": "juggernaut-di-granito",
+     "en": "granite juggernaut: massive construct of carved grey granite blocks with a great stone face, rolling on stone drums"
+    },
+    {
+     "nome": "lampadario-turbinante",
+     "en": "whirling chandelier: animated wrought iron chandelier with lit candles and swinging hooked chains"
+    }
+   ]
+  },
+  {
+   "codice": "VG2",
+   "tipo": "creature",
+   "gruppo": "Vecna: aberrazioni e immondi grandi",
+   "griglia": [
+    2,
+    2
+   ],
+   "formato": "1024x1024",
+   "nota": "Vecna - L’alba della Rovina",
+   "voci": [
+    {
+     "nome": "eye-monger",
+     "en": "eye monger: big floating sphere of leathery hide with one huge central eye and many small eyes on short stalks"
+    },
+    {
+     "nome": "pescatore-stellare",
+     "en": "star angler: big eel-like void fish with dark iridescent skin and a glowing star-like lure hanging from its head"
+    },
+    {
+     "nome": "impalatore-implacabile",
+     "en": "relentless impaler: big fiend covered in long iron spikes, holding a huge barbed spear"
+    },
+    {
+     "nome": "degloth",
+     "en": "degloth demon: big demon with mottled grey-green hide, four arms with hooked claws and an insect-like head"
+    }
+   ]
+  },
+  {
+   "codice": "VG3",
+   "tipo": "creature",
+   "gruppo": "Vecna: demoni e demoni ragno grandi",
+   "griglia": [
+    2,
+    2
+   ],
+   "formato": "1024x1024",
+   "nota": "Vecna - L’alba della Rovina",
+   "voci": [
+    {
+     "nome": "vlazok",
+     "en": "vlazok demon: big demon with leathery dark violet skin, long swept horns and a wide jaw full of fangs"
+    },
+    {
+     "nome": "demone-ragno-phisarazu",
+     "en": "phisarazu spyder-fiend: horse-sized demonic spider with glossy black chitin and a fanged face"
+    },
+    {
+     "nome": "demone-ragno-quavilithku",
+     "en": "quavilithku spyder-fiend: big demonic spider with bone-white chitin marked by glowing blue runes"
+    },
+    {
+     "nome": "demone-ragno-raklupis",
+     "en": "raklupis spyder-fiend: big demonic spider with a dark purple humanoid torso rising from the spider body, clawed arms"
+    }
+   ]
+  },
+  {
+   "codice": "VE1",
+   "tipo": "creature",
+   "gruppo": "Vecna: Miska e drago ragno",
+   "griglia": [
+    2,
+    1
+   ],
+   "formato": "1536x1024",
+   "nota": "Vecna - L’alba della Rovina",
+   "voci": [
+    {
+     "nome": "miska-il-lupo-ragno",
+     "en": "demon lord with the body of a gigantic spider and the head, shoulders and clawed arms of a monstrous wolf, black fur and red eyes"
+    },
+    {
+     "nome": "drago-ragno",
+     "en": "spiderdragon: huge dragon with eight long spider legs instead of wings, dark chitin-like scales"
+    }
+   ]
+  },
+  {
+   "codice": "VE2",
+   "tipo": "creature",
+   "gruppo": "Vecna: roc d’ossa e scavver notturno",
+   "griglia": [
+    2,
+    1
+   ],
+   "formato": "1536x1024",
+   "nota": "Vecna - L’alba della Rovina",
+   "voci": [
+    {
+     "nome": "roc-d-ossa",
+     "en": "bone roc: gigantic skeletal bird of prey with wings spread, bare bones and a few tattered feathers"
+    },
+    {
+     "nome": "scavver-notturno",
+     "en": "night scavver: huge black shark-like flying fish with a gaping toothy mouth and small glowing eyes"
+    }
+   ]
+  },
+  {
+   "codice": "VE3",
+   "tipo": "creature",
+   "gruppo": "Vecna: demoni enormi",
+   "griglia": [
+    2,
+    1
+   ],
+   "formato": "1536x1024",
+   "nota": "Vecna - L’alba della Rovina",
+   "voci": [
+    {
+     "nome": "camlash",
+     "en": "camlash: huge demon of black smoke and flame with great horns and a burning whip"
+    },
+    {
+     "nome": "hazvongel",
+     "en": "hazvongel: huge bloated demon with a toad-like body, many writhing tentacles and pale sickly skin"
+    }
+   ]
+  },
+  {
+   "codice": "VE4",
+   "tipo": "creature",
+   "gruppo": "Vecna: bestie enormi",
+   "griglia": [
+    2,
+    1
+   ],
+   "formato": "1536x1024",
+   "nota": "Vecna - L’alba della Rovina",
+   "voci": [
+    {
+     "nome": "borthak",
+     "en": "borthak: huge armored burrowing beast with stone-like plates and enormous digging claws"
+    },
+    {
+     "nome": "hertilod",
+     "en": "hertilod: huge serpentine monstrosity with many legs, a crested head and dark scales"
+    }
+   ]
+  },
+  {
+   "codice": "VE5",
+   "tipo": "creature",
+   "gruppo": "Vecna: titani colossali",
+   "griglia": [
+    2,
+    1
+   ],
+   "formato": "1536x1024",
+   "nota": "Vecna - L’alba della Rovina",
+   "voci": [
+    {
+     "nome": "corazzata-astrale",
+     "en": "astral dreadnought: colossal titan with huge crab-like pincers, a single great eye and a long tail fading into silver astral mist"
+    },
+    {
+     "nome": "ragno-cittadella",
+     "en": "citadel spider: colossal spider carrying a small ruined stone fortress on its back"
+    }
+   ]
+  },
+  {
+   "codice": "VE6",
+   "tipo": "creature",
+   "gruppo": "Vecna: orrore cosmico e drago lunare",
+   "griglia": [
+    2,
+    1
+   ],
+   "formato": "1536x1024",
+   "nota": "Vecna - L’alba della Rovina",
+   "voci": [
+    {
+     "nome": "orrore-cosmico",
+     "en": "cosmic horror: colossal tentacled aberration, dark violet with glowing star-like spots"
+    },
+    {
+     "nome": "drago-lunare",
+     "en": "lunar dragon: huge pale silver-white dragon with a crater-pocked moon-rock hide, wings spread"
+    }
+   ]
   }
  ],
  "singoli": {

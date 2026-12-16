@@ -6,6 +6,8 @@ Uso:  python3 strumenti/importa_tavole.py [--togli] [cartella ...]   (di solito:
 
 Ogni file si chiama col codice della tavola (R1.png, B7.png, D42.png, anche .jpg/.webp).
 - R… terreni, B… cime dei muri (materiali), D… oggetti, porte, finestre e tetti: tutti in strumenti/tavole.json.
+- Tavole con "tipo": "creature" (VM/VG/VE… le creature di Vecna): ogni figura va in img/creature/<nome>.webp
+  e nel cassetto delle pedine; taglia e scheda le dà js/schede-creature.js. Rifatta: l'immagine nuova sovrascrive.
 - Rifare una tavola: risalvarla con lo stesso nome; la nuova prende il posto della vecchia.
 - D42_bis.png (o D42-2.png): stessi oggetti, aggiunti come varianti.
 - Tavole con "sostituisce": true (es. K1-K5, tappeti in alta risoluzione): le loro immagini prendono il posto
@@ -124,6 +126,13 @@ def salva_sul_posto(e, nome, variante, im):
     return rel
 
 
+def salva_creatura(e, nome, im):
+    """Pedina: quadrato 512 in img/creature; nome-2 (da VM1_bis) finisce come variante nello stesso tasto."""
+    crea = e.setdefault('creature', {}); rel = f'creature/{nome}.webp'
+    (P.RADICE / 'creature').mkdir(parents=True, exist_ok=True); im.save(P.RADICE / rel, 'WEBP', quality=86)
+    crea[nome] = rel; return rel
+
+
 def togli_vecchie(e, scritti):
     for rel in scritti:
         if not rel.startswith('oggetti/'): continue  # terreni e materiali si sovrascrivono da soli
@@ -157,6 +166,8 @@ def importa(file, cat, e, reg):
             if v['nome'].startswith(P.MATERIALI_MURO):
                 mat = v['nome'][len(P.MATERIALI_MURO):]
                 e.setdefault('info', {}).setdefault('materiali', {})[mat] = {'famiglia': t.get('famiglia', 'pietra'), 'colore': colore_medio(p)}
+        elif t['tipo'] == 'creature':
+            scritti.append(salva_creatura(e, v['nome'] if chiave == cod else v['nome'] + '-2', p))  # VM1_bis: seconda versione
         elif t.get('sul_posto') and chiave == cod:
             scritti.append(salva_sul_posto(e, v['nome'], v.get('variante', 1), p))
         else:

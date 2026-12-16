@@ -11,6 +11,7 @@ import { rendiScorrevole } from './scorrevole.js';
 import { EROI } from './eroi.js';
 import { nascosto } from './misure.js';
 import { ICONE } from './icone.js';
+import { schedaDi } from './schede-creature.js';
 
 const $ = id => document.getElementById(id);
 const opz = A.opz;
@@ -93,13 +94,13 @@ const PERSONE = {
 };
 const SEZIONE_PERSONA = Object.fromEntries(Object.entries(PERSONE).flatMap(([sez, l]) => l.split(' ').map(k => [k, sez])));
 const gruppoCreatura = k => PNG_SPECIALI.includes(k) ? 'PNG speciali' : SEZIONE_PERSONA[k.replace(/-\d+$/, '')] ? 'Persone'
-  : (ANIMALI.test(k) || ANIMALI_ANCORA.test(k)) && !/mannar|tartaruga-drago|della-fase|della-morte|intermittente|gufo-orso/.test(k) ? 'Animali' : 'Creature';
+  : (ANIMALI.test(k) || ANIMALI_ANCORA.test(k)) && !/mannar|tartaruga-drago|della-fase|della-morte|intermittente|gufo-orso|ardente|cittadella/.test(k) ? 'Animali' : 'Creature';
 
 // ---------- Varianti: un solo tasto per tutte le versioni della stessa cosa ----------
 // Es. dieci cuccioli di drago di colori diversi = un tasto "Cucciolo di drago"; le copie "-2" stanno con l'originale.
 const senzaNumero = k => String(k).replace(/-\d+$/, '');
 const RAZZE = ['hobgoblin', 'goblin', 'bugbear', 'coboldo', 'gnoll', 'orco', 'kuo-toa', 'sahuagin', 'miconide', 'githyanki', 'githzerai', 'yuan-ti', 'uomo-lucertola', 'uomini-lucertola', 'elfo-scuro', 'elfa-scura', 'scheletro', 'zombi'];
-const PRIMA_PAROLA = ['slaad', 'mefite', 'elementale', 'golem', 'gigante', 'spirito', 'naga', 'megera', 'piaga', 'diavolo', 'remorhaz'];
+const PRIMA_PAROLA = ['abishai', 'dolente', 'slaad', 'mefite', 'elementale', 'golem', 'gigante', 'spirito', 'naga', 'megera', 'piaga', 'diavolo', 'remorhaz'];
 const NOMI_RAZZE = { 'uomini-lucertola': 'uomo-lucertola', 'elfa-scura': 'elfo-scuro' };
 function varianteCreatura(k, gruppo) {
   const b = senzaNumero(k), prima = b.split('-')[0];
@@ -108,6 +109,8 @@ function varianteCreatura(k, gruppo) {
   if (gruppo === 'Persone' && /elf[oa]-scur/.test(b)) return 'elfo-scuro';
   if (gruppo === 'Persone') return ['mago', 'warlock', 'sacerdote', 'bandito', 'cavaliere', 'contadino', 'guardia', 'mercante', 'pirata'].includes(prima) ? prima : b;
   if (/^cucciolo-di-drago/.test(b)) return 'cucciolo-di-drago';
+  if (/^demone-ragno-/.test(b)) return 'demone-ragno';
+  if (/-delle-lame$/.test(b)) return 'lame-di-eberron';
   const eta = b.match(/^drago-.+-(giovane|adulto|antico)$/); if (eta) return 'drago-' + eta[1];
   if (/drone$/.test(b)) return 'modron';
   if (PRIMA_PAROLA.includes(prima)) return prima;
@@ -115,7 +118,7 @@ function varianteCreatura(k, gruppo) {
   return b;
 }
 const NOMI_VARIANTI = { 'cucciolo-di-drago': 'Cucciolo di drago', 'drago-giovane': 'Drago giovane', 'drago-adulto': 'Drago adulto', 'drago-antico': 'Drago antico',
-  modron: 'Modron', sciame: 'Sciami', orvandolo: 'Orvandolo', 'kuo-toa': 'Kuo-toa', 'yuan-ti': 'Yuan-ti', 'uomo-lucertola': 'Uomo lucertola', 'elfo-scuro': 'Elfo scuro' };
+  modron: 'Modron', 'demone-ragno': 'Demone ragno', 'lame-di-eberron': 'Lame di Eberron', abishai: 'Abishai', dolente: 'Dolente', sciame: 'Sciami', orvandolo: 'Orvandolo', 'kuo-toa': 'Kuo-toa', 'yuan-ti': 'Yuan-ti', 'uomo-lucertola': 'Uomo lucertola', 'elfo-scuro': 'Elfo scuro' };
 // Oggetti: stessa prima parola nella stessa sezione (sedia impagliata, sedia a dondolo… = "Sedia").
 const varianteOggetto = k => senzaNumero(k).split('-')[0];
 const nomeVariante = chiave => NOMI_VARIANTI[chiave] || bello(chiave);
@@ -140,7 +143,8 @@ export async function preparaCassetto(base = 'img/') {
   for (const a of APERTURE) if (!voci.porte.some(v => v.tipo === a.tipo)) voci.porte.push({ tipo: a.tipo, disegno: null, nome: a.nome, gruppo: 'Semplici, senza disegno', img: null });
   voci.creature = Object.entries(risorse.creature || {}).map(([k, f]) => {
     const giocatore = EROI.has(k), gruppo = gruppoCreatura(k);
-    return { tipo: k, nome: NOMI_CREATURE[k] || bello(k), img: base + f, taglia: TAGLIA[k] || 1, giocatore, gruppo, png: gruppo === 'PNG speciali' || gruppo === 'Persone',
+    const sch = schedaDi(k);
+    return { tipo: k, nome: NOMI_CREATURE[k] || sch?.nome || bello(k), img: base + f, taglia: TAGLIA[k] || sch?.taglia || 1, giocatore, gruppo, png: gruppo === 'PNG speciali' || gruppo === 'Persone',
       sezione: gruppo === 'Persone' ? SEZIONE_PERSONA[senzaNumero(k)] : null, variante: giocatore ? null : varianteCreatura(k, gruppo), ...(SEGUACI.has(k) ? { segue: true } : {}) };
   });
   const primo = v => v.giocatore ? 0 : v.gruppo === 'PNG speciali' ? 1 : v.gruppo === 'Persone' ? 2 : 3;
