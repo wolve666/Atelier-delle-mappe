@@ -4,6 +4,7 @@ import { A, N, segna, dentro, passoAggancio, lungo, arrot, bottone, sep, etichet
 import { CELLA, immagini, miniaturaTerreno, raggioOggetto, maniglie, manigliaPedina, colorePedina, stratoDi, posMini, allineaSeguaci, CATEGORIE, SCHIERAMENTI, categoriaDi, cambiaCategoria, filtroPedine, cambiaFiltroPedine, pedinaFiltrata } from './render.js';
 import { SENTIERI } from './cassetto.js';
 import { scalaSalvata, salvaScala, tagliaSalvata, salvaTaglia, agganciaPedina, pedinaDentro } from './misure.js';
+import { schedaDi, testoScheda } from './schede-creature.js';
 import { AMBIENTI_STANZA, generaStanza, togliStanza } from './stanze.js';
 import { tracciaPittura, disegnaTracciato, tipiDi, tipiDisponibili, DIPINTI, PREDEFINITO } from './strati.js';
 import { dist, suSegmento, segmenti, muroVicino, verticeVicino, posaApertura, riposiziona, centriAperture, aggancia, semplifica } from './geometria.js';
@@ -665,7 +666,8 @@ const seleziona = {
       const prima = [posaAncora, campoNome(s.o), ...bottoniRotazione(s.o)].filter(Boolean);
       if (!tutto) { add(...prima, togli(), elimina(), altro()); return; }
       // Scheda completa, una cosa per riga (FEDERICO 14/12): nome e giro, taglia, categoria, schieramento, giocatori, togli.
-      add(riga(...prima, etichetta(`${s.o.dir || 0}°`)), rigaTaglia(s.o), rigaCategoria(s.o), rigaSchieramento(s.o), rigaVisibile(s.o), riga(togli(), elimina()));
+      const sch = schedaDi(s.o.ritratto);
+      add(riga(...prima, etichetta(`${s.o.dir || 0}°`)), sch ? riga(etichetta(testoScheda(sch))) : null, rigaTaglia(s.o), rigaCategoria(s.o), rigaSchieramento(s.o), rigaVisibile(s.o), riga(togli(), elimina()));
       return;
     }
     if (s.tipo === 'tracciato' && s.punti) {
