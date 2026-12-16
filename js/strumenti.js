@@ -67,6 +67,11 @@ function opzioniGrotta(add, scegli) {
   const T = tipoGrotta(opz.tipoGrotta);
   add(etichetta('Tipo'));
   TIPI_GROTTA.forEach(t => add(bottone((TERRENI.some(x => x.id === t.pav) ? camp(t.pav) : '') + t.nome, T.id === t.id, scegli('tipoGrotta', t.id))));
+  // parete dipinta scelta a parte: vale per tutta la mappa e resta anche se si cambia tipo o si rigenera
+  const par = sc().pareteGrotta || '', cambiaParete = id => () => N.modifica(() => { if (id) sc().pareteGrotta = id; else delete sc().pareteGrotta; N.cache.rocciaDi = null; N.opzioni(); });
+  const campPar = id => { const f = immagini.pareti?.[id]?.src; return f ? `<i class="camp" style="background:#3a342e url(${f}) center/auto 100%"></i>` : ''; };
+  add(sep(), etichetta('Parete'), bottone('Come il tipo', !par, cambiaParete(''), 'La parete segue il tipo di grotta'));
+  PARETI_GROTTA.forEach(([id, nome]) => add(bottone(campPar(id) + nome, par === id, cambiaParete(id), 'Usa questa parete dipinta su tutta la mappa, qualunque sia il pavimento')));
   add(sep(), bottone('Scava', opz.scavo !== 'riempi', scegli('scavo', 'scava'), 'Trascina sulla roccia per scavare la grotta'), bottone('Riempi di roccia', opz.scavo === 'riempi', scegli('scavo', 'riempi'), 'Trascina per richiudere con la roccia'));
   add(sep(), etichetta('Pennello')); [[1, 'Stretto'], [2, 'Medio'], [3, 'Largo']].forEach(([n, nome]) => add(bottone(nome, opz.pennello === n, scegli('pennello', n))));
   add(sep(), etichetta('Genera grotta'));
@@ -1033,6 +1038,6 @@ import { luci, regolaLuce } from './strumento-luci.js';
 import { haLuce } from './fonti-luce.js';
 import { passaggioSotto, pianoSotto } from './piani.js';
 import { vuota } from './sbalzi.js';
-import { TIPI_GROTTA, tipoGrotta, generaGrotta } from './grotte.js';
+import { TIPI_GROTTA, PARETI_GROTTA, tipoGrotta, generaGrotta } from './grotte.js';
 import { versoDi } from '../ponte/scena.js';
 export const STRUMENTI = { suolo, pittura, tracciati, strutture, stanze, oggetti, pedine, seleziona, luci };
