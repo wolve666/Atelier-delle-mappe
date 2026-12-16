@@ -128,7 +128,8 @@ export function disegnaRoccia(sc, n) {
   // 4. parete dipinta (tavole GW, img/pareti/<tipo>.webp): la striscia srotolata lungo il contorno, roccia verso
   // la massa e piede verso la grotta. Il tipo è quello della grotta (sc.grotta) o, se manca, quello della sua roccia.
   const T = TIPI_GROTTA.find(t => t.id === sc.grotta) || TIPI_GROTTA.find(t => t.roc === idR) || TIPI_GROTTA[0];
-  const striscia = immagini.pareti?.[T.parete || T.id];
+  // la parete si può scegliere a parte (sc.pareteGrotta), indipendente dal pavimento e dalla roccia
+  const striscia = immagini.pareti?.[sc.pareteGrotta] || immagini.pareti?.[T.parete || T.id];
   if (striscia) { pareteDipinta(g, c.linee, striscia, S, sc); return t; }
   // senza tavola: una fascia della stessa roccia lungo il bordo, più chiara in cima e scura al piede
   g.save(); g.lineJoin = g.lineCap = 'round';
@@ -185,6 +186,8 @@ function pareteDipinta(g, linee, img, S, sc) {
 
 // ---------- Tipi di grotta e generatore ----------
 // pav = pavimento, roc = roccia, chiazze = secondo pavimento a macchie, arredi / luci = oggetti sparsi.
+// pareti dipinte disponibili (img/pareti/<id>.webp), sceglibili a parte nel Suolo → Grotta
+export const PARETI_GROTTA = [['umida', 'Umida'], ['calcarea', 'Calcare'], ['cristalli', 'Cristalli'], ['ghiaccio', 'Ghiaccio'], ['lava', 'Lava'], ['funghi', 'Funghi'], ['ossa', 'Ossa'], ['miniera', 'Miniera']];
 export const TIPI_GROTTA = [
   { id: 'umida', nome: 'Grotta umida', pav: 190, roc: 5, chiazze: 346, arredi: ['stalagmiti-gruppo', 'stalagmite-grande', 'stalagmite', 'massi-grotta', 'roccia-grotta', 'pozza-grotta'], grandi: ['laghetto-grotta'], luci: ['fungo-luminoso'] },
   { id: 'calcarea', nome: 'Calcare', pav: 192, roc: 202, chiazze: 191, arredi: ['stalagmiti-gruppo', 'stalagmite-grande', 'stalagmite', 'massi-grotta', 'pozza-grotta'], grandi: ['laghetto-grotta'], luci: [] },
