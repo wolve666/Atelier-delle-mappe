@@ -154,7 +154,7 @@ def importa(file, cat, e, reg):
     if gia and gia['impronta'] == impronta: return f'{file.name}: già importata'
     if gia and chiave == cod and not t.get('sul_posto'): togli_vecchie(e, gia['scritti'])  # stessa tavola rifatta: prende il posto della vecchia
     c, r = t['griglia']; im = Image.open(file)
-    pezzi = P.texture_da_tavola(im, c, r) if t['tipo'] == 'texture' else P.oggetti_da_tavola(im, c, r, t.get('lato', 512))
+    pezzi = P.texture_da_tavola(im, c, r) if t['tipo'] == 'texture' else P.oggetti_da_tavola(im, c, r, t.get('lato', 512), 110 if t['tipo'] == 'creature' else 20)
     if t.get('sostituisce') and t['tipo'] != 'texture' and chiave == cod:
         # versione migliore degli stessi oggetti: le immagini vecchie (anche di altre tavole) se ne vanno
         togli_vecchie(e, [rel for v in t['voci'] for rel in list(e['oggetti'].get(v['nome'], []))])

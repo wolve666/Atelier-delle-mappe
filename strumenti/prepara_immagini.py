@@ -50,9 +50,9 @@ def togli_sfondo(im, tolleranza=42):
     im.putalpha(alfa.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.7)))
     return im
 
-def macchie(alfa, scala):
+def macchie(alfa, scala, soglia=20):
     """Gruppi di pixel pieni connessi, calcolati su una copia rimpicciolita. Restituisce i riquadri."""
-    w, h = alfa.size; piccola = alfa.resize((max(1, w // scala), max(1, h // scala)), Image.BILINEAR).point(lambda v: 255 if v > 20 else 0)
+    w, h = alfa.size; piccola = alfa.resize((max(1, w // scala), max(1, h // scala)), Image.BILINEAR).point(lambda v: 255 if v > soglia else 0)
     W, H = piccola.size; p = piccola.load(); visto = set(); out = []
     for y0 in range(H):
         for x0 in range(W):
@@ -66,11 +66,12 @@ def macchie(alfa, scala):
                 out.append((x1 * scala, y1 * scala, (x2 + 1) * scala, (y2 + 1) * scala, n))
     return out
 
-def oggetti_da_tavola(im, colonne, righe, lato=512):
-    """Divide la tavola nella griglia; un oggetto che sconfina appartiene alla cella del suo centro."""
+def oggetti_da_tavola(im, colonne, righe, lato=512, soglia=20):
+    """Divide la tavola nella griglia; un oggetto che sconfina appartiene alla cella del suo centro.
+    soglia più alta = gli aloni tenui non uniscono due figure vicine (tavole di creature)."""
     im = togli_sfondo(im); w, h = im.size; cw, ch = w / colonne, h / righe
     celle = [[None] * colonne for _ in range(righe)]
-    for x1, y1, x2, y2, n in macchie(im.getchannel('A'), 4):
+    for x1, y1, x2, y2, n in macchie(im.getchannel('A'), 4, soglia):
         if n < 6: continue  # briciole
         c = min(colonne - 1, int((x1 + x2) / 2 // cw)); r = min(righe - 1, int((y1 + y2) / 2 // ch))
         b = celle[r][c]; celle[r][c] = (x1, y1, x2, y2) if not b else (min(b[0], x1), min(b[1], y1), max(b[2], x2), max(b[3], y2))
