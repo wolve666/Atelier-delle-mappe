@@ -5445,5 +5445,113 @@
   "scritti": [
    "oggetti/manichino-scala-1.webp"
   ]
+ },
+ "VG1": {
+  "impronta": "8c955728d2fa112c",
+  "scritti": [
+   "creature/orsofiamma.webp",
+   "creature/collezionista-di-cadaveri.webp",
+   "creature/colosso-di-granito.webp",
+   "creature/lampadario-turbinante.webp"
+  ]
+ },
+ "VG2": {
+  "impronta": "9261deb6460aa8a8",
+  "scritti": [
+   "creature/sgranocchio.webp",
+   "creature/rana-pescatrice-astrale.webp",
+   "creature/impalatore-implacabile.webp",
+   "creature/degloth.webp"
+  ]
+ },
+ "VG3": {
+  "impronta": "0de390f9f4e4f22d",
+  "scritti": [
+   "creature/vlazok.webp",
+   "creature/ragno-immondo-phisarazu.webp",
+   "creature/ragno-immondo-quavilithku.webp",
+   "creature/ragno-immondo-raklupis.webp"
+  ]
+ },
+ "VM1": {
+  "impronta": "c4f5fee05ccf906d",
+  "scritti": [
+   "creature/vecna-arcilich.webp",
+   "creature/kas-il-traditore.webp",
+   "creature/strahd-casa-della-morte.webp",
+   "creature/tasha-la-strega.webp",
+   "creature/alustriel-mano-d-argento.webp",
+   "creature/windfall.webp",
+   "creature/falso-lich.webp",
+   "creature/sacerdote-di-osybus.webp",
+   "creature/inquisitore-del-tomo.webp"
+  ]
+ },
+ "VM2": {
+  "impronta": "bbb8e5202833d4f1",
+  "scritti": [
+   "creature/abishai-blu.webp",
+   "creature/abishai-verde.webp",
+   "creature/abishai-rosso.webp",
+   "creature/luogotenente-delle-lame.webp",
+   "creature/esploratore-delle-lame.webp",
+   "creature/glaive.webp",
+   "creature/guerriero-forgiato.webp",
+   "creature/portatore-della-rosa-nera.webp",
+   "creature/mannaro-della-morte.webp"
+  ]
+ },
+ "VM3": {
+  "impronta": "516bf02aa32c41bc",
+  "scritti": [
+   "creature/driade-marcescente.webp",
+   "creature/ombra-speculare.webp",
+   "creature/guardiano-del-chiaro-di-luna.webp",
+   "creature/addolorato-solitario.webp",
+   "creature/addolorato-smarrito.webp",
+   "creature/ragno-immondo-kakkuu.webp"
+  ]
+ },
+ "VE1": {
+  "impronta": "2acf489e674e5a3e",
+  "scritti": [
+   "creature/miska-il-ragno-lupo.webp",
+   "creature/dragoragno.webp"
+  ]
+ },
+ "VE2": {
+  "impronta": "53c07bc90f5c2848",
+  "scritti": [
+   "creature/roc-delle-ossa.webp",
+   "creature/necrofago-notturno.webp"
+  ]
+ },
+ "VE3": {
+  "impronta": "9888a4a76664e10f",
+  "scritti": [
+   "creature/camlash.webp",
+   "creature/hazvongel.webp"
+  ]
+ },
+ "VE4": {
+  "impronta": "4e5c07de431203a3",
+  "scritti": [
+   "creature/borthak.webp",
+   "creature/arteriod.webp"
+  ]
+ },
+ "VE5": {
+  "impronta": "8b806e7c862b5bcd",
+  "scritti": [
+   "creature/terrore-astrale.webp",
+   "creature/ragno-della-cittadella.webp"
+  ]
+ },
+ "VE6": {
+  "impronta": "2eccafebd75ad896",
+  "scritti": [
+   "creature/horror-cosmico.webp",
+   "creature/drago-lunare-adulto.webp"
+  ]
  }
 }
