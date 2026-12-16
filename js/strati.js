@@ -254,8 +254,8 @@ function staccionataContinua(g, t, L) {
   let img = dip, reg, H = L * .9, paletti = id !== 'palizzata' && id !== 'pali';
   if (dip) { reg = { x: 0, w: dip.width, y: 0, h: dip.height }; H = L * 1.6; }
   else if (rip === 'tronco') {
-    img = immagini.oggetti['asse-staccionata']?.[0]; if (!img) return;
-    const r = ritaglio(img); reg = { x: r.x + r.w * .12, w: r.w * .76, y: r.y, h: r.h }; // il tronco senza le due teste
+    const asse = immagini.oggetti['asse-staccionata']?.[0]; if (!asse) return;
+    const r = ritaglio(asse); img = r.tela; reg = { x: r.w * .12, w: r.w * .76, y: 0, h: r.h }; // il tronco senza le due teste
   } else {
     img = immagini.materiali[rip]; if (!img) return;
     if (rip === 'legno') img = girata(img); // le assi sono dipinte in verticale: le mettiamo per lungo
@@ -293,7 +293,8 @@ function pianta(g, t, pts, pal, d, passo) {
   for (let j = 1; j < n; j++) { const s = tot * j / n; let p = pts.find(x => x.s >= s) || pts[pts.length - 1]; metti(p); }
   g.save(); g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = d * .25; g.shadowOffsetX = d * .1; g.shadowOffsetY = d * .15;
   const r = ritaglio(pal);
-  for (const p of posti) g.drawImage(pal, r.x, r.y, r.w, r.h, p.x - d / 2, p.y - d / 2, d, d);
+  // ritaglio() dà la figura già ritagliata (e messa in orizzontale) nella sua tela
+  for (const p of posti) g.drawImage(r.tela, 0, 0, r.w, r.h, p.x - d / 2, p.y - d / 2, d, d);
   g.restore();
 }
 
