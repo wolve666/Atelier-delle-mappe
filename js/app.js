@@ -14,7 +14,7 @@ export const A = {
     tracciato: 'muretto', tipoMuretto: 'secco', tipoStaccionata: 'rustica', tipoSiepe: 'bosso', modoTracciato: 'dito', largTr: 1,
     // strutture
     modoStrutture: 'muro', materiale: 'pietra', coloreMuro: '#8d857b', spessore: 0.25,
-    aggancio: 'griglia', angoli: true, apertura: 'porta', disegnoAp: null, magnete: true, soloTratto: false,
+    aggancio: 'griglia', angoli: true, agganciaMuri: true, forma: 'rettangolo', lati: 6, fondi: true, apertura: 'porta', disegnoAp: null, magnete: true, soloTratto: false,
     // stanze pronte
     ambienteStanza: 'caso', stanzaW: 6, stanzaH: 6, arrediStanza: 1,
     // oggetti

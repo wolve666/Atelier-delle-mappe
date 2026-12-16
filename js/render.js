@@ -262,6 +262,21 @@ function disegnaRiquadro(ctx, r, S, px, metri) {
   }
   ctx.restore();
 }
+// Sagoma della forma che si sta trascinando (Strutture → Forme): stesso stile del riquadro, con la misura al centro.
+function disegnaSagoma(ctx, f, S, px) {
+  const pts = f.punti; ctx.save(); ctx.setLineDash([]);
+  ctx.beginPath(); pts.forEach((v, i) => i ? ctx.lineTo(v.x * S, v.y * S) : ctx.moveTo(v.x * S, v.y * S)); ctx.closePath();
+  ctx.fillStyle = 'rgba(255,226,150,.18)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(20,16,14,.85)'; ctx.lineWidth = 7 * px; ctx.stroke();
+  ctx.strokeStyle = '#ffd56a'; ctx.lineWidth = 4 * px; ctx.setLineDash([14 * px, 8 * px]); ctx.stroke(); ctx.setLineDash([]);
+  if (f.testo) {
+    const cx = pts.reduce((s, v) => s + v.x, 0) / pts.length * S, cy = pts.reduce((s, v) => s + v.y, 0) / pts.length * S;
+    ctx.font = `700 ${15 * px}px "Alegreya Sans", sans-serif`; const tw = ctx.measureText(f.testo).width + 14 * px;
+    ctx.fillStyle = 'rgba(20,16,14,.88)'; ctx.beginPath(); ctx.roundRect(cx - tw / 2, cy - 13 * px, tw, 26 * px, 7 * px); ctx.fill();
+    ctx.fillStyle = '#ffd56a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(f.testo, cx, cy);
+  }
+  ctx.restore();
+}
 function disegnaOggetto(g, o) {
   const r = raggioOggetto(o);
   const disegni = immagini.oggetti[o.tipo];
@@ -453,6 +468,7 @@ export function disegna(ctx, sc, vista, cache, stato) {
       ctx.fillStyle = oro; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(txt, c.cursore.x * S + 15 * px, c.cursore.y * S - 16 * px);
     }
     if (c.rett) disegnaRiquadro(ctx, c.rett, S, px, sc.griglia.metri);
+    if (c.forma?.punti) disegnaSagoma(ctx, c.forma, S, px);
   }
   if (stato.cursore) {
     const c = stato.cursore; ctx.strokeStyle = 'rgba(224,180,90,.9)'; ctx.lineWidth = 2 * px;

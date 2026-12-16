@@ -7,6 +7,7 @@ import { scalaSalvata, salvaScala, tagliaSalvata, salvaTaglia, agganciaPedina, p
 import { schedaDi, testoScheda } from './schede-creature.js';
 import { AMBIENTI_STANZA, generaStanza, togliStanza } from './stanze.js';
 import { tracciaPittura, disegnaTracciato, tipiDi, tipiDisponibili, DIPINTI, PREDEFINITO } from './strati.js';
+import { FORME, LATI, genera as generaForma, misura as misuraForma, daFondere, fondi } from './forme.js';
 import { dist, suSegmento, segmenti, muroVicino, verticeVicino, posaApertura, riposiziona, centriAperture, aggancia, semplifica } from './geometria.js';
 
 const sc = () => A.sc, opz = A.opz, stato = A.stato;
@@ -259,7 +260,7 @@ function muroDaTratto(tratto) {
   if (v.length < 2 || (chiuso && v.length < 3)) return null;
   return nuovoMuro(v, chiuso && v.length >= 3);
 }
-const agg = (p, prec, escludi) => aggancia(p, { passo: passoAggancio(), muri: sc().muri, prec, angoli: opz.angoli && !!prec, escludi });
+const agg = (p, prec, escludi) => aggancia(p, { passo: passoAggancio(), muri: opz.agganciaMuri === false ? [] : sc().muri, prec, angoli: opz.angoli && !!prec, escludi });
 
 // tratti con materiale proprio: si spostano quando si aggiunge o toglie un vertice
 function spostaTratti(m, da, delta) {
@@ -313,7 +314,7 @@ const strutture = {
     const modo = opz.modoStrutture;
     if (modo === 'muro') { const prec = stato.cad?.punti.at(-1); if (!stato.cad) stato.cad = { punti: [] }; stato.cad.cursore = agg(p, prec); }
     if (modo === 'dito') { g.dito = [[p.x, p.y]]; stato.cad = { punti: [{ x: p.x, y: p.y }], cursore: null }; return; }
-    if (modo === 'stanza') { g.a = aggancia(p, { passo: passoAggancio() }); stato.cad = { punti: [], rett: { x: g.a.x, y: g.a.y, w: 0, h: 0 } }; }
+    if (modo === 'stanza') { g.a = agg(p, null); stato.cad = { punti: [], forma: { a: g.a, b: g.a, punti: null } }; }
     if (modo === 'modifica') {
       const v = verticeVicino(sc().muri, p, 18 / A.vista.z / CELLA);
       if (v) { g.vert = v; g.centri = centriAperture(sc(), v.muro); stato.sel = { tipo: 'muro', muro: v.muro, seg: null, vertice: v.i }; }
@@ -352,7 +353,7 @@ const strutture = {
     const modo = opz.modoStrutture;
     if (modo === 'muro' && stato.cad) stato.cad.cursore = agg(p, stato.cad.punti.at(-1));
     if (g.dito) { const u = g.dito.at(-1); if (Math.hypot(p.x - u[0], p.y - u[1]) >= .15) { g.dito.push([p.x, p.y]); stato.cad.punti.push({ x: p.x, y: p.y }); } }
-    if (modo === 'stanza' && g.a) { const b = aggancia(p, { passo: passoAggancio() }); stato.cad.rett = { x: Math.min(g.a.x, b.x), y: Math.min(g.a.y, b.y), w: Math.abs(b.x - g.a.x), h: Math.abs(b.y - g.a.y) }; }
+    if (modo === 'stanza' && g.a && stato.cad?.forma) { const b = agg(p, null), f = stato.cad.forma; f.b = b; f.punti = generaForma(opz.forma || 'rettangolo', g.a, b, opz.lati || 6); f.testo = misuraForma(opz.forma || 'rettangolo', g.a, b, sc().griglia.metri); }
     if (g.vert) { const m = g.vert.muro, q = agg(p, null, m); m.punti[g.vert.i] = [arrot(q.x), arrot(q.y)]; riposiziona(sc(), m, g.centri); segna('muri'); }
     if (g.sposta) {
       const st = passoAggancio() || .01, dx = Math.round((p.x - g.sposta.da.x) / st) * st, dy = Math.round((p.y - g.sposta.da.y) / st) * st;
@@ -372,9 +373,14 @@ const strutture = {
       c.punti.push(q); N.opzioni();
     }
     if (g.dito) { stato.cad = null; const m = muroDaTratto(g.dito); if (m) { sc().muri.push(m); segna('muri'); } N.opzioni(); return; }
-    if (modo === 'stanza' && stato.cad?.rett) {
-      const r = stato.cad.rett; stato.cad = null;
-      if (r.w > 0 && r.h > 0) sc().muri.push(nuovoMuro([{ x: r.x, y: r.y }, { x: r.x + r.w, y: r.y }, { x: r.x + r.w, y: r.y + r.h }, { x: r.x, y: r.y + r.h }], true)), segna('muri');
+    if (modo === 'stanza' && stato.cad?.forma) {
+      const pts = stato.cad.forma.punti; stato.cad = null;
+      if (pts) {
+        const m = nuovoMuro(pts, true), vecchi = opz.fondi !== false ? daFondere(sc().muri, m.punti.map(([x, y]) => ({ x, y }))) : [];
+        if (vecchi.length && fondi(sc(), m, vecchi)) N.avviso(vecchi.length > 1 ? `Fusa con ${vecchi.length} forme: ora è un solo contorno.` : 'Fusa con la forma che tocca: ora è un solo contorno.');
+        else sc().muri.push(m);
+        segna('muri');
+      }
     }
   },
   cursore(p) {
@@ -404,7 +410,7 @@ const strutture = {
   },
   opzioni(add, scegli) {
     if (opz.modoStrutture !== 'apertura') {
-      const modi = [['muro', 'Muro a punti'], ['dito', 'Col dito'], ['stanza', 'Stanza'], ['modifica', 'Modifica']];
+      const modi = [['muro', 'Muro a punti'], ['dito', 'Col dito'], ['stanza', 'Forme'], ['modifica', 'Modifica']];
       modi.forEach(([m, n]) => add(bottone(n, opz.modoStrutture === m, () => { opz.modoStrutture = m; opz.ultimoModoMuro = m; stato.cad = null; stato.sel = null; N.opzioni(); N.ridisegna(); })));
       add(sep());
     }
@@ -454,13 +460,19 @@ const strutture = {
       if (stato.cad.punti.length >= 3) add(bottone('Chiudi', false, () => finisciMuro(true)));
       add(bottone('Togli punto', false, () => { stato.cad.punti.pop(); N.opzioni(); N.ridisegna(); }), bottone('Annulla', false, () => { stato.cad = null; N.opzioni(); N.ridisegna(); }), sep());
     }
+    if (opz.modoStrutture === 'stanza') {
+      FORME.forEach(f => add(bottone(f.nome, opz.forma === f.id, scegli('forma', f.id))));
+      if (opz.forma === 'poligono') { add(sep(), etichetta('Lati')); LATI.forEach(n => add(bottone(String(n), opz.lati === n, scegli('lati', n)))); }
+      add(sep(), bottone('Fondi', opz.fondi !== false, () => { opz.fondi = opz.fondi === false; N.opzioni(); }, 'La forma nuova si unisce in un solo contorno ai muri chiusi che sovrappone in parte. Le stanze tutte dentro restano intatte.'), sep());
+    }
     add(scelta(campMat(opz.materiale), MATERIALI.find(x => x.id === opz.materiale)?.nome || opz.materiale));
     add(sep(), sceltaColore(opz.coloreMuro, TAVOLOZZA_MURI, c => { opz.coloreMuro = c; N.opzioni(); }));
     add(sep(), etichetta('Spessore')); [[.15, 'Sottile'], [.25, 'Normale'], [.5, 'Spesso'], [1, 'Mura']].forEach(([v, n]) => add(bottone(n, opz.spessore === v, scegli('spessore', v))));
     add(sep(), etichetta('Aggancio')); [['griglia', 'Griglia'], ['mezza', 'Mezza casella'], ['libero', 'Libero']].forEach(([v, n]) => add(bottone(n, opz.aggancio === v, scegli('aggancio', v))));
     add(bottone('Angoli 15°', opz.angoli, () => { opz.angoli = !opz.angoli; N.opzioni(); }));
+    add(bottone('<i data-icona="magnete" class="mini"></i> Ai muri', opz.agganciaMuri !== false, () => { opz.agganciaMuri = opz.agganciaMuri === false; N.opzioni(); }, 'Aggancio a vertici, punti medi e incroci dei muri'));
     if (opz.modoStrutture === 'muro' && !stato.cad?.punti.length) add(etichetta('Tocca i punti del muro. Tocca di nuovo l’ultimo punto per finire, il primo per chiudere.'));
-    if (opz.modoStrutture === 'stanza') add(etichetta('Trascina da un angolo all’altro.'));
+    if (opz.modoStrutture === 'stanza') add(etichetta(FORME.find(f => f.id === opz.forma)?.aiuto || FORME[0].aiuto));
     if (opz.modoStrutture === 'dito') add(etichetta('Disegna il muro col dito o col mouse: diventa una linea di tratti dritti. Torna al punto di partenza per chiuderlo.'));
   },
 };
