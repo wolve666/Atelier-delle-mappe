@@ -15,8 +15,14 @@ senza installazione, oppure installato come app. Le scene si salvano sul disposi
 - **Suolo**: acqua, prato, terra, sabbia, pavimento, legno, roccia e gomma. I bordi naturali si raccordano da soli.
 - **Pittura**: aerografo per sfumare aree di verde, marrone o altri colori, con dimensione, intensità e bordo.
 - **Tracciati**: muretti, staccionate, siepi, sentieri e ciottolato, col dito o a punti.
-- **Strutture**: muri tipo CAD a punti, stanze a rettangolo, porte e finestre sui muri, modifica di vertici e tratti
-  (materiale e colore per tutto il muro o per un solo tratto), aggancio a griglia, mezza casella e angoli di 15°.
+- **Strutture**: muri tipo CAD a punti, porte e finestre sui muri, modifica di vertici e tratti
+  (materiale e colore per tutto il muro o per un solo tratto), aggancio a griglia, mezza casella e angoli di 15°,
+  più l'aggancio "Ai muri" (vertici, punti medi dei tratti e incroci).
+  **Forme** (`js/forme.js`): rettangolo, triangolo, cerchio, ovale e poligono con 3–12 lati, trascinando angolo-angolo
+  o centro-bordo. Le curve hanno lati lunghi circa una casella, così porte e finestre ci stanno. Con **Fondi** acceso
+  una forma che sovrappone in parte un muro chiuso diventa un solo contorno con lui (la torre tonda sull'angolo della casa):
+  i muri in mezzo spariscono, i materiali dei tratti restano, porte e finestre restano dove il muro c'è ancora.
+  Le stanze tutte dentro (o tutte fuori) non si toccano. Unione con `js/lib/polygon-clipping.js` (MIT).
 - **Stanze** (stanze pronte): scegli l'ambiente (taverna, camera, biblioteca, laboratorio, cucina, magazzino, cantina,
   fucina, cappella, tempio oscuro, cripta, prigione, sala del trono, caserma, casa povera, grotta, radura) o "A caso",
   la misura X × Y e quanti arredi; tocca la mappa (o trascina un rettangolo) e nasce la stanza intera: pavimento, muri,

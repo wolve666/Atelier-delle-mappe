@@ -55,10 +55,29 @@ export function riposiziona(sc, m, centri) {
 }
 export const centriAperture = (sc, m) => sc.aperture.filter(a => a.muro === m.id).map(a => { const p = posaApertura(m, a); return [a.id, p ? { x: p.x, y: p.y } : { x: 0, y: 0 }]; });
 
-// Aggancio di un punto: ai vertici esistenti, poi alla griglia, poi agli angoli rispetto al punto precedente.
+// Punti medi dei tratti e incroci tra tratti vicini a p (per l'aggancio ai muri).
+export function puntoNotevole(muri, p, max = 0.3) {
+  let best = null; const prova = (x, y, tipo) => { const d = Math.hypot(x - p.x, y - p.y); if (d <= max && (!best || d < best.d)) best = { x, y, d, tipo }; };
+  const vicini = [];
+  for (const m of muri) for (const [a, b] of segmenti(m)) {
+    if (suSegmento(p, a, b).d > max + 0.05) continue;
+    vicini.push([a, b]); prova((a.x + b.x) / 2, (a.y + b.y) / 2, 'medio');
+  }
+  for (let i = 0; i < vicini.length; i++) for (let j = i + 1; j < vicini.length; j++) {
+    const [a, b] = vicini[i], [c, d] = vicini[j], r = { x: b.x - a.x, y: b.y - a.y }, s = { x: d.x - c.x, y: d.y - c.y }, den = r.x * s.y - r.y * s.x;
+    if (Math.abs(den) < 1e-9) continue;
+    const t = ((c.x - a.x) * s.y - (c.y - a.y) * s.x) / den, u = ((c.x - a.x) * r.y - (c.y - a.y) * r.x) / den;
+    if (t > 1e-6 && t < 1 - 1e-6 && u >= -1e-6 && u <= 1 + 1e-6) prova(a.x + r.x * t, a.y + r.y * t, 'incrocio');
+  }
+  return best ? { x: Math.round(best.x * 1000) / 1000, y: Math.round(best.y * 1000) / 1000, vertice: true, notevole: best.tipo } : null;
+}
+
+// Aggancio di un punto: ai vertici esistenti, ai punti medi e agli incroci dei muri, poi alla griglia, poi agli angoli rispetto al punto precedente.
 export function aggancia(p, { passo, muri = [], prec = null, angoli = false, escludi = null }) {
   const v = verticeVicino(muri.filter(m => m !== escludi), p, 0.3);
   if (v) return { x: v.muro.punti[v.i][0], y: v.muro.punti[v.i][1], vertice: true };
+  const s = puntoNotevole(muri.filter(m => m !== escludi), p, 0.3);
+  if (s) return s;
   let q = { x: p.x, y: p.y };
   if (prec && angoli) {
     const L = dist(prec, p), a = Math.round(Math.atan2(p.y - prec.y, p.x - prec.x) / (Math.PI / 12)) * (Math.PI / 12);
