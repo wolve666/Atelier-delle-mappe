@@ -466,3 +466,10 @@ body.gioco #b-regolazioni, body.gioco #strumenti .fase-regolazioni { display: no
   .reg-voce img, .reg-voce .vuoto { width: 68px; height: 68px; }
 }
 #strumenti .fase-regolazioni { letter-spacing: .2px; font-size: 9px; }
+
+/* Stanza di gioco */
+.stanza-chip { font-size: 14px; color: var(--muto); padding: 0 4px; }
+.stanza-chip b { font: 700 18px Almendra, Georgia, serif; letter-spacing: 2px; color: var(--oro); }
+#schermo-codice { position: absolute; left: 16px; bottom: 16px; padding: 10px 18px; border-radius: 14px; background: #000b; color: #f3e6c8; font-size: 18px; text-align: center; pointer-events: none; }
+#schermo-codice b { display: block; font: 700 44px/1 Almendra, Georgia, serif; letter-spacing: 6px; color: #f0c66a; }
+#schermo-codice[hidden] { display: none; }
