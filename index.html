@@ -74,6 +74,8 @@
     <button type="button" id="g-inquadra" title="Lo Schermo mostra la zona che vedi adesso">Inquadra qui</button>
     <button type="button" id="g-tutta" title="Lo Schermo mostra tutta la mappa">Tutta la mappa</button>
     <button type="button" id="g-aggiorna" title="Riprende la mappa dall’officina, tenendo pedine, porte, luci e nebbia">Aggiorna mappa</button>
+    <span id="g-stanza" class="stanza-chip" title="Stanza di gioco: i giocatori entrano dalla Pergamena (scheda Tavolo) con questo codice"></span>
+    <button type="button" id="g-codice" title="Mostra o nasconde il codice della stanza sullo Schermo">Codice sullo Schermo</button>
     <button type="button" id="g-officina" class="primario" title="Torna a costruire: la partita resta salvata e lo Schermo continua a mostrarla">Officina</button>
   </div>
   <div id="attesa" class="carta" hidden>
@@ -81,6 +83,7 @@
     <h2>Schermo dei giocatori</h2>
     <p>In attesa della mappa. Nell’officina premi <b>Fissa e gioca</b>.</p>
   </div>
+  <div id="schermo-codice" hidden></div>
   <div id="schermo-aiuto" hidden>Doppio clic: tutto schermo</div>
   <div id="aggiornamento" class="carta" role="status" hidden>
     <strong id="agg-titolo"></strong>
@@ -153,6 +156,8 @@
   </form>
 </dialog>
 
+<script src="js/lib/peerjs.min.js"></script>
+<script src="js/stanza.js"></script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

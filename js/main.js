@@ -18,7 +18,7 @@ import { apriRegolazioni } from './regolazioni.js';
 import { rendiScorrevole, aggiornaFrecceOra } from './scorrevole.js';
 import { vistaLuce, fontiAnimate } from './luce.js';
 import { luciVive } from './strumento-luci.js';
-import { SCHERMO, CHIAVE_IN_GIOCO, CHIAVE_INQUADRA, leggiTavolo, scriviTavolo, fissa, perSchermo, inquadraturaDi, applicaInquadratura } from './tavolo.js';
+import { SCHERMO, CHIAVE_IN_GIOCO, CHIAVE_INQUADRA, leggiTavolo, scriviTavolo, fissa, perSchermo, inquadraturaDi, applicaInquadratura, scheletro } from './tavolo.js';
 
 const $ = id => document.getElementById(id);
 const CHIAVE = 'atelier.v1', CHIAVE_GRIMORIO = 'grimorio-master-v1';
@@ -55,7 +55,7 @@ function salva() {
     A.sc.aggiornata = new Date().toISOString();
     if (A.inGioco) {
       try { scriviTavolo(A.sc); } catch (e) { avviso('Spazio di salvataggio pieno: esporta e cancella qualche scena.'); }
-      canale.invia('tavolo-scena', A.sc); return;
+      canale.invia('tavolo-scena', A.sc); mandaTavolo(); return;
     }
     archivio.scene[A.sc.id] = A.sc; archivio.corrente = A.sc.id;
     try { localStorage.setItem(CHIAVE, JSON.stringify(archivio)); canale.invia('scena-aggiornata', { id: A.sc.id }); }
@@ -108,6 +108,8 @@ function ridisegnaLuci() {
   requestAnimationFrame(() => { if (inAttesa) { inAttesa = false; disegnaOra(); } });
 }
 function disegnaOra() {
+  // finestra ridotta a icona o nascosta (es. lo Schermo dietro un'altra finestra): la tela misura 0, si ridisegna al ritorno
+  if (!tela.width || !tela.height) { tuttoDaRifare = true; return; }
   stato.soloLuci = !tuttoDaRifare; tuttoDaRifare = false;
   {
     const c = N.cache, sc = A.sc;
@@ -499,7 +501,44 @@ avviaAnimazioni();
 new ResizeObserver(() => ridimensionaTela()).observe(tela);
 
 // ---------- Tavolo di gioco: comandi del master ----------
-function aggiornaBarraGioco() { $('barra-gioco').hidden = !A.inGioco; document.body.classList.toggle('gioco', A.inGioco); }
+function aggiornaBarraGioco() { $('barra-gioco').hidden = !A.inGioco; document.body.classList.toggle('gioco', A.inGioco); if (A.inGioco) apriStanza(); else chiudiStanza(); }
+
+// ---------- Stanza di gioco (js/stanza.js): i telefoni dei giocatori entrano con un codice ----------
+// L'Atelier in gioco è il principale: tiene il tavolo, manda a ogni telefono la mappa scheletrica che può vedere
+// e applica le mosse dei giocatori (fuori combattimento il movimento è libero).
+const CHIAVE_STANZA = 'atelier.stanza';
+let stanza = null, codiceSuSchermo = true;
+const schede = new Map(); // id telefono → ultima copia della scheda (sola lettura, per la Regia)
+function mostraStanza() {
+  const e = $('g-stanza'); if (!e) return;
+  if (!stanza) { e.textContent = ''; return; }
+  const n = stanza.giocatori().length, st = { apertura: 'apertura…', aperta: '', rete: 'linea persa, riprovo…', chiusa: 'chiusa' }[stanza.stato] ?? '';
+  e.innerHTML = `Stanza <b>${stanza.codice}</b> · ${st || (n ? n + (n === 1 ? ' giocatore' : ' giocatori') : 'nessun giocatore')}`;
+  e.title = n ? 'Collegati: ' + stanza.giocatori().map(g => g.pg || g.nome).join(', ') : 'I giocatori entrano dalla Pergamena, scheda Tavolo, con questo codice';
+  canale.invia('tavolo-stanza', { codice: stanza.codice, mostra: codiceSuSchermo });
+}
+function apriStanza() {
+  if (stanza || !window.Stanza || !window.Peer) return;
+  stanza = Stanza.apri(localStorage.getItem(CHIAVE_STANZA), {
+    stato: () => mostraStanza(),
+    codiceOccupato: c => { localStorage.setItem(CHIAVE_STANZA, c); mostraStanza(); },
+    entra: g => { avviso(`${g.pg || g.nome} è entrato nella stanza.`); stanza.invia(g.id, 'tavolo', scheletro(A.sc, g)); mostraStanza(); },
+    esce: g => { avviso(`${g.pg || g.nome} è uscito dalla stanza.`); mostraStanza(); },
+    messaggio: (m, g) => {
+      if (m.tipo === 'scheda' && m.dati && m.dati.n) { schede.set(g.id, m.dati); return; }
+      if (m.tipo === 'muovi' && m.dati) {
+        const t = scheletro(A.sc, g), p = A.sc.pedine.find(d => d.id === m.dati.id);
+        // solo la propria pedina, dentro la mappa
+        if (!p || p.id !== t.tua || !(m.dati.x >= 0 && m.dati.y >= 0 && m.dati.x < A.sc.griglia.w && m.dati.y < A.sc.griglia.h)) { stanza.invia(g.id, 'tavolo', t); return; }
+        N.modifica(() => { p.x = Math.floor(m.dati.x); p.y = Math.floor(m.dati.y); });
+      }
+    },
+  });
+  localStorage.setItem(CHIAVE_STANZA, stanza.codice); mostraStanza();
+}
+function chiudiStanza() { if (stanza) { stanza.chiudi(); stanza = null; canale.invia('tavolo-stanza', { codice: null }); } }
+function mandaTavolo() { if (stanza) stanza.inviaTutti('tavolo', g => scheletro(A.sc, g)); }
+$('g-codice').onclick = () => { codiceSuSchermo = !codiceSuSchermo; mostraStanza(); avviso(codiceSuSchermo ? 'Il codice si vede sullo Schermo.' : 'Codice nascosto dallo Schermo.'); };
 function entraGioco(t) {
   A.inGioco = true; localStorage.setItem(CHIAVE_IN_GIOCO, '1'); A.sc = t;
   pila = []; rifai = []; aggiornaStoria(); stato.sel = null; stato.cad = null; stato.ruota = null; segna();
@@ -509,6 +548,7 @@ function esciGioco() { A.inGioco = false; localStorage.removeItem(CHIAVE_IN_GIOC
 function apriSchermo() {
   const w = window.open(location.pathname + '?schermo', 'atelier-schermo', 'popup=yes,width=1280,height=760');
   if (!w) avviso('Il browser ha bloccato la finestra: consenti i popup per questo sito.');
+  setTimeout(mostraStanza, 2500); // lo Schermo appena aperto riceve il codice della stanza
 }
 const inquadra = q => { localStorage.setItem(CHIAVE_INQUADRA, JSON.stringify(q)); canale.invia('tavolo-inquadra', q); };
 $('b-gioca').onclick = () => {
@@ -555,6 +595,7 @@ if (SCHERMO) {
     if (primo) adatta(); else ridisegna();
   });
   canale.su('tavolo-inquadra', q => { inq = q; adatta(); });
+  canale.su('tavolo-stanza', s => { const e = $('schermo-codice'); e.hidden = !(s && s.codice && s.mostra); if (s && s.codice) e.innerHTML = `Entra dalla Pergamena<b>${s.codice}</b>`; });
   window.addEventListener('resize', () => requestAnimationFrame(adatta));
   tela.addEventListener('dblclick', tuttoSchermo);
   adatta();
