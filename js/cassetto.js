@@ -171,7 +171,7 @@ const FONTI = {
     titolo: 'Oggetti', cerca: n => `Cerca tra ${n.toLocaleString('it')} oggetti…`, famiglie: FAMIGLIE, macro: MACRO_OGGETTI,
     voci: () => voci.oggetti.filter(v => !nascosto(v.tipo)).map(v => ({ k: v.tipo, nome: v.nome, fam: v.famiglia, grp: v.gruppo, img: v.img, var: v.famiglia + '|' + v.gruppo + '|' + varianteOggetto(v.tipo), nomeVar: bello(varianteOggetto(v.tipo)) })),
     attivo: () => opz.oggetto,
-    scegli: v => { opz.oggetto = v.k; if (opz.modoOgg === 'cancella') opz.modoOgg = 'singolo'; },
+    scegli: v => { if (N.sostituisciCon?.(v.k)) return; opz.oggetto = v.k; if (opz.modoOgg === 'cancella') opz.modoOgg = 'singolo'; },
   },
   porte: {
     titolo: 'Porte e finestre', cerca: () => 'Cerca porta o finestra…', famiglie: [['strutture', 'Porte e finestre']],
@@ -181,13 +181,14 @@ const FONTI = {
   },
   pedine: {
     titolo: 'Pedine', cerca: () => 'Cerca una creatura…', forma: 'tonda', famiglie: [['eroi', 'Eroi'], ['png', 'PNG'], ['creature', 'Creature'], ['animali', 'Animali']],
-    voci: () => voci.creature.filter(v => !(A.stato.ritrattoPer && !v.tipo)).map(v => {
+    voci: () => voci.creature.filter(v => !((A.stato.ritrattoPer || A.stato.sostituisci) && !v.tipo)).map(v => {
       const fam = v.giocatore ? 'eroi' : v.png ? 'png' : v.gruppo === 'Animali' ? 'animali' : 'creature';
       return { k: v.tipo || '_personaggio', nome: v.nome, fam, grp: v.giocatore ? 'Eroi e personaggi' : v.sezione || v.gruppo || 'Creature', img: v.img || segnaposto(v), d: v, giocatore: v.giocatore, png: v.png,
         ...(v.variante ? { var: fam + '|' + v.variante, nomeVar: nomeVariante(v.variante) } : {}) };
     }),
     attivo: () => { const per = A.stato.ritrattoPer; return per ? (per.ritratto || '_personaggio') : A.stato.creatura ? (A.stato.creatura.tipo || '_personaggio') : null; },
     scegli: v => {
+      if (A.stato.sostituisci?.pedina && N.sostituisciCon?.(v.d.tipo)) return;
       const per = A.stato.ritrattoPer;
       if (per) { N.modifica(() => { per.ritratto = v.d.tipo; }); A.stato.ritrattoPer = null; }
       else A.stato.creatura = v.d;
@@ -269,7 +270,7 @@ function miniatura(m, fonte, v, dopo) {
   trascinabile(b, m, fonte, () => v);
   b.onclick = () => {
     if (b._trascinato) { b._trascinato = false; return; }
-    const perRitratto = !!A.stato.ritrattoPer;
+    const perRitratto = !!A.stato.ritrattoPer || !!A.stato.sostituisci;
     fonte.scegli(v); ricorda(m, v.k);
     if (!perRitratto) N.tornaAPosare?.(); // dopo una posa si era passati alla freccia: si torna a posare
     segnaAttivi();
@@ -288,7 +289,7 @@ function trascinabile(b, m, fonte, voce) {
   b.addEventListener('contextmenu', e => e.preventDefault());
   b.querySelectorAll('img').forEach(i => { i.draggable = false; });
   b.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || trascina || A.stato.ritrattoPer) return;
+    if (e.button !== 0 || trascina || A.stato.ritrattoPer || A.stato.sostituisci) return;
     const d = { b, m, fonte, voce, id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, dito: e.pointerType !== 'mouse', via: false, fantasma: null, timer: 0 };
     trascina = d;
     if (d.dito) d.timer = setTimeout(() => { if (trascina === d) avviaTrascina(d); }, 320);
@@ -504,7 +505,7 @@ function segnaAttivi() {
 function riempi() {
   const m = modo, fonte = FONTI[m], n = statoNav(m);
   const stile = (P.stile === 'kit' && !['oggetti', 'terreni', 'trame', 'materiali'].includes(m)) ? 'scheda' : P.stile;
-  const firma = [m, stile, n.macro, n.fam, n.q, versione, pronto, A.sc?.kit, cambiaKit.si, A.stato.ritrattoPer ? 1 : 0, TERRENI.length, MATERIALI.length].join('§');
+  const firma = [m, stile, n.macro, n.fam, n.q, versione, pronto, A.sc?.kit, cambiaKit.si, A.stato.ritrattoPer ? 1 : 0, A.stato.sostituisci ? 1 : 0, TERRENI.length, MATERIALI.length].join('§');
   if (firma === firmaFatta) { segnaAttivi(); return; }
   const stessaVista = firmaFatta.split('§').slice(0, 5).join('§') === firma.split('§').slice(0, 5).join('§');
   const sopra = stessaVista ? corpo.scrollTop : 0;
@@ -513,6 +514,7 @@ function riempi() {
   cassetto.dataset.stile = stile;
   alto.replaceChildren(); corpo.replaceChildren();
   const tutte = fonte.voci();
+  if (A.stato.sostituisci) alto.append(bott('Annulla sostituisci', 'chip on', () => { A.stato.sostituisci = null; N.opzioni(); }));
   if (m === 'pedine' && A.stato.ritrattoPer) alto.append(bott('Annulla scelta ritratto', 'chip on', () => { A.stato.ritrattoPer = null; N.opzioni(); }));
   if (stile === 'album') vistaCompatta(m, fonte, tutte, n);
   else if (stile === 'kit') vistaKit(m, fonte, tutte, n);

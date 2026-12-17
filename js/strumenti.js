@@ -83,15 +83,24 @@ function opzioniGrotta(add, scegli) {
     segna(); N.avviso(`Grotta di ${r.scavate} caselle${r.ingresso ? ', con ingresso' : ''}. Ritocca con Scava e Riempi.`);
   }), 'Scava una grotta nuova in tutta la mappa (si può annullare)'));
 }
+function sostituisciTerreno(p) {
+  const x = Math.floor(p.x), y = Math.floor(p.y); if (!dentro(x, y) || !opz.terreno) return;
+  const t = sc().terreno, w = sc().griglia.w, vecchio = t[y * w + x]; if (vecchio === opz.terreno) return;
+  let n = 0; N.modifica(() => { for (let i = 0; i < t.length; i++) if (t[i] === vecchio) { t[i] = opz.terreno; n++; } segna('terreno'); });
+  N.avviso(`Cambiate ${n} caselle.`);
+}
 const suolo = {
   nome: 'Suolo', livello: 'suolo',
   // mentre si dipinge la roccia dai bordi naturali non si rifà a ogni passo (è pesante): si rifà quando si alza il dito
   fine() { if (stato.pennello) { stato.pennello = false; N.cache.rocciaDi = null; N.ridisegna(); } },
-  inizio(p, g) { stato.pennello = true; if (opz.modoSuolo === 'blocca') { g.aggiungi = !sc().ostacoli.includes(`${Math.floor(p.x)},${Math.floor(p.y)}`); blocco(p, g.aggiungi); } else dipingi(p); },
+  inizio(p, g) {
+    if (opz.modoSuolo === 'sostituisci') { sostituisciTerreno(p); g.pan = true; return; }
+    stato.pennello = true; if (opz.modoSuolo === 'blocca') { g.aggiungi = !sc().ostacoli.includes(`${Math.floor(p.x)},${Math.floor(p.y)}`); blocco(p, g.aggiungi); } else dipingi(p); },
   muovi(p, g) { opz.modoSuolo === 'blocca' ? lungo(g.ultimo, p, q => blocco(q, g.aggiungi)) : lungo(g.ultimo, p, dipingi); },
   cursore(p) { const n = opz.modoSuolo === 'blocca' ? 1 : opz.pennello; stato.cursore = { cella: true, x: Math.floor(p.x - (n - 1) / 2), y: Math.floor(p.y - (n - 1) / 2), n }; },
   opzioni(add, scegli) {
-    add(bottone('Terreno', opz.modoSuolo === 'dipingi', scegli('modoSuolo', 'dipingi')), bottone('Grotta', opz.modoSuolo === 'grotta', scegli('modoSuolo', 'grotta'), 'Scava grotte nella roccia o generane una'), bottone('Blocca caselle', opz.modoSuolo === 'blocca', scegli('modoSuolo', 'blocca')), sep());
+    add(bottone('Terreno', opz.modoSuolo === 'dipingi', scegli('modoSuolo', 'dipingi')), bottone('Grotta', opz.modoSuolo === 'grotta', scegli('modoSuolo', 'grotta'), 'Scava grotte nella roccia o generane una'), bottone('Sostituisci', opz.modoSuolo === 'sostituisci', scegli('modoSuolo', 'sostituisci'), 'Palette: cambia un terreno in tutta la mappa'), bottone('Blocca caselle', opz.modoSuolo === 'blocca', scegli('modoSuolo', 'blocca')), sep());
+    if (opz.modoSuolo === 'sostituisci') { add(scelta(camp(opz.terreno), opz.terreno ? TERRENI.find(t => t.id === opz.terreno)?.nome : 'Scegli nel cassetto'), sep(), etichetta('Scegli il terreno nuovo nel cassetto, poi tocca sulla mappa quello da cambiare: cambia ovunque ci sia.')); return; }
     if (opz.modoSuolo === 'blocca') { add(etichetta('Tocca o trascina per bloccare caselle intere, come nel Grimorio.')); return; }
     if (opz.modoSuolo === 'grotta') return opzioniGrotta(add, scegli);
     add(scelta(camp(opz.terreno), opz.terreno ? TERRENI.find(t => t.id === opz.terreno)?.nome : 'Gomma'), bottone('Gomma', opz.terreno === 0, () => { opz.terreno = opz.terreno === 0 ? (opz.terrenoPrima || 2) : (opz.terrenoPrima = opz.terreno, 0); N.opzioni(); }, 'Toglie il terreno dalle caselle'));
@@ -293,12 +302,20 @@ function applicaAlMuro(f) {
 N.materialeAttivo = () => materialeDelMuro()?.materiale ?? opz.materiale;
 N.scegliMateriale = id => {
   const x = MATERIALI.find(m => m.id === id); if (!x) return;
-  if (materialeDelMuro()) applicaAlMuro({ materiale: x.id, colore: x.colore });
+  const cur = materialeDelMuro();
+  // palette dei muri: il materiale cambia in tutti i muri (e i tratti) della mappa che avevano quello di prima
+  if (cur && opz.materialeOvunque) {
+    const vecchio = cur.materiale; let n = 0;
+    N.modifica(() => { for (const m of sc().muri) { if (m.materiale === vecchio) { m.materiale = x.id; m.colore = x.colore; n++; } for (const t of Object.values(m.tratti || {})) if (t.materiale === vecchio) { t.materiale = x.id; t.colore = x.colore; n++; } } segna('muri'); });
+    N.avviso(`Cambiato in ${n} ${n === 1 ? 'muro' : 'muri e tratti'}.`); return;
+  }
+  if (cur) applicaAlMuro({ materiale: x.id, colore: x.colore });
   else { opz.materiale = x.id; opz.coloreMuro = x.colore; }
 };
 // Toglie un solo tratto del muro (e le porte che ci stanno). Tratti con materiale proprio e porte degli altri tratti seguono.
-function togliTrattoMuro(m, i) {
-  N.modifica(() => {
+function togliTrattoMuro(m, i) { N.modifica(() => togliTratto(m, i)); }
+function togliTratto(m, i) {
+  {
     const n = m.punti.length, tratti = m.tratti || {};
     sc().aperture = sc().aperture.filter(a => !(a.muro === m.id && a.seg === i));
     if (m.chiuso) {
@@ -317,7 +334,7 @@ function togliTrattoMuro(m, i) {
       if (nuovo) sc().muri.push(nuovo);
     }
     stato.sel = null; segna('muri');
-  });
+  }
 }
 const strutture = {
   nome: 'Strutture', livello: 'strutture',
@@ -326,6 +343,12 @@ const strutture = {
     if (modo === 'muro') { const prec = stato.cad?.punti.at(-1); if (!stato.cad) stato.cad = { punti: [] }; stato.cad.cursore = agg(p, prec); }
     if (modo === 'dito') { g.dito = [[p.x, p.y]]; stato.cad = { punti: [{ x: p.x, y: p.y }], cursore: null }; return; }
     if (modo === 'stanza') { g.a = agg(p, null); stato.cad = { punti: [], forma: { a: g.a, b: g.a, punti: null } }; }
+    if (modo === 'arco') {
+      if (opz.arco !== 3) { g.a = agg(p, null); stato.cad = { punti: [], forma: null }; }
+      else if (stato.cad?.arco?.b) stato.cad.forma = formaArco(agg(p, null));
+    }
+    // secchiello e taglia agiscono al tocco; trascinando si sposta la mappa
+    if (modo === 'secchiello' || modo === 'taglia') { g.pan = true; return; }
     if (modo === 'modifica') {
       const v = verticeVicino(sc().muri, p, 18 / A.vista.z / CELLA);
       if (v) { g.vert = v; g.centri = centriAperture(sc(), v.muro); stato.sel = { tipo: 'muro', muro: v.muro, seg: null, vertice: v.i }; }
@@ -364,6 +387,8 @@ const strutture = {
     const modo = opz.modoStrutture;
     if (modo === 'muro' && stato.cad) stato.cad.cursore = agg(p, stato.cad.punti.at(-1));
     if (g.dito) { const u = g.dito.at(-1); if (Math.hypot(p.x - u[0], p.y - u[1]) >= .15) { g.dito.push([p.x, p.y]); stato.cad.punti.push({ x: p.x, y: p.y }); } }
+    if (modo === 'arco' && opz.arco !== 3 && g.a) { const pts = arcoDue(g.a, agg(p, null)); stato.cad = { punti: [], forma: pts ? { punti: pts, aperta: true, testo: lunghezza(pts) } : null }; }
+    if (modo === 'arco' && opz.arco === 3 && stato.cad?.arco) anteprimaArco(p);
     if (modo === 'stanza' && g.a && stato.cad?.forma) { const b = agg(p, null), f = stato.cad.forma; f.b = b; f.punti = generaForma(opz.forma || 'rettangolo', g.a, b, opz.lati || 6); f.testo = misuraForma(opz.forma || 'rettangolo', g.a, b, sc().griglia.metri); }
     if (g.vert) { const m = g.vert.muro, q = agg(p, null, m); m.punti[g.vert.i] = [arrot(q.x), arrot(q.y)]; riposiziona(sc(), m, g.centri); segna('muri'); }
     if (g.sposta) {
@@ -383,6 +408,20 @@ const strutture = {
       if (ultimo && dist(q, ultimo) < .05) { finisciMuro(false); return; }
       c.punti.push(q); N.opzioni();
     }
+    if (modo === 'arco' && opz.arco !== 3) {
+      const pts = g.a && stato.cad?.forma?.punti; stato.cad = null;
+      if (pts) { sc().muri.push(nuovoMuro(pts, false)); segna('muri'); }
+      return;
+    }
+    if (modo === 'arco') {
+      const q = agg(g.ultimo, null), a = stato.cad?.arco;
+      if (!a) { stato.cad = { punti: [], arco: { a: q } }; anteprimaArco(g.ultimo); }
+      else if (!a.b) { if (dist(q, a.a) > .25) { a.b = q; anteprimaArco(g.ultimo); } }
+      else { const pts = stato.cad.forma?.punti; stato.cad = null; if (pts) { sc().muri.push(nuovoMuro(pts, false)); segna('muri'); } }
+      N.opzioni(); return;
+    }
+    if (modo === 'secchiello') { secchiello(g.ultimo); return; }
+    if (modo === 'taglia') { tagliaQui(g.ultimo); return; }
     if (g.dito) { stato.cad = null; const m = muroDaTratto(g.dito); if (m) { sc().muri.push(m); segna('muri'); } N.opzioni(); return; }
     if (modo === 'stanza' && stato.cad?.forma) {
       const pts = stato.cad.forma.punti; stato.cad = null;
@@ -397,7 +436,9 @@ const strutture = {
   cursore(p) {
     stato.cursore = null;
     if (opz.modoStrutture === 'muro' && stato.cad) stato.cad.cursore = agg(p, stato.cad.punti.at(-1));
-    else if (opz.modoStrutture === 'muro' || opz.modoStrutture === 'stanza' || opz.modoStrutture === 'dito') { const q = agg(p, null); stato.cursore = { vertice: true, ...q }; }
+    else if (opz.modoStrutture === 'arco' && opz.arco === 3 && stato.cad?.arco) anteprimaArco(p);
+    else if (opz.modoStrutture === 'taglia') { const pz = pezzoDaTagliare(sc(), p, muroVicino(sc().muri, p, .3)); stato.cad = pz ? { punti: [], forma: { punti: [pz.a, pz.b], aperta: true, taglio: true } } : null; }
+    else if (['muro', 'stanza', 'dito', 'arco'].includes(opz.modoStrutture)) { const q = agg(p, null); stato.cursore = { vertice: true, ...q }; }
   },
   esci() { stato.cad = null; },
   tasti: {
@@ -421,7 +462,7 @@ const strutture = {
   },
   opzioni(add, scegli) {
     if (opz.modoStrutture !== 'apertura') {
-      const modi = [['muro', 'Muro a punti'], ['dito', 'Col dito'], ['stanza', 'Forme'], ['modifica', 'Modifica']];
+      const modi = [['muro', 'Muro a punti'], ['dito', 'Col dito'], ['stanza', 'Forme'], ['arco', 'Arco'], ['secchiello', 'Secchiello'], ['taglia', 'Taglia'], ['modifica', 'Modifica']];
       modi.forEach(([m, n]) => add(bottone(n, opz.modoStrutture === m, () => { opz.modoStrutture = m; opz.ultimoModoMuro = m; stato.cad = null; stato.sel = null; N.opzioni(); N.ridisegna(); })));
       add(sep());
     }
@@ -449,7 +490,8 @@ const strutture = {
       const m = s.muro, tratto = opz.soloTratto && s.seg != null, cur = tratto ? { materiale: m.tratti?.[s.seg]?.materiale || m.materiale, colore: m.tratti?.[s.seg]?.colore || m.colore } : m;
       const applica = f => applicaAlMuro(f);
       if (s.seg != null) add(bottone('Tutto il muro', !opz.soloTratto, scegli('soloTratto', false)), bottone('Solo questo tratto', opz.soloTratto, scegli('soloTratto', true)), sep());
-      add(scelta(campMat(cur.materiale), MATERIALI.find(x => x.id === cur.materiale)?.nome || cur.materiale));
+      add(scelta(campMat(cur.materiale), MATERIALI.find(x => x.id === cur.materiale)?.nome || cur.materiale),
+        bottone('In tutta la mappa', !!opz.materialeOvunque, () => { opz.materialeOvunque = !opz.materialeOvunque; N.opzioni(); }, 'Palette: il materiale scelto nel cassetto sostituisce questo in tutti i muri della mappa'));
       add(sep(), sceltaColore(cur.colore, TAVOLOZZA_MURI, c => applica({ colore: c })));
       if (!tratto) { add(sep(), etichetta('Spessore')); [[.15, 'Sottile'], [.25, 'Normale'], [.5, 'Spesso'], [1, 'Mura']].forEach(([v, n]) => add(bottone(n, m.spessore === v, () => N.modifica(() => { m.spessore = v; segna('muri'); })))); }
       add(sep());
@@ -464,6 +506,13 @@ const strutture = {
       if (m.punti.length >= 3) add(bottone(m.chiuso ? 'Apri contorno' : 'Chiudi contorno', false, () => N.modifica(() => cambiaVertici(m, () => { m.chiuso = !m.chiuso; }))));
       add(bottone('Elimina muro', false, () => strutture.elimina()), sep(), ...bottoniStrato(m, 'muro', 'il muro'));
       return;
+    }
+    if (opz.modoStrutture === 'taglia') { add(etichetta('Tocca un pezzo di muro: si toglie solo fino agli incroci con gli altri muri, come il “taglia” di AutoCAD. Porte e finestre di quel pezzo vanno via con lui.')); return; }
+    if (opz.modoStrutture === 'secchiello') { opzioniSecchiello(add, scegli); return; }
+    if (opz.modoStrutture === 'arco') {
+      add(bottone('Due punti', opz.arco !== 3, () => { opz.arco = 2; stato.cad = null; N.opzioni(); }, 'Mezzo cerchio: trascina da un capo all’altro'),
+        bottone('Tre punti', opz.arco === 3, () => { opz.arco = 3; stato.cad = null; N.opzioni(); }, 'Tocca inizio e fine, poi il punto da cui passa l’arco'), sep());
+      if (stato.cad?.arco) add(bottone('Annulla arco', false, () => { stato.cad = null; N.opzioni(); N.ridisegna(); }), sep());
     }
     // muro e stanza: proprietà dei muri nuovi
     if (opz.modoStrutture === 'muro' && stato.cad?.punti.length) {
@@ -485,8 +534,52 @@ const strutture = {
     if (opz.modoStrutture === 'muro' && !stato.cad?.punti.length) add(etichetta('Tocca i punti del muro. Tocca di nuovo l’ultimo punto per finire, il primo per chiudere.'));
     if (opz.modoStrutture === 'stanza') add(etichetta(FORME.find(f => f.id === opz.forma)?.aiuto || FORME[0].aiuto));
     if (opz.modoStrutture === 'dito') add(etichetta('Disegna il muro col dito o col mouse: diventa una linea di tratti dritti. Torna al punto di partenza per chiuderlo.'));
+    if (opz.modoStrutture === 'arco') add(etichetta(opz.arco === 3 ? (!stato.cad?.arco ? 'Tocca dove inizia l’arco.' : !stato.cad.arco.b ? 'Tocca dove finisce.' : 'Muovi per piegarlo e tocca il punto da cui passa.') : 'Trascina da un capo all’altro: mezzo cerchio gonfio a destra di dove vai (trascina al contrario per l’altro lato).'));
   },
 };
+
+// ---------- Archi, secchiello e taglia (js/costruzione.js) ----------
+const lunghezza = pts => { let L = 0; for (let i = 1; i < pts.length; i++) L += dist(pts[i - 1], pts[i]); return `${(L * sc().griglia.metri).toFixed(1).replace('.', ',')} m`; };
+function formaArco(q) { const a = stato.cad.arco, pts = a.b ? arcoTre(a.a, q, a.b) : [a.a, q]; return pts ? { punti: pts, aperta: true, testo: lunghezza(pts) } : null; }
+function anteprimaArco(p) { if (stato.cad?.arco) stato.cad.forma = formaArco(agg(p, null)); }
+function tagliaQui(p) {
+  const pz = pezzoDaTagliare(sc(), p, muroVicino(sc().muri, p, .3)); stato.cad = null;
+  if (!pz) { N.avviso('Tocca un muro per tagliarne un pezzo.'); return; }
+  togliTratto(pz.m, preparaTaglio(sc(), pz));
+}
+// Secchiello: riempie la stanza toccata (fermata dai muri, le porte contano come muro) di pavimento, i suoi muri del
+// materiale scelto, o tutti e due. Le stanze chiuse dentro restano intatte.
+function secchiello(p) {
+  const x = Math.floor(p.x), y = Math.floor(p.y); if (!dentro(x, y)) return;
+  let r = regione(sc(), x, y); const cosa = opz.secchiello || 'pavimento';
+  if (cosa !== 'muri') { if (!opz.terreno) { N.avviso('Scegli un pavimento nel cassetto.'); return; } for (const i of r.celle) sc().terreno[i] = opz.terreno; segna('terreno'); }
+  if (cosa !== 'pavimento') {
+    const mat = MATERIALI.find(m => m.id === opz.materiale); if (!mat) return;
+    // i muri lunghi che passano oltre la stanza si spezzano agli incroci, poi si ricalcola quali pezzi la chiudono
+    let spezzati = 0;
+    for (const [m, tratti] of r.lati) for (const i of [...tratti].sort((a, b) => b - a)) spezzati += spezzaAgliIncroci(sc(), m, i);
+    if (spezzati) r = regione(sc(), x, y);
+    for (const [m, tratti] of r.lati) {
+      const tutti = segmenti(m).length;
+      if (tratti.size >= tutti) { m.materiale = mat.id; m.colore = opz.coloreMuro || mat.colore; m.tratti = {}; }
+      else { m.tratti = m.tratti || {}; for (const i of tratti) m.tratti[i] = { materiale: mat.id, colore: opz.coloreMuro || mat.colore }; }
+    }
+    segna('muri');
+  }
+  if (!r.chiusa) N.avviso('Qui non c’è una stanza chiusa: riempito solo il terreno uguale intorno.');
+}
+function opzioniSecchiello(add, scegli) {
+  const cosa = opz.secchiello || 'pavimento';
+  [['pavimento', 'Pavimento'], ['muri', 'Muri'], ['entrambi', 'Tutti e due']].forEach(([v, n]) => add(bottone(n, cosa === v, () => { opz.secchiello = v; N.opzioni(); })));
+  add(sep());
+  const terr = TERRENI.find(t => t.id === opz.terreno), mat = MATERIALI.find(x => x.id === opz.materiale);
+  if (cosa === 'entrambi') {
+    add(bottone(camp(opz.terreno) + (terr?.nome || 'Pavimento'), opz.cassSecchiello !== 'materiali', () => { opz.cassSecchiello = 'terreni'; N.opzioni(); }, 'Tocca per scegliere il pavimento nel cassetto'),
+      bottone(campMat(opz.materiale) + (mat?.nome || 'Muro'), opz.cassSecchiello === 'materiali', () => { opz.cassSecchiello = 'materiali'; N.opzioni(); }, 'Tocca per scegliere il materiale dei muri nel cassetto'));
+  } else if (cosa === 'pavimento') add(scelta(camp(opz.terreno), terr?.nome || 'Scegli un pavimento'));
+  else add(scelta(campMat(opz.materiale), mat?.nome || opz.materiale));
+  add(sep(), etichetta('Tocca dentro una stanza per riempirla. Le porte fanno da confine e le stanze chiuse dentro non si toccano.'));
+}
 
 // ---------- Oggetti ----------
 // Aggancio facoltativo degli oggetti: al centro o all'angolo delle caselle (passo mezza casella).
@@ -631,6 +724,8 @@ const seleziona = {
       else if (t) stato.sel = { tipo: 'tracciato', o: t };
     }
     if ((stato.sel ? (stato.sel.muro || stato.sel.o) : null) !== prima) stato.completa = false;
+    // ripremere Seleziona chiude la scheda: toccare qualcosa la riapre, se no menu e funzioni restano nascosti
+    if (stato.sel) stato.schedeChiuse = false;
     g.presa = stato.sel && (stato.sel.tipo === 'pedina' || (stato.sel.tipo === 'oggetto' && !sc().livelli.oggetti?.bloccato)) ? { dx: stato.sel.o.x - p.x, dy: stato.sel.o.y - p.y } : null;
     if (!g.presa && !g.apertura) g.pan = true; // sul vuoto, su un muro o su un tracciato: si sposta la mappa
     N.opzioni();
@@ -674,6 +769,7 @@ const seleziona = {
   },
   opzioni(add) {
     const s = stato.sel, tutto = !!stato.completa;
+    if (stato.sostituisci && stato.sostituisci.o !== s?.o) stato.sostituisci = null;
     // appena posato: un tasto per metterne subito un altro uguale (o si sceglie nel cassetto)
     const posaAncora = stato.ritornoA ? bottone('<i data-icona="piu" class="mini"></i> Posa ancora', false, () => N.tornaAPosare(), 'Torna a posare: tocca la mappa per metterne un altro') : null;
     if (posaAncora && s?.tipo !== 'pedina' && !(s?.tipo === 'oggetto' && tutto)) add(posaAncora);
@@ -687,10 +783,10 @@ const seleziona = {
     }
     if (s.tipo === 'pedina') {
       const prima = [posaAncora, campoNome(s.o), ...bottoniRotazione(s.o)].filter(Boolean);
-      if (!tutto) { add(...prima, togli(), elimina(), altro()); return; }
+      if (!tutto) { add(...prima, ...bottoniSostituisci(s.o, true), togli(), elimina(), altro()); return; }
       // Scheda completa, una cosa per riga (FEDERICO 14/12): nome e giro, taglia, categoria, schieramento, giocatori, togli.
       const sch = schedaDi(s.o.ritratto);
-      add(riga(...prima, etichetta(`${s.o.dir || 0}°`)), sch ? riga(etichetta(testoScheda(sch))) : null, rigaTaglia(s.o), rigaCategoria(s.o), rigaSchieramento(s.o), rigaVisibile(s.o), riga(togli(), elimina()));
+      add(riga(...prima, etichetta(`${s.o.dir || 0}°`)), sch ? riga(etichetta(testoScheda(sch))) : null, rigaTaglia(s.o), rigaCategoria(s.o), rigaSchieramento(s.o), rigaVisibile(s.o), riga(etichetta('Palette:'), ...bottoniSostituisci(s.o, true)), riga(togli(), elimina()));
       return;
     }
     if (s.tipo === 'tracciato' && s.punti) {
@@ -725,7 +821,7 @@ const seleziona = {
     if (!tutto) {
       add(etichetta(iob?.nome || ob.tipo), ...speciali, ...bottoniMisura(ob), sep(),
         bottone('Ruota', false, () => N.modifica(() => { ob.rot = ((ob.rot || 0) + 45) % 360; }), 'Ruota di 45°'), ...bottoniSpecchio(ob),
-        bottone('Duplica', false, () => N.modifica(() => duplica(ob))), elimina(), altro());
+        bottone('Duplica', false, () => N.modifica(() => duplica(ob))), ...bottoniSostituisci(ob, false), elimina(), altro());
       return;
     }
     const salvata = scalaSalvata(ob.tipo);
@@ -734,6 +830,7 @@ const seleziona = {
       riga(etichetta('Giro:'), bottone('Ruota 45°', false, () => N.modifica(() => { ob.rot = ((ob.rot || 0) + 45) % 360; })), etichetta(`${ob.rot || 0}°`), ...bottoniSpecchio(ob)),
       riga(etichetta('Copie:'), bottone('Duplica', false, () => N.modifica(() => duplica(ob))),
         bottone('Copia sparsa ×5', false, () => N.modifica(() => { const n = spargi(ob, 2.2, ob.tipo, 5); N.avviso(n ? `Aggiunte ${n} copie intorno.` : 'Non c’è spazio libero intorno.'); }))),
+      riga(etichetta('Palette:'), ...bottoniSostituisci(ob, false)),
       riga(etichetta('Aspetto:'), bottone('Ombra', ob.ombra === true, () => N.modifica(() => { if (ob.ombra === true) delete ob.ombra; else ob.ombra = true; }), 'Accende o spegne l’ombra di questo oggetto sul terreno (spenta di base)'),
         ...bottoniStrato(ob, 'oggetto', 'l’oggetto')),
       riga(elimina()),
@@ -741,6 +838,26 @@ const seleziona = {
         bottone('Elimina dall’Atelier', false, () => N.eliminaDallAtelier?.([ob.tipo]), 'Se è un oggetto superfluo: sparisce dal cassetto (quelli già posati restano finché non li cancelli)')));
   },
 };
+// Palette (FEDERICO 16-17/12): "Sostituisci" cambia l'oggetto (o il ritratto della pedina) con un altro scelto nel
+// cassetto, tenendo posto, misura, giro, specchio, luce e ombra. "Tutti uguali" cambia insieme tutti quelli dello stesso
+// tipo nella mappa. La scelta la fa il cassetto (js/cassetto.js, stato.sostituisci).
+function bottoniSostituisci(o, pedina) {
+  const st = stato.sostituisci?.o === o ? stato.sostituisci : null, chiave = pedina ? 'ritratto' : 'tipo';
+  const uguali = (pedina ? sc().pedine : sc().oggetti).filter(x => x[chiave] && x[chiave] === o[chiave]).length;
+  const out = [bottone(st ? 'Scegli nel cassetto…' : 'Sostituisci', !!st, () => { stato.sostituisci = st ? null : { o, pedina, tutti: false }; N.opzioni(); N.ridisegna(); }, pedina ? 'Cambia questa pedina con un’altra creatura scelta nel cassetto, tenendo nome, taglia e giro' : 'Cambia l’oggetto con un altro scelto nel cassetto, tenendo posto, misura e giro')];
+  if (st && uguali > 1) out.push(bottone(`Tutti uguali (${uguali})`, st.tutti, () => { st.tutti = !st.tutti; N.opzioni(); }, 'Cambia insieme tutti quelli uguali nella mappa'));
+  return out;
+}
+N.sostituisciCon = k => {
+  const st = stato.sostituisci; if (!st) return false;
+  const chiave = st.pedina ? 'ritratto' : 'tipo', vecchio = st.o[chiave], lista = st.pedina ? sc().pedine : sc().oggetti;
+  const quali = st.tutti && vecchio ? lista.filter(x => x[chiave] === vecchio) : [st.o];
+  N.modifica(() => { for (const x of quali) x[chiave] = k || undefined; });
+  stato.sostituisci = null;
+  N.avviso(quali.length > 1 ? `Sostituiti ${quali.length}.` : 'Sostituito.');
+  return true;
+};
+
 // Misura dell'oggetto: − e + a passi dell'1% (FEDERICO 15/12, prima 5%) e "Salva dimensione", che vale per tutti quelli
 // che si posano dopo. Accanto alla percentuale la misura vera (1 casella = 1,5 m), per confrontarla col manichino.
 export const metriDi = (tipo, scala = 1) => (infoOgg(tipo)?.dim || 1) * scala * 1.5;
@@ -1035,7 +1152,7 @@ const stanze = {
     add(riga('Larghezza', 'stanzaW', 'Più stretta', 'Più larga'), riga('Profondità', 'stanzaH', 'Meno profonda', 'Più profonda'));
     [[4, 4], [6, 6], [8, 6], [10, 8], [14, 10]].forEach(([w, h]) => add(bottone(`${w}×${h}`, opz.stanzaW === w && opz.stanzaH === h, () => { opz.stanzaW = w; opz.stanzaH = h; N.opzioni(); N.ridisegna(); })));
     add(sep(), etichetta('Arredi'));
-    [[.5, 'Pochi'], [1, 'Giusti'], [1.6, 'Tanti']].forEach(([v, n]) => add(bottone(n, opz.arrediStanza === v, scegli('arrediStanza', v))));
+    [[0, 'Vuota'], [.5, 'Pochi'], [1, 'Giusti'], [1.6, 'Tanti']].forEach(([v, n]) => add(bottone(n, opz.arrediStanza === v, scegli('arrediStanza', v), v ? '' : 'Solo pavimento, muri, porta e finestre: la arredi tu')));
     add(sep(), etichetta(f ? 'Tocca la mappa per un’altra stanza.' : 'Tocca la mappa dove vuoi la stanza, oppure trascina per disegnarne la misura.'));
   },
 };
@@ -1046,4 +1163,5 @@ import { passaggioSotto, pianoSotto } from './piani.js';
 import { vuota } from './sbalzi.js';
 import { TIPI_GROTTA, PARETI_GROTTA, tipoGrotta, generaGrotta } from './grotte.js';
 import { versoDi } from '../ponte/scena.js';
+import { regione, arcoDue, arcoTre, pezzoDaTagliare, preparaTaglio, spezzaAgliIncroci } from './costruzione.js';
 export const STRUMENTI = { suolo, pittura, tracciati, strutture, stanze, oggetti, pedine, seleziona, luci };

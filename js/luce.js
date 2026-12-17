@@ -23,6 +23,7 @@ export const RES_N = 4; // celle per casella della memoria dell'esplorato
 export const vistaLuce = {
   modo: 'master',        // 'master' = vede tutto con le luci sopra, 'giocatori' = anteprima di quello che vedono loro
   mostraLuci: true,      // nella vista master: mostra il buio in trasparenza
+  spente: false,         // mentre si costruisce: niente buio né bagliori (lo decide main.js a ogni disegno)
   mostraCampi: true,     // nella vista master: contorno di quello che vedono i PG
 };
 
@@ -380,7 +381,7 @@ export function pedinaVista(sc, p) {
 // giocatori: nero dove non si è mai visto; dove si è già stati la nebbia resta tolta (solo le luci della scena).
 // master: il buio in trasparenza e una tinta viola dove i giocatori non sono ancora arrivati.
 function velo(sc, ris, modo) {
-  const k = modo + '|' + (sc.nebbia?.esplorato?.length || 0) + '|' + (sc.nebbia?.esplorato || '').slice(-64);
+  const k = modo + '|' + vistaLuce.spente + '|' + (sc.nebbia?.esplorato?.length || 0) + '|' + (sc.nebbia?.esplorato || '').slice(-64);
   if (ris.velo[k]) return ris.velo[k];
   const { W, H, luce, visto } = ris, c = tela(W, H), g = c.getContext('2d'), img = g.createImageData(W, H), d = img.data;
   const nebbia = !!sc.nebbia?.attiva, bit = nebbia ? bitEsplorato(sc) : null, WN = sc.griglia.w * RES_N, passo = RES / RES_N;
@@ -394,7 +395,7 @@ function velo(sc, ris, modo) {
       else if (esplorato) a = (1 - luce[i] / 255) * .82;
       else a = 1;
     } else {
-      a = vistaLuce.mostraLuci ? (1 - luce[i] / 255) * .5 : 0;
+      a = vistaLuce.mostraLuci && !vistaLuce.spente ? (1 - luce[i] / 255) * .5 : 0;
       if (!esplorato) { r = 40; gg = 12; b = 70; a = Math.max(a, .35); }
     }
     d[q] = r; d[q + 1] = gg; d[q + 2] = b; d[q + 3] = Math.round(a * 255);

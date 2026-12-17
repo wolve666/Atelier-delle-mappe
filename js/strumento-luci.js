@@ -87,6 +87,9 @@ export const luci = {
     const giro = (testo, on, f, t) => bottone(testo, on, () => { f(); N.opzioni(); N.ridisegna(); }, t);
     add(etichetta('Vista'), giro('Master', vistaLuce.modo === 'master', () => vistaLuce.modo = 'master', 'Vedi tutto, con il buio in trasparenza'),
       giro('Giocatori', vistaLuce.modo === 'giocatori', () => vistaLuce.modo = 'giocatori', 'Anteprima di quello che vedono i giocatori (tasto V)'));
+    const accese = localStorage.getItem('atelier.luciCreazione') === '1';
+    add(sep(), etichetta('Luci e ombre mentre costruisci'), giro(accese ? 'Accese' : 'Spente', accese, () => localStorage.setItem('atelier.luciCreazione', accese ? '0' : '1'),
+      'Spente: costruendo, le stanze chiuse non diventano buie. Con lo strumento Luci, in gioco e sullo Schermo si vedono sempre.'));
     add(sep(), etichetta('Ambiente'));
     AMBIENTI.forEach(a => add(bottone(a.nome, sc().ambiente === a.id, () => N.modifica(() => { sc().ambiente = a.id; }))));
     add(sep(), etichetta('Nebbia di guerra'), bottone(sc().nebbia.attiva ? 'Attiva' : 'Spenta', sc().nebbia.attiva, () => N.modifica(() => { sc().nebbia.attiva = !sc().nebbia.attiva; })));

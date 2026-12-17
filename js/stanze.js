@@ -261,6 +261,9 @@ export function generaStanza(sc, r, idAmbiente, arredi = 1, seme = Math.floor(Ma
     }
   }
 
+  // stanza vuota: solo pavimento, muri, porta e finestre (da arredare a mano)
+  if (!arredi) return fatto;
+
   // ---------- arredi ----------
   const opposto = (lato + 2) % 4;
   // un mobile contro il lato l, a partire dalla casella a, largo n (sul lato) e profondo m
