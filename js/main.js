@@ -125,6 +125,9 @@ function disegnaOra() {
     sporco.clear();
     // piani: il piano sotto visto dai vuoti, e l'ombra degli sbalzi del piano sopra (js/sbalzi.js)
     c.sotto = vistaSotto(sc); c.bordo = c.sotto ? ombraBordo(sc) : null; c.ombraSopra = ombraSbalzi(sc);
+    // mentre si costruisce luci e ombre sono spente (le stanze chiuse non diventano buie): si vedono in gioco, sullo
+    // Schermo, nell'anteprima dei giocatori, con lo strumento Luci o col tasto "Luci in creazione" (js/strumento-luci.js)
+    vistaLuce.spente = !(A.inGioco || stato.schermo || vistaLuce.modo === 'giocatori' || A.strumento === 'luci' || localStorage.getItem('atelier.luciCreazione') === '1');
     disegna(ctx, sc, vista, c, stato);
   }
 }
@@ -297,8 +300,11 @@ N.opzioni = opzioni;
 // Cosa si sceglie nel cassetto per ogni strumento.
 function cassettoDi(s) {
   if (s === 'oggetti' || s === 'pedine') return s;
-  if (s === 'suolo') return opz.modoSuolo === 'dipingi' ? 'terreni' : null;
+  if (s === 'suolo') return opz.modoSuolo === 'dipingi' || opz.modoSuolo === 'sostituisci' ? 'terreni' : null;
+  if (stato.sostituisci) return stato.sostituisci.pedina ? 'pedine' : 'oggetti';
   if (s === 'pittura') return !opz.gomma && opz.modoPittura === 'trama' ? 'trame' : null;
+  if (s === 'strutture' && opz.modoStrutture === 'taglia') return null;
+  if (s === 'strutture' && opz.modoStrutture === 'secchiello') return opz.secchiello === 'muri' || (opz.secchiello === 'entrambi' && opz.cassSecchiello === 'materiali') ? 'materiali' : 'terreni';
   if (s === 'strutture') return opz.modoStrutture === 'apertura' ? 'porte' : opz.modoStrutture === 'modifica' ? (stato.sel?.tipo === 'muro' ? 'materiali' : null) : 'materiali';
   return null;
 }
@@ -311,7 +317,7 @@ function scegliStrumento(s, modo, forza = false) {
     $('opzioni').classList.toggle('chiusa', stato.schedeChiuse);
     aggiornaFrecceOra(); ridimensionaTela(); return;
   }
-  stato.schedeChiuse = false; stato.ritrattoPer = null; chiudiAlbum();
+  stato.schedeChiuse = false; stato.ritrattoPer = null; stato.sostituisci = null; chiudiAlbum();
   strumento().esci?.();
   // Muri ricorda l'ultimo modo usato (a punti, col dito, stanza, modifica)
   if (s === 'strutture') opz.modoStrutture = modo === 'apertura' ? 'apertura' : modo === 'muro' ? (opz.ultimoModoMuro || 'muro') : opz.modoStrutture;

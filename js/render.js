@@ -265,10 +265,11 @@ function disegnaRiquadro(ctx, r, S, px, metri) {
 // Sagoma della forma che si sta trascinando (Strutture → Forme): stesso stile del riquadro, con la misura al centro.
 function disegnaSagoma(ctx, f, S, px) {
   const pts = f.punti; ctx.save(); ctx.setLineDash([]);
-  ctx.beginPath(); pts.forEach((v, i) => i ? ctx.lineTo(v.x * S, v.y * S) : ctx.moveTo(v.x * S, v.y * S)); ctx.closePath();
-  ctx.fillStyle = 'rgba(255,226,150,.18)'; ctx.fill();
+  // f.aperta: una linea (arco, pezzo da tagliare), senza riempimento; f.taglio: in rosso
+  ctx.beginPath(); pts.forEach((v, i) => i ? ctx.lineTo(v.x * S, v.y * S) : ctx.moveTo(v.x * S, v.y * S));
+  if (!f.aperta) { ctx.closePath(); ctx.fillStyle = 'rgba(255,226,150,.18)'; ctx.fill(); }
   ctx.strokeStyle = 'rgba(20,16,14,.85)'; ctx.lineWidth = 7 * px; ctx.stroke();
-  ctx.strokeStyle = '#ffd56a'; ctx.lineWidth = 4 * px; ctx.setLineDash([14 * px, 8 * px]); ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = f.taglio ? '#ff6a5a' : '#ffd56a'; ctx.lineWidth = 4 * px; ctx.setLineDash([14 * px, 8 * px]); ctx.stroke(); ctx.setLineDash([]);
   if (f.testo) {
     const cx = pts.reduce((s, v) => s + v.x, 0) / pts.length * S, cy = pts.reduce((s, v) => s + v.y, 0) / pts.length * S;
     ctx.font = `700 ${15 * px}px "Alegreya Sans", sans-serif`; const tw = ctx.measureText(f.testo).width + 14 * px;
@@ -284,7 +285,7 @@ function disegnaOggetto(g, o) {
     const img = disegni[(o.var || 0) % disegni.length], rot = (o.rot || 0) * Math.PI / 180;
     // Ombra che segue le luci (js/ombre.js): di contatto alla base e proiettata lontano dalle fonti vicine.
     // Spenta di base: si accende oggetto per oggetto (o.ombra === true) da Seleziona, o per i nuovi da Oggetti.
-    if (o.ombra === true && scOmbre) disegnaOmbra(g, scOmbre, o, img, r, CELLA);
+    if (o.ombra === true && scOmbre && !vistaLuce.spente) disegnaOmbra(g, scOmbre, o, img, r, CELLA);
     g.save(); g.translate(o.x * CELLA, o.y * CELLA); g.rotate(rot); if (o.specchio) g.scale(-1, 1); g.drawImage(img, -r, -r, 2 * r, 2 * r); g.restore();
     return;
   }
@@ -396,7 +397,7 @@ export function disegna(ctx, sc, vista, cache, stato) {
   }
 
   // Bagliore colorato delle fonti di luce (js/luce.js): fermato dai muri, mosso solo in gioco (stato.tempoLuci)
-  if (ogg) disegnaBagliori(ctx, sc, S, stato.tempoLuci ?? null);
+  if (ogg && !vistaLuce.spente) disegnaBagliori(ctx, sc, S, stato.tempoLuci ?? null);
 
   // Luci, linea di vista e nebbia (js/luce.js), poi i muri del piano vicino (js/piani.js)
   // In questo fotogramma il calcolo di luci e viste si controlla una volta sola, non per ogni pedina.
