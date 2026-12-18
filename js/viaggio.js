@@ -8,6 +8,7 @@
 import { A, N } from './app.js';
 import { fissa } from './tavolo.js';
 import { posaApertura } from './geometria.js';
+import { applicaTappe, annota } from './storia.js';
 
 const norm = s => String(s || '').toLowerCase().trim();
 export const tavoli = () => A.sc ? [A.sc, ...Object.values(A.sc.altre || {})] : [];
@@ -26,8 +27,8 @@ export function guarda(orig) {
   const cur = A.sc; if (!cur || cur.origine === orig) return false;
   const t = cur.altre?.[orig]; if (!t) return false;
   const altre = { ...(cur.altre || {}) }; delete altre[orig];
-  const vecchia = { ...cur }; delete vecchia.altre; delete vecchia.giro; altre[cur.origine] = vecchia;
-  const nuovo = { ...t, altre, ...(cur.giro ? { giro: cur.giro } : {}) };
+  const vecchia = { ...cur }; delete vecchia.altre; delete vecchia.giro; delete vecchia.storia; altre[cur.origine] = vecchia;
+  const nuovo = { ...t, altre, ...(cur.giro ? { giro: cur.giro } : {}), ...(cur.storia ? { storia: cur.storia } : {}) };
   N.entraGioco?.(nuovo); return true;
 }
 // gruppi: le mappe dove ci sono eroi, nell'ordine in cui sono state raggiunte
@@ -76,7 +77,7 @@ export function viaggi() {
       let dest = tavoloDi(q.p.scena);
       if (!dest) {
         const orig = scene[q.p.scena]; if (!orig) { pd.fermoSu = q.k; msg.push(`${pd.nome}: la mappa d’arrivo non c’è più.`); continue; }
-        dest = fissa(orig, null); delete dest.altre; delete dest.giro;
+        dest = fissa(orig, null); delete dest.altre; delete dest.giro; delete dest.storia; applicaTappe(dest);
         A.sc.altre = { ...(A.sc.altre || {}), [dest.origine]: dest };
       }
       t.pedine = t.pedine.filter(x => x !== pd);
@@ -87,6 +88,7 @@ export function viaggi() {
       dest.pedine.push(pd);
       if (!A.sc.giro) A.sc.giro = dest.origine; // il gruppo si divide: continua a muoversi chi è appena passato
       msg.push(`${pd.nome || 'Una pedina'} è passato in ${nomeTavolo(dest)}.`);
+      if (pd.tipo === 'giocatore') annota(`${pd.nome} da ${nomeTavolo(t)} a ${nomeTavolo(dest)}`, 'mappa');
     }
   }
   if (!diviso()) delete A.sc.giro; // di nuovo tutti insieme

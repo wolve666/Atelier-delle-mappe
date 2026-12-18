@@ -475,3 +475,14 @@ body.gioco #b-regolazioni, body.gioco #strumenti .fase-regolazioni { display: no
 #schermo-codice { position: absolute; left: 16px; bottom: 16px; padding: 10px 18px; border-radius: 14px; background: #000b; color: #f3e6c8; font-size: 18px; text-align: center; pointer-events: none; }
 #schermo-codice b { display: block; font: 700 44px/1 Almendra, Georgia, serif; letter-spacing: 6px; color: #f0c66a; }
 #schermo-codice[hidden] { display: none; }
+/* Tappe e diario (js/storia.js) */
+ol.tappe { margin: 4px 0 8px; padding-left: 22px; }
+ol.tappe li { margin: 4px 0; }
+ol.tappe li button { padding: 2px 8px; font-size: 13px; margin-left: 4px; }
+dialog label.tappa { display: flex; gap: 10px; align-items: flex-start; margin: 6px 0; color: var(--inchiostro); font-size: 15px; }
+dialog label.tappa input { width: auto; flex: none; margin: 3px 0 0; }
+dialog label.tappa span { flex: 1; }
+label.tappa small, .diario small { color: var(--muto); }
+.diario { max-height: 38vh; overflow-y: auto; border: 1px solid var(--carta-bordo); border-radius: 8px; padding: 4px 10px; margin: 4px 0 8px; background: var(--campo); }
+.diario h4 { margin: 10px 0 2px; color: var(--oro); font-size: 15px; }
+.diario .voce-diario { margin: 2px 0; font-size: 14.5px; }
