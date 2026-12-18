@@ -317,6 +317,7 @@ input { font: inherit; color: var(--inchiostro); background: var(--campo); borde
 .scena { display: flex; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px dotted var(--carta-bordo); }
 .scena b { flex: 1; font-weight: 500; }
 .scena.corrente b { color: var(--oro); font-weight: 700; }
+.gruppo-scene { margin: 12px 0 2px; font-size: .95em; color: var(--oro); border-bottom: 1px solid var(--carta-bordo); }
 .nota { color: var(--muto); font-size: 14px; min-height: 1em; }
 .livello { display: flex; gap: 6px; align-items: center; padding: 7px 0; border-bottom: 1px dotted var(--carta-bordo); flex-wrap: wrap; }
 .livello b { flex: 1; min-width: 90px; font-family: "Cormorant Garamond", Georgia, serif; font-size: 18px; }

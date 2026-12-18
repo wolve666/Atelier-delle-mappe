@@ -8,6 +8,7 @@ import { schedaDi, testoScheda } from './schede-creature.js';
 import { AMBIENTI_STANZA, generaStanza, togliStanza } from './stanze.js';
 import { tracciaPittura, disegnaTracciato, tipiDi, tipiDisponibili, DIPINTI, PREDEFINITO } from './strati.js';
 import { FORME, LATI, genera as generaForma, misura as misuraForma, daFondere, fondi } from './forme.js';
+import { bottoniPassaggio, toccoPuntoPassaggio } from './campagne.js';
 import { dist, suSegmento, segmenti, muroVicino, verticeVicino, posaApertura, riposiziona, centriAperture, aggancia, semplifica } from './geometria.js';
 
 const sc = () => A.sc, opz = A.opz, stato = A.stato;
@@ -697,6 +698,7 @@ function aggiungiPuntoTracciato(t, p) {
 const seleziona = {
   nome: 'Seleziona',
   inizio(p, g) {
+    if (stato.puntoPassaggio && toccoPuntoPassaggio(p)) { g.pan = false; return; }
     if (stato.piazza) { const t = stato.piazza.taglia || 1, { x, y } = agganciaPedina(p.x, p.y, t); if (pedinaDentro(x, y, t)) { stato.piazza.x = x; stato.piazza.y = y; stato.sel = { tipo: 'pedina', o: stato.piazza }; g.posato = stato.sel; } stato.piazza = null; N.opzioni(); return; }
     const s = stato.sel;
     // punti del tracciato: si prende un punto, o il tracciato intero per spostarlo
@@ -807,6 +809,7 @@ const seleziona = {
       const ap = s.o, info = infoAp(ap.tipo);
       add(etichetta(info.nome));
       if (info.apribile) add(bottone(ap.aperta ? 'Chiudi' : 'Apri', true, () => { apriChiudi(ap); N.opzioni(); N.ridisegna(); }, 'Oppure tocca di nuovo la porta'));
+      if (!A.inGioco) add(...bottoniPassaggio(ap, 'apertura', !!sc().livelli.strutture?.bloccato));
       if (!sc().livelli.strutture?.bloccato) add(bottone('Gira', false, () => N.modifica(() => { ap.verso = -(ap.verso || 1); segna('muri'); }), 'Cambia il verso in cui si apre'), elimina());
       return;
     }
@@ -817,6 +820,7 @@ const seleziona = {
     speciali.push(bottone(haLuce(ob) ? 'Regola luce' : 'Dai luce', false, () => regolaLuce(ob), 'Tipo, colore, raggio e movimento della luce di questo oggetto'));
     if (versoDi(ob)) speciali.push(bottone(versoDi(ob) > 0 ? 'Sali' : 'Scendi', false, () => passaggioSotto({ x: ob.x, y: ob.y }), 'Vai al piano collegato'),
       ...(ob.collega || fisso ? [] : [bottone(versoDi(ob) > 0 ? 'Porta su' : 'Porta giù', false, () => N.modifica(() => { ob.verso = -versoDi(ob); }), 'Cambia dove porta: al piano sopra o a quello sotto')]));
+    if (!A.inGioco) speciali.push(...bottoniPassaggio(ob, 'oggetto', fisso));
     if (fisso) { add(etichetta(iob?.nome || ob.tipo), ...speciali); return; }
     if (!tutto) {
       add(etichetta(iob?.nome || ob.tipo), ...speciali, ...bottoniMisura(ob), sep(),

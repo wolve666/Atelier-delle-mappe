@@ -4,6 +4,7 @@ import { disegnaLuciENebbia, pedinaDaDisegnare, segnoNascosta, fotogrammaLuce, d
 import { disegnaPianoVicino, pianoSotto } from './piani.js';
 import { luceDi } from './fonti-luce.js';
 import { disegnaOmbra } from './ombre.js';
+import { disegnaPassaggi } from './campagne.js';
 let scOmbre = null; // scena del fotogramma, per le ombre degli oggetti
 
 export const CELLA = 64; // pixel per casella nel mondo
@@ -413,6 +414,8 @@ export function disegna(ctx, sc, vista, cache, stato) {
   if (visibile(sc, 'pedine')) for (const p of sc.pedine) if (!pedinaFiltrata(p, stato)) segnoNascosta(ctx, sc, p, S, vista);
   fotogrammaLuce(false);
 
+  // Passaggi verso altre mappe (js/campagne.js): solo nell'officina, mai sullo Schermo
+  if (!stato.schermo) disegnaPassaggi(ctx, sc, S, 1 / vista.z);
   // Guide dello strumento (selezioni, maniglie, anteprime CAD)
   if (stato.ruota && stato.ruota.x != null) { ctx.setLineDash([]); disegnaQuadrante(ctx, stato.ruota, S, 1 / vista.z); }
   const oro = '#e0b45a', px = 1 / vista.z;
