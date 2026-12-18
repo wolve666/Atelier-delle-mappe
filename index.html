@@ -117,6 +117,7 @@
     </div>
     <h2>Scena corrente</h2>
     <label>Nome <input id="m-nome" maxlength="60"></label>
+    <div id="m-campagna"></div>
     <div class="riga">
       <label>Larghezza <input id="m-w" type="number" min="4" max="120" inputmode="numeric"></label>
       <label>Altezza <input id="m-h" type="number" min="4" max="120" inputmode="numeric"></label>
@@ -144,6 +145,7 @@
     <div class="riga">
       <button type="button" id="m-grimorio">Importa dal Grimorio</button>
       <button type="button" id="m-esporta">Esporta file</button>
+      <button type="button" id="m-esporta-camp" hidden title="Tutte le mappe della campagna di questa scena, con capitoli e passaggi">Esporta campagna</button>
       <button type="button" id="m-importa">Importa file</button>
     </div>
     <input type="file" id="m-file" accept=".json,application/json" hidden>

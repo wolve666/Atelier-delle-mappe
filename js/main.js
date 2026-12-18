@@ -18,6 +18,7 @@ import { apriRegolazioni } from './regolazioni.js';
 import { rendiScorrevole, aggiornaFrecceOra } from './scorrevole.js';
 import { vistaLuce, fontiAnimate } from './luce.js';
 import { luciVive } from './strumento-luci.js';
+import { gruppiScene, pannelloCampagna, campagne } from './campagne.js';
 import { SCHERMO, CHIAVE_IN_GIOCO, CHIAVE_INQUADRA, leggiTavolo, scriviTavolo, fissa, perSchermo, inquadraturaDi, applicaInquadratura, scheletro, casellaEsplorata } from './tavolo.js';
 
 const $ = id => document.getElementById(id);
@@ -378,7 +379,8 @@ let daConfermare = null;
 const nota = t => { $('m-nota').textContent = t || ''; };
 function riempiMenu() {
   const l = $('elenco-scene'); l.replaceChildren();
-  Object.values(archivio.scene).sort((a, b) => (b.aggiornata || '').localeCompare(a.aggiornata || '')).forEach(s => {
+  // raggruppate per campagna e capitolo (js/campagne.js)
+  gruppiScene().forEach(gr => { if (gr.titolo) l.append(el('h3', '', { textContent: gr.titolo, className: 'gruppo-scene' })); gr.scene.forEach(s => {
     const r = el('div', null, { className: 'scena' + (s.id === A.sc.id ? ' corrente' : '') });
     r.append(el('b', '', { textContent: `${s.nome} · ${s.griglia.w}×${s.griglia.h}` }));
     if (s.id !== A.sc.id) r.append(bottone('Apri', false, () => { cambiaScena(s); menu.close(); }));
@@ -389,7 +391,9 @@ function riempiMenu() {
       riempiMenu();
     }));
     l.append(r);
-  });
+  }); });
+  pannelloCampagna($('m-campagna'), riempiMenu);
+  $('m-esporta-camp').hidden = !campagne().some(c => c.id === A.sc.campagna);
   $('m-nome').value = A.sc.nome; $('m-w').value = A.sc.griglia.w; $('m-h').value = A.sc.griglia.h;
   opzioniBase($('m-base'), localStorage.getItem(CHIAVE_BASE) ?? 4); opzioniBase($('m-base-scena'), A.sc.terrenoBase ?? 0);
 }
@@ -399,7 +403,7 @@ function cambiaScena(s) {
   pila = []; rifai = []; aggiornaStoria(); stato.sel = null; stato.cad = null; stato.ruota = null; segna();
   $('titolo').textContent = A.sc.nome; salva(); opzioni(); centra(); aggiornaPiani();
 }
-Object.assign(N, { scene: () => archivio.scene, cambiaScena, salva, eliminaScena: id => { delete archivio.scene[id]; } });
+Object.assign(N, { archivio: () => archivio, scene: () => archivio.scene, cambiaScena, salva, eliminaScena: id => { delete archivio.scene[id]; } });
 collegaPiani(A.sc); // all'avvio: scale e botole dei piani già fatti ricevono il loro arrivo
 $('b-piani').onclick = () => apriPiani();
 $('b-menu').onclick = () => { nota(''); daConfermare = null; riempiMenu(); menu.showModal(); };
@@ -475,12 +479,25 @@ $('m-esporta').onclick = () => {
   const a = el('a', null, { href: URL.createObjectURL(new Blob([JSON.stringify({ ...A.sc, misure: tutteLeMisure() })], { type: 'application/json' })), download: `scena-${A.sc.nome.replace(/[^\w\-àèéìòù ]+/gi, '').replace(/\s+/g, '-').toLowerCase() || 'mappa'}.json` });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); nota('File esportato.');
 };
+// Esporta campagna: tutte le mappe della campagna (con capitoli e passaggi) in un file, da aprire su un altro PC
+$('m-esporta-camp').onclick = () => {
+  const c = campagne().find(x => x.id === A.sc.campagna); if (!c) return;
+  const scene = Object.values(archivio.scene).filter(s => s.campagna === c.id);
+  const a = el('a', null, { href: URL.createObjectURL(new Blob([JSON.stringify({ formato: 'campagna', versione: 1, campagna: c, scene, misure: tutteLeMisure() })], { type: 'application/json' })), download: `campagna-${c.nome.replace(/[^\w\-àèéìòù ]+/gi, '').replace(/\s+/g, '-').toLowerCase() || 'campagna'}.json` });
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); nota(`Campagna esportata: ${scene.length} mappe.`);
+};
 $('m-importa').onclick = () => $('m-file').click();
 $('m-file').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
     const o = JSON.parse(await f.text());
     if (o.misure) { unisciMisure(o.misure); delete o.misure; } // misure salvate di oggetti e creature
+    if (o.formato === 'campagna') {
+      // stessa campagna già qui: si aggiorna (stessi id, così i passaggi restano collegati)
+      const C = campagne(), i = C.findIndex(x => x.id === o.campagna.id); if (i >= 0) C[i] = o.campagna; else C.push(o.campagna);
+      const nuove = (o.scene || []).map(x => valida(x)); nuove.forEach(x => { archivio.scene[x.id] = x; });
+      if (nuove.length) cambiaScena(nuove[0]); else salva(); riempiMenu(); nota(`Campagna “${o.campagna.nome}” importata: ${nuove.length} mappe.`); return;
+    }
     const s = o.formato === 'scena' ? valida(o) : daGrimorio(o);
     if (archivio.scene[s.id]) s.id = uid();
     cambiaScena(s); riempiMenu(); nota(o.formato === 'scena' ? 'Scena importata.' : 'Mappa importata dal backup del Grimorio.');
