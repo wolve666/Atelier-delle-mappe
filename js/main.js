@@ -465,7 +465,11 @@ function aggiornaStile() { $('b-stile').title = 'Come scegliere gli elementi: ' 
 $('b-stile').onclick = e => {
   e.stopPropagation(); riempiMenuStile(); menuStile.hidden = !menuStile.hidden;
   const r = $('b-stile').getBoundingClientRect();
-  menuStile.style.top = (r.bottom + 8) + 'px'; menuStile.style.right = Math.max(8, innerWidth - r.right - 60) + 'px';
+  // dentro lo schermo anche sul telefono: allineato al tasto, ma mai oltre i bordi
+  const w = menuStile.offsetWidth || Math.min(340, innerWidth - 16);
+  menuStile.style.top = (r.bottom + 8) + 'px'; menuStile.style.right = 'auto';
+  menuStile.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right + 60 - w)) + 'px';
+  menuStile.style.maxHeight = (innerHeight - r.bottom - 24) + 'px'; menuStile.style.overflowY = 'auto';
 };
 document.addEventListener('pointerdown', e => { if (!menuStile.hidden && !menuStile.contains(e.target) && !e.target.closest('#b-stile')) menuStile.hidden = true; });
 aggiornaStile();
