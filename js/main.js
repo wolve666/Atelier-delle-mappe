@@ -19,6 +19,7 @@ import { rendiScorrevole, aggiornaFrecceOra } from './scorrevole.js';
 import { vistaLuce, fontiAnimate } from './luce.js';
 import { luciVive } from './strumento-luci.js';
 import { gruppiScene, pannelloCampagna, campagne } from './campagne.js';
+import { tavoli, dovE, tavoloDelGiocatore, tavoloDellaPedina, guarda, diviso, aspetta, giroAttivo, passaGruppo, viaggi, nomeTavolo } from './viaggio.js';
 import { salvaPartita, salvaPresto, riprendiPartita, riempiPartite, importaPartita, partitaCorrente } from './partite.js';
 import { SCHERMO, CHIAVE_IN_GIOCO, CHIAVE_INQUADRA, leggiTavolo, scriviTavolo, fissa, perSchermo, inquadraturaDi, applicaInquadratura, scheletro, casellaEsplorata } from './tavolo.js';
 
@@ -56,8 +57,11 @@ function salva() {
   timerSalva = setTimeout(() => {
     A.sc.aggiornata = new Date().toISOString();
     if (A.inGioco) {
+      // passo 5: chi è entrato in un passaggio passa sull'altra mappa (js/viaggio.js)
+      const viaggiati = viaggi(); if (viaggiati.length) { avviso(viaggiati.join(' ')); ridisegna(); }
       try { scriviTavolo(A.sc); } catch (e) { avviso('Spazio di salvataggio pieno: esporta e cancella qualche scena.'); }
-      canale.invia('tavolo-scena', A.sc); mandaTavolo(); salvaPresto(); return;
+      const perLoSchermo = { ...A.sc }; delete perLoSchermo.altre;
+      canale.invia('tavolo-scena', perLoSchermo); mandaTavolo(); salvaPresto(); mostraViaggio(); return;
     }
     archivio.scene[A.sc.id] = A.sc; archivio.corrente = A.sc.id;
     try { localStorage.setItem(CHIAVE, JSON.stringify(archivio)); canale.invia('scena-aggiornata', { id: A.sc.id }); }
@@ -546,18 +550,19 @@ function apriStanza() {
   stanza = Stanza.apri(localStorage.getItem(CHIAVE_STANZA), {
     stato: () => mostraStanza(),
     codiceOccupato: c => { localStorage.setItem(CHIAVE_STANZA, c); mostraStanza(); },
-    entra: g => { avviso(`${g.pg || g.nome} è entrato nella stanza.`); stanza.invia(g.id, 'tavolo', scheletro(A.sc, g)); mostraStanza(); },
+    entra: g => { avviso(`${g.pg || g.nome} è entrato nella stanza.`); stanza.invia(g.id, 'tavolo', tavoloPer(g)); mostraStanza(); },
     esce: g => { avviso(`${g.pg || g.nome} è uscito dalla stanza.`); mostraStanza(); },
     messaggio: (m, g) => {
       if (m.tipo === 'scheda' && m.dati && m.dati.n) { schede.set(g.id, m.dati); return; }
       if (m.tipo === 'muovi' && m.dati) gestisciMuovi(g, m.dati);
+      if (m.tipo === 'passa-gruppo') passaDalTelefono(g);
     },
   });
   localStorage.setItem(CHIAVE_STANZA, stanza.codice); mostraStanza();
 }
 function chiudiStanza() { if (stanza) { stanza.chiudi(); stanza = null; canale.invia('tavolo-stanza', { codice: null }); } }
 function mandaTavolo() {
-  if (stanza) stanza.inviaTutti('tavolo', g => scheletro(A.sc, g));
+  if (stanza) stanza.inviaTutti('tavolo', g => tavoloPer(g));
   if (stanza?.grimorio) stanza.completo(scheletro(A.sc, null, { tutto: true }));
 }
 
@@ -579,6 +584,7 @@ function nelGrimorio(codice) {
       const d = m.dati || {};
       if (m.tipo === 'giocatori') { lista = Array.isArray(d.lista) ? d.lista : []; mostraStanza(); mandaTavolo(); return; }
       if (m.tipo === 'da' && d.g && d.tipo === 'muovi') { gestisciMuovi(d.g, d.dati || {}); return; }
+      if (m.tipo === 'da' && d.g && d.tipo === 'passa-gruppo') { passaDalTelefono(d.g); return; }
       if (m.tipo === 'muovi-master') {
         const p = A.sc.pedine.find(q => q.id === d.id);
         if (p && Number.isFinite(+d.x) && Number.isFinite(+d.y)) N.modifica(() => { p.x = Math.floor(+d.x); p.y = Math.floor(+d.y); });
@@ -610,8 +616,10 @@ function nelGrimorio(codice) {
 let SEGUI_TURNO = localStorage.getItem('atelier.seguiTurno') !== '0', ultimoTurno = null;
 function statoScontro(d) {
   const ko = new Set(d.ko || []), turno = d.combattimento ? d.turno : null;
-  let cambiato = false;
-  for (const p of A.sc.pedine) {
+  let cambiato = A.combattimento !== !!d.combattimento; A.combattimento = !!d.combattimento;
+  // chi ha il turno su un'altra mappa: lo Schermo e il master vanno lì (focus sul turno, FEDERICO 18/12)
+  if (turno && turno !== ultimoTurno && SEGUI_TURNO && !A.sc.pedine.some(p => p.id === turno)) { const t = tavoloDellaPedina(turno); if (t) guarda(t.origine); }
+  for (const p of tavoli().flatMap(t => t.pedine)) {
     const t = p.id === turno, k = ko.has(p.id);
     if (!!p.turno !== t) { if (t) p.turno = 1; else delete p.turno; cambiato = true; }
     if (!!p.ko !== k) { if (k) p.ko = 1; else delete p.ko; cambiato = true; }
@@ -625,13 +633,31 @@ function statoScontro(d) {
 }
 $('g-segui').onclick = () => { SEGUI_TURNO = !SEGUI_TURNO; localStorage.setItem('atelier.seguiTurno', SEGUI_TURNO ? '1' : '0'); mostraSegui(); avviso(SEGUI_TURNO ? 'Lo Schermo inquadra chi ha il turno.' : 'Lo Schermo resta dove l’hai messo.'); };
 function mostraSegui() { const b = $('g-segui'); if (!b) return; b.classList.toggle('acceso', SEGUI_TURNO); b.hidden = !stanza?.grimorio; }
-function gestisciMuovi(g, d) {
-  const t = scheletro(A.sc, g), p = A.sc.pedine.find(q => q.id === d.id);
-  // solo la propria pedina, dentro la mappa, solo nello scoperto e se il master non ha fermato i movimenti
-  // (le coordinate arrivano già vere: il telefono aggiunge ox, oy del suo riquadro)
-  if (!p || p.id !== t.tua || A.sc.fermi || !casellaEsplorata(A.sc, d.x, d.y)) { stanza.invia(g.id, 'tavolo', t); return; }
-  N.modifica(() => { p.x = Math.floor(d.x); p.y = Math.floor(d.y); });
+// la mappa per un giocatore: quella dove sta il suo personaggio; col gruppo diviso, fuori combattimento, aspetta il suo giro
+function tavoloPer(g) {
+  const t = tavoloDelGiocatore(g), s = scheletro(t, g);
+  s.mappa = nomeTavolo(t);
+  if (aspetta(t)) { s.fermi = true; s.giro = 'attesa'; } else if (diviso() && !A.combattimento) s.giro = 'tuo';
+  return s;
 }
+function gestisciMuovi(g, d) {
+  const dove = dovE(g), sc = dove?.t || A.sc, t = tavoloPer(g), p = sc.pedine.find(q => q.id === d.id);
+  // solo la propria pedina, dentro la mappa, solo nello scoperto, se il master non ha fermato i movimenti
+  // e (gruppo diviso) se è il giro del suo gruppo. Le coordinate arrivano già vere (ox, oy aggiunti dal telefono).
+  if (!p || p.id !== t.tua || sc.fermi || aspetta(sc) || !casellaEsplorata(sc, d.x, d.y)) { stanza.invia(g.id, 'tavolo', t); return; }
+  if (sc === A.sc) N.modifica(() => { p.x = Math.floor(d.x); p.y = Math.floor(d.y); });
+  else { p.x = Math.floor(d.x); p.y = Math.floor(d.y); salva(); }
+}
+// "Passa al gruppo dopo" dal telefono: vale solo per chi è nel gruppo di turno
+function passaDalTelefono(g) { const d = dovE(g); if (d && diviso() && d.t.origine === giroAttivo()) passaGruppo(); else mandaTavolo(); }
+// barra In gioco: quale mappa guardare (se il gruppo è su più mappe) e il giro dei gruppi
+function mostraViaggio() {
+  const s = $('g-mappa'), b = $('g-giro'); if (!s || !A.inGioco) return;
+  const T = tavoli(); s.hidden = T.length < 2; b.hidden = !diviso() || !!A.combattimento;
+  s.replaceChildren(...T.map(t => { const n = t.pedine.filter(p => p.tipo === 'giocatore' && p.x != null).length; return el('option', '', { value: t.origine, textContent: `${nomeTavolo(t)}${n ? ` · ${n} ${n === 1 ? 'eroe' : 'eroi'}` : ''}${diviso() && t.origine === giroAttivo() ? ' · di turno' : ''}`, selected: t === A.sc }); }));
+}
+$('g-mappa').onchange = e => { if (guarda(e.target.value)) avviso('Guardi ' + nomeTavolo(A.sc) + ': lo Schermo mostra questa mappa.'); };
+$('g-giro').onclick = () => passaGruppo();
 $('g-grimorio').onclick = () => {
   if (stanza?.grimorio) { stanza.chiudi(); stanza = null; avviso('Uscito dalla stanza del Grimorio: torna la stanza dell’Atelier.'); apriStanza(); aggiornaBottoneGrimorio(); return; }
   const c = $('g-grimorio-cod').value; nelGrimorio(c); aggiornaBottoneGrimorio();
