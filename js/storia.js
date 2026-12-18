@@ -112,7 +112,7 @@ export function apriDiario() {
   const d = el('dialog', `<div class="testa-finestra"><h2>Tappe e diario</h2><button type="button" data-chiudi>Chiudi</button></div>
     <div data-tappe></div><h3 class="gruppo-scene">Diario della partita</h3><div class="diario" data-diario></div>
     <label>Nota del master <textarea data-nota rows="2" maxlength="1000" placeholder="Hanno stretto un patto con il mugnaio…"></textarea></label>
-    <div class="riga fine"><button type="button" data-esporta>Esporta il diario</button><button type="button" class="primario" data-aggiungi>Aggiungi la nota</button></div>`, { className: 'reg-invio' });
+    <div class="riga fine"><button type="button" data-vista>Vista campagna</button><button type="button" data-esporta>Esporta il diario</button><button type="button" class="primario" data-aggiungi>Aggiungi la nota</button></div>`, { className: 'reg-invio' });
   const q = x => d.querySelector(x);
   const tappe = () => {
     const box = q('[data-tappe]'); box.replaceChildren();
@@ -135,6 +135,7 @@ export function apriDiario() {
     box.scrollTop = box.scrollHeight;
   };
   q('[data-chiudi]').onclick = () => d.close();
+  q('[data-vista]').hidden = !c; q('[data-vista]').onclick = () => { d.close(); import('./vista-campagna.js').then(m => m.apriVistaCampagna(c)); };
   q('[data-aggiungi]').onclick = () => { const t = q('[data-nota]').value.trim(); if (!t) return; annota(t, 'nota'); q('[data-nota]').value = ''; N.salva?.(); diario(); };
   q('[data-esporta]').onclick = () => {
     const righe = s.diario.map(v => v.tipo === 'inizio' ? `\n== ${v.testo} ==` : `${ora(v.quando)}  ${v.tipo === 'nota' ? 'Nota: ' : ''}${v.testo}`);

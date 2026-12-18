@@ -486,3 +486,18 @@ label.tappa small, .diario small { color: var(--muto); }
 .diario { max-height: 38vh; overflow-y: auto; border: 1px solid var(--carta-bordo); border-radius: 8px; padding: 4px 10px; margin: 4px 0 8px; background: var(--campo); }
 .diario h4 { margin: 10px 0 2px; color: var(--oro); font-size: 15px; }
 .diario .voce-diario { margin: 2px 0; font-size: 14.5px; }
+/* "Porta tutto il gruppo?" quando un eroe passa da solo su un'altra mappa (js/viaggio.js) */
+.arrivo { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 40; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; max-width: min(640px, 94vw);
+  padding: 10px 14px; border-radius: 14px; background: var(--carta, #f3e7c8); color: var(--inchiostro); border: 2px solid var(--oro); box-shadow: 0 6px 24px rgba(0,0,0,.45); font-size: 15px; }
+.arrivo span { flex: 1 1 100%; text-align: center; }
+/* Vista campagna (js/vista-campagna.js) */
+dialog.vista-campagna { width: min(1100px, 96vw); }
+.vista-camp { position: relative; display: flex; gap: 80px; overflow: auto; max-height: 70vh; padding: 6px 6px 12px; }
+.vista-camp svg { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; }
+.col-camp { flex: 0 0 220px; display: flex; flex-direction: column; gap: 22px; }
+.col-camp h3 { margin: 0; font-size: 15px; color: var(--oro); border-bottom: 1px solid var(--carta-bordo); }
+.mappa-camp { position: relative; z-index: 2; background: var(--campo); border: 1.5px solid var(--carta-bordo); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
+.mappa-camp.corrente { border-color: var(--oro); box-shadow: 0 0 0 2px color-mix(in srgb, var(--oro) 40%, transparent); }
+.mappa-camp small { color: var(--muto); font-size: 12.5px; }
+.mappa-camp .riga { gap: 5px; margin-top: 4px; }
+.mappa-camp button { padding: 3px 9px; font-size: 13px; }

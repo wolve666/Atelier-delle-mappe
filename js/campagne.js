@@ -44,6 +44,7 @@ export function pannelloCampagna(box, rifai) {
   if (cur) r2.append(bottone('Nuovo capitolo', false, () => {
     const n = nuovo.value.trim() || `Capitolo ${cur.capitoli.length + 1}`, k = { id: uid(), nome: n }; cur.capitoli.push(k); assegna(sc, cur.id, k.id); rifai();
   }, 'Crea un capitolo in questa campagna e ci mette questa mappa'));
+  if (cur) r2.append(bottone('Vista campagna', false, () => import('./vista-campagna.js').then(m => m.apriVistaCampagna(cur)), 'Capitoli, mappe e frecce dei passaggi; nebbia di ogni mappa'));
   box.append(r1, r2);
   if (cur) box.append(el('p', `Questa mappa è in <b>${cur.nome}</b>${capitoloDi(sc) ? ', ' + capitoloDi(sc).nome : ''}. I passaggi propongono prima le mappe della stessa campagna.`, { className: 'nota' }));
 }

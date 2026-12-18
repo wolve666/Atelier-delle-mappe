@@ -8,6 +8,7 @@
 // - Più avanti lo stesso messaggio viaggerà verso telefoni e Regia (passi 2-4 della proposta).
 import { valida, LIVELLI, TERRENI, OGGETTI } from '../ponte/scena.js';
 import { bitEsplorato, pedinaVista, RES_N, calcola } from './luce.js';
+import { posaApertura } from './geometria.js';
 
 export const CHIAVE_TAVOLO = 'atelier.tavolo', CHIAVE_IN_GIOCO = 'atelier.inGioco', CHIAVE_INQUADRA = 'atelier.inquadra';
 export const CREATIVI = ['suolo', 'pittura', 'tracciati', 'strutture', 'oggetti'];
@@ -156,5 +157,14 @@ export function scheletro(sc, giocatore, opz = {}) {
   const pedine = liv('pedine') ? sc.pedine.filter(p => p.x != null && (tutto || (!p.nascosta && (p.tipo === 'giocatore' || pedinaVista(sc, p)))))
     .filter(p => p.x - x0 >= 0 && p.y - y0 >= 0 && p.x - x0 < W && p.y - y0 < H)
     .map(p => ({ id: p.id, nome: p.nome || '', tipo: p.tipo === 'giocatore' ? 'giocatore' : p.tipo === 'png' ? 'png' : 'creatura', x: p.x - x0, y: p.y - y0, taglia: p.taglia || 1, ...(tutto && p.nascosta ? { nascosta: 1 } : {}) })) : [];
-  return { formato: 'tavolo', versione: 2, nome: sc.nome, w: W, h: H, ox: x0, oy: y0, nebbia, metri: sc.griglia.metri || 1.5, caselle, vede, muri, aperture, ostacoli, pedine, tua: tua?.id || null, fermi: !!sc.fermi };
+  // passaggi verso altre mappe (scale, botole, portali, porte collegate): ai giocatori solo quelli non nascosti e già scoperti;
+  // il nome della mappa d'arrivo lo vede solo il master (opz.nomeScena)
+  const passaggi = [];
+  for (const o of [...sc.oggetti, ...sc.aperture]) {
+    const P = o.passaggio; if (!P || (!tutto && P.nascosto)) continue;
+    const m = o.muro && sc.muri.find(w => w.id === o.muro), q = o.muro ? (m && posaApertura(m, o)) : o; if (!q || !visto(q.x, q.y)) continue;
+    const nome = o.muro ? 'Porta' : (OGGETTI.find(x => x.tipo === o.tipo)?.nome || 'Passaggio');
+    passaggi.push({ id: o.id, nome, x: r2(q.x - x0), y: r2(q.y - y0), ...(P.chiuso ? { chiuso: 1 } : {}), ...(tutto ? { verso: opz.nomeScena?.(P.scena) || '', ...(P.nascosto ? { nascosto: 1 } : {}) } : {}) });
+  }
+  return { formato: 'tavolo', versione: 2, nome: sc.nome, w: W, h: H, ox: x0, oy: y0, nebbia, metri: sc.griglia.metri || 1.5, caselle, vede, muri, aperture, ostacoli, pedine, passaggi, tua: tua?.id || null, fermi: !!sc.fermi };
 }

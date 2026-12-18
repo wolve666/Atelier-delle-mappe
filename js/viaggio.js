@@ -64,6 +64,23 @@ function casellaLibera(t, x, y, s = 1) {
   return { x: x0, y: y0 };
 }
 // controlla tutte le mappe: chi è appena entrato in un passaggio passa dall'altra parte. Restituisce i messaggi.
+// l'ultimo eroe passato da solo: il master può portare tutto il gruppo (o lasciarlo dov'è)
+export let arrivo = null;
+export const lasciaArrivo = () => { arrivo = null; };
+export function portaGruppo() {
+  const a = arrivo; arrivo = null; if (!a) return 0;
+  const da = tavoloDi(a.da), dest = tavoloDi(a.a); if (!da || !dest) return 0;
+  const chi = da.pedine.filter(p => p.tipo === 'giocatore' && p.x != null);
+  for (const pd of chi) {
+    da.pedine = da.pedine.filter(x => x !== pd);
+    const c = casellaLibera(dest, a.x, a.y, pd.taglia || 1); pd.x = c.x; pd.y = c.y; delete pd.turno;
+    const r = passaggiDi(dest).find(r => sotto(pd, r)); if (r) pd.fermoSu = r.k; else delete pd.fermoSu;
+    dest.pedine.push(pd);
+  }
+  if (chi.length) annota(`${chi.map(p => p.nome).join(', ')} da ${nomeTavolo(da)} a ${nomeTavolo(dest)}`, 'mappa');
+  if (!diviso()) delete A.sc.giro;
+  return chi.length;
+}
 export function viaggi() {
   const msg = [], scene = N.archivio?.().scene || {};
   for (const t of tavoli()) {
@@ -88,6 +105,7 @@ export function viaggi() {
       dest.pedine.push(pd);
       if (!A.sc.giro) A.sc.giro = dest.origine; // il gruppo si divide: continua a muoversi chi è appena passato
       msg.push(`${pd.nome || 'Una pedina'} è passato in ${nomeTavolo(dest)}.`);
+      if (pd.tipo === 'giocatore') arrivo = t.pedine.some(p => p.tipo === 'giocatore' && p.x != null) ? { da: t.origine, a: dest.origine, x: q.p.x, y: q.p.y, nome: pd.nome, verso: nomeTavolo(dest) } : null;
       if (pd.tipo === 'giocatore') annota(`${pd.nome} da ${nomeTavolo(t)} a ${nomeTavolo(dest)}`, 'mappa');
     }
   }
