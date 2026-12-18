@@ -19,6 +19,7 @@ import { rendiScorrevole, aggiornaFrecceOra } from './scorrevole.js';
 import { vistaLuce, fontiAnimate } from './luce.js';
 import { luciVive } from './strumento-luci.js';
 import { gruppiScene, pannelloCampagna, campagne } from './campagne.js';
+import { salvaPartita, salvaPresto, riprendiPartita, riempiPartite, importaPartita, partitaCorrente } from './partite.js';
 import { SCHERMO, CHIAVE_IN_GIOCO, CHIAVE_INQUADRA, leggiTavolo, scriviTavolo, fissa, perSchermo, inquadraturaDi, applicaInquadratura, scheletro, casellaEsplorata } from './tavolo.js';
 
 const $ = id => document.getElementById(id);
@@ -56,7 +57,7 @@ function salva() {
     A.sc.aggiornata = new Date().toISOString();
     if (A.inGioco) {
       try { scriviTavolo(A.sc); } catch (e) { avviso('Spazio di salvataggio pieno: esporta e cancella qualche scena.'); }
-      canale.invia('tavolo-scena', A.sc); mandaTavolo(); return;
+      canale.invia('tavolo-scena', A.sc); mandaTavolo(); salvaPresto(); return;
     }
     archivio.scene[A.sc.id] = A.sc; archivio.corrente = A.sc.id;
     try { localStorage.setItem(CHIAVE, JSON.stringify(archivio)); canale.invia('scena-aggiornata', { id: A.sc.id }); }
@@ -392,7 +393,7 @@ function riempiMenu() {
     }));
     l.append(r);
   }); });
-  pannelloCampagna($('m-campagna'), riempiMenu);
+  pannelloCampagna($('m-campagna'), riempiMenu); riempiPartite($('m-partite'));
   $('m-esporta-camp').hidden = !campagne().some(c => c.id === A.sc.campagna);
   $('m-nome').value = A.sc.nome; $('m-w').value = A.sc.griglia.w; $('m-h').value = A.sc.griglia.h;
   opzioniBase($('m-base'), localStorage.getItem(CHIAVE_BASE) ?? 4); opzioniBase($('m-base-scena'), A.sc.terrenoBase ?? 0);
@@ -492,6 +493,7 @@ $('m-file').onchange = async e => {
   try {
     const o = JSON.parse(await f.text());
     if (o.misure) { unisciMisure(o.misure); delete o.misure; } // misure salvate di oggetti e creature
+    if (o.formato === 'partita-atelier') { const p = await importaPartita(o); riempiMenu(); nota(`Partita “${p.nome}” importata: la trovi qui sopra, tocca Riprendi.`); return; }
     if (o.formato === 'campagna') {
       // stessa campagna già qui: si aggiorna (stessi id, così i passaggi restano collegati)
       const C = campagne(), i = C.findIndex(x => x.id === o.campagna.id); if (i >= 0) C[i] = o.campagna; else C.push(o.campagna);
@@ -589,6 +591,8 @@ function nelGrimorio(codice) {
       }
       if (m.tipo === 'chiedi') mandaTavolo();
       if (m.tipo === 'scontro-stato') statoScontro(d);
+      if (m.tipo === 'partita-salva' && d.id) salvaPartita(d.id, d.nome, true).catch(() => {});
+      if (m.tipo === 'partita-riprendi' && d.id) riprendiPartita(d.id, d.nome).catch(() => {});
     },
   });
   const finto = {
@@ -643,6 +647,11 @@ function entraGioco(t) {
   pila = []; rifai = []; aggiornaStoria(); stato.sel = null; stato.cad = null; stato.ruota = null; segna();
   $('titolo').textContent = t.nome; aggiornaBarraGioco(); mostraFermi(); scegliStrumento('seleziona', undefined, true); salva(); aggiornaPiani(); ridisegna();
 }
+N.entraGioco = t => { try { scriviTavolo(t); } catch (e) { avviso('Spazio di salvataggio pieno: esporta e cancella qualche scena.'); return; } entraGioco(t); };
+// Salva partita: la mappa in gioco va nella partita in corso (o in una nuova); poi si salva da sola (js/partite.js)
+$('g-partita').onclick = () => salvaPartita(null, null).catch(e => avviso('Salvataggio non riuscito: ' + e.message));
+N.mostraPartita = () => { const b = $('g-partita'), p = partitaCorrente(); if (!b) return; b.textContent = p ? 'Partita: ' + p.nome : 'Salva partita'; b.title = p ? 'Si salva da sola mentre giochi: tocca per salvarla adesso' : 'Salva la mappa in gioco (nebbia, pedine, porte) come partita da riprendere'; };
+N.mostraPartita();
 function esciGioco() { A.inGioco = false; localStorage.removeItem(CHIAVE_IN_GIOCO); aggiornaBarraGioco(); }
 function apriSchermo() {
   const w = window.open(location.pathname + '?schermo', 'atelier-schermo', 'popup=yes,width=1280,height=760');
