@@ -18,7 +18,7 @@ import { apriRegolazioni } from './regolazioni.js';
 import { rendiScorrevole, aggiornaFrecceOra } from './scorrevole.js';
 import { vistaLuce, fontiAnimate } from './luce.js';
 import { luciVive } from './strumento-luci.js';
-import { SCHERMO, CHIAVE_IN_GIOCO, CHIAVE_INQUADRA, leggiTavolo, scriviTavolo, fissa, perSchermo, inquadraturaDi, applicaInquadratura, scheletro } from './tavolo.js';
+import { SCHERMO, CHIAVE_IN_GIOCO, CHIAVE_INQUADRA, leggiTavolo, scriviTavolo, fissa, perSchermo, inquadraturaDi, applicaInquadratura, scheletro, casellaEsplorata } from './tavolo.js';
 
 const $ = id => document.getElementById(id);
 const CHIAVE = 'atelier.v1', CHIAVE_GRIMORIO = 'grimorio-master-v1';
@@ -528,8 +528,9 @@ function apriStanza() {
       if (m.tipo === 'scheda' && m.dati && m.dati.n) { schede.set(g.id, m.dati); return; }
       if (m.tipo === 'muovi' && m.dati) {
         const t = scheletro(A.sc, g), p = A.sc.pedine.find(d => d.id === m.dati.id);
-        // solo la propria pedina, dentro la mappa
-        if (!p || p.id !== t.tua || !(m.dati.x >= 0 && m.dati.y >= 0 && m.dati.x < A.sc.griglia.w && m.dati.y < A.sc.griglia.h)) { stanza.invia(g.id, 'tavolo', t); return; }
+        // solo la propria pedina, dentro la mappa, solo nello scoperto e se il master non ha fermato i movimenti
+        // (le coordinate arrivano già vere: il telefono aggiunge ox, oy del suo riquadro)
+        if (!p || p.id !== t.tua || A.sc.fermi || !casellaEsplorata(A.sc, m.dati.x, m.dati.y)) { stanza.invia(g.id, 'tavolo', t); return; }
         N.modifica(() => { p.x = Math.floor(m.dati.x); p.y = Math.floor(m.dati.y); });
       }
     },
@@ -542,7 +543,7 @@ $('g-codice').onclick = () => { codiceSuSchermo = !codiceSuSchermo; mostraStanza
 function entraGioco(t) {
   A.inGioco = true; localStorage.setItem(CHIAVE_IN_GIOCO, '1'); A.sc = t;
   pila = []; rifai = []; aggiornaStoria(); stato.sel = null; stato.cad = null; stato.ruota = null; segna();
-  $('titolo').textContent = t.nome; aggiornaBarraGioco(); scegliStrumento('seleziona', undefined, true); salva(); aggiornaPiani(); ridisegna();
+  $('titolo').textContent = t.nome; aggiornaBarraGioco(); mostraFermi(); scegliStrumento('seleziona', undefined, true); salva(); aggiornaPiani(); ridisegna();
 }
 function esciGioco() { A.inGioco = false; localStorage.removeItem(CHIAVE_IN_GIOCO); aggiornaBarraGioco(); }
 function apriSchermo() {
@@ -558,6 +559,9 @@ $('b-gioca').onclick = () => {
   avviso('Mappa fissata: terreno, muri e arredi sono bloccati. Muovi pedine, porte, luci e nebbia.');
 };
 $('g-schermo').onclick = apriSchermo;
+// Il master ferma o libera i movimenti dei giocatori (una scena tesa, un'imboscata)
+function mostraFermi() { const b = $('g-fermi'); if (!b) return; b.textContent = A.sc?.fermi ? 'Movimenti fermi' : 'Movimenti liberi'; b.classList.toggle('acceso', !!A.sc?.fermi); }
+$('g-fermi').onclick = () => { N.modifica(() => { A.sc.fermi = !A.sc.fermi; }); mostraFermi(); avviso(A.sc.fermi ? 'Movimenti fermi: i giocatori non possono spostare le pedine.' : 'Movimenti liberi.'); };
 $('g-inquadra').onclick = () => { inquadra(inquadraturaDi(vista, tela, CELLA)); avviso('Lo Schermo mostra questa zona.'); };
 $('g-tutta').onclick = () => { inquadra({ tutta: true }); avviso('Lo Schermo mostra tutta la mappa.'); };
 $('g-aggiorna').onclick = () => {
