@@ -26,6 +26,7 @@ export function fissa(orig, vecchio) {
   for (const l of CREATIVI) if (t.livelli[l]) t.livelli[l].bloccato = true;
   if (vecchio && vecchio.origine === orig.id) {
     t.pedine = vecchio.pedine; t.nebbia = vecchio.nebbia; t.ambiente = vecchio.ambiente; if (vecchio.fermi) t.fermi = true;
+    if (vecchio.altre) t.altre = vecchio.altre; if (vecchio.giro) t.giro = vecchio.giro; // le altre mappe del viaggio (js/viaggio.js)
     const porte = new Map(vecchio.aperture.map(a => [a.id, a.aperta]));
     t.aperture.forEach(a => { if (porte.has(a.id)) a.aperta = porte.get(a.id); });
     const luci = new Map(vecchio.oggetti.map(o => [o.id, o.spenta]));
