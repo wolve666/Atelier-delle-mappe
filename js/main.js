@@ -20,6 +20,7 @@ import { vistaLuce, fontiAnimate } from './luce.js';
 import { luciVive } from './strumento-luci.js';
 import { gruppiScene, pannelloCampagna, campagne } from './campagne.js';
 import { tavoli, dovE, tavoloDelGiocatore, tavoloDellaPedina, guarda, diviso, aspetta, giroAttivo, passaGruppo, viaggi, nomeTavolo } from './viaggio.js';
+import { pannelloTappe, apriDiario, inizioSessione } from './storia.js';
 import { salvaPartita, salvaPresto, riprendiPartita, riempiPartite, importaPartita, partitaCorrente } from './partite.js';
 import { SCHERMO, CHIAVE_IN_GIOCO, CHIAVE_INQUADRA, leggiTavolo, scriviTavolo, fissa, perSchermo, inquadraturaDi, applicaInquadratura, scheletro, casellaEsplorata } from './tavolo.js';
 
@@ -397,7 +398,7 @@ function riempiMenu() {
     }));
     l.append(r);
   }); });
-  pannelloCampagna($('m-campagna'), riempiMenu); riempiPartite($('m-partite'));
+  pannelloCampagna($('m-campagna'), riempiMenu); pannelloTappe($('m-tappe')); riempiPartite($('m-partite'));
   $('m-esporta-camp').hidden = !campagne().some(c => c.id === A.sc.campagna);
   $('m-nome').value = A.sc.nome; $('m-w').value = A.sc.griglia.w; $('m-h').value = A.sc.griglia.h;
   opzioniBase($('m-base'), localStorage.getItem(CHIAVE_BASE) ?? 4); opzioniBase($('m-base-scena'), A.sc.terrenoBase ?? 0);
@@ -550,7 +551,7 @@ function apriStanza() {
   stanza = Stanza.apri(localStorage.getItem(CHIAVE_STANZA), {
     stato: () => mostraStanza(),
     codiceOccupato: c => { localStorage.setItem(CHIAVE_STANZA, c); mostraStanza(); },
-    entra: g => { avviso(`${g.pg || g.nome} è entrato nella stanza.`); stanza.invia(g.id, 'tavolo', tavoloPer(g)); mostraStanza(); },
+    entra: g => { avviso(`${g.pg || g.nome} è entrato nella stanza.`); stanza.invia(g.id, 'tavolo', tavoloPer(g)); mandaRicordi(true); mostraStanza(); },
     esce: g => { avviso(`${g.pg || g.nome} è uscito dalla stanza.`); mostraStanza(); },
     messaggio: (m, g) => {
       if (m.tipo === 'scheda' && m.dati && m.dati.n) { schede.set(g.id, m.dati); return; }
@@ -564,6 +565,21 @@ function chiudiStanza() { if (stanza) { stanza.chiudi(); stanza = null; canale.i
 function mandaTavolo() {
   if (stanza) stanza.inviaTutti('tavolo', g => tavoloPer(g));
   if (stanza?.grimorio) stanza.completo(scheletro(A.sc, null, { tutto: true }));
+  mandaRicordi();
+}
+// "Mappe del capitolo" sulla Pergamena (FEDERICO 18/12): le altre mappe già visitate del capitolo in corso, come ricordo:
+// solo lo scoperto, senza creature né compagni. Si mandano solo quando cambiano.
+let ultimiRicordi = '';
+function ricordiPer(g) {
+  const qui = tavoloDelGiocatore(g), cap = qui.capitolo || null; if (!cap) return [];
+  return tavoli().filter(t => t !== qui && t.capitolo === cap && (!t.nebbia?.attiva || t.nebbia.esplorato))
+    .map(t => { const s = scheletro(t, null); s.pedine = []; s.tua = null; s.vede = '0'.repeat(s.w * s.h); s.fermi = true; return { nome: nomeTavolo(t), mappa: s }; });
+}
+function mandaRicordi(forza) {
+  if (!stanza?.giocatori) return;
+  const per = new Map(stanza.giocatori().map(g => [g.id, ricordiPer(g)])), j = JSON.stringify([...per]);
+  if (!forza && j === ultimiRicordi) return; ultimiRicordi = j;
+  stanza.inviaTutti('ricordi', g => ({ lista: per.get(g.id) || ricordiPer(g) }));
 }
 
 // ---------- Nella stanza del Grimorio (passo 2) ----------
@@ -582,7 +598,7 @@ function nelGrimorio(codice) {
     stato: s => { finto.stato = s === 'dentro' ? 'aperta' : s === 'assente' ? 'il Grimorio non ha aperto la stanza' : s; if (s === 'dentro') mandaTavolo(); mostraStanza(); },
     messaggio: m => {
       const d = m.dati || {};
-      if (m.tipo === 'giocatori') { lista = Array.isArray(d.lista) ? d.lista : []; mostraStanza(); mandaTavolo(); return; }
+      if (m.tipo === 'giocatori') { lista = Array.isArray(d.lista) ? d.lista : []; mostraStanza(); mandaTavolo(); mandaRicordi(true); return; }
       if (m.tipo === 'da' && d.g && d.tipo === 'muovi') { gestisciMuovi(d.g, d.dati || {}); return; }
       if (m.tipo === 'da' && d.g && d.tipo === 'passa-gruppo') { passaDalTelefono(d.g); return; }
       if (m.tipo === 'muovi-master') {
@@ -658,6 +674,7 @@ function mostraViaggio() {
 }
 $('g-mappa').onchange = e => { if (guarda(e.target.value)) avviso('Guardi ' + nomeTavolo(A.sc) + ': lo Schermo mostra questa mappa.'); };
 $('g-giro').onclick = () => passaGruppo();
+$('g-diario').onclick = () => apriDiario();
 $('g-grimorio').onclick = () => {
   if (stanza?.grimorio) { stanza.chiudi(); stanza = null; avviso('Uscito dalla stanza del Grimorio: torna la stanza dell’Atelier.'); apriStanza(); aggiornaBottoneGrimorio(); return; }
   const c = $('g-grimorio-cod').value; nelGrimorio(c); aggiornaBottoneGrimorio();
@@ -669,7 +686,7 @@ function aggiornaBottoneGrimorio() {
 }
 $('g-codice').onclick = () => { codiceSuSchermo = !codiceSuSchermo; mostraStanza(); avviso(codiceSuSchermo ? 'Il codice si vede sullo Schermo.' : 'Codice nascosto dallo Schermo.'); };
 function entraGioco(t) {
-  A.inGioco = true; localStorage.setItem(CHIAVE_IN_GIOCO, '1'); A.sc = t;
+  A.inGioco = true; localStorage.setItem(CHIAVE_IN_GIOCO, '1'); A.sc = t; inizioSessione();
   pila = []; rifai = []; aggiornaStoria(); stato.sel = null; stato.cad = null; stato.ruota = null; segna();
   $('titolo').textContent = t.nome; aggiornaBarraGioco(); mostraFermi(); scegliStrumento('seleziona', undefined, true); salva(); aggiornaPiani(); ridisegna();
 }
