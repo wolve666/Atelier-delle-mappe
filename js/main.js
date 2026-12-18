@@ -19,7 +19,7 @@ import { rendiScorrevole, aggiornaFrecceOra } from './scorrevole.js';
 import { vistaLuce, fontiAnimate } from './luce.js';
 import { luciVive } from './strumento-luci.js';
 import { gruppiScene, pannelloCampagna, campagne } from './campagne.js';
-import { tavoli, dovE, tavoloDelGiocatore, tavoloDellaPedina, guarda, diviso, aspetta, giroAttivo, passaGruppo, viaggi, nomeTavolo } from './viaggio.js';
+import { tavoli, dovE, tavoloDelGiocatore, tavoloDellaPedina, guarda, diviso, aspetta, giroAttivo, passaGruppo, viaggi, nomeTavolo, arrivo, portaGruppo, lasciaArrivo } from './viaggio.js';
 import { pannelloTappe, apriDiario, inizioSessione } from './storia.js';
 import { salvaPartita, salvaPresto, riprendiPartita, riempiPartite, importaPartita, partitaCorrente } from './partite.js';
 import { SCHERMO, CHIAVE_IN_GIOCO, CHIAVE_INQUADRA, leggiTavolo, scriviTavolo, fissa, perSchermo, inquadraturaDi, applicaInquadratura, scheletro, casellaEsplorata } from './tavolo.js';
@@ -564,8 +564,16 @@ function apriStanza() {
 function chiudiStanza() { if (stanza) { stanza.chiudi(); stanza = null; canale.invia('tavolo-stanza', { codice: null }); } }
 function mandaTavolo() {
   if (stanza) stanza.inviaTutti('tavolo', g => tavoloPer(g));
-  if (stanza?.grimorio) stanza.completo(scheletro(A.sc, null, { tutto: true }));
+  if (stanza?.grimorio) stanza.completo(completo());
   mandaRicordi();
+}
+// la mappa intera per il Grimorio, con le altre mappe del viaggio (il master sceglie quale guardare) e l'arrivo in sospeso
+function completo() {
+  const s = scheletro(A.sc, null, { tutto: true, nomeScena: id => archivio.scene[id]?.nome || '' });
+  s.origine = A.sc.origine;
+  s.mappe = tavoli().map(t => ({ origine: t.origine, nome: nomeTavolo(t), eroi: t.pedine.filter(p => p.tipo === 'giocatore' && p.x != null).length }));
+  if (arrivo) s.arrivo = { nome: arrivo.nome, verso: arrivo.verso };
+  return s;
 }
 // "Mappe del capitolo" sulla Pergamena (FEDERICO 18/12): le altre mappe già visitate del capitolo in corso, come ricordo:
 // solo lo scoperto, senza creature né compagni. Si mandano solo quando cambiano.
@@ -612,6 +620,8 @@ function nelGrimorio(codice) {
         else mandaTavolo(); return;
       }
       if (m.tipo === 'chiedi') mandaTavolo();
+      if (m.tipo === 'guarda' && d.origine) { if (guarda(d.origine)) avviso('Dal Grimorio: ora guardi ' + nomeTavolo(A.sc) + '.'); else mandaTavolo(); return; }
+      if (m.tipo === 'porta-gruppo') { if (d.si) portaTutti(); else { lasciaArrivo(); mostraViaggio(); mandaTavolo(); } return; }
       if (m.tipo === 'scontro-stato') statoScontro(d);
       if (m.tipo === 'partita-salva' && d.id) salvaPartita(d.id, d.nome, true).catch(() => {});
       if (m.tipo === 'partita-riprendi' && d.id) riprendiPartita(d.id, d.nome).catch(() => {});
@@ -669,8 +679,20 @@ function passaDalTelefono(g) { const d = dovE(g); if (d && diviso() && d.t.origi
 // barra In gioco: quale mappa guardare (se il gruppo è su più mappe) e il giro dei gruppi
 function mostraViaggio() {
   const s = $('g-mappa'), b = $('g-giro'); if (!s || !A.inGioco) return;
+  mostraArrivo();
   const T = tavoli(); s.hidden = T.length < 2; b.hidden = !diviso() || !!A.combattimento;
   s.replaceChildren(...T.map(t => { const n = t.pedine.filter(p => p.tipo === 'giocatore' && p.x != null).length; return el('option', '', { value: t.origine, textContent: `${nomeTavolo(t)}${n ? ` · ${n} ${n === 1 ? 'eroe' : 'eroi'}` : ''}${diviso() && t.origine === giroAttivo() ? ' · di turno' : ''}`, selected: t === A.sc }); }));
+}
+// un eroe è passato da solo: "Porta tutto il gruppo?" (il master decide: tutti, solo lui, o aspettare)
+function portaTutti() { const n = portaGruppo(); avviso(n ? `Tutto il gruppo è in ${nomeTavolo(tavoli().find(t => t.pedine.some(p => p.tipo === 'giocatore')) || A.sc)}.` : 'Nessuno da portare.'); salva(); ridisegna(); }
+const escH = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function mostraArrivo() {
+  let b = document.getElementById('arrivo');
+  if (!arrivo || !A.inGioco || SCHERMO) { b?.remove(); return; }
+  if (!b) { b = el('div', null, { id: 'arrivo', className: 'arrivo' }); document.body.append(b); }
+  b.replaceChildren(el('span', `<b>${escH(arrivo.nome)}</b> è passato in <b>${escH(arrivo.verso)}</b>. Porti tutto il gruppo?`),
+    bottone('Porta tutto il gruppo', false, portaTutti, 'Gli altri eroi della mappa di partenza arrivano accanto a lui'),
+    bottone('Solo lui', false, () => { lasciaArrivo(); mostraArrivo(); mandaTavolo(); }, 'Gli altri restano dove sono: il gruppo si divide e si muove a giro'));
 }
 $('g-mappa').onchange = e => { if (guarda(e.target.value)) avviso('Guardi ' + nomeTavolo(A.sc) + ': lo Schermo mostra questa mappa.'); };
 $('g-giro').onclick = () => passaGruppo();
