@@ -86,9 +86,10 @@ export function casellaEsplorata(sc, x, y) {
   return !!esploratoDi(sc)[Math.floor(y) * w + Math.floor(x)];
 }
 
-export function scheletro(sc, giocatore) {
-  const { w, h } = sc.griglia, liv = k => sc.livelli?.[k]?.giocatori !== false;
-  const nebbia = !!sc.nebbia?.attiva, esp = esploratoDi(sc);
+// opz.tutto: la mappa intera per il master (Grimorio): niente nebbia, porte segrete e pedine nascoste comprese
+export function scheletro(sc, giocatore, opz = {}) {
+  const { w, h } = sc.griglia, tutto = !!opz.tutto, liv = k => tutto || sc.livelli?.[k]?.giocatori !== false;
+  const nebbia = !tutto && !!sc.nebbia?.attiva, esp = tutto ? new Uint8Array(w * h).fill(1) : esploratoDi(sc);
   const dentro = (x, y) => x >= 0 && y >= 0 && x < w && y < h;
   const visto = (x, y) => { x = Math.floor(x); y = Math.floor(y); return dentro(x, y) && !!esp[y * w + x]; };
   const norm = s => String(s || '').toLowerCase().trim();
@@ -145,14 +146,14 @@ export function scheletro(sc, giocatore) {
   }
   const aperture = [];
   for (const a of sc.aperture) {
-    if (a.tipo === 'segreta' && !a.aperta) continue;
+    if (a.tipo === 'segreta' && !a.aperta && !tutto) continue;
     const pz = (pezzi.get(a.muro + '|' + a.seg) || []).find(q => a.t >= q.s - 1e-6 && a.t <= q.e + 1e-6); if (!pz) continue;
     aperture.push({ id: a.id, muro: pz.id, seg: 0, t: r2((a.t - pz.s) / ((pz.e - pz.s) || 1)), larghezza: a.larghezza || 1, tipo: a.tipo, aperta: !!a.aperta });
   }
   const ostacoli = liv('oggetti') ? sc.oggetti.filter(o => visto(o.x, o.y)).map(o => [o, OGGETTI.find(x => x.tipo === o.tipo)]).filter(([, i]) => i?.blocca)
     .map(([o, i]) => ({ nome: i.nome, x: r2(o.x - x0), y: r2(o.y - y0), r: r2((i.dim || 1) * (o.scala || 1) / 2 * (o.tipo === 'albero' ? .5 : .8)) })) : [];
-  const pedine = liv('pedine') ? sc.pedine.filter(p => p.x != null && !p.nascosta && (p.tipo === 'giocatore' || pedinaVista(sc, p)))
+  const pedine = liv('pedine') ? sc.pedine.filter(p => p.x != null && (tutto || (!p.nascosta && (p.tipo === 'giocatore' || pedinaVista(sc, p)))))
     .filter(p => p.x - x0 >= 0 && p.y - y0 >= 0 && p.x - x0 < W && p.y - y0 < H)
-    .map(p => ({ id: p.id, nome: p.nome || '', tipo: p.tipo === 'giocatore' ? 'giocatore' : p.tipo === 'png' ? 'png' : 'creatura', x: p.x - x0, y: p.y - y0, taglia: p.taglia || 1 })) : [];
+    .map(p => ({ id: p.id, nome: p.nome || '', tipo: p.tipo === 'giocatore' ? 'giocatore' : p.tipo === 'png' ? 'png' : 'creatura', x: p.x - x0, y: p.y - y0, taglia: p.taglia || 1, ...(tutto && p.nascosta ? { nascosta: 1 } : {}) })) : [];
   return { formato: 'tavolo', versione: 2, nome: sc.nome, w: W, h: H, ox: x0, oy: y0, nebbia, metri: sc.griglia.metri || 1.5, caselle, vede, muri, aperture, ostacoli, pedine, tua: tua?.id || null, fermi: !!sc.fermi };
 }

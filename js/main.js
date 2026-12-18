@@ -501,7 +501,11 @@ avviaAnimazioni();
 new ResizeObserver(() => ridimensionaTela()).observe(tela);
 
 // ---------- Tavolo di gioco: comandi del master ----------
-function aggiornaBarraGioco() { $('barra-gioco').hidden = !A.inGioco; document.body.classList.toggle('gioco', A.inGioco); if (A.inGioco) apriStanza(); else chiudiStanza(); }
+function aggiornaBarraGioco() {
+  $('barra-gioco').hidden = !A.inGioco; document.body.classList.toggle('gioco', A.inGioco);
+  if (A.inGioco) { const g = localStorage.getItem('atelier.stanzaGrimorio'); if (g && !stanza && window.Stanza) nelGrimorio(g); else apriStanza(); } else chiudiStanza();
+  aggiornaBottoneGrimorio();
+}
 
 // ---------- Stanza di gioco (js/stanza.js): i telefoni dei giocatori entrano con un codice ----------
 // L'Atelier in gioco è il principale: tiene il tavolo, manda a ogni telefono la mappa scheletrica che può vedere
@@ -513,6 +517,7 @@ function mostraStanza() {
   const e = $('g-stanza'); if (!e) return;
   if (!stanza) { e.textContent = ''; return; }
   const n = stanza.giocatori().length, st = { apertura: 'apertura…', aperta: '', rete: 'linea persa, riprovo…', chiusa: 'chiusa' }[stanza.stato] ?? '';
+  if (stanza.grimorio) { e.innerHTML = `Grimorio <b>${stanza.codice}</b> · ${stanza.stato === 'aperta' ? (n ? n + (n === 1 ? ' giocatore' : ' giocatori') : 'nessun giocatore') : stanza.stato}`; canale.invia('tavolo-stanza', { codice: stanza.codice, mostra: codiceSuSchermo }); return; }
   e.innerHTML = `Stanza <b>${stanza.codice}</b> · ${st || (n ? n + (n === 1 ? ' giocatore' : ' giocatori') : 'nessun giocatore')}`;
   e.title = n ? 'Collegati: ' + stanza.giocatori().map(g => g.pg || g.nome).join(', ') : 'I giocatori entrano dalla Pergamena, scheda Tavolo, con questo codice';
   canale.invia('tavolo-stanza', { codice: stanza.codice, mostra: codiceSuSchermo });
@@ -526,19 +531,74 @@ function apriStanza() {
     esce: g => { avviso(`${g.pg || g.nome} è uscito dalla stanza.`); mostraStanza(); },
     messaggio: (m, g) => {
       if (m.tipo === 'scheda' && m.dati && m.dati.n) { schede.set(g.id, m.dati); return; }
-      if (m.tipo === 'muovi' && m.dati) {
-        const t = scheletro(A.sc, g), p = A.sc.pedine.find(d => d.id === m.dati.id);
-        // solo la propria pedina, dentro la mappa, solo nello scoperto e se il master non ha fermato i movimenti
-        // (le coordinate arrivano già vere: il telefono aggiunge ox, oy del suo riquadro)
-        if (!p || p.id !== t.tua || A.sc.fermi || !casellaEsplorata(A.sc, m.dati.x, m.dati.y)) { stanza.invia(g.id, 'tavolo', t); return; }
-        N.modifica(() => { p.x = Math.floor(m.dati.x); p.y = Math.floor(m.dati.y); });
-      }
+      if (m.tipo === 'muovi' && m.dati) gestisciMuovi(g, m.dati);
     },
   });
   localStorage.setItem(CHIAVE_STANZA, stanza.codice); mostraStanza();
 }
 function chiudiStanza() { if (stanza) { stanza.chiudi(); stanza = null; canale.invia('tavolo-stanza', { codice: null }); } }
-function mandaTavolo() { if (stanza) stanza.inviaTutti('tavolo', g => scheletro(A.sc, g)); }
+function mandaTavolo() {
+  if (stanza) stanza.inviaTutti('tavolo', g => scheletro(A.sc, g));
+  if (stanza?.grimorio) stanza.completo(scheletro(A.sc, null, { tutto: true }));
+}
+
+// ---------- Nella stanza del Grimorio (passo 2) ----------
+// È il Grimorio del master ad aprire la stanza: l'Atelier ci entra con il codice, come Schermo e Regia della mappa.
+// L'Atelier tiene la mappa (terreno, muri, porte, nebbia, pedine) e calcola per ogni giocatore la mappa tagliata
+// allo scoperto; il Grimorio la gira al telefono giusto, aggiunge turno e scontro, e manda all'Atelier le mosse
+// dei giocatori (già controllate sul turno), le mosse del master e le porte che apre o chiude.
+// "stanza" diventa un sostituto con gli stessi comandi della stanza propria: il resto del codice non cambia.
+
+function nelGrimorio(codice) {
+  codice = Stanza.pulisci(codice || '');
+  if (codice.length !== 4) { avviso('Il codice della stanza del Grimorio ha 4 lettere.'); return; }
+  chiudiStanza(); localStorage.setItem('atelier.stanzaGrimorio', codice);
+  let lista = [];
+  const conn = Stanza.entra(codice, () => ({ id: 'atelier-' + (localStorage.getItem('atelier.idTavolo') || (localStorage.setItem('atelier.idTavolo', Math.random().toString(36).slice(2, 10)), localStorage.getItem('atelier.idTavolo'))), nome: 'Atelier', ruolo: 'atelier' }), {
+    stato: s => { finto.stato = s === 'dentro' ? 'aperta' : s === 'assente' ? 'il Grimorio non ha aperto la stanza' : s; if (s === 'dentro') mandaTavolo(); mostraStanza(); },
+    messaggio: m => {
+      const d = m.dati || {};
+      if (m.tipo === 'giocatori') { lista = Array.isArray(d.lista) ? d.lista : []; mostraStanza(); mandaTavolo(); return; }
+      if (m.tipo === 'da' && d.g && d.tipo === 'muovi') { gestisciMuovi(d.g, d.dati || {}); return; }
+      if (m.tipo === 'muovi-master') {
+        const p = A.sc.pedine.find(q => q.id === d.id);
+        if (p && Number.isFinite(+d.x) && Number.isFinite(+d.y)) N.modifica(() => { p.x = Math.floor(+d.x); p.y = Math.floor(+d.y); });
+        else mandaTavolo(); return;
+      }
+      if (m.tipo === 'porta') {
+        const a = A.sc.aperture.find(q => q.id === d.id);
+        if (a && a.tipo !== 'arco' && a.tipo !== 'finestra') { N.modifica(() => { a.aperta = d.aperta == null ? !a.aperta : !!d.aperta; }); avviso(`Il master ha ${a.aperta ? 'aperto' : 'chiuso'} una ${a.tipo === 'segreta' ? 'porta segreta' : 'porta'}.`); }
+        else mandaTavolo(); return;
+      }
+      if (m.tipo === 'chiedi') mandaTavolo();
+    },
+  });
+  const finto = {
+    grimorio: true, codice, stato: 'collegamento',
+    giocatori: () => lista,
+    invia: (id, tipo, dati) => conn.invia('per', { a: id, tipo, dati }),
+    inviaTutti: (tipo, f) => lista.forEach(g => conn.invia('per', { a: g.id, tipo, dati: f(g) })),
+    completo: dati => conn.invia('completo', dati),
+    chiudi: () => { conn.esci(); localStorage.removeItem('atelier.stanzaGrimorio'); },
+  };
+  stanza = finto; mostraStanza(); avviso('Collegamento alla stanza ' + codice + ' del Grimorio…');
+}
+function gestisciMuovi(g, d) {
+  const t = scheletro(A.sc, g), p = A.sc.pedine.find(q => q.id === d.id);
+  // solo la propria pedina, dentro la mappa, solo nello scoperto e se il master non ha fermato i movimenti
+  // (le coordinate arrivano già vere: il telefono aggiunge ox, oy del suo riquadro)
+  if (!p || p.id !== t.tua || A.sc.fermi || !casellaEsplorata(A.sc, d.x, d.y)) { stanza.invia(g.id, 'tavolo', t); return; }
+  N.modifica(() => { p.x = Math.floor(d.x); p.y = Math.floor(d.y); });
+}
+$('g-grimorio').onclick = () => {
+  if (stanza?.grimorio) { stanza.chiudi(); stanza = null; avviso('Uscito dalla stanza del Grimorio: torna la stanza dell’Atelier.'); apriStanza(); aggiornaBottoneGrimorio(); return; }
+  const c = $('g-grimorio-cod').value; nelGrimorio(c); aggiornaBottoneGrimorio();
+};
+function aggiornaBottoneGrimorio() {
+  const b = $('g-grimorio'), i = $('g-grimorio-cod'); if (!b) return;
+  b.textContent = stanza?.grimorio ? 'Esci dal Grimorio' : 'Entra nel Grimorio'; i.hidden = !!stanza?.grimorio;
+  if (!i.value) i.value = localStorage.getItem('atelier.stanzaGrimorio') || '';
+}
 $('g-codice').onclick = () => { codiceSuSchermo = !codiceSuSchermo; mostraStanza(); avviso(codiceSuSchermo ? 'Il codice si vede sullo Schermo.' : 'Codice nascosto dallo Schermo.'); };
 function entraGioco(t) {
   A.inGioco = true; localStorage.setItem(CHIAVE_IN_GIOCO, '1'); A.sc = t;
