@@ -571,6 +571,7 @@ function nelGrimorio(codice) {
         else mandaTavolo(); return;
       }
       if (m.tipo === 'chiedi') mandaTavolo();
+      if (m.tipo === 'scontro-stato') statoScontro(d);
     },
   });
   const finto = {
@@ -583,6 +584,26 @@ function nelGrimorio(codice) {
   };
   stanza = finto; mostraStanza(); avviso('Collegamento alla stanza ' + codice + ' del Grimorio…');
 }
+// Scontro dal Grimorio: la pedina di chi agisce ha l'anello del turno, le creature a 0 PF diventano spente;
+// se "Segui il turno" è acceso, lo Schermo inquadra chi agisce (anche su un'altra zona della mappa).
+let SEGUI_TURNO = localStorage.getItem('atelier.seguiTurno') !== '0', ultimoTurno = null;
+function statoScontro(d) {
+  const ko = new Set(d.ko || []), turno = d.combattimento ? d.turno : null;
+  let cambiato = false;
+  for (const p of A.sc.pedine) {
+    const t = p.id === turno, k = ko.has(p.id);
+    if (!!p.turno !== t) { if (t) p.turno = 1; else delete p.turno; cambiato = true; }
+    if (!!p.ko !== k) { if (k) p.ko = 1; else delete p.ko; cambiato = true; }
+  }
+  if (cambiato) { salva(); ridisegna(); }
+  if (turno && turno !== ultimoTurno && SEGUI_TURNO) {
+    const p = A.sc.pedine.find(q => q.id === turno);
+    if (p && p.x != null) { const t = p.taglia || 1; inquadra({ cx: p.x + t / 2, cy: p.y + t / 2, w: 16, h: 10 }); }
+  }
+  ultimoTurno = turno;
+}
+$('g-segui').onclick = () => { SEGUI_TURNO = !SEGUI_TURNO; localStorage.setItem('atelier.seguiTurno', SEGUI_TURNO ? '1' : '0'); mostraSegui(); avviso(SEGUI_TURNO ? 'Lo Schermo inquadra chi ha il turno.' : 'Lo Schermo resta dove l’hai messo.'); };
+function mostraSegui() { const b = $('g-segui'); if (!b) return; b.classList.toggle('acceso', SEGUI_TURNO); b.hidden = !stanza?.grimorio; }
 function gestisciMuovi(g, d) {
   const t = scheletro(A.sc, g), p = A.sc.pedine.find(q => q.id === d.id);
   // solo la propria pedina, dentro la mappa, solo nello scoperto e se il master non ha fermato i movimenti
@@ -596,7 +617,7 @@ $('g-grimorio').onclick = () => {
 };
 function aggiornaBottoneGrimorio() {
   const b = $('g-grimorio'), i = $('g-grimorio-cod'); if (!b) return;
-  b.textContent = stanza?.grimorio ? 'Esci dal Grimorio' : 'Entra nel Grimorio'; i.hidden = !!stanza?.grimorio;
+  b.textContent = stanza?.grimorio ? 'Esci dal Grimorio' : 'Entra nel Grimorio'; i.hidden = !!stanza?.grimorio; mostraSegui();
   if (!i.value) i.value = localStorage.getItem('atelier.stanzaGrimorio') || '';
 }
 $('g-codice').onclick = () => { codiceSuSchermo = !codiceSuSchermo; mostraStanza(); avviso(codiceSuSchermo ? 'Il codice si vede sullo Schermo.' : 'Codice nascosto dallo Schermo.'); };

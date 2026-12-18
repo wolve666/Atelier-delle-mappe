@@ -547,6 +547,9 @@ function disegnaPedina(ctx, p, S, schermo) {
   const k = Math.min(1, t), m = S * .06 * k, r = S * .14 * k, dir = (p.dir || 0) * Math.PI / 180; // minuscole e piccole: tutto in proporzione
   // solo il contorno del riquadro nel suo colore: niente riempimento né alone colorato (FEDERICO 13/12),
   // così la mappa sotto resta com'è. Un filo d'ombra scura lo stacca dal suolo.
+  // scontro dal Grimorio: a 0 PF la pedina resta ma spenta; chi ha il turno ha un anello d'oro
+  ctx.save(); if (p.ko) ctx.globalAlpha = .45;
+  if (p.turno) { ctx.save(); ctx.shadowColor = 'rgba(255,214,120,.9)'; ctx.shadowBlur = 10 * SO; ctx.strokeStyle = '#e8c15a'; ctx.lineWidth = Math.max(2.5, S * .07 * k); ctx.beginPath(); ctx.roundRect(x + m * .2, y + m * .2, L - .4 * m, L - .4 * m, r * 1.2); ctx.stroke(); ctx.restore(); }
   ctx.save();
   ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 3 * SO;
   ctx.beginPath(); ctx.roundRect(x + m, y + m, L - 2 * m, L - 2 * m, r);
@@ -589,7 +592,7 @@ function disegnaPedina(ctx, p, S, schermo) {
     ctx.fillStyle = '#fff8e6'; ctx.font = `700 ${br * 1.2}px "Alegreya Sans", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sch[3], bx, by + br * .06);
   }
   // cartiglio col nome
-  const nome = p.nome || ''; if (!nome) return;
+  const nome = p.nome || ''; if (!nome) { ctx.restore(); return; }
   const fs = Math.max(S * .19 * k, Math.min(S * .26, L * .14)); ctx.font = `700 ${fs}px "Cormorant Garamond", Georgia, serif`;
   const lw = ctx.measureText(nome).width + fs * 1.1, lh = fs * 1.25, ly = y + L - m - lh * .2;
   ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 4 * SO; ctx.shadowOffsetY = 1.5 * SO;
@@ -597,6 +600,7 @@ function disegnaPedina(ctx, p, S, schermo) {
   ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(cx - lw / 2, ly, lw, lh, lh * .28); ctx.fill(); ctx.restore();
   ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.roundRect(cx - lw / 2, ly, lw, lh, lh * .28); ctx.stroke();
   ctx.fillStyle = '#2a2320'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(nome, cx, ly + lh * .54);
+  ctx.restore();
 }
 // Quadrante di rotazione attorno alla pedina che si sta girando.
 function disegnaQuadrante(ctx, p, S, px) {
