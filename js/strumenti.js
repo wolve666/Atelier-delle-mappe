@@ -821,9 +821,17 @@ const seleziona = {
     if (versoDi(ob)) speciali.push(bottone(versoDi(ob) > 0 ? 'Sali' : 'Scendi', false, () => passaggioSotto({ x: ob.x, y: ob.y }), 'Vai al piano collegato'),
       ...(ob.collega || fisso ? [] : [bottone(versoDi(ob) > 0 ? 'Porta su' : 'Porta giù', false, () => N.modifica(() => { ob.verso = -versoDi(ob); }), 'Cambia dove porta: al piano sopra o a quello sotto')]));
     if (!A.inGioco) speciali.push(...bottoniPassaggio(ob, 'oggetto', fisso));
-    if (fisso) { add(etichetta(iob?.nome || ob.tipo), ...speciali); return; }
+    // Interazioni (FEDERICO 22-24/12): col tocco sull'oggetto. In gioco stanno davanti a tutto; nell'officina si aprono
+    // dal tasto "Interazioni" (barretta) o dalla riga in "Altro…". Per ora solo il menù: gli effetti arriveranno dopo.
+    if (stato.interazioni && stato.interazioni !== ob) stato.interazioni = null;
+    if (A.inGioco || fisso || stato.interazioni === ob) {
+      add(etichetta(iob?.nome || ob.tipo), ...bottoniInterazioni(ob));
+      if (stato.interazioni === ob) add(bottone('Chiudi', false, () => { stato.interazioni = null; N.opzioni(); }));
+      else add(sep(), ...speciali);
+      return;
+    }
     if (!tutto) {
-      add(etichetta(iob?.nome || ob.tipo), ...speciali, ...bottoniMisura(ob), sep(),
+      add(etichetta(iob?.nome || ob.tipo), bottone('Interazioni', false, () => { stato.interazioni = ob; N.opzioni(); }, 'Spacca, Sposta, Indaga, Raccogli, Percezione'), ...speciali, ...bottoniMisura(ob), sep(),
         bottone('Ruota', false, () => N.modifica(() => { ob.rot = ((ob.rot || 0) + 45) % 360; }), 'Ruota di 45°'), ...bottoniSpecchio(ob),
         bottone('Duplica', false, () => N.modifica(() => duplica(ob))), ...bottoniSostituisci(ob, false), elimina(), altro());
       return;
@@ -834,6 +842,7 @@ const seleziona = {
       riga(etichetta('Giro:'), bottone('Ruota 45°', false, () => N.modifica(() => { ob.rot = ((ob.rot || 0) + 45) % 360; })), etichetta(`${ob.rot || 0}°`), ...bottoniSpecchio(ob)),
       riga(etichetta('Copie:'), bottone('Duplica', false, () => N.modifica(() => duplica(ob))),
         bottone('Copia sparsa ×5', false, () => N.modifica(() => { const n = spargi(ob, 2.2, ob.tipo, 5); N.avviso(n ? `Aggiunte ${n} copie intorno.` : 'Non c’è spazio libero intorno.'); }))),
+      riga(etichetta('Interazioni:'), ...bottoniInterazioni(ob)),
       riga(etichetta('Palette:'), ...bottoniSostituisci(ob, false)),
       riga(etichetta('Aspetto:'), bottone('Ombra', ob.ombra === true, () => N.modifica(() => { if (ob.ombra === true) delete ob.ombra; else ob.ombra = true; }), 'Accende o spegne l’ombra di questo oggetto sul terreno (spenta di base)'),
         ...bottoniStrato(ob, 'oggetto', 'l’oggetto')),
@@ -842,6 +851,16 @@ const seleziona = {
         bottone('Elimina dall’Atelier', false, () => N.eliminaDallAtelier?.([ob.tipo]), 'Se è un oggetto superfluo: sparisce dal cassetto (quelli già posati restano finché non li cancelli)')));
   },
 };
+// Interazioni con gli oggetti: per ora solo le voci, gli effetti (prove, esiti, oggetti rotti o raccolti) si decideranno.
+export const INTERAZIONI = [
+  ['spacca', 'Spacca', 'Prova a romperlo'], ['sposta', 'Sposta', 'Prova a spostarlo'], ['indaga', 'Indaga', 'Esaminalo da vicino'],
+  ['raccogli', 'Raccogli', 'Prendilo con sé'], ['percezione', 'Percezione', 'Nota qualcosa di nascosto?'],
+];
+function bottoniInterazioni(ob) {
+  const nome = (infoOgg(ob.tipo)?.nome || ob.tipo).toLowerCase();
+  return INTERAZIONI.map(([id, n, aiuto]) => bottone(`<i data-icona="${id}" class="mini"></i> ${n}`, false, () => N.avviso(`${n}: ${nome}. Gli effetti di questa interazione arriveranno presto.`), aiuto));
+}
+
 // Palette (FEDERICO 16-17/12): "Sostituisci" cambia l'oggetto (o il ritratto della pedina) con un altro scelto nel
 // cassetto, tenendo posto, misura, giro, specchio, luce e ombra. "Tutti uguali" cambia insieme tutti quelli dello stesso
 // tipo nella mappa. La scelta la fa il cassetto (js/cassetto.js, stato.sostituisci).

@@ -36,6 +36,12 @@ export const ICONE = {
   officina: t(`<path ${f} d="M14.7 6.3a4 4 0 0 0-5.3 5.3L3.8 17.2a1.6 1.6 0 0 0 2.3 2.3l5.6-5.6a4 4 0 0 0 5.3-5.3l-2.4 2.4-2.2-.6-.6-2.2z"/>`),
   regolazioni: t(`<path d="M5 3.5v17M12 3.5v17M19 3.5v17"/><rect x="3" y="13" width="4" height="3.2" rx="1" ${f}/><rect x="10" y="6.5" width="4" height="3.2" rx="1" ${f}/><rect x="17" y="11" width="4" height="3.2" rx="1" ${f}/>`),
   vista: t(`<path ${f} d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>`),
+  // interazioni con gli oggetti
+  spacca: t(`<path ${f} d="M13.5 3.5 19 9l-2.5 2.5L11 6z"/><path d="M13.7 8.8 4.5 18a1.5 1.5 0 0 0 2.1 2.1l9.2-9.2"/><path d="M19.5 15.5l1.5 1.5M17 18.5l.8 2M20.5 13l2 .3" stroke-opacity=".7"/>`),
+  sposta: t(`<path d="M12 3v18M3 12h18"/><path d="m9 5.5 3-3 3 3M9 18.5l3 3 3-3M5.5 9l-3 3 3 3M18.5 9l3 3-3 3"/><circle cx="12" cy="12" r="2.2" ${f}/>`),
+  indaga: t(`<circle cx="10" cy="10" r="6" ${f}/><path d="m14.5 14.5 6 6"/><path d="M8.6 8.4a1.7 1.7 0 1 1 2.3 1.6c-.6.3-.9.7-.9 1.3M10 13.2v.1"/>`),
+  raccogli: t(`<path ${f} d="M6 9h12l-1.2 10.2a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/><path d="M12 12.5v4.5M9.8 14.8 12 17l2.2-2.2"/>`),
+  percezione: t(`<path ${f} d="M3 12.5s3.3-5.5 9-5.5 9 5.5 9 5.5-3.3 5.5-9 5.5-9-5.5-9-5.5z"/><circle cx="12" cy="12.5" r="2.6"/><path d="M12 2.5v2M5.5 4.8l1.2 1.6M18.5 4.8l-1.2 1.6"/>`),
 };
 
 // Sostituisce ogni <i data-icona="nome"> con il suo SVG.
