@@ -555,7 +555,7 @@ function apriStanza() {
   stanza = Stanza.apri(localStorage.getItem(CHIAVE_STANZA), {
     stato: () => mostraStanza(),
     codiceOccupato: c => { localStorage.setItem(CHIAVE_STANZA, c); mostraStanza(); },
-    entra: g => { avviso(`${g.pg || g.nome} è entrato nella stanza.`); stanza.invia(g.id, 'tavolo', tavoloPer(g)); mandaRicordi(true); mostraStanza(); },
+    entra: g => { avviso(`${g.pg || g.nome} è entrato nella stanza.`); assegnaPedine([g]); stanza.invia(g.id, 'tavolo', tavoloPer(g)); mandaRicordi(true); mostraStanza(); },
     esce: g => { avviso(`${g.pg || g.nome} è uscito dalla stanza.`); mostraStanza(); },
     messaggio: (m, g) => {
       if (m.tipo === 'scheda' && m.dati && m.dati.n) { schede.set(g.id, m.dati); return; }
@@ -610,7 +610,7 @@ function nelGrimorio(codice) {
     stato: s => { finto.stato = s === 'dentro' ? 'aperta' : s === 'assente' ? 'il Grimorio non ha aperto la stanza' : s; if (s === 'dentro') mandaTavolo(); mostraStanza(); },
     messaggio: m => {
       const d = m.dati || {};
-      if (m.tipo === 'giocatori') { lista = Array.isArray(d.lista) ? d.lista : []; mostraStanza(); mandaTavolo(); mandaRicordi(true); return; }
+      if (m.tipo === 'giocatori') { lista = Array.isArray(d.lista) ? d.lista : []; assegnaPedine(lista); mostraStanza(); mandaTavolo(); mandaRicordi(true); return; }
       if (m.tipo === 'da' && d.g && d.tipo === 'muovi') { gestisciMuovi(d.g, d.dati || {}); return; }
       if (m.tipo === 'da' && d.g && d.tipo === 'passa-gruppo') { passaDalTelefono(d.g); return; }
       if (m.tipo === 'muovi-master') {
@@ -663,6 +663,33 @@ function statoScontro(d) {
 }
 $('g-segui').onclick = () => { SEGUI_TURNO = !SEGUI_TURNO; localStorage.setItem('atelier.seguiTurno', SEGUI_TURNO ? '1' : '0'); mostraSegui(); avviso(SEGUI_TURNO ? 'Lo Schermo inquadra chi ha il turno.' : 'Lo Schermo resta dove l’hai messo.'); };
 function mostraSegui() { const b = $('g-segui'); if (!b) return; b.classList.toggle('acceso', SEGUI_TURNO); b.hidden = !stanza?.grimorio; }
+// Ogni giocatore che entra ha la sua pedina: se sulla mappa non ce n'è una con il nome del suo personaggio, prende
+// una pedina di eroe ancora libera (che diventa sua, con il suo nome) o ne nasce una nuova accanto agli altri eroi.
+// Prima, con nomi diversi tra mappa e schede, il giocatore entrava ma non aveva niente da muovere.
+function assegnaPedine(lista) {
+  if (!A.inGioco || !A.sc || !lista?.length) return;
+  const norm = s => String(s || '').toLowerCase().trim(), nomi = new Set(lista.map(g => norm(g.pg || g.nome)));
+  // chi ha già la sua pedina ma ha cambiato nome al personaggio: la pedina prende il nome nuovo
+  for (const g of lista) { const d = dovE(g); if (d && g.pg && d.p.rif?.telefono === g.id && d.p.nome !== g.pg) { d.p.nome = g.pg; segna(); } }
+  const senza = lista.filter(g => (g.pg || g.nome) && !dovE(g)); if (!senza.length) return;
+  const tel = new Set(lista.map(g => g.id)), fatti = [];
+  N.modifica(() => {
+    for (const g of senza) {
+      const nome = g.pg || g.nome;
+      let p = A.sc.pedine.find(p => p.tipo === 'giocatore' && !(p.rif?.telefono && tel.has(p.rif.telefono)) && !nomi.has(norm(p.nome)));
+      if (p) fatti.push(`${p.nome || 'una pedina'} → ${nome}`);
+      else {
+        const eroe = A.sc.pedine.find(q => q.tipo === 'giocatore' && q.x != null), { w, h } = A.sc.griglia;
+        const occ = (x, y) => A.sc.pedine.some(q => q.x != null && x >= q.x && y >= q.y && x < q.x + (q.taglia || 1) && y < q.y + (q.taglia || 1));
+        let x = eroe ? eroe.x : Math.floor(w / 2), y = eroe ? eroe.y : Math.floor(h / 2);
+        for (let r = 0; r < 8 && occ(x, y); r++) for (let j = -r; j <= r && occ(x, y); j++) for (let i = -r; i <= r; i++) { const X = (eroe ? eroe.x : Math.floor(w / 2)) + i, Y = (eroe ? eroe.y : Math.floor(h / 2)) + j; if (X >= 0 && Y >= 0 && X < w && Y < h && !occ(X, Y)) { x = X; y = Y; break; } }
+        p = { id: uid(), tipo: 'giocatore', x, y }; A.sc.pedine.push(p); fatti.push(`nuova pedina per ${nome}`);
+      }
+      p.nome = nome; p.rif = { ...(p.rif || {}), telefono: g.id }; nomi.add(norm(nome));
+    }
+  });
+  avviso('Pedine dei giocatori: ' + fatti.join(', ') + '. Spostale dove vuoi.');
+}
 // la mappa per un giocatore: quella dove sta il suo personaggio; col gruppo diviso, fuori combattimento, aspetta il suo giro
 function tavoloPer(g) {
   const t = tavoloDelGiocatore(g), s = scheletro(t, g);
