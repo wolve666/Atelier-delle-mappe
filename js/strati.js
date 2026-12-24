@@ -331,6 +331,15 @@ export function disegnaTracciati(sc) {
 const motivi = new Map();
 // colori di partenza delle versioni precedenti: valgono come "nessuna tinta"
 const VECCHI_COLORI = new Set(['#8d857b', '#9a5a3c', '#7a5230', '#cdbf9f', '#5a534c', '#6b5238']);
+// L'illustrazione ha righe verticali nette (assi, tronchi, canne)? Si confrontano i salti di colore in orizzontale e in
+// verticale su una copia piccola: con le venature in verticale i salti lungo x sono molto più forti.
+function venaturaVerticale(c) {
+  const n = 96, t = tela(n, n), q = t.getContext('2d'); q.drawImage(c, 0, 0, n, n);
+  const d = q.getImageData(0, 0, n, n).data, l = i => d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11;
+  let sx = 0, sy = 0;
+  for (let y = 0; y < n - 1; y++) for (let x = 0; x < n - 1; x++) { const i = (y * n + x) * 4, v = l(i); sx += Math.abs(v - l(i + 4)); sy += Math.abs(v - l(i + n * 4)); }
+  return sx > sy * 1.35;
+}
 function motivoMuro(g, materiale, colore) {
   const k = materiale + colore; if (motivi.has(k)) return motivi.get(k);
   const info = MATERIALI.find(m => m.id === materiale), img = immagini.materiali?.[info?.disegno || materiale] || immagini.materiali?.pietra;
@@ -340,11 +349,35 @@ function motivoMuro(g, materiale, colore) {
   // tinta scelta dal master: si colora l'illustrazione, senza ridisegnarla
   if (colore && colore !== info?.colore && !VECCHI_COLORI.has(colore)) { x.globalCompositeOperation = 'color'; x.globalAlpha = .7; x.fillStyle = colore; x.fillRect(0, 0, N, N); }
   const m = g.createPattern(c, 'repeat'); m.setTransform(new DOMMatrix().scale(CELLA / N * NIT, CELLA / N * NIT)); // un'illustrazione = una casella
+  m.gira = venaturaVerticale(c); // assi e tronchi dipinti in verticale: nel muro vanno girati per correre lungo il tratto
   motivi.set(k, m); return m;
 }
 export const svuotaMotivi = () => motivi.clear();
 
 const MARGINE = 1; // caselle oltre il bordo, per i muri sul perimetro
+// Quadrilateri dei tratti di un muro, in pixel della tela: giunte a punta (fino a 3 volte lo spessore, come il contorno),
+// capi quadrati nei muri aperti. Ogni pezzo sborda di poco nei vicini, così fra un tratto e l'altro non resta un filo chiaro.
+function pezziMuro(m, h) {
+  const P = m.punti.map(([x, y]) => ({ x: x * S, y: y * S })), n = P.length, chiuso = m.chiuso && n > 2, segs = [];
+  const nSeg = chiuso ? n : n - 1;
+  for (let i = 0; i < nSeg; i++) { const a = P[i], b = P[(i + 1) % n], L = Math.hypot(b.x - a.x, b.y - a.y) || 1e-6; segs.push({ a, b, L, d: { x: (b.x - a.x) / L, y: (b.y - a.y) / L } }); }
+  // punto sinistro (+1) o destro (-1) della giunta al vertice tra il tratto p e il tratto q
+  const giunta = (v, p, q, lato) => {
+    const n0 = { x: -p.d.y, y: p.d.x }, n1 = { x: -q.d.y, y: q.d.x }, mx = n0.x + n1.x, my = n0.y + n1.y, ml = Math.hypot(mx, my);
+    if (ml < 1e-6) return { x: v.x + n0.x * h * lato, y: v.y + n0.y * h * lato };
+    const k = Math.min(3, 1 / Math.max(1e-6, (mx * n0.x + my * n0.y) / ml));
+    return { x: v.x + mx / ml * h * k * lato, y: v.y + my / ml * h * k * lato };
+  };
+  const capo = (v, s, lato, verso) => ({ x: v.x - s.d.y * h * lato + s.d.x * h * verso, y: v.y + s.d.x * h * lato + s.d.y * h * verso });
+  const e = .6 * NIT; // sbordo
+  return segs.map((s, i) => {
+    const prima = chiuso || i > 0 ? segs[(i - 1 + nSeg) % nSeg] : null, dopo = chiuso || i < nSeg - 1 ? segs[(i + 1) % nSeg] : null;
+    const Ls = prima ? giunta(s.a, prima, s, 1) : capo(s.a, s, 1, -1), Rs = prima ? giunta(s.a, prima, s, -1) : capo(s.a, s, -1, -1);
+    const Le = dopo ? giunta(s.b, s, dopo, 1) : capo(s.b, s, 1, 1), Re = dopo ? giunta(s.b, s, dopo, -1) : capo(s.b, s, -1, 1);
+    const sb = (q, k) => [q.x + s.d.x * e * k, q.y + s.d.y * e * k];
+    return { poly: [sb(Ls, -1), sb(Le, 1), sb(Re, 1), sb(Rs, -1)], a: s.a, ang: Math.atan2(s.d.y, s.d.x), L: s.L };
+  });
+}
 // illustrazione usata quando la porta non ne ha scelta una dal cassetto
 const DISEGNO_APERTURA = { porta: 'porta', doppia: 'porta-doppia', cancello: 'cancello', finestra: 'finestra', arco: 'arco', segreta: 'porta-segreta' };
 const perApertura = t => APERTURE.find(a => a.tipo === t) || APERTURE[0];
@@ -360,13 +393,15 @@ export function disegnaMuri(sc, vistaMaster = true) {
     const sp = (m.spessore || .25) * S, p = tracciaMuro(m);
     g.lineCap = m.chiuso ? 'butt' : 'square';
     g.strokeStyle = '#1c140e'; g.lineWidth = sp + 4 * NIT; g.stroke(p);
-    g.strokeStyle = motivoMuro(g, m.materiale || 'pietra', m.colore || '#8d857b'); g.lineWidth = sp; g.stroke(p);
-    // tratti con materiale o colore propri
-    segmenti(m).forEach(([a, b], i) => {
-      const t = m.tratti?.[i]; if (!t) return;
-      g.save(); g.lineCap = 'butt';
-      const q = new Path2D(); q.moveTo(a.x * S, a.y * S); q.lineTo(b.x * S, b.y * S);
-      g.strokeStyle = motivoMuro(g, t.materiale || m.materiale, t.colore || m.colore); g.lineWidth = sp; g.stroke(q); g.restore();
+    // riempimento: ogni tratto è un quadrilatero (con le giunte a punta) e la trama gira con lui, così file di mattoni,
+    // assi e conci seguono il muro anche in diagonale e lungo le curve, invece di restare dritte come una carta da parati
+    const pezzi = pezziMuro(m, sp / 2);
+    let lungo = 0;
+    pezzi.forEach(({ poly, a, ang, L }, i) => {
+      const t = m.tratti?.[i], mot = motivoMuro(g, t?.materiale || m.materiale || 'pietra', t?.colore || m.colore || '#8d857b');
+      if (typeof mot !== 'string') mot.setTransform(new DOMMatrix().translate(a.x * S, a.y * S).rotate(ang * 180 / Math.PI).translate(-lungo, -sp / 2).rotate(mot.gira ? 90 : 0).scale(CELLA / 512 * NIT));
+      g.fillStyle = mot; g.beginPath(); poly.forEach(([x, y], j) => j ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill();
+      lungo += L;
     });
   }
   // aperture: si buca il muro, poi si disegna la porta o la finestra
