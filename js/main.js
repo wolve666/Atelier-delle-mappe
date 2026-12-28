@@ -607,7 +607,7 @@ function nelGrimorio(codice) {
   chiudiStanza(); localStorage.setItem('atelier.stanzaGrimorio', codice);
   let lista = [];
   const conn = Stanza.entra(codice, () => ({ id: 'atelier-' + (localStorage.getItem('atelier.idTavolo') || (localStorage.setItem('atelier.idTavolo', Math.random().toString(36).slice(2, 10)), localStorage.getItem('atelier.idTavolo'))), nome: 'Atelier', ruolo: 'atelier' }), {
-    stato: s => { finto.stato = s === 'dentro' ? 'aperta' : s === 'assente' ? 'il Grimorio non ha aperto la stanza' : s; if (s === 'dentro') mandaTavolo(); mostraStanza(); },
+    stato: (s, st) => { finto.stato = s === 'dentro' ? 'aperta' : s === 'assente' ? 'il Grimorio non ha aperto la stanza' : s === 'diretto' ? 'il Grimorio c’è ma la rete non lascia passare il collegamento (' + (st.diagnosi || '') + ')' : s; if (s === 'dentro') mandaTavolo(); mostraStanza(); },
     messaggio: m => {
       const d = m.dati || {};
       if (m.tipo === 'giocatori') { lista = Array.isArray(d.lista) ? d.lista : []; assegnaPedine(lista); mostraStanza(); mandaTavolo(); mandaRicordi(true); return; }
