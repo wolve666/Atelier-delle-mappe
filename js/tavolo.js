@@ -91,6 +91,7 @@ export function casellaEsplorata(sc, x, y) {
 // opz.tutto: la mappa intera per il master (Grimorio): niente nebbia, porte segrete e pedine nascoste comprese
 export function scheletro(sc, giocatore, opz = {}) {
   const { w, h } = sc.griglia, tutto = !!opz.tutto, liv = k => tutto || sc.livelli?.[k]?.giocatori !== false;
+  if (!tutto && sc.nebbia?.attiva) calcola(sc); // prima la vista di adesso, così lo scoperto del passo appena fatto è già dentro
   const nebbia = !tutto && !!sc.nebbia?.attiva, esp = tutto ? new Uint8Array(w * h).fill(1) : esploratoDi(sc);
   const dentro = (x, y) => x >= 0 && y >= 0 && x < w && y < h;
   const visto = (x, y) => { x = Math.floor(x); y = Math.floor(y); return dentro(x, y) && !!esp[y * w + x]; };

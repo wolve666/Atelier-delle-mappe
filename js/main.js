@@ -615,7 +615,15 @@ function nelGrimorio(codice) {
       if (m.tipo === 'da' && d.g && d.tipo === 'passa-gruppo') { passaDalTelefono(d.g); return; }
       if (m.tipo === 'muovi-master') {
         const p = A.sc.pedine.find(q => q.id === d.id);
+        // i personaggi collegati da una Pergamena li muove solo il loro giocatore (FEDERICO 30/12)
+        if (p && p.tipo === 'giocatore' && p.rif?.telefono && lista.some(g => g.id === p.rif.telefono)) { mandaTavolo(); return; }
         if (p && Number.isFinite(+d.x) && Number.isFinite(+d.y)) N.modifica(() => { p.x = Math.floor(+d.x); p.y = Math.floor(+d.y); });
+        else mandaTavolo(); return;
+      }
+      // il master mette sulla mappa un combattente del Grimorio (mostro dalla Ricerca, PNG, personaggio fatto a mano)
+      if (m.tipo === 'pedina-nuova') {
+        const { w, h } = A.sc.griglia, x = Math.floor(+d.x), y = Math.floor(+d.y);
+        if (d.nome && x >= 0 && y >= 0 && x < w && y < h) { N.modifica(() => { A.sc.pedine.push({ id: uid(), nome: String(d.nome).slice(0, 40), tipo: ['giocatore', 'png'].includes(d.tipo) ? d.tipo : 'creatura', categoria: 'nd', x, y, taglia: 1, dir: 0 }); }); avviso(`Dal Grimorio: ${d.nome} è sulla mappa.`); }
         else mandaTavolo(); return;
       }
       if (m.tipo === 'porta') {

@@ -305,11 +305,15 @@ export function calcola(sc) {
   // 3. campi visivi dei giocatori e scurovisione
   const V = tela(W, H, true), gv = V.getContext('2d'), campi = [];
   gv.fillStyle = '#000'; gv.fillRect(0, 0, W, H); gv.fillStyle = '#fff';
+  // Al buio, senza luce né scurovisione, il personaggio sente comunque le caselle accanto (a tentoni, oltre i
+  // muri no): così la nebbia si scopre passo dopo passo e la pedina non resta bloccata in una stanza buia (FEDERICO 30/12).
+  const TT = document.createElement('canvas'); TT.width = W; TT.height = H; const gt = TT.getContext('2d', { willReadFrequently: true }); gt.fillStyle = '#fff';
   for (const p of sc.pedine) {
     if (p.x == null || p.tipo !== 'giocatore') continue;
     const c = centroPedina(p), poli = campoVisivo(c, segs, { dir: (p.dir || 0) - 90, cono: p.cono || 360 });
     campi.push({ pedina: p, punti: poli });
     percorso(gv, poli); gv.fill();
+    gt.save(); percorso(gt, poli); gt.clip(); gt.beginPath(); gt.arc(c.x * RES, c.y * RES, ((p.taglia || 1) / 2 + 1) * RES, 0, 7); gt.fill(); gt.restore();
     if (p.scurovisione > 0) {
       gl.save(); gl.globalCompositeOperation = 'lighter'; percorso(gl, poli); gl.clip();
       gl.beginPath(); gl.arc(c.x * RES, c.y * RES, p.scurovisione * RES, 0, 7); gl.fillStyle = grigio(.5); gl.fill(); gl.restore();
@@ -319,9 +323,9 @@ export function calcola(sc) {
   gl.globalCompositeOperation = 'source-over'; gl.fillStyle = '#000';
   for (const z of magiche) { percorso(gl, z.punti); gl.fill(); }
 
-  const dl = gl.getImageData(0, 0, W, H).data, dv = gv.getImageData(0, 0, W, H).data;
+  const dl = gl.getImageData(0, 0, W, H).data, dv = gv.getImageData(0, 0, W, H).data, dt = gt.getImageData(0, 0, W, H).data;
   const luce = new Uint8Array(W * H), visto = new Uint8Array(W * H);
-  for (let i = 0, q = 0; i < W * H; i++, q += 4) { luce[i] = dl[q]; visto[i] = dv[q] > 127 ? dl[q] : 0; }
+  for (let i = 0, q = 0; i < W * H; i++, q += 4) { luce[i] = dl[q]; visto[i] = dv[q] > 127 ? Math.max(dl[q], dt[q] > 127 ? 40 : 0) : 0; }
 
   // 5. memoria dell'esplorato: si aggiunge quello che si vede adesso
   if (sc.nebbia?.attiva) {
