@@ -8,13 +8,14 @@
 export class Stanza {
   constructor(state) { this.state = state; }
   async fetch(req) {
-    const u = new URL(req.url), ruolo = u.searchParams.get('ruolo');
+    const u = new URL(req.url), ruolo = u.searchParams.get('ruolo'), codice = (u.pathname.split('/')[2] || '').slice(0, 4);
     const { 0: lato, 1: server } = new WebSocketPair();
     if (ruolo === 'host') {
       const chiave = (u.searchParams.get('chiave') || '').slice(0, 64);
       const host = this.state.getWebSockets('host');
       const sua = await this.state.storage.get('chiave');
       // un altro dispositivo non può prendere una stanza già aperta da qualcuno
+      console.log(JSON.stringify({ ev: 'host-entra', codice, gia: host.length, stessaChiave: !sua || sua === chiave }));
       if (host.length && sua && sua !== chiave) { this.state.acceptWebSocket(server, ['rifiuto']); server.close(4003, 'stanza occupata'); return new Response(null, { status: 101, webSocket: lato }); }
       await this.state.storage.put('chiave', chiave);
       for (const w of host) try { w.close(4000, 'sostituito'); } catch (e) {}
@@ -22,6 +23,7 @@ export class Stanza {
     } else {
       const id = (u.searchParams.get('id') || '').replace(/[^a-z0-9]/gi, '').slice(0, 24) || Math.random().toString(36).slice(2, 10);
       this.state.acceptWebSocket(server, ['o:' + id]);
+      console.log(JSON.stringify({ ev: 'ospite-entra', codice, host: this.state.getWebSockets('host').length }));
       if (!this.state.getWebSockets('host').length) { server.send(JSON.stringify({ assente: true })); server.close(4004, 'il master non ha aperto la stanza'); }
     }
     return new Response(null, { status: 101, webSocket: lato });
@@ -36,8 +38,8 @@ export class Stanza {
       for (const w of this.state.getWebSockets('host')) try { w.send(JSON.stringify({ da: tag.slice(2), m: x.m })); } catch (e) {}
     }
   }
-  webSocketClose(ws) { this.chiuso(ws); }
-  webSocketError(ws) { this.chiuso(ws); }
+  webSocketClose(ws, code, reason) { console.log(JSON.stringify({ ev: 'chiuso', chi: (this.state.getTags(ws)[0] || '').slice(0, 2), code, reason: String(reason || '').slice(0, 60) })); this.chiuso(ws); }
+  webSocketError(ws, err) { console.log(JSON.stringify({ ev: 'errore', chi: (this.state.getTags(ws)[0] || '').slice(0, 2), err: String(err && err.message || err).slice(0, 80) })); this.chiuso(ws); }
   chiuso(ws) {
     const tag = this.state.getTags(ws)[0];
     if (tag && tag.startsWith('o:')) for (const w of this.state.getWebSockets('host')) try { w.send(JSON.stringify({ esce: tag.slice(2) })); } catch (e) {}

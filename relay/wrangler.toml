@@ -9,3 +9,6 @@ class_name = "Stanza"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Stanza"]
+
+[observability]
+enabled = true
