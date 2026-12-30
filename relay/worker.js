@@ -6,7 +6,11 @@
    ospite → {m}  ·  host → {a:id, m} | {chiudi:id}  ·  verso host {da:id, m} | {esce:id}  ·  verso ospite {m} | {assente:true}
    Non salva niente della partita: passa solo i messaggi. */
 export class Stanza {
-  constructor(state) { this.state = state; }
+  constructor(state) {
+    this.state = state;
+    // battito dei client ('p' → 'q') senza svegliare l'oggetto: tiene viva la linea sui telefoni
+    try { this.state.setWebSocketAutoResponse(new WebSocketRequestResponsePair('p', 'q')); } catch (e) {}
+  }
   async fetch(req) {
     const u = new URL(req.url), ruolo = u.searchParams.get('ruolo'), codice = (u.pathname.split('/')[2] || '').slice(0, 4);
     const { 0: lato, 1: server } = new WebSocketPair();
@@ -20,6 +24,8 @@ export class Stanza {
       await this.state.storage.put('chiave', chiave);
       for (const w of host) try { w.close(4000, 'sostituito'); } catch (e) {}
       this.state.acceptWebSocket(server, ['host']);
+      // il master (ri)entra: chi è già dentro si ripresenta, così il master sa di nuovo chi c'è
+      for (const w of this.state.getWebSockets()) { const t = this.state.getTags(w)[0]; if (t && t.startsWith('o:')) try { w.send(JSON.stringify({ rientra: true })); } catch (e) {} }
     } else {
       const id = (u.searchParams.get('id') || '').replace(/[^a-z0-9]/gi, '').slice(0, 24) || Math.random().toString(36).slice(2, 10);
       this.state.acceptWebSocket(server, ['o:' + id]);
